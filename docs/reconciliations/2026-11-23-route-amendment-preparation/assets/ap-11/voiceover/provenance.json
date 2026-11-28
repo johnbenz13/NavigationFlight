@@ -1,0 +1,24 @@
+{
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.28_21-11-56-+0200.xcresult",
+  "test": "NavigationFlightUITests/testArmReadyAmendmentVoiceOver()",
+  "attachments": [
+    {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+      "deviceName": "AP01-iPad-11-Reference",
+      "exportedFileName": "98140348-75AC-40E5-8B44-BAF13A2DDD88.txt",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "AP11 actual VoiceOver Failure and Retry_0_9C550AD2-1BB9-403C-B3DB-63F32E7F108B.txt",
+      "timestamp": 1795893697.991
+    },
+    {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+      "deviceName": "AP01-iPad-11-Reference",
+      "exportedFileName": "AA4A0484-173A-4CCF-B993-98166C280B31.txt",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "AP11 actual VoiceOver Ready and Arm_0_243ADEA1-9D95-4890-BB68-9C232126FA00.txt",
+      "timestamp": 1795893543.982
+    }
+  ]
+}

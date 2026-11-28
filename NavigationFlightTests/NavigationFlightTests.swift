@@ -14,6 +14,59 @@ private final class FixtureLocator {}
 
 struct NavigationFlightTests {
     @MainActor
+    @Test(arguments: [RouteAmendmentMode.manual, .assisted], ["complete", "heading", "duration", "zero", "cap", "maximum", "return", "stale", "cue"])
+    func preparationReadinessAndScheduledAdmission(mode: RouteAmendmentMode, scenario: String) throws {
+        let plan = try twoLegFlight()
+        var state = CockpitFeatureState()
+        try state.accept(plan)
+        let start = Date(timeIntervalSince1970: 1_000)
+        try state.startLeg(at: start)
+        let flight = try #require(state.flight)
+        let route = try #require(state.routeForAmendment)
+        var draft = RouteAmendmentDraft(flightID: flight.id, mode: mode)
+        draft.update(.chooseAnchor(route.anchor(at: 0, fraction: 0.46)), route: route)
+        draft.update(.chooseRejoin, route: route)
+        draft.update(.chooseAnchor(route.anchor(at: 1, fraction: 1)), route: route)
+        draft.update(.confirmRejoin, route: route)
+        for leg in draft.reviewLegs(on: route) {
+            draft.update(.editLeg(leg.id), route: route)
+            draft.update(.editLegField(.heading, scenario == "heading" ? "" : "087"), route: route)
+            let duration = switch scenario {
+            case "duration": ""
+            case "zero": "00:00"
+            case "cap": "60:00"
+            case "maximum": "59:59"
+            default: "03:20"
+            }
+            draft.update(.editLegField(.duration, duration), route: route)
+            if scenario == "cue" { draft.update(.editLegField(.frequency, "invalid"), route: route) }
+            draft.update(.saveLegValues, route: route)
+        }
+        if scenario == "return" { draft.update(.chooseRejoin, route: route) }
+        var current = flight
+        if scenario == "stale" { try current.reachCurrentWaypoint(at: start.addingTimeInterval(60)) }
+        let currentRoute = try #require(current.routeForAmendment(in: plan))
+        let ready = RouteAmendmentReadiness.project(draft: draft, route: currentRoute)
+        let expected = ["complete", "maximum"].contains(scenario)
+        #expect(ready.isReady == expected)
+        #expect((ready.missingReason == nil) == expected)
+        if scenario == "cue" { #expect(ready.missingReason?.contains("optional cues") == true) }
+        if expected {
+            // Completeness, rather than the obsolete Review step, admits Arm.
+            let amendment = try PendingRouteAmendment(id: UUID(), draft: draft, flight: current, route: currentRoute)
+            #expect(amendment.startsImmediately != true)
+            #expect(amendment.mode == mode)
+            #expect(amendment.replacementLegs.allSatisfy { $0.durationSeconds == (scenario == "maximum" ? 3599 : 200) })
+        } else {
+            #expect(throws: PendingRouteAmendment.Validation.self) {
+                try PendingRouteAmendment(id: UUID(), draft: draft, flight: current, route: currentRoute)
+            }
+        }
+        #expect(state.flight == flight)
+        #expect(state.flight?.pendingRouteAmendment == nil)
+    }
+
+    @MainActor
     @Test(arguments: [RouteAmendmentMode.manual, .assisted])
     func amendmentModeIsCapturedUntilTheNextDraft(_ initial: RouteAmendmentMode) throws {
         var state = CockpitFeatureState()

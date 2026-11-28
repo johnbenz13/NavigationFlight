@@ -11,13 +11,8 @@ enum AmendmentLifecycleStatus: String, Equatable, Sendable {
         }
         if flight?.pendingRouteAmendment != nil { return .armed }
         guard let draft, draft.hasContent else { return .none }
-        if let editor = draft.editor, editor.entry.values == nil { return .incomplete }
-        guard let route, let departure = draft.departure, let rejoin = draft.rejoin,
-              route.contains(departure), route.contains(rejoin), route.precedes(departure, rejoin) else {
-            return .incomplete
-        }
-        let legs = draft.reviewLegs(on: route)
-        return !legs.isEmpty && legs.allSatisfy({ $0.values != nil }) ? .ready : .incomplete
+        guard let route else { return .incomplete }
+        return RouteAmendmentReadiness.project(draft: draft, route: route).isReady ? .ready : .incomplete
     }
 
     var title: String {

@@ -10,6 +10,135 @@ import XCTest
 final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
+    func testArmReadyAmendmentAndRetryPreserveTimer() throws {
+        try verifyPreparationArm()
+    }
+
+    @MainActor
+    func testArmReadyAmendmentInLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape only")
+        try verifyPreparationArm(landscape: true)
+    }
+
+    @MainActor
+    func testArmReadyAmendmentWithLargerText() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Supported maximum cockpit text on iPad")
+        try verifyPreparationArm(largerText: true)
+    }
+
+    @MainActor
+    func testArmReadyAmendmentVoiceOver() throws {
+        try verifyPreparationArm(voiceOver: true)
+    }
+
+    @MainActor
+    private func verifyPreparationArm(landscape: Bool = false, largerText: Bool = false, voiceOver: Bool = false) throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        for manual in [true, false] {
+            let prefix = "ap11-\(manual ? "manual" : "retry")"
+            let app = launchCockpit(
+                planData: try crossingAmendmentPlanData(),
+                progressionPolicy: manual ? "manual" : "automatic",
+                preferredContentSizeCategory: largerText ? "UICTContentSizeCategoryAccessibilityXXXL" : nil,
+                fixtureEnvironment: [
+                    "NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE": manual ? "A" : "C",
+                    "NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_CONFIRMATION": manual ? "0" : "1"
+                ])
+            if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
+            startAmendmentFixture(in: app)
+            let pencil = app.buttons["amend-route"]
+            XCTAssertTrue(pencil.waitForExistence(timeout: 8))
+            pencil.tap()
+            let arm = app.buttons["arm-amendment"]
+            if !manual {
+                // C restores an unfinished editor. Completing only its missing
+                // duration must preserve the other entries and optional note.
+                XCTAssertFalse(arm.isEnabled)
+                let panel = app.descendants(matching: .any)["amendment-chart-panel"].firstMatch
+                XCTAssertTrue(panel.waitForExistence(timeout: 5))
+                selectAmendmentWheel("minutes", value: "02", in: app, panel: panel)
+                selectAmendmentWheel("seconds", value: "15", in: app, panel: panel)
+                tapChartPanelControl(app.buttons["save-amendment-leg-values"], in: panel)
+            }
+            XCTAssertTrue(arm.isEnabled)
+            XCTAssertFalse(app.buttons["start-amendment-now"].exists)
+            XCTAssertFalse(app.buttons["validate-amendment"].exists)
+            XCTAssertEqual(app.staticTexts["amendment-leg-elapsed"].label, "07:22")
+            assertPendingTapTarget(arm)
+            captureEvidence(prefix + "-ready")
+            // Leaving Ready never arms; return still permits the explicit action.
+            pencil.tap()
+            XCTAssertFalse(app.buttons["pending-amendment-pencil"].exists)
+            pencil.tap()
+            XCTAssertTrue(arm.isEnabled)
+            if voiceOver && manual {
+                try captureArmSpeech(required: ["Ready to arm", "Arm amendment"], name: "Ready and Arm")
+            }
+            arm.tap()
+            if !manual {
+                XCTAssertTrue(app.staticTexts["amendment-saving"].waitForExistence(timeout: 3))
+                XCTAssertFalse(app.buttons["pending-amendment-pencil"].exists)
+                XCTAssertFalse(app.buttons["arm-amendment"].exists)
+                captureEvidence(prefix + "-arming")
+                let retry = app.buttons["retry-amendment-save"]
+                XCTAssertTrue(retry.waitForExistence(timeout: 10))
+                XCTAssertTrue(app.staticTexts["Couldn’t arm amendment"].exists)
+                XCTAssertEqual(app.staticTexts["amendment-leg-elapsed"].label, "07:22")
+                XCTAssertFalse(app.buttons["pending-amendment-pencil"].exists)
+                assertPendingTapTarget(retry)
+                captureEvidence(prefix + "-failure")
+                if voiceOver {
+                    try captureArmSpeech(required: ["arm amendment", "Retry arming"], name: "Failure and Retry")
+                }
+                retry.tap()
+            }
+            let pending = app.buttons["pending-amendment-pencil"]
+            XCTAssertTrue(pending.waitForExistence(timeout: 10))
+            XCTAssertEqual(pending.label, "Amend route, armed, not flying")
+            let timer = app.descendants(matching: .any)["cockpit-time"].firstMatch
+            XCTAssertTrue(timer.label.contains("07:22") || (timer.value as? String ?? "").contains("07:22"))
+            captureEvidence(prefix + "-armed")
+            pending.tap()
+            XCTAssertFalse(app.buttons["start-amendment-now"].exists)
+            let done = app.buttons["dismiss-pending-amendment-management"]
+            if done.exists { done.tap() }
+            else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.45)).tap() }
+            XCTAssertTrue(app.buttons["report-original-destination"].waitForNonExistence(timeout: 4))
+            app.terminate()
+            app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
+            app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE")
+            app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_CONFIRMATION")
+            app.launch()
+            let resume = app.buttons["Continue Flight"]
+            XCTAssertTrue(resume.waitForExistence(timeout: 8))
+            resume.tap()
+            dismissCockpitSidebar(in: app)
+            XCTAssertTrue(pending.waitForExistence(timeout: 8))
+            XCTAssertFalse(app.buttons["amend-route"].exists)
+            captureEvidence(prefix + "-recovered")
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    private func captureArmSpeech(required: [String], name: String) throws {
+        let service = XCUIDevice.shared.voiceOverService
+        try service.enable()
+        defer { try? service.disable() }
+        var speech: [String] = []
+        for _ in 0..<65 {
+            speech.append(try service.moveForward().utterance)
+            if required.allSatisfy({ speech.joined(separator: " ").localizedCaseInsensitiveContains($0) }) { break }
+        }
+        let spoken = speech.joined(separator: " ")
+        for phrase in required { XCTAssertTrue(spoken.localizedCaseInsensitiveContains(phrase), spoken) }
+        let attachment = XCTAttachment(string: speech.joined(separator: "\n"))
+        attachment.name = "AP11 actual VoiceOver " + name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    @MainActor
     func testAssistedDepartureCancellationRetainsPilotOverrides() throws {
         try verifyAssistedDepartureCancellation()
     }
@@ -2831,7 +2960,7 @@ final class NavigationFlightUITests: XCTestCase {
         pencil.tap()
         let confirm = app.buttons["arm-amendment"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 8))
-        XCTAssertFalse(confirm.isEnabled)
+        XCTAssertTrue(confirm.isEnabled)
         XCTAssertFalse(app.buttons["start-amendment-now"].exists)
         captureAmendmentState("207-future-departure-review", in: app)
 
@@ -3028,7 +3157,6 @@ final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
     private func verifyFutureAmendment(landscape: Bool, preferredContentSize: String? = nil) throws {
-        try XCTSkipIf(true, "Owner deferred preparation arming to AP-11 (#235); disabled Arm is covered by the AP-01 workspace tests. Domain and recording amendment tests remain active.")
         let app = XCUIApplication()
         let capturePrefix: String
         if let preferredContentSize {
@@ -3056,7 +3184,7 @@ final class NavigationFlightUITests: XCTestCase {
         let pencil = app.buttons["amend-route"]
         XCTAssertTrue(pencil.waitForExistence(timeout: 5))
         pencil.tap()
-        let confirm = app.buttons["confirm-amendment-for-later"]
+        let confirm = app.buttons["arm-amendment"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
         XCTAssertTrue(confirm.isEnabled)
         captureAmendmentState(capturePrefix + "review", in: app)
@@ -5307,7 +5435,7 @@ final class NavigationFlightUITests: XCTestCase {
         pencil.tap()
         let arm = app.buttons["arm-amendment"]
         XCTAssertTrue(arm.waitForExistence(timeout: 8))
-        XCTAssertFalse(arm.isEnabled)
+        XCTAssertTrue(arm.isEnabled)
         XCTAssertFalse(app.buttons["start-amendment-now"].exists)
         XCTAssertFalse(app.buttons["pause-route-amendment"].exists)
         XCTAssertEqual(map.frame, before)

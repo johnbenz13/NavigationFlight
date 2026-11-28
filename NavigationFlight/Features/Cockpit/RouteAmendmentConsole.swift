@@ -15,6 +15,7 @@ struct RouteAmendmentConsole: View {
     var confirmationUnavailableWhileAmended = false
     let onConfirm: () -> Void
     var canConfirmReplacement = false
+    var canArm = false
     let onKeepEditing: () -> Void
     let onPlaceAtMapCenter: () -> Void
     let onDiscard: () -> Void
@@ -239,13 +240,16 @@ struct RouteAmendmentConsole: View {
                     Spacer(minLength: 0)
                     readiness(status)
                 }
-                Button(compact ? "Arm" : "Arm amendment") {}
+                Button(action: onConfirm) {
+                    Text(compact ? "Arm" : "Arm amendment")
+                        .frame(minWidth: compact ? 48 : 122, minHeight: 30)
+                }
                     .buttonStyle(.borderedProminent)
                     .buttonBorderShape(.capsule)
                     .fixedSize(horizontal: true, vertical: false)
                     .frame(minWidth: compact ? 80 : 154, minHeight: 44)
-                    .disabled(true)
-                    .accessibilityHint("Arming is not available yet")
+                    .disabled(!canArm || draft.legPanel != nil)
+                    .accessibilityHint("Commits this amendment for the selected departure")
                     .accessibilityIdentifier("arm-amendment")
             }
             .buttonStyle(.borderless)
@@ -268,11 +272,19 @@ struct RouteAmendmentConsole: View {
     }
 
     private func readiness(_ status: AmendmentLifecycleStatus) -> some View {
-        Text(status == .ready
-             ? "\(dynamicTypeSize.isAccessibilitySize ? "Ready" : "Ready to arm") · \(legCountText)"
-             : "\(draft.hasContent ? (dynamicTypeSize.isAccessibilitySize ? "Incomplete" : "Route incomplete") : "No amendment yet") · \(legCountText)")
-            .font(.caption.weight(.semibold))
-            .accessibilityIdentifier("amendment-readiness")
+        let readiness = RouteAmendmentReadiness.project(draft: draft, route: route)
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(status == .ready ? "Ready to arm · \(legCountText)" : "Incomplete · \(legCountText)")
+                .font(.caption.weight(.semibold))
+                .accessibilityIdentifier("amendment-readiness")
+            if let reason = readiness.missingReason {
+                Text(reason).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("amendment-missing-reason")
+            } else if !compact {
+                Text("Route and all leg values complete").font(.caption).foregroundStyle(.secondary)
+            }
+        }
     }
 
     private var legCountText: String {
@@ -280,56 +292,28 @@ struct RouteAmendmentConsole: View {
         return count == 1 ? "1 leg" : "\(count) legs"
     }
 
-    private struct AmendmentActionAvailability: ViewModifier {
-        @Environment(\.isEnabled) private var isEnabled
-
-        func body(content: Content) -> some View {
-            content.opacity(isEnabled ? 1 : 0.45)
-        }
-    }
-
     private func savePanel(_ status: CockpitFeatureState.RouteAmendmentSave.Status) -> some View {
         let saving = status == .saving
-        let rejoin = draft.rejoin.map(route.name(for:)) ?? ""
-        let count = draft.reviewLegs(on: route).count
         return VStack(alignment: .leading, spacing: 4) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(saving ? "Saving amendment" : "Amendment could not be saved")
+                        Text(saving ? "Arming…" : "Couldn’t arm amendment")
                             .font(.title3.bold())
                             .accessibilityAddTraits(.isHeader)
                             .accessibilityIdentifier(saving ? "amendment-saving" : "amendment-save-failed")
-                        Text(saving ? "The current route remains operational while the change is saved." : "The last confirmed route remains active.")
+                        Text(saving ? "The current route remains operational while the change is saved." : "The last operational route remains in use. Your preparation is unchanged.")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
                     }
-                    Group {
-                        if saving {
-                            HStack(spacing: 8) {
-                                ProgressView().controlSize(.small)
-                                Text("Saving the selected departure and replacement legs…")
-                            }
-                        } else {
-                            Text("Your changes are still in this draft. Retry to save the amendment.")
-                                .foregroundStyle(.red)
+                    if saving {
+                        HStack(spacing: 8) {
+                            ProgressView().controlSize(.small)
+                            Text("Saving the selected departure and replacement legs…")
                         }
+                        .font(.subheadline)
                     }
-                    .font(.subheadline)
-                    .padding(8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(saving ? RouteAmendmentPanelStyle.neutral : Color.red.opacity(0.08),
-                                in: .rect(cornerRadius: 12))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(saving ? "Confirmation" : "Draft route").font(.subheadline.weight(.semibold))
-                        Text("\(count) replacement legs · rejoin at \(rejoin)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    .padding(8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RouteAmendmentPanelStyle.neutral, in: .rect(cornerRadius: 12))
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
             if case .failed(let canEdit) = status {
@@ -337,37 +321,21 @@ struct RouteAmendmentConsole: View {
                     Button(action: onKeepEditing) {
                         Text("Keep editing")
                             .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 16)
-                            .frame(minHeight: 52)
-                            .background(actionColor.opacity(0.08), in: .rect(cornerRadius: 13))
+                            .frame(minHeight: 30)
                     }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(actionColor)
+                    .buttonStyle(.bordered)
                     .disabled(!canEdit)
                     .accessibilityIdentifier("keep-editing-amendment")
                     Spacer(minLength: 12)
-                    confirmationButton("Retry save", id: "retry-amendment-save")
+                    Button(action: onConfirm) {
+                        Text("Retry arming").frame(minHeight: 30)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("retry-amendment-save")
                 }
             }
         }
         .padding(.vertical, 4)
-    }
-
-    private func confirmationButton(
-        _ title: LocalizedStringKey, id: String, fullWidth: Bool = false, height: CGFloat = 52
-    ) -> some View {
-        Button(action: onConfirm) {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 14)
-                .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: height)
-                .foregroundStyle(.white)
-                .background(actionColor, in: .rect(cornerRadius: 13))
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .modifier(AmendmentActionAvailability())
-        .accessibilityIdentifier(id)
     }
 
     @ViewBuilder

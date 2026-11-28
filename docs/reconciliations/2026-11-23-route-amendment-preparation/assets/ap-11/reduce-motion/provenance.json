@@ -1,0 +1,8 @@
+{
+  "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/4366735A-4F7C-46EF-AFE2-4CFA4216EA91/DeviceInteractionSynthesize",
+  "session": "AP11 Final Preview",
+  "device": "AP01-iPad-11-Reference 834x1194",
+  "revision": "final application source; 2026-11-28 21:26 build plus final unit-host rebuild",
+  "motion": "OFF -> ON -> verified -> restored OFF",
+  "fixture": "shared A/C, disposable AP11-final-preview-20261128"
+}

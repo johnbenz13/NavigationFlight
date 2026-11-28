@@ -232,6 +232,29 @@ and elapsed-time behavior retain their contracts. Arm delivery remains AP-11.
 The [AP-10 matrix and ledger](../reconciliations/2026-11-23-route-amendment-preparation/evidence/ap-10-implementation.md)
 records verification and separate human visual acceptance.
 
+## AP-11 explicit Arm · 2026-11-28
+
+Preparation now derives readiness from eligible forward anchors, distinct formed
+segments and usable entries in the captured Manual/Assisted mode. Missing reasons
+appear beside Arm; an open field editor must be closed before arming. The later
+D05.2 new-entry duration range remains 1…3599 seconds, with unchanged accepted
+legacy durations preserved. No separate Validate or Start now is exposed.
+
+Only explicit Arm invokes the existing scheduled confirmation. Arming keeps the
+last published route visible and guards competing preparation changes. Durable
+success returns to Cockpit with the Armed pencil; failure retains preparation and
+offers Retry arming with the same operation identity. An unresolved write cannot
+be edited into another operation. Existing timer origin, scheduled shortened
+destination and progression policy remain unchanged. Cleanup follows success;
+operational recovery and its journal fence prevent obsolete preparation from
+returning unarmed even if cleanup fails.
+
+This checkpoint supersedes the AP-01 disabled-placeholder statements and AP-03/
+AP-09/AP-10 future-Arm notes only. Their dated approvals remain historical.
+Armed editing/disarming remains AP-12; flying controls and recording format are
+unchanged. See the [AP-11 acceptance matrix and verification ledger](../reconciliations/2026-11-23-route-amendment-preparation/evidence/ap-11-implementation.md)
+for actual validation results and pending human acceptance.
+
 ## Approved future preparation revision · 2026-11-24
 
 John approved the [preparation behavior](../reconciliations/2026-11-23-route-amendment-preparation/proposed/preparing-an-amendment.md)

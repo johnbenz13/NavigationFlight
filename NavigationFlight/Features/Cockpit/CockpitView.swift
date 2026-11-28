@@ -766,6 +766,7 @@ struct CockpitView: View {
             confirmationUnavailableWhileAmended: flight.activatedRouteAmendment != nil,
             onConfirm: onConfirmAmendment,
             canConfirmReplacement: canConfirmAmendmentForLater,
+            canArm: canConfirmAmendmentForLater,
             onKeepEditing: onKeepEditingAmendment,
             onPlaceAtMapCenter: { amendmentCenterRequest = UUID() },
             onDiscard: {

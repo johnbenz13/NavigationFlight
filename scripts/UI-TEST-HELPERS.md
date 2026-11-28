@@ -28,10 +28,15 @@ action (including actual keyboard dismissal), rather than relying only on
 - `launchPendingAmendmentForManagement` uses the existing `armed` workspace fixture.
   It starts and saves through the app's normal recording path and waits for the
   pending pencil. It injects the management failure required by its callers, but
-  does not inject an unrelated confirmation-save failure. The dedicated future
-  amendment tests still contain saving, failure/retry and recovery assertions,
-  but are currently owner-deferred with an explicit AP-11 (#235) skip; this change
-  does not reactivate them or claim active UI coverage for that flow.
+  does not inject an unrelated confirmation-save failure. AP-11 reactivates the
+  dedicated scheduled future-amendment retry/recovery checks through Arm. Immediate
+  departure tests retain their separate historical deferral/exclusion.
+- `verifyPreparationArm` reuses `launchCockpit`, `startAmendmentFixture`, native
+  wheel input and the full-screen evidence helper. Fixture A explicitly Arms
+  under Manual progression; fixture C completes its partial editor and injects
+  a pre-write failure under Automatic progression. Both retain timer continuity
+  and cold pending recovery. Device/orientation/Larger Text and speech wrappers
+  exercise the same flow, with unique attachment names per policy.
 - `chooseAmendmentWaypoint` opens the existing map input sheet and scrolls its lazy
   collection until the named waypoint is hittable and fully inside the viewport.
   It scopes the list by its map-center action so regular-width sidebar collections

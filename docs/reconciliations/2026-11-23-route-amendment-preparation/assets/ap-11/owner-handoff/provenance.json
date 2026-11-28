@@ -1,0 +1,13 @@
+{
+  "revision": "00594bf58de664efe6765da04423ee30b8fbf47a",
+  "scheme": "NavigationFlight",
+  "configuration": "Debug",
+  "bundle_id": "com.bensaidj.NavigationFlight",
+  "device": "07C2B017-8241-45BD-B859-E82C930C634F",
+  "app_path": "/Users/john/Library/Developer/CoreSimulator/Devices/07C2B017-8241-45BD-B859-E82C930C634F/data/Containers/Bundle/Application/F126B545-C559-4462-A701-EA68E6074DFC/NavigationFlight.app",
+  "worktree": "/Users/john/Code/Aviation/NavigationFlight",
+  "fixture": "A/manual/AP11-owner-ready-20261128",
+  "pid": 48229,
+  "state": "Ready; not armed; process verified after interaction session released",
+  "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/4366735A-4F7C-46EF-AFE2-4CFA4216EA91/DeviceInteractionSynthesize/AP11 Owner Handoff-21_36_16_871"
+}

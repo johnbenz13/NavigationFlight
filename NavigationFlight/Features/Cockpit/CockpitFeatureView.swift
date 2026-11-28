@@ -503,7 +503,8 @@ struct CockpitFeatureView: View {
 
     private func canConfirmAmendment(startNow: Bool) -> Bool {
         guard let flight = state.flight, let route = state.routeForAmendment,
-              let departure = state.routeAmendmentDraft?.departure else { return false }
+              let draft = state.routeAmendmentDraft, let departure = draft.departure,
+              RouteAmendmentReadiness.project(draft: draft, route: route).isReady else { return false }
         return PendingRouteAmendment.canConfirm(departure, flight: flight, route: route, startNow: startNow)
     }
 
@@ -529,6 +530,7 @@ struct CockpitFeatureView: View {
                 eventIDs: retry.eventIDs, checklistSelection: retry.checklistSelection
             )
         } else {
+            guard canConfirmAmendment(startNow: startNow) else { return }
             do {
                 let replacingID = state.replacingPendingAmendmentID
                 let amendment = try PendingRouteAmendment(

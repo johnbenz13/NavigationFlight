@@ -1,0 +1,26 @@
+·
+LEG 1 OF 25
+·
+From Kadima to Ramat
+Hide amendment workspace Ready · not armed Button
+Map tools Button
+Compass south-southwest Button Rotates the map to face due north
+Original retained , Original bypassed , Proposed , Original minute marks
+CURRENT LEG · LEG 1 OF 25
+Timer
+Leg time · planned
+⁨Kadima⁩ → ⁨Ramat⁩
+07:22
+04:17
+Over planned
+Amend route Heading
+Manual · 3 legs
+Rejoined
+Proposed leg 1, ⁨Leg 1 · 46%⁩ → ⁨Point 1⁩ Magnetic heading 087°, leg time 03:20 Button
+Proposed leg 2, ⁨Point 1⁩ → ⁨Point 2⁩ Magnetic heading 176°, leg time 02:15 Button
+Proposed leg 3, ⁨Point 2⁩ → ⁨West⁩ Magnetic heading 024°, leg time 04:10 Button
+Undo Button
+Discard Button
+Ready to arm · 3 legs
+Route and all leg values complete
+Arm amendment Button Commits this amendment for the selected departure

@@ -110,12 +110,13 @@ nonisolated struct PendingRouteAmendment: Codable, Equatable, Sendable {
         startNow: Bool = false, replacing pendingID: UUID? = nil
     ) throws {
         guard flight.pendingRouteAmendment?.id == pendingID else { throw Validation.alreadyPending }
-        guard draft.flightID == flight.id, draft.step == .review, draft.legPanel == nil,
+        guard draft.flightID == flight.id, draft.legPanel == nil,
               let departure = draft.departure, let rejoin = draft.rejoin else { throw Validation.invalidGeometry }
         guard Self.canConfirm(departure, flight: flight, route: route, startNow: startNow) else {
             throw Validation.unavailableDeparture
         }
         guard route.contains(rejoin), route.precedes(departure, rejoin) else { throw Validation.invalidGeometry }
+        guard draft.departureInvalidation == nil, !draft.isUpdatingDeparture else { throw Validation.unavailableDeparture }
         let reviewLegs = draft.reviewLegs(on: route)
         guard !reviewLegs.isEmpty, reviewLegs.allSatisfy({ $0.values != nil }) else { throw Validation.incompleteLegs }
         let partway = departure.fraction > 0 && departure.fraction < 1

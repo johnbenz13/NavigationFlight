@@ -79,6 +79,30 @@ preparation only; the remaining operational decisions below are retained. Reuse 
 flying/rejoin/recovery evidence contracts. Each implementing task updates only
 its delivered technical section after the approved planning baseline lands.
 
+## AP-11 preparation admission and durable Arm · 2026-11-28
+
+`RouteAmendmentReadiness` projects the shared geometric/entry eligibility and
+missing reason independently of editor steps and mode. Lifecycle badges and
+the preparation footer consume that projection; `CockpitFeatureView` also checks
+Flight's existing scheduled-departure admission. `PendingRouteAmendment` adapts
+complete valid partial entries without requiring the obsolete Review step,
+rejects an unresolved departure correction, and retains final Flight validation.
+
+The native Arm action invokes the existing `confirmAmendment(startNow: false)`
+path. Its `RouteAmendmentSave` retains amendment/operation ID, timing, event IDs
+and checklist context across Retry. Confirmed-absent scheduled failures may
+recapture command timing; uncertain writes retain original timing and remain
+noneditable until reconciliation. The recording actor still owns expected
+sequence, route validation and idempotent durable publication. No new engine,
+journal event, DTO or schema is introduced.
+
+`installPendingAmendment` publishes the durable transition and clears preparation
+before draft retirement. AP-09's serialized writer, operational recovery
+precedence and greatest-amendment-sequence fence remain the cleanup/restart
+mechanism. AP-01's placeholder is superseded in this slice; AP-12 management and
+all flying/rejoin semantics retain their existing boundaries. Evidence is in the
+[AP-11 matrix/ledger](../reconciliations/2026-11-23-route-amendment-preparation/evidence/ap-11-implementation.md).
+
 ## AP-10 unarmed departure invalidation · 2026-11-28
 
 `CockpitFeatureState` rechecks its matching unarmed draft when Flight changes,

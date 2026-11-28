@@ -1,0 +1,151 @@
+{
+  "exportedAt": "2026-11-28T19:25:43.493213+00:00",
+  "originalResultBundle": "/private/tmp/ap11-compact.xcresult",
+  "resultInfoSHA256": "1990dd2b211fae0662ddfebdbd133dadf6cd5d2efce68c8a9aeb5a5883c8d66e",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+          "deviceName": "iPhone 17e",
+          "modelName": "iPhone 17e",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1795893901.813,
+    "passedTests": 1,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1795893707.51,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "a6f8f729597f1624aac8f293182fe88488c86cb1",
+    "status": " M NavigationFlight/Domain/Flight/PendingRouteAmendment.swift\nAM NavigationFlight/Domain/Flight/RouteAmendmentReadiness.swift\n M NavigationFlight/Features/Cockpit/AmendmentLifecycleStatus.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Cockpit/RouteAmendmentConsole.swift\n M NavigationFlightTests/NavigationFlightTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md\nAM docs/reconciliations/2026-11-23-route-amendment-preparation/evidence/ap-11-implementation.md\n M docs/technical/IN-FLIGHT-ROUTE-AMENDMENT-TECHNICAL-DESIGN.md\n M scripts/UI-TEST-HELPERS.md\n?? docs/reconciliations/2026-11-23-route-amendment-preparation/assets/ap-11/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testArmReadyAmendmentAndRetryPreserveTimer()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "489CE0C3-FD4B-4048-9A97-A6C47C15BF9B.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ap11-manual-ready_0_6554A0D3-0F68-44E1-B41F-B2BA2E713291.png",
+        "timestamp": 1795893782.373
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "3a689291623adde258b206f0e1801b26a71339b0740a444819ae0f435d9d370f"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testArmReadyAmendmentAndRetryPreserveTimer()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "C1D8A070-1DD5-4124-97AB-AEC37F5CD4FC.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ap11-manual-armed_0_556B34E2-59CA-4903-BE6F-875F61BDDAE1.png",
+        "timestamp": 1795893786.23
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "ba9ab239c71ec79c617fb1ae73ae39d29c06c8561b765d465b57c58fb20fee96"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testArmReadyAmendmentAndRetryPreserveTimer()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "07A5C2A6-53AE-4741-9EC7-65E9C3D01AB3.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ap11-retry-arming_0_78ECC101-F885-4703-993B-B6B89B2C11DC.png",
+        "timestamp": 1795893883.978
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "9e936bcbedff7f5343ef0274512c5fa87574fbc2aea2ac1ff6e2bcfda3ef505b"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testArmReadyAmendmentAndRetryPreserveTimer()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "13D975BA-FA30-422D-93E9-CBB77EC7F2F0.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ap11-retry-failure_0_23CBE80D-5C6A-4599-8EE3-999EE4577F79.png",
+        "timestamp": 1795893886.437
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "aec0562c34eac63f7c8c7270060477288d99e2f14f715b400e7091f6bd14d731"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testArmReadyAmendmentAndRetryPreserveTimer()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "B7C55B59-11AC-4670-A989-222D6E4EB083.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ap11-retry-armed_0_CC5E1259-F13B-4CFB-9339-F48A5E7F5A13.png",
+        "timestamp": 1795893889.204
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "2e7ad7d8a07fa1af030e86b03f429d20ebc8cd8487de54db79986531a4039319"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testArmReadyAmendmentAndRetryPreserveTimer()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "50B5EBD6-71AF-4051-B573-01575E1DB2DF.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ap11-retry-recovered_0_E01D887C-A542-48AD-B2C3-21CE871FCFB2.png",
+        "timestamp": 1795893900.28
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "c02b2ec5eb75e1d9f7d38932120e8774586b5e3f42132b38683c66bfe61e6c74"
+    }
+  ],
+  "source_patch_archive": {
+    "path": "source.patch.gz",
+    "uncompressed_sha256": "d401876fca36e906b54c53bd7c1a4528ff7a9426c392119230df49c9d931c7b0",
+    "note": "Lossless gzip of export-time source.patch; see ledger for test-time/export-time distinction."
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "exportedAt": "2026-11-28T17:27:02.010677+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.28_19-23-29-+0200.xcresult",
+  "resultInfoSHA256": "fe6aea576739b11d54c5277ca60e3b49a7ce495288c50fa09eb4cb877550b9a2",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+          "deviceName": "iPhone 17e",
+          "modelName": "iPhone 17e",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1795886754.441,
+    "passedTests": 1,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1795886609.414,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "5aae3b2a1c53f0ee7fdac767370aa70fefa8b4bc",
+    "status": " M NavigationFlight.xcodeproj/project.pbxproj\n M NavigationFlight/Domain/Flight/RouteAmendmentDraft.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureState.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Cockpit/RouteAmendmentConsole.swift\n M NavigationFlight/Map/RouteAmendmentMapOverlay.swift\n M NavigationFlightTests/AmendmentDraftPersistenceTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md\nAM docs/reconciliations/2026-11-23-route-amendment-preparation/evidence/ap-10-implementation.md\n M docs/technical/IN-FLIGHT-ROUTE-AMENDMENT-TECHNICAL-DESIGN.md\n?? docs/reconciliations/2026-11-23-route-amendment-preparation/assets/ap-10/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived.",
+    "patchArchive": {
+      "file": "source.patch.gz",
+      "uncompressedSHA256": "9145307482694402d4cfd049b2e680dae9eadcc4d6960e26254462c3362b3efd",
+      "note": "Byte-identical gzip archive of the shared exporter source.patch. Valid diff context whitespace is preserved without introducing whitespace-check errors as repository text."
+    }
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testUnarmedDepartureWarningLaterColdRecoveryAndReplacement()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "40CF1806-E17F-4892-A397-1F3B7363D6E5.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - ap10-departure-alert_0_A7CD4791-B4CC-49DC-A084-CA13EB67BA3A.png",
+        "timestamp": 1795886717.663
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "4dc438a9e05caf48c6161f0f7cc1d47bd868c83fc654b8794ad90912fe21d892"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testUnarmedDepartureWarningLaterColdRecoveryAndReplacement()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "FC7F327C-3ABB-4906-9F6A-20FECC271922.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - ap10-cold-cockpit-no-repeat_0_206CE292-8B74-4748-99E0-8D559D618A96.png",
+        "timestamp": 1795886730.724
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "cd7f4c71e3b5e0e2035efea92c96c7cdc40eb387c505d6a313af05d17c332168"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testUnarmedDepartureWarningLaterColdRecoveryAndReplacement()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "975705CB-8FFF-4B83-8420-BB4691BECE43.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - ap10-persistent-warning_0_03C5C0BF-661E-4CE8-BA8E-0F50F9EE064A.png",
+        "timestamp": 1795886735.176
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "c2459306a299317eef8ed5400196af7703e4206ef70067453ede968743dcdcd7"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testUnarmedDepartureWarningLaterColdRecoveryAndReplacement()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "46DEF2A1-4754-4F57-B161-B6AECAF55C87.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - ap10-select-departure_0_43CA326C-0E34-41E6-B956-2DE26BD8C143.png",
+        "timestamp": 1795886741.158
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "d20f48b2c65e1071643743e7000956118ebc92747429c5e316de9f29d2300a00"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testUnarmedDepartureWarningLaterColdRecoveryAndReplacement()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "9E7E5B4D-EE0E-496A-81D5-9E3BED9C9994.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - ap10-departure-replaced_0_272EBD48-41C6-4879-A191-5704255B54C2.png",
+        "timestamp": 1795886753.49
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "8f5a0bd6eff23bf9382579a08fe510e42b560614360a0a5b19559a4fe894adf6"
+    }
+  ]
+}

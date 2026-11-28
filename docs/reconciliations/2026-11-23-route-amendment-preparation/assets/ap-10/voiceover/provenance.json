@@ -1,0 +1,14 @@
+{
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.28_19-28-18-+0200.xcresult",
+  "testIdentifier": "NavigationFlightUITests/testUnarmedDepartureWarningWithVoiceOver()",
+  "attachment": {
+    "configurationName": "Test Scheme Action",
+    "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+    "deviceName": "AP01-iPad-11-Reference",
+    "exportedFileName": "F87CCE5D-50EE-475A-97AA-B615C1CA081D.txt",
+    "isAssociatedWithFailure": false,
+    "suggestedHumanReadableName": "AP10 actual VoiceOver warning and Update speech_0_59D38BEC-3260-44B7-898C-549C42ABCBA3.txt",
+    "timestamp": 1795887387.514
+  },
+  "note": "Final candidate; actual XCUIDevice VoiceOver service traversal, warning and Update speech assertions pass."
+}

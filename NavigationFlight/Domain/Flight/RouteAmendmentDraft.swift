@@ -249,6 +249,16 @@ extension Flight {
 }
 
 struct RouteAmendmentDraft: Equatable, Sendable {
+    struct DepartureInvalidation: Codable, Equatable, Sendable {
+        let id: UUID
+        let departure: RouteAmendmentAnchor
+        var acknowledged = false
+    }
+
+    private(set) var departureInvalidation: DepartureInvalidation?
+    private(set) var isUpdatingDeparture = false
+    private var departureSelectionSnapshot: Snapshot?
+
     struct Point: Codable, Identifiable, Equatable, Sendable {
         let id: UUID
         let position: WGS84Coordinate
@@ -345,7 +355,7 @@ struct RouteAmendmentDraft: Equatable, Sendable {
     }
 
     var acceptsPointCorrection: Bool {
-        !isPaused && legPanel == nil && (step == .departure || step == .drawing || step == .review)
+        !isPaused && !isUpdatingDeparture && legPanel == nil && (step == .departure || step == .drawing || step == .review)
     }
 
     struct ReviewLeg: Identifiable, Equatable, Sendable {
@@ -587,6 +597,8 @@ struct RouteAmendmentDraft: Equatable, Sendable {
         case .pause:
             isPaused = true
             pointDeletionID = nil
+            cancelDepartureSelection()
+            validateDeparture(on: route)
             return
         case .resume, .open:
             isPaused = false
@@ -714,6 +726,12 @@ struct RouteAmendmentDraft: Equatable, Sendable {
         case .dismissPointDeletion:
             pointDeletionID = nil
         case .undo:
+            if isUpdatingDeparture {
+                cancelDepartureSelection()
+                step = rejoin == nil ? .drawing : .review
+                validateDeparture(on: route)
+                return
+            }
             guard acceptsPointCorrection, let previous = plotHistory.popLast() else { return }
             sketch = previous.sketch
             legEntries = previous.entries
@@ -722,7 +740,8 @@ struct RouteAmendmentDraft: Equatable, Sendable {
             validateDeparture(on: route)
         case .chooseDeparture:
             guard step == .staleDeparture || step == .drawing || step == .review else { return }
-            if step == .staleDeparture { sketch.departure = nil }
+            isUpdatingDeparture = departure != nil
+            if isUpdatingDeparture { departureSelectionSnapshot = Snapshot(sketch: sketch, entries: legEntries) }
             step = .departure
         case .clearRejoin:
             guard step == .staleDeparture || step == .departure else { return }
@@ -734,6 +753,12 @@ struct RouteAmendmentDraft: Equatable, Sendable {
             guard applyPlot(candidate, route: route) else { return }
             step = .rejoin
         case .back:
+            if isUpdatingDeparture {
+                cancelDepartureSelection()
+                step = rejoin == nil ? .drawing : .review
+                validateDeparture(on: route)
+                return
+            }
             switch step {
             case .crossing(_, let purpose):
                 switch purpose {
@@ -892,18 +917,37 @@ struct RouteAmendmentDraft: Equatable, Sendable {
     }
 
     mutating func requireNewDeparture() {
-        step = .staleDeparture
+        guard let departure else { return }
+        if departureInvalidation?.departure != departure {
+            departureInvalidation = .init(id: UUID(), departure: departure)
+        }
+        if !isUpdatingDeparture { step = .staleDeparture }
         overlapPosition = nil
         editor = nil
         legPanel = nil
     }
 
-    private mutating func validateDeparture(on route: RouteAmendmentRoute) {
+    mutating func acknowledgeDepartureInvalidation(_ id: UUID) {
+        guard departureInvalidation?.id == id else { return }
+        departureInvalidation?.acknowledged = true
+    }
+
+    private mutating func cancelDepartureSelection() {
+        if let snapshot = departureSelectionSnapshot {
+            sketch = snapshot.sketch
+            legEntries = snapshot.entries
+            step = departure == nil ? .departure : rejoin == nil ? .drawing : .review
+        }
+        departureSelectionSnapshot = nil
+        isUpdatingDeparture = false
+    }
+
+    mutating func validateDeparture(on route: RouteAmendmentRoute) {
         if let departure, !route.contains(departure) {
-            step = .staleDeparture
-            overlapPosition = nil
-            editor = nil
-            legPanel = nil
+            requireNewDeparture()
+        } else {
+            departureInvalidation = nil
+            if step == .staleDeparture { step = departure == nil ? .departure : rejoin == nil ? .drawing : .review }
         }
     }
 
@@ -922,7 +966,19 @@ struct RouteAmendmentDraft: Equatable, Sendable {
         } else if choosingDeparture {
             var candidate = sketch
             candidate.departure = first
-            if applyPlot(candidate, route: route) { step = .drawing }
+            let historyCount = plotHistory.count
+            if applyPlot(candidate, route: route) {
+                // A provisional return correction is part of this selection,
+                // so one Undo restores the complete pre-selection draft.
+                if let snapshot = departureSelectionSnapshot, snapshot.sketch != candidate {
+                    if plotHistory.count > historyCount { plotHistory[plotHistory.count - 1] = snapshot }
+                    else { plotHistory.append(snapshot) }
+                }
+                departureSelectionSnapshot = nil
+                isUpdatingDeparture = false
+                departureInvalidation = nil
+                step = .drawing
+            }
         } else {
             var candidate = sketch
             candidate.rejoin = first
@@ -1057,6 +1113,7 @@ extension RouteAmendmentDraft {
         fileprivate let entries: [LegGeometry: RouteAmendmentLegEntry]
         fileprivate let editor: Editor?
         fileprivate let panel: LegPanel?
+        fileprivate let departureInvalidation: DepartureInvalidation?
     }
 
     var persistence: Persistence? {
@@ -1067,8 +1124,10 @@ extension RouteAmendmentDraft {
         default: panel = nil
         }
         return Persistence(flightID: flightID, departurePointID: departurePointID, rejoinPointID: rejoinPointID,
-                           mode: mode, sketch: sketch,
-                           history: plotHistory, entries: legEntries, editor: editor, panel: panel)
+                           mode: mode, sketch: departureSelectionSnapshot?.sketch ?? sketch,
+                           history: plotHistory, entries: departureSelectionSnapshot?.entries ?? legEntries,
+                           editor: editor, panel: panel,
+                           departureInvalidation: departureInvalidation)
     }
 
     init(recovering saved: Persistence, flightID: UUID, route: RouteAmendmentRoute) throws {
@@ -1100,11 +1159,20 @@ extension RouteAmendmentDraft {
         legEntries = saved.entries
         editor = saved.editor
         legPanel = saved.panel
+        if let invalidation = saved.departureInvalidation {
+            guard invalidation.departure == sketch.departure else { throw AmendmentDraftStoreError.invalidData }
+            departureInvalidation = invalidation
+        }
         step = departure == nil ? .departure : rejoin == nil ? .drawing : .review
         isPaused = true
         // Staleness is an eligibility failure, not corrupt storage. Preserve the
         // full saved editor/partial values; resume performs the normal recheck.
-        if let departure, !route.contains(departure) { step = .staleDeparture }
+        if let departure, !route.contains(departure) {
+            if departureInvalidation == nil { departureInvalidation = .init(id: UUID(), departure: departure) }
+            step = .staleDeparture
+        } else {
+            departureInvalidation = nil
+        }
         if let editor, !reviewLegs(on: route).contains(where: { $0.id == editor.id }) {
             throw AmendmentDraftStoreError.invalidData
         }

@@ -10,6 +10,142 @@ import XCTest
 final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
+    func testUnarmedDepartureWarningLaterColdRecoveryAndReplacement() throws {
+        try verifyUnarmedDepartureWarning()
+    }
+
+    @MainActor
+    func testUnarmedDepartureWarningInLandscape() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("iPad landscape only") }
+        defer { XCUIDevice.shared.orientation = .portrait }
+        try verifyUnarmedDepartureWarning(landscape: true, coldRecovery: false)
+    }
+
+    @MainActor
+    func testUnarmedDepartureWarningWithLargerText() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else {
+            throw XCTSkip("Owner excludes maximum accessibility text on small iPhone cockpit layouts; covered on iPad.")
+        }
+        try verifyUnarmedDepartureWarning(largerText: true, coldRecovery: false)
+    }
+
+    @MainActor
+    func testUnarmedDepartureAlertUpdateAndCancellation() throws {
+        try verifyUnarmedDepartureWarning(coldRecovery: false, updateFromAlert: true)
+    }
+
+    @MainActor
+    func testUnarmedDepartureWarningWithVoiceOver() throws {
+        try verifyUnarmedDepartureWarning(coldRecovery: false, voiceOver: true)
+    }
+
+    @MainActor
+    private func verifyUnarmedDepartureWarning(
+        landscape: Bool = false, largerText: Bool = false, coldRecovery: Bool = true,
+        updateFromAlert: Bool = false, voiceOver: Bool = false
+    ) throws {
+        let app = try launchPartialAmendment(largerText: largerText, fixture: "C", correctionCues: true)
+        openCorrectionWorkspace(in: app, landscape: landscape)
+        let panel = app.descendants(matching: .any)["amendment-chart-panel"].firstMatch
+        XCTAssertTrue(panel.waitForExistence(timeout: 5))
+        tapChartPanelControl(app.buttons["save-amendment-leg-values"], in: panel)
+        let pencil = app.buttons["amend-route"]
+        pencil.images["pencil"].tap()
+        let identify = app.buttons["waypoint-identified"]
+        XCTAssertTrue(identify.waitForExistence(timeout: 5))
+        identify.tap()
+        let reach = app.buttons["waypoint-reached"]
+        XCTAssertTrue(reach.waitForExistence(timeout: 5))
+        reach.tap()
+        let alert = app.alerts["Amendment departure passed"]
+        XCTAssertFalse(alert.exists, "The successor checklist retains presentation priority")
+        closeStartChecklist(in: app)
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.staticTexts["Choose a new departure before arming. Your draft is preserved."].exists)
+        captureAmendmentState("ap10-departure-alert", in: app)
+        if updateFromAlert {
+            alert.buttons["Update departure"].tap()
+            let console = app.descendants(matching: .any)["route-amendment-console"].firstMatch
+            XCTAssertTrue(console.waitForExistence(timeout: 5))
+            tapAmendmentControl(app.buttons["Cancel update"], in: console)
+            pencil.images["pencil"].tap()
+        } else {
+            alert.buttons["Later"].tap()
+        }
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 4))
+        XCTAssertTrue((pencil.value as? String ?? "").contains("Departure unavailable"))
+        waitForDraftSaved(in: app)
+        captureAmendmentState("ap10-later-cockpit", in: app)
+        if largerText {
+            // The existing 20-second reach-Undo banner can cover the pencil at
+            // maximum iPad text. Wait for normal expiry without altering it.
+            XCTAssertTrue(app.buttons["undo-reach"].waitForNonExistence(timeout: 25))
+        }
+        if coldRecovery {
+            app.terminate()
+            app.launch()
+            let resume = app.buttons["Continue Flight"]
+            XCTAssertTrue(resume.waitForExistence(timeout: 8))
+            resume.tap()
+            dismissCockpitSidebar(in: app)
+            if app.buttons["leg-start-checklist-close"].exists { closeStartChecklist(in: app) }
+            XCTAssertTrue(pencil.waitForExistence(timeout: 8))
+            XCTAssertFalse(alert.exists)
+            XCTAssertTrue((pencil.value as? String ?? "").contains("Departure unavailable"))
+            captureAmendmentState("ap10-cold-cockpit-no-repeat", in: app)
+        }
+        pencil.images["pencil"].tap()
+        let warning = app.descendants(matching: .any)["amendment-departure-warning"].firstMatch
+        XCTAssertTrue(warning.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["arm-amendment"].isEnabled)
+        let console = app.descendants(matching: .any)["route-amendment-console"].firstMatch
+        let update = app.buttons["replace-amendment-departure"]
+        tapAmendmentControl(warning, in: console, performTap: false, requireFullyVisible: true)
+        captureAmendmentState("ap10-warning-top", in: app)
+        tapAmendmentControl(update, in: console, performTap: false, requireFullyVisible: true)
+        XCTAssertGreaterThanOrEqual(update.frame.height, 44)
+        captureAmendmentState("ap10-persistent-warning", in: app)
+        if voiceOver {
+            let service = XCUIDevice.shared.voiceOverService
+            try service.enable()
+            defer { try? service.disable() }
+            var speech: [String] = []
+            for _ in 0..<55 {
+                speech.append(try service.moveForward().utterance)
+                if speech.joined(separator: " ").contains("Update departure") { break }
+            }
+            let spoken = speech.joined(separator: " ")
+            XCTAssertTrue(spoken.contains("Departure unavailable"), spoken)
+            XCTAssertTrue(spoken.contains("Update departure"), spoken)
+            let attachment = XCTAttachment(string: speech.joined(separator: "\n"))
+            attachment.name = "AP10 actual VoiceOver warning and Update speech"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            try service.disable()
+        }
+        tapAmendmentControl(update, in: console)
+        let cancel = app.buttons["Cancel update"]
+        tapAmendmentControl(cancel, in: console)
+        XCTAssertTrue(update.waitForExistence(timeout: 4))
+        tapAmendmentControl(update, in: console)
+        tapAmendmentControl(app.buttons["Cancel update"], in: console, performTap: false, requireFullyVisible: true)
+        captureAmendmentState("ap10-select-departure", in: app)
+        chooseAmendmentWaypoint("Ramat", in: app)
+        XCTAssertTrue(warning.waitForNonExistence(timeout: 4))
+        let rows = app.buttons.matching(identifier: "edit-amendment-leg")
+        XCTAssertEqual(rows.count, 3)
+        XCTAssertTrue((rows.element(boundBy: 0).value as? String ?? "").contains("Not set"))
+        XCTAssertTrue((rows.element(boundBy: 1).value as? String ?? "").contains("176"))
+        XCTAssertTrue((rows.element(boundBy: 1).value as? String ?? "").contains("Not set"))
+        XCTAssertFalse(app.buttons["pending-amendment-pencil"].exists)
+        XCTAssertFalse(alert.exists)
+        captureAmendmentState("ap10-departure-replaced", in: app)
+        pencil.images["pencil"].tap()
+        XCTAssertFalse(console.exists)
+        XCTAssertTrue(pencil.exists)
+    }
+
+    @MainActor
     func testUnfinishedDraftColdReopenRestoresSelectedPartialEditorAndUndo() throws {
         let app = try launchPartialAmendment(fixture: "C", correctionCues: true)
         app.buttons["amend-route"].tap()

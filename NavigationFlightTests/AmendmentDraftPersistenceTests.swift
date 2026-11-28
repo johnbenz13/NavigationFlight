@@ -5,6 +5,204 @@ import Testing
 @MainActor
 @Suite("Unfinished amendment persistence")
 struct AmendmentDraftPersistenceTests {
+    @Test(arguments: [false, true])
+    func reportedProgressInvalidatesOpenAndHiddenDrafts(hidden: Bool) throws {
+        var cockpit = try state()
+        if hidden { cockpit.updateRouteAmendment(.pause) }
+        let original = try #require(cockpit.routeAmendmentDraft)
+        let originalRoute = try #require(cockpit.routeForAmendment)
+        let entries = original.reviewLegs(on: originalRoute).map(\.entry)
+        try cockpit.reachCurrentWaypoint(at: Date(timeIntervalSince1970: 1_100))
+        let invalid = try #require(cockpit.routeAmendmentDraft)
+        let route = try #require(cockpit.routeForAmendment)
+        let invalidation = try #require(invalid.departureInvalidation)
+        #expect(invalid.step == .staleDeparture)
+        #expect(invalid.points == original.points)
+        #expect(invalid.departure == original.departure)
+        #expect(invalid.rejoin == original.rejoin)
+        #expect(invalid.reviewLegs(on: route).map(\.entry) == entries)
+        #expect(cockpit.isAmendmentWorkspaceVisible == !hidden)
+        #expect(AmendmentLifecycleStatus.project(flight: cockpit.flight, draft: invalid, route: route) == .incomplete)
+        cockpit.acknowledgeAmendmentDeparture(invalidation.id)
+        cockpit.updateRouteAmendment(.open)
+        cockpit.updateRouteAmendment(.pause)
+        cockpit.updateRouteAmendment(.open)
+        #expect(cockpit.routeAmendmentDraft?.departureInvalidation?.id == invalidation.id)
+        #expect(cockpit.routeAmendmentDraft?.departureInvalidation?.acknowledged == true)
+        #expect(cockpit.flight?.pendingRouteAmendment == nil)
+    }
+
+    @Test(arguments: [0.46, 0.47])
+    func reportedSameLegFixInvalidatesOnlyStrictlyLaterProgress(fraction: Double) throws {
+        let initial = try state()
+        let base = try #require(initial.flightPlan)
+        let leg = try #require(base.legs.first)
+        let point = IdentificationPoint(id: UUID(), legID: leg.id, progress: .init(fraction: fraction),
+            lateralOffset: .init(value: 0), timeLabelArrangement: .init(
+                longitudinalOffset: .init(value: 0), lateralOffset: .init(value: 0), rotation: .init(value: 0)))
+        let plan = FlightPlan(id: base.id, title: base.title, createdAt: base.createdAt, modifiedAt: base.modifiedAt,
+            parameters: base.parameters, waypoints: base.waypoints, legs: base.legs, identificationPoints: [point],
+            altitudeChanges: base.altitudeChanges, frequencyChanges: base.frequencyChanges,
+            vorDmeReferences: base.vorDmeReferences, operationalContext: base.operationalContext,
+            plannedNavigation: base.plannedNavigation)
+        var cockpit = CockpitFeatureState()
+        try cockpit.accept(plan)
+        try cockpit.startLeg(at: Date(timeIntervalSince1970: 1_000))
+        cockpit.prepareAmendmentConfirmationFixture(workspaceFixture: true)
+        let key = IdentificationPointKey(legID: leg.id, identificationPointID: point.id)
+        var reported = try #require(cockpit.flight)
+        try reported.reachIdentificationPoint(key: key, orderedActiveLegPointKeys: [key],
+                                              at: Date(timeIntervalSince1970: 1_100))
+        cockpit.installCommittedFlight(reported)
+        #expect(cockpit.routeForAmendment?.firstAvailable.fraction == fraction)
+        #expect((cockpit.routeAmendmentDraft?.departureInvalidation != nil) == (fraction > 0.46))
+        #expect(cockpit.flight?.pendingRouteAmendment == nil)
+    }
+
+    @Test func laterAcknowledgmentSurvivesColdRoundTripAndRenewedInvalidation() throws {
+        var cockpit = try state()
+        try cockpit.reachCurrentWaypoint(at: Date(timeIntervalSince1970: 1_100))
+        let invalidation = try #require(cockpit.routeAmendmentDraft?.departureInvalidation)
+        cockpit.acknowledgeAmendmentDeparture(invalidation.id)
+        let saved = try #require(cockpit.routeAmendmentDraft?.persistence)
+        let data = try JSONEncoder().encode(saved)
+        let decoded = try JSONDecoder().decode(RouteAmendmentDraft.Persistence.self, from: data)
+        let flight = try #require(cockpit.flight)
+        let route = try #require(cockpit.routeForAmendment)
+        let recovered = try RouteAmendmentDraft(recovering: decoded, flightID: flight.id, route: route)
+        cockpit.clearAmendmentDraft()
+        cockpit.restoreAmendmentDraft(recovered)
+        #expect(!cockpit.isAmendmentWorkspaceVisible)
+        #expect(cockpit.routeAmendmentDraft?.departureInvalidation == .init(
+            id: invalidation.id, departure: invalidation.departure, acknowledged: true))
+        cockpit.updateRouteAmendment(.open)
+        cockpit.updateRouteAmendment(.chooseDeparture)
+        cockpit.updateRouteAmendment(.chooseAnchor(route.firstAvailable))
+        #expect(cockpit.routeAmendmentDraft?.departureInvalidation == nil)
+        try cockpit.reachCurrentWaypoint(at: Date(timeIntervalSince1970: 1_200))
+        let renewed = try #require(cockpit.routeAmendmentDraft?.departureInvalidation)
+        #expect(renewed.id != invalidation.id)
+        #expect(!renewed.acknowledged)
+        #expect(cockpit.flight?.pendingRouteAmendment == nil)
+    }
+
+    @Test func legacySnapshotWithoutAcknowledgmentRechecksRecoveredProgress() throws {
+        var cockpit = try state()
+        let saved = try #require(cockpit.routeAmendmentDraft?.persistence)
+        var json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(saved)) as? [String: Any])
+        json.removeValue(forKey: "departureInvalidation")
+        let legacy = try JSONDecoder().decode(RouteAmendmentDraft.Persistence.self,
+                                             from: JSONSerialization.data(withJSONObject: json))
+        try cockpit.reachCurrentWaypoint(at: Date(timeIntervalSince1970: 1_100))
+        let route = try #require(cockpit.routeForAmendment)
+        let flight = try #require(cockpit.flight)
+        let recovered = try RouteAmendmentDraft(recovering: legacy, flightID: flight.id, route: route)
+        #expect(recovered.departureInvalidation?.acknowledged == false)
+        #expect(recovered.step == .staleDeparture)
+        #expect(recovered.points == cockpit.routeAmendmentDraft?.points)
+        #expect(recovered.reviewLegs(on: route).map(\.entry) == cockpit.routeAmendmentDraft?.reviewLegs(on: route).map(\.entry))
+    }
+
+    @Test func overtakenRejoinCorrectionCanCancelPauseRecoverCommitAndUndo() throws {
+        var cockpit = try state()
+        try cockpit.reachCurrentWaypoint(at: Date(timeIntervalSince1970: 1_100))
+        try cockpit.reachCurrentWaypoint(at: Date(timeIntervalSince1970: 1_200))
+        let route = try #require(cockpit.routeForAmendment)
+        let original = try #require(cockpit.routeAmendmentDraft)
+        cockpit.updateRouteAmendment(.chooseDeparture)
+        cockpit.updateRouteAmendment(.clearRejoin)
+        #expect(cockpit.routeAmendmentDraft?.rejoin == nil)
+        // Neither an autosave nor a restart commits provisional anchor removal.
+        #expect(cockpit.routeAmendmentDraft?.persistence == original.persistence)
+        cockpit.updateRouteAmendment(.back)
+        #expect(cockpit.routeAmendmentDraft?.persistence == original.persistence)
+        cockpit.updateRouteAmendment(.chooseDeparture)
+        cockpit.updateRouteAmendment(.clearRejoin)
+        cockpit.updateRouteAmendment(.pause)
+        cockpit.updateRouteAmendment(.open)
+        #expect(cockpit.routeAmendmentDraft?.persistence == original.persistence)
+        cockpit.updateRouteAmendment(.chooseDeparture)
+        cockpit.updateRouteAmendment(.clearRejoin)
+        cockpit.updateRouteAmendment(.chooseAnchor(route.firstAvailable))
+        #expect(cockpit.routeAmendmentDraft?.departure == route.firstAvailable)
+        #expect(cockpit.routeAmendmentDraft?.rejoin == nil)
+        #expect(cockpit.routeAmendmentDraft?.departureInvalidation == nil)
+        cockpit.updateRouteAmendment(.undo)
+        #expect(cockpit.routeAmendmentDraft?.departure == original.departure)
+        #expect(cockpit.routeAmendmentDraft?.rejoin == original.rejoin)
+        #expect(cockpit.routeAmendmentDraft?.reviewLegs(on: route).map(\.entry)
+                == original.reviewLegs(on: route).map(\.entry))
+        #expect(cockpit.routeAmendmentDraft?.departureInvalidation != nil)
+    }
+
+    @Test func cancellingDepartureUpdatePreservesWorkAndReplacementClearsOnlyChangedGeometry() throws {
+        var cockpit = try state()
+        let initialRoute = try #require(cockpit.routeForAmendment)
+        let firstLeg = try #require(cockpit.routeAmendmentDraft?.reviewLegs(on: initialRoute).first)
+        cockpit.updateRouteAmendment(.editLeg(firstLeg.id))
+        cockpit.updateRouteAmendment(.editLegField(.visualReference, "Retained first-leg cue"))
+        cockpit.updateRouteAmendment(.saveLegValues)
+        try cockpit.reachCurrentWaypoint(at: Date(timeIntervalSince1970: 1_100))
+        let route = try #require(cockpit.routeForAmendment)
+        let before = try #require(cockpit.routeAmendmentDraft)
+        let entries = before.reviewLegs(on: route).map(\.entry)
+        cockpit.updateRouteAmendment(.chooseDeparture)
+        #expect(cockpit.routeAmendmentDraft?.acceptsMapInput == true)
+        cockpit.updateRouteAmendment(.chooseAnchor(try #require(before.departure)))
+        #expect(cockpit.routeAmendmentDraft?.departure == before.departure)
+        cockpit.updateRouteAmendment(.back)
+        #expect(cockpit.routeAmendmentDraft?.step == .staleDeparture)
+        #expect(cockpit.routeAmendmentDraft?.persistence == before.persistence)
+        cockpit.updateRouteAmendment(.chooseDeparture)
+        cockpit.updateRouteAmendment(.chooseAnchor(route.firstAvailable))
+        let updated = try #require(cockpit.routeAmendmentDraft)
+        let changed = updated.reviewLegs(on: route)
+        #expect(updated.departure == route.firstAvailable)
+        #expect(updated.points == before.points)
+        #expect(updated.rejoin == before.rejoin)
+        #expect(changed.first?.values == nil)
+        #expect(changed.first?.entry.visualReference == "Retained first-leg cue")
+        #expect(Array(changed.dropFirst().map(\.entry)) == Array(entries.dropFirst()))
+        #expect(updated.departureInvalidation == nil)
+        #expect(cockpit.flight?.pendingRouteAmendment == nil)
+        cockpit.updateRouteAmendment(.undo)
+        #expect(cockpit.routeAmendmentDraft?.departure == before.departure)
+        #expect(cockpit.routeAmendmentDraft?.reviewLegs(on: route).map(\.entry) == entries)
+        #expect(cockpit.routeAmendmentDraft?.departureInvalidation != nil)
+    }
+
+    @Test func equalOccurrenceIsEligibleAndPassivePresentationDoesNotInvalidate() throws {
+        var cockpit = try state()
+        let draft = try #require(cockpit.routeAmendmentDraft)
+        let route = try #require(cockpit.routeForAmendment)
+        let departure = try #require(draft.departure)
+        var candidate = draft
+        candidate.validateDeparture(on: .init(legs: route.legs, firstAvailable: departure))
+        #expect(candidate.departureInvalidation == nil)
+        candidate.validateDeparture(on: .init(legs: route.legs, firstAvailable:
+            route.anchor(at: departure.legIndex, fraction: departure.fraction + 0.01)))
+        #expect(candidate.departureInvalidation != nil)
+        let leg = route.legs[departure.legIndex]
+        let repeated = NavigationLeg(id: UUID(), departure: leg.departure, arrival: leg.arrival,
+                                     windOverride: leg.windOverride, remark: leg.remark)
+        var repeatedDraft = RouteAmendmentDraft(flightID: draft.flightID)
+        let overlapping = RouteAmendmentRoute(legs: [leg, repeated], firstAvailable:
+            .init(legIndex: 0, legID: leg.id, fraction: 0))
+        repeatedDraft.update(.chooseAnchor(overlapping.anchor(at: 0, fraction: 0.46)), route: overlapping)
+        let laterOccurrence = RouteAmendmentRoute(legs: [leg, repeated], firstAvailable:
+            overlapping.anchor(at: 1, fraction: 0.46))
+        #expect(overlapping.coordinate(at: overlapping.anchor(at: 0, fraction: 0.46))
+                == overlapping.coordinate(at: overlapping.anchor(at: 1, fraction: 0.46)))
+        repeatedDraft.validateDeparture(on: laterOccurrence)
+        #expect(repeatedDraft.departureInvalidation != nil)
+        for _ in 0..<3 {
+            cockpit.updateRouteAmendment(.pause)
+            cockpit.updateRouteAmendment(.open)
+        }
+        #expect(cockpit.routeAmendmentDraft?.departureInvalidation == nil)
+        #expect(cockpit.routeAmendmentDraft?.reviewLegs(on: route).map(\.entry) == draft.reviewLegs(on: route).map(\.entry))
+    }
+
     private func state() throws -> CockpitFeatureState {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .appending(path: "Fixtures/FPLNav/V7/Official/llhz-llib-via-jerusalem-v7.fplnav")

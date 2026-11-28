@@ -12,6 +12,7 @@ struct CockpitFeatureView: View {
     @State private var suppressNextPositionCheckEndRecording = false
     @State private var isEndRecordingConfirmationPresented = false
     @State private var progressionNotice: CockpitProgressionNotice?
+    @State private var departureAlert: UUID?
     @State private var failedRouteBoundaryReport: RouteBoundaryReport?
     @State private var isRouteBoundaryFailurePresented = false
     @State private var isRouteBoundaryOutcomeUncertain = false
@@ -65,6 +66,23 @@ struct CockpitFeatureView: View {
 
     var body: some View {
         content
+            .onChange(of: state.routeAmendmentDraft?.departureInvalidation?.id, initial: true) { _, _ in
+                presentDepartureAlertIfNeeded()
+            }
+            .onChange(of: isSectionSelected) { _, _ in
+                presentDepartureAlertIfNeeded()
+            }
+            .alert("Amendment departure passed", item: $departureAlert) { id in
+                Button("Later", role: .cancel) { state.acknowledgeAmendmentDeparture(id) }
+                Button("Update departure") {
+                    state.acknowledgeAmendmentDeparture(id)
+                    updateAmendmentDraft(.open)
+                    updateAmendmentDraft(.chooseDeparture)
+                }
+                .keyboardShortcut(.defaultAction)
+            } message: { _ in
+                Text("Choose a new departure before arming. Your draft is preserved.")
+            }
             .onChange(of: positionCheckCoordinator.state) { previous, current in
                 let ended = (previous.activeSession != nil || previous.acquisitionRequest != nil)
                     && current.activeSession == nil
@@ -86,6 +104,8 @@ struct CockpitFeatureView: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase != .active {
                     endPositionCheck(.sceneBecameInactive)
+                } else {
+                    presentDepartureAlertIfNeeded()
                 }
             }
             .onChange(of: state.flight?.id) { oldValue, newValue in
@@ -147,6 +167,21 @@ struct CockpitFeatureView: View {
                 }
                 await locationService.stopMonitoring()
             }
+    }
+
+    private func presentDepartureAlertIfNeeded() {
+        guard isSectionSelected, let invalidation = state.routeAmendmentDraft?.departureInvalidation,
+              !invalidation.acknowledged else {
+            departureAlert = nil
+            return
+        }
+        // Preserve checklist priority. Compact presentation resumes from the
+        // sheet's onDismiss, after its dismissal transition has completed.
+        if let checklist = state.activeLegStartChecklist,
+           checklist.phaseState == .available, checklist.presentationState == .expanded {
+            return
+        }
+        departureAlert = invalidation.id
     }
 
     @ViewBuilder
@@ -275,6 +310,7 @@ struct CockpitFeatureView: View {
                         onCollapseChecklist: { state.collapseLegStartChecklist() },
                         onReopenChecklist: { state.reopenLegStartChecklist() },
                         onNoteChecklist: { state.noteLegStartChecklist() },
+                        onChecklistDismissed: presentDepartureAlertIfNeeded,
                         onToggleDriftLines: { state.toggleDriftLines() },
                         onShowPlanInspection: { onIntent(.chooseFlightPlan) }
                     )

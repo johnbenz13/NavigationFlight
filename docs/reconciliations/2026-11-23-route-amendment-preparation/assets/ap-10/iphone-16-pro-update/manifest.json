@@ -1,0 +1,62 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "2DD7CEF1-5A19-4F5B-B9DC-A7ABBAD70AF9.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - ap10-departure-replaced_0_666D134A-0807-4183-B4A5-31B0FB6916D7.png",
+        "timestamp" : 1795886884.656
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "A9A43919-7F38-48C4-87EE-848AB04E8766.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - ap10-select-departure_0_E8001CFB-71EE-4397-93B2-680CDAA8E5DA.png",
+        "timestamp" : 1795886872.35
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "AAE51B3A-F81C-45FC-977F-A94889B27068.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - ap10-persistent-warning_0_4AE0FABB-D6D6-47D5-B2BB-A9988DD42E35.png",
+        "timestamp" : 1795886866.274
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "F1DBD8BE-D026-44E7-8B75-197811AD7516.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - ap10-warning-top_0_009246C1-DE0B-4E6B-9C6E-24D37F3358C4.png",
+        "timestamp" : 1795886863.336
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "68B7F67B-7E35-4AC0-B78A-0FF252B32666.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - ap10-later-cockpit_0_C552976B-D8DC-4769-A97C-5BB27F48FD2D.png",
+        "timestamp" : 1795886860.202
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "38274113-361C-48D4-8486-243BA0D890F4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - ap10-departure-alert_0_7E53EEA4-5780-446D-80A2-636756B036B0.png",
+        "timestamp" : 1795886848.409
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testUnarmedDepartureAlertUpdateAndCancellation()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testUnarmedDepartureAlertUpdateAndCancellation"
+  }
+]

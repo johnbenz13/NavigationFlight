@@ -243,6 +243,7 @@ struct CockpitView: View {
     let onCollapseChecklist: () -> Void
     let onReopenChecklist: () -> Void
     let onNoteChecklist: () -> Void
+    var onChecklistDismissed: () -> Void = {}
     let onToggleDriftLines: () -> Void
     let onShowPlanInspection: () -> Void
     @State private var mapFocusRequest = AviationMapFocusRequest(mode: .leg)
@@ -497,7 +498,7 @@ struct CockpitView: View {
         .onChange(of: flight.id) { _, _ in
             cockpitPresentationState.closeCharts()
         }
-        .sheet(isPresented: compactChecklistBinding) {
+        .sheet(isPresented: compactChecklistBinding, onDismiss: onChecklistDismissed) {
             if let legStartChecklist,
                let legStartedAt = flight.legStartedAt {
                 CompactLegStartChecklistSheet(
@@ -562,6 +563,9 @@ struct CockpitView: View {
         }
         .onChange(of: checklistState, initial: true) { _, newValue in
             syncCompactChecklistPresentation(with: newValue)
+            if horizontalSizeClass != .compact, newValue?.presentationState != .expanded {
+                onChecklistDismissed()
+            }
         }
         .task(id: compactMapChromeVisibilityID) {
             guard horizontalSizeClass == .compact,
@@ -1348,7 +1352,8 @@ struct CockpitView: View {
 
     private var amendmentStatusDescription: String {
         if draftPersistenceStatus == .recoveryFailed { return "Saved draft unavailable; data preserved" }
-        return amendmentLifecycle.title + (hasUnsavedAmendmentChanges ? ", changes not saved" : "")
+        let status = routeAmendmentDraft?.departureInvalidation != nil ? "Departure unavailable" : amendmentLifecycle.title
+        return status + (hasUnsavedAmendmentChanges ? ", changes not saved" : "")
     }
 
     @ViewBuilder

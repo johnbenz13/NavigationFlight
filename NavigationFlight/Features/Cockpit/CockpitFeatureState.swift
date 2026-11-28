@@ -53,7 +53,9 @@ struct CockpitFeatureState: Equatable, Sendable {
     private(set) var flightPlan: FlightPlan?
     private(set) var selectedLegIndex = 0
     private(set) var mode = NavigationMode.noWind
-    private(set) var flight: Flight?
+    private(set) var flight: Flight? {
+        didSet { refreshAmendmentDeparture() }
+    }
     private(set) var flightPlanSourceData: Data?
     private(set) var legStartChecklists: [UUID: LegStartChecklistState] = [:]
     private(set) var areDriftLinesVisible = true
@@ -297,6 +299,7 @@ struct CockpitFeatureState: Equatable, Sendable {
         guard draft.flightID == flight?.id, flight?.legState != .completed,
               flight?.pendingRouteAmendment == nil, flight?.activatedRouteAmendment == nil else { return }
         routeAmendmentDraft = draft
+        refreshAmendmentDeparture()
         isAmendmentWorkspaceVisible = false
         isAmendmentPlotting = false
     }
@@ -335,6 +338,19 @@ struct CockpitFeatureState: Equatable, Sendable {
 
     mutating func invalidateAmendmentDeparture() {
         routeAmendmentDraft?.requireNewDeparture()
+    }
+
+    mutating func acknowledgeAmendmentDeparture(_ id: UUID) {
+        routeAmendmentDraft?.acknowledgeDepartureInvalidation(id)
+    }
+
+    private mutating func refreshAmendmentDeparture() {
+        guard flight?.pendingRouteAmendment == nil, flight?.activatedRouteAmendment == nil,
+              routeAmendmentDraft?.flightID == flight?.id, let route = routeForAmendment else { return }
+        // Route eligibility comes only from Flight's reported progress. Neither
+        // a timeline tick nor map/GPS activity invokes an invalidation heuristic.
+        routeAmendmentDraft?.validateDeparture(on: route)
+        if routeAmendmentDraft?.departureInvalidation != nil { isAmendmentPlotting = false }
     }
 
     mutating func installCommittedFlight(_ committedFlight: Flight) {

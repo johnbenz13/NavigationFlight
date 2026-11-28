@@ -210,6 +210,28 @@ existing contracts. Arm remains the AP-11 placeholder in preparation. Runtime
 verification and human visual acceptance are recorded separately in the
 [AP-09 matrix and ledger](../reconciliations/2026-11-23-route-amendment-preparation/evidence/ap-09-implementation.md).
 
+## AP-10 unarmed departure warning · 2026-11-28
+
+Issue #234 derives departure availability from Flight-reported progression and
+route occurrence, including same-leg positions. An overtaken unarmed departure
+retains its anchor, intermediate points, rejoin and entries until explicit
+correction. Cockpit presents F10's contextual alert once per invalidation;
+Later leaves the unavailable warning and incomplete readiness. Pencil exit works.
+Update departure chooses an eligible original-route occurrence before rejoin;
+cancellation preserves the draft. A valid replacement clears only required values
+on changed geometry, retaining surviving cues and unaffected entries. It never arms.
+
+Owner decision in the implementation conversation (2026-11-28): Later's
+acknowledgment survives cold restart. The same invalidation does not alert again;
+the warning and unavailable Arm remain. A newly invalidated departure has a new
+alert identity. Owner decision (same conversation): an expanded successor checklist
+retains priority; the alert appears after checklist dismissal. This adds local
+preparation acknowledgment to AP-09's snapshot;
+operational recordings, armed missed-departure handling, execution/rejoin, GPS
+and elapsed-time behavior retain their contracts. Arm delivery remains AP-11.
+The [AP-10 matrix and ledger](../reconciliations/2026-11-23-route-amendment-preparation/evidence/ap-10-implementation.md)
+records verification and separate human visual acceptance.
+
 ## Approved future preparation revision · 2026-11-24
 
 John approved the [preparation behavior](../reconciliations/2026-11-23-route-amendment-preparation/proposed/preparing-an-amendment.md)

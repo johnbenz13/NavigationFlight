@@ -79,6 +79,34 @@ preparation only; the remaining operational decisions below are retained. Reuse 
 flying/rejoin/recovery evidence contracts. Each implementing task updates only
 its delivered technical section after the approved planning baseline lands.
 
+## AP-10 unarmed departure invalidation · 2026-11-28
+
+`CockpitFeatureState` rechecks its matching unarmed draft when Flight changes,
+using `Flight.routeForAmendment` and `RouteAmendmentRoute.contains`. The latter
+compares leg occurrence and reported along-leg progress, including canonical
+shared boundaries. No clock, GPS or map estimate participates. Pending/activated
+amendments retain their existing authority.
+
+`RouteAmendmentDraft.DepartureInvalidation` carries a stable identity, affected
+anchor and acknowledgment. The optional field is part of the existing local
+snapshot; older snapshots decode without it and acquire an identity when stale.
+Owner-approved acknowledgment durability suppresses the same alert after recovery.
+The console and pencil retain unavailable status independently of acknowledgment.
+`CockpitFeatureView` presents the pending contextual alert only in Cockpit.
+An expanded available checklist defers presentation. `CockpitView` reports regular
+checklist collapse or compact sheet `onDismiss`, allowing the alert only after the
+checklist dismissal transition, as chosen by the owner. Checklist behavior is retained.
+
+Departure replacement keeps the old geometry until an eligible candidate is
+accepted through the existing plot transaction. Selection is transient; cancelling
+or leaving retains the previous anchor and values. The existing directed-edge /
+geometry-signature mapping clears only changed required values, preserving cues,
+unaffected entries and Undo. Replacing with an eligible anchor ends that
+invalidation; later invalidation creates a new identity. No operational schema,
+journal event, route commit or new timing heuristic is introduced. Arm remains
+the AP-11 placeholder; its existing readiness projection rejects unavailable
+anchors. [AP-10 evidence](../reconciliations/2026-11-23-route-amendment-preparation/evidence/ap-10-implementation.md).
+
 ## AP-09 local preparation storage · 2026-11-26
 
 `RouteAmendmentDraft.Persistence` captures geometry, stable plotted/anchor IDs,

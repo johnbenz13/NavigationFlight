@@ -1,0 +1,5 @@
+Original Reduce Motion: Off
+Observed before fallback: ReduceMotionEnabled=1
+Restored through confirmed Accessibility defaults key.
+Verified after relaunch: ReduceMotionEnabled=0
+com.bensaidj.NavigationFlight: 84188

@@ -1,0 +1,24 @@
+{
+  "sourceCommit": "ec0db2dab50ef8906deb9aa0539d004e253a6031",
+  "worktree": "/Users/john/Code/Aviation/NavigationFlight",
+  "scheme": "NavigationFlight",
+  "configuration": "Debug simulator",
+  "appPath": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Build/Products/Debug-iphonesimulator/NavigationFlight.app",
+  "executableSHA256": "f45649dd7a1b1ed1674756fb624a411e3203db81482d48304a2ac4cee1f1a170",
+  "bundleID": "com.bensaidj.NavigationFlight",
+  "device": "AP01-iPad-11-Reference",
+  "udid": "07C2B017-8241-45BD-B859-E82C930C634F",
+  "libraryID": "ap10-owner-preview-20261128195025",
+  "fixture": "Shared A crossing-plan setup, separate disposable library",
+  "launchResult": "com.bensaidj.NavigationFlight: 84188",
+  "reduceMotionRestoration": {
+    "original": false,
+    "observedBeforeRecovery": "1",
+    "verifiedAfterRecovery": "0",
+    "command": "xcrun simctl spawn 07C2B017-8241-45BD-B859-E82C930C634F defaults read com.apple.Accessibility ReduceMotionEnabled"
+  },
+  "deviceHub": "/Applications/Xcode.app/Contents/Applications/DeviceHub.app",
+  "note": "Earlier disposable preview aged outside continuation window during tooling delays. Retained that data; launched a fresh separate A fixture. No application change. Owner path: Start \u2192 close checklist \u2192 Identify \u2192 Reach \u2192 close successor checklist \u2192 Later \u2192 pencil.",
+  "screenshotSHA256": "fc553bebd230cfbf3d165010fb6fd4e52968c81b99d1f5392c280f1b2445a76b",
+  "observedEntryState": "Portrait Cockpit Ready, leg1 Kadima\u2192Ramat, Start leg button visible; fresh isolated A fixture."
+}

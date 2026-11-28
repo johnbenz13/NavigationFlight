@@ -58,6 +58,22 @@ struct RouteAmendmentConsole: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 4) {
                         persistenceWarning
+                        if draft.departureInvalidation != nil {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("Departure unavailable").font(.title2.bold())
+                                    .accessibilityIdentifier("amendment-departure-warning")
+                                Text("Your draft is preserved. Choose a new departure before arming.")
+                                    .font(.body)
+                                if !draft.isUpdatingDeparture {
+                                    Button { onIntent(.chooseDeparture) } label: {
+                                        Text("Update departure").frame(minHeight: 44)
+                                    }
+                                    .buttonStyle(.bordered)
+                                    .accessibilityIdentifier("replace-amendment-departure")
+                                }
+                            }
+                            .id("amendment-departure-warning")
+                        }
                         if let message = draft.message, !draft.isInspecting {
                             Label(message, systemImage: "exclamationmark.circle")
                                 .font(.subheadline)
@@ -95,6 +111,12 @@ struct RouteAmendmentConsole: View {
                 }
                 .onChange(of: draft.step) { _, step in
                     if case .crossing = step { proxy.scrollTo("amendment-route-controls", anchor: .top) }
+                    if step == .departure, draft.isUpdatingDeparture {
+                        proxy.scrollTo("amendment-route-controls", anchor: .top)
+                    }
+                    if step == .staleDeparture {
+                        proxy.scrollTo("amendment-departure-warning", anchor: .top)
+                    }
                 }
             }
             workspaceActions
@@ -357,8 +379,10 @@ struct RouteAmendmentConsole: View {
                 Text("Choose a departure on the remaining original route. Each new leg appears here as you draw.")
                     .font(.subheadline).foregroundStyle(.secondary)
             }
-            if draft.departure != nil { button("Back to drawing", intent: .back) }
-            if draft.departure == nil, draft.rejoin != nil {
+            if draft.isUpdatingDeparture {
+                button("Cancel update", intent: .back)
+            } else if draft.departure != nil { button("Back to drawing", intent: .back) }
+            if draft.departure == nil || draft.isUpdatingDeparture, draft.rejoin != nil {
                 button("Choose a different rejoin too", intent: .clearRejoin)
             }
         case .drawing, .review:
@@ -388,18 +412,7 @@ struct RouteAmendmentConsole: View {
                 occurrenceOption(anchor)
             }
         case .staleDeparture:
-            Text("Update departure").font(.headline)
-            Label("Pilot-reported progress is past your departure. Choose a new departure on the remaining route.",
-                  systemImage: "exclamationmark.triangle.fill")
-                .font(.subheadline)
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 12))
-            panel {
-                Text("Draft retained").font(.headline)
-                Text("Your plotted points and rejoin are still in the draft.")
-                    .foregroundStyle(.secondary)
-            }
+            EmptyView()
         }
     }
 
@@ -478,12 +491,7 @@ struct RouteAmendmentConsole: View {
                 Spacer(minLength: 0)
             }
         } else if draft.step == .staleDeparture {
-            HStack {
-                Spacer(minLength: 0)
-                filledAction("Choose departure", id: "replace-amendment-departure", prominent: true) {
-                    onIntent(.chooseDeparture)
-                }
-            }
+            EmptyView()
         } else {
             HStack {
                 discardButton

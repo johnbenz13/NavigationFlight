@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "C8062DEA-7B9E-43ED-926B-61F7BD91D117.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - r1-assisted-cold-restored_0_CA54565D-F83F-475B-BAC1-94700E6961AE.png",
+        "timestamp" : 1795889938.409
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "4528E396-3E5A-4D28-AE60-10DABE23472A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - r1-assisted-pause-restored_0_B076DAAB-B497-426F-8AC0-FDA0EF1C611C.png",
+        "timestamp" : 1795889925.576
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "71B77BD9-E3FF-45D0-9359-71077E2C349D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - r1-assisted-cancel-restored_0_AD89F39D-ED19-4B12-AF87-F0F2B4691397.png",
+        "timestamp" : 1795889921.575
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testAssistedDepartureCancellationRetainsPilotOverridesInLandscape()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testAssistedDepartureCancellationRetainsPilotOverridesInLandscape"
+  }
+]

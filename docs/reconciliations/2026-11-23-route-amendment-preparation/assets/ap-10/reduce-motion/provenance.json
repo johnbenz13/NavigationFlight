@@ -1,0 +1,42 @@
+{
+  "device": "AP01-iPad-11-Reference",
+  "udid": "07C2B017-8241-45BD-B859-E82C930C634F",
+  "configuration": "Debug simulator",
+  "fixture": "Disposable A; ordinary Start/Identify/Reach, Later, close checklist, pencil",
+  "sourceBase": "5aae3b2a1c53f0ee7fdac767370aa70fefa8b4bc",
+  "note": "Actual system Reduce Motion enabled via Settings; scoped warning/update behavior reused after checklist-timing-only integration. Alert timing itself is superseded and not claimed from these captures. Final timing validated by UI tests. Setting restoration captured separately.",
+  "captures": [
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/6FE41A1D-AFC7-48A5-A13C-6608F6DD1F9B/DeviceInteractionSynthesize/AP10 Reduced Motion Final-18_49_50_152-screenshot.png",
+      "retained": "setting-on-screenshot.png"
+    },
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/6FE41A1D-AFC7-48A5-A13C-6608F6DD1F9B/DeviceInteractionSynthesize/AP10 Reduced Motion Final-18_49_50_152-hierarchy.txt",
+      "retained": "setting-on-hierarchy.txt"
+    },
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/6FE41A1D-AFC7-48A5-A13C-6608F6DD1F9B/DeviceInteractionSynthesize/AP10 Motion Checks-19_19_19_928-screenshot.png",
+      "retained": "warning-screenshot.png"
+    },
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/6FE41A1D-AFC7-48A5-A13C-6608F6DD1F9B/DeviceInteractionSynthesize/AP10 Motion Checks-19_19_19_928-hierarchy.txt",
+      "retained": "warning-hierarchy.txt"
+    },
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/6FE41A1D-AFC7-48A5-A13C-6608F6DD1F9B/DeviceInteractionSynthesize/AP10 Motion Checks-19_19_52_034-screenshot.png",
+      "retained": "landscape-warning-screenshot.png"
+    },
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/6FE41A1D-AFC7-48A5-A13C-6608F6DD1F9B/DeviceInteractionSynthesize/AP10 Motion Checks-19_19_52_034-hierarchy.txt",
+      "retained": "landscape-warning-hierarchy.txt"
+    },
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/6FE41A1D-AFC7-48A5-A13C-6608F6DD1F9B/DeviceInteractionSynthesize/AP10 Motion Checks-19_20_00_064-screenshot.png",
+      "retained": "landscape-selection-screenshot.png"
+    },
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/6FE41A1D-AFC7-48A5-A13C-6608F6DD1F9B/DeviceInteractionSynthesize/AP10 Motion Checks-19_20_00_064-hierarchy.txt",
+      "retained": "landscape-selection-hierarchy.txt"
+    }
+  ]
+}

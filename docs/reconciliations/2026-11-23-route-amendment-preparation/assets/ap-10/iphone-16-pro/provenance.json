@@ -1,0 +1,135 @@
+{
+  "exportedAt": "2026-11-28T17:24:17.754412+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.28_19-21-36-+0200.xcresult",
+  "resultInfoSHA256": "d6824dfcd7ba0c812f6e2b5e35665d4816ad9ae890d5a0e76ada9929b1a43a79",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+          "deviceName": "AP01-iPhone-16-Pro",
+          "modelName": "iPhone 16 Pro",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1795886599.719,
+    "passedTests": 1,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1795886496.398,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "5aae3b2a1c53f0ee7fdac767370aa70fefa8b4bc",
+    "status": " M NavigationFlight.xcodeproj/project.pbxproj\n M NavigationFlight/Domain/Flight/RouteAmendmentDraft.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureState.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Cockpit/RouteAmendmentConsole.swift\n M NavigationFlight/Map/RouteAmendmentMapOverlay.swift\n M NavigationFlightTests/AmendmentDraftPersistenceTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md\nAM docs/reconciliations/2026-11-23-route-amendment-preparation/evidence/ap-10-implementation.md\n M docs/technical/IN-FLIGHT-ROUTE-AMENDMENT-TECHNICAL-DESIGN.md\n?? docs/reconciliations/2026-11-23-route-amendment-preparation/assets/ap-10/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived.",
+    "patchArchive": {
+      "file": "source.patch.gz",
+      "uncompressedSHA256": "d98e69ee7de0d902ba8dacf526b9da2c1b5c84399e5cce58ddfba56496792565",
+      "note": "Byte-identical gzip archive of the shared exporter source.patch. Valid diff context whitespace is preserved without introducing whitespace-check errors as repository text."
+    }
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testUnarmedDepartureWarningLaterColdRecoveryAndReplacement()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "CEC3EA5B-F168-4172-A8A1-3421FC13E7A6.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - ap10-departure-alert_0_6A71486F-B42D-401F-B6BC-D9B46C73A399.png",
+        "timestamp": 1795886563.242
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "0285a253d65b11dde02744327e8eefd07161bb99d45dda5c894ecaa2214a02c6"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testUnarmedDepartureWarningLaterColdRecoveryAndReplacement()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "99E7033C-0EE9-4DC2-8A5A-92FFA3B56C70.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - ap10-cold-cockpit-no-repeat_0_26DEF2F3-6229-4605-901D-CA84DAC6C20A.png",
+        "timestamp": 1795886576.204
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "72de4f2bc09dd879d038ccbd86f4bc489731d5d54140f42d4a24fc44bcabe383"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testUnarmedDepartureWarningLaterColdRecoveryAndReplacement()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "81018764-47C6-4095-AEA1-D07DD96571A4.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - ap10-persistent-warning_0_52724D63-4DE2-4E9E-B571-C0411071E35B.png",
+        "timestamp": 1795886580.657
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "5989ff32fae47317de7e087d7c08bf57c614efc72ac5d13699f4f1c86f6ae7eb"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testUnarmedDepartureWarningLaterColdRecoveryAndReplacement()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "B35AF7F5-0520-4A9F-B440-1B97D21E5695.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - ap10-select-departure_0_D59D9609-CB9E-4167-9637-C019079325BC.png",
+        "timestamp": 1795886586.537
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "ba6eca5f3178e4c9bf7376384930b160f019809c78b311b7d12d866527b05974"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testUnarmedDepartureWarningLaterColdRecoveryAndReplacement()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "75BDBDCB-DFA4-4B6A-9397-4BBD235D885B.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - ap10-departure-replaced_0_9017731C-FCFF-4EB1-87F4-3F02DA053CB7.png",
+        "timestamp": 1795886598.787
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "270f241ff1a9cc6cbbb99dbb4e13151acb34a6ca3c3ed960f7a7edc13e46401d"
+    }
+  ]
+}

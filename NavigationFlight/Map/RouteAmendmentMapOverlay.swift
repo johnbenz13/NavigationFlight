@@ -222,7 +222,7 @@ final class RouteAmendmentMapOverlay: UIView {
                    color: Self.proposedColor, selected: selected, in: context)
         }
         if let departure = draft.departure {
-            let label = draft.step == .staleDeparture ? "Previous departure" : "Departure"
+            let label = draft.departureInvalidation != nil ? "Previous departure" : "Departure"
             marker(project(route.coordinate(at: departure), on: map),
                    label: "\(label) · \(route.name(for: departure))", color: Self.proposedColor,
                    selected: heldPointID == draft.correctionPoints(on: route).first?.id, in: context)

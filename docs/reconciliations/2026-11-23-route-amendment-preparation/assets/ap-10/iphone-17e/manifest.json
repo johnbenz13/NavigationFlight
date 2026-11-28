@@ -1,0 +1,62 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "9E7E5B4D-EE0E-496A-81D5-9E3BED9C9994.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - ap10-departure-replaced_0_272EBD48-41C6-4879-A191-5704255B54C2.png",
+        "timestamp" : 1795886753.49
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "46DEF2A1-4754-4F57-B161-B6AECAF55C87.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - ap10-select-departure_0_43CA326C-0E34-41E6-B956-2DE26BD8C143.png",
+        "timestamp" : 1795886741.158
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "975705CB-8FFF-4B83-8420-BB4691BECE43.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - ap10-persistent-warning_0_03C5C0BF-661E-4CE8-BA8E-0F50F9EE064A.png",
+        "timestamp" : 1795886735.176
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "FC7F327C-3ABB-4906-9F6A-20FECC271922.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - ap10-cold-cockpit-no-repeat_0_206CE292-8B74-4748-99E0-8D559D618A96.png",
+        "timestamp" : 1795886730.724
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "D10D2BDC-8DE7-4DD4-98F8-91DCCE598BB0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - ap10-later-cockpit_0_699DB3D9-C183-4F8A-9CCC-B176D242F64B.png",
+        "timestamp" : 1795886721.914
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "40CF1806-E17F-4892-A397-1F3B7363D6E5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - ap10-departure-alert_0_A7CD4791-B4CC-49DC-A084-CA13EB67BA3A.png",
+        "timestamp" : 1795886717.663
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testUnarmedDepartureWarningLaterColdRecoveryAndReplacement()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testUnarmedDepartureWarningLaterColdRecoveryAndReplacement"
+  }
+]

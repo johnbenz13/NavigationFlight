@@ -113,3 +113,57 @@ Original xcresults remain under `DerivedData/NavigationFlight-dfguishsfjjxnvfpjm
 Human visual/product acceptance is pending. Arm delivery remains AP-11, so its preparation placeholder remains disabled even after eligibility is restored. Maximum accessibility text on small iPhone is owner-excluded; supported maximum text is verified on iPad. The existing maximum-text reach-Undo banner can cover the pencil until its normal 20-second expiry. No excluded header/legend/banner redesign is included. Existing two unused-variable UI-test warnings are unchanged from main; changed implementation files have zero diagnostics.
 
 Simulator tooling follow-up: a Reduce Motion restoration touch call stalled for 539 seconds and was interrupted; an elevated plist-read attempt also stalled (~96 seconds). No application code changed for these failures. Direct `simctl spawn defaults` read/write/read recovered the confirmed setting promptly. A post-install container path changed; resolving it through `get_app_container` recovered the retained fixture source without deleting data. These delays and the fresh preview launch are tooling/fixture overhead, separate from the four avoidable failed test iterations above. Handoff evidence is a documentation-only follow-up to implementation `ec0db2d`; passing app checks remain valid.
+
+## R1 review correction · 2026-11-28
+
+[Review R1](https://github.com/johnbenz13/NavigationFlight/pull/252#issuecomment-7243553348)
+was reproduced at `b683108`: after provisional rejoin removal, departure
+cancellation restored its snapshot and then Assisted geometry prefill overwrote
+the restored last-leg pilot values. Cancellation now reports snapshot restoration
+to the update's deferred prefill, which skips re-estimation for restored entries.
+No view, control, navigation, persistence schema, or estimator algorithm changed.
+G02/G05 and AP10 cancellation preservation govern this correction. Existing
+F10/F03/D03 authority and accessibility coverage above remain applicable; this
+follow-up does not make a fresh Figma conformance or human acceptance claim.
+
+| R1 acceptance | Verification | Result |
+| --- | --- | --- |
+| Cancel preserves complete Assisted entries and provenance | New eight-case `assistedDepartureCancellationPreservesOverrides`: Cancel/pause × progress before/beyond rejoin × estimates available/unavailable; 123° / 03:20 overrides, full persistence and entry equality | Passed |
+| Pencil exit/reopen and persistence preserve entries | Same deterministic cases, encoded/decoded recovery; UI pencil exit/reopen and cold restart | Passed |
+| Replacement still recalculates; Undo restores snapshot | Same test asserts new departure, removed rejoin, new estimate provenance, restored entries/rejoin on Undo; existing Manual cancellation/replacement tests retained | Passed |
+| Rendered data survives all supported normal-size devices | Shared disposable launch/bootstrap, actual wheel edits and reported progress, Cancel + pencil exit + cold restart; captures below directly inspected | Passed for values; human product/design acceptance pending |
+
+| Device | Fresh screenshots | Result |
+| --- | --- | --- |
+| ipad-portrait | [cancel](../assets/ap-10/r1/ipad-portrait/F34C834F-2F6C-4C44-A490-91E7F677EC15.png), [pause](../assets/ap-10/r1/ipad-portrait/DDFAC0DF-01AF-47BF-BD82-37A261EED6E8.png), [cold](../assets/ap-10/r1/ipad-portrait/2769F94E-4302-4F5A-AA55-D16702177B5B.png) | Passed; 123° / 03:20 retained |
+| ipad-landscape | [cancel](../assets/ap-10/r1/ipad-landscape/71B77BD9-E3FF-45D0-9359-71077E2C349D.png), [pause](../assets/ap-10/r1/ipad-landscape/4528E396-3E5A-4D28-AE60-10DABE23472A.png), [cold](../assets/ap-10/r1/ipad-landscape/C8062DEA-7B9E-43ED-926B-61F7BD91D117.png) | Passed; 123° / 03:20 retained |
+| iphone-pro | [cancel](../assets/ap-10/r1/iphone-pro/3EDB84B7-7D0D-4D78-80D1-F214A3A14CF4.png), [pause](../assets/ap-10/r1/iphone-pro/35E6225D-3668-4C2E-9BFC-0516201487F3.png), [cold](../assets/ap-10/r1/iphone-pro/FAF382BD-302F-4CD1-AFD1-B24C90356455.png) | Passed; 123° / 03:20 retained |
+| compact | [cancel](../assets/ap-10/r1/compact/E4AD583E-9D4B-4F28-AE08-2291ADC65372.png), [pause](../assets/ap-10/r1/compact/9345D007-EB37-4B8E-BD46-9F203E01C958.png), [cold](../assets/ap-10/r1/compact/4DD404B6-77A4-4E2B-99F2-70A1867880A6.png) | Passed; 123° / 03:20 retained |
+
+Verification ledger: 77/77 focused persistence and estimate tests passed;
+application and test-target build passed. Four UI runs passed, one per device/
+orientation above. iPad runs used the original stricter full-row screenshot
+visibility check; final phone tests use the shared helper's midpoint visibility
+without tapping the stale, intentionally noneditable row. Application source and
+behavior assertions are identical. Phone screenshots visibly retain heading/time;
+the fixed footer partly clips the provenance subtitle. Full provenance is asserted
+by domain equality. Existing Larger Text, VoiceOver and Reduce Motion coverage
+above is reused because this correction changes no presentation or animation.
+
+Export manifests/provenance and compressed source patches are retained beside
+captures. Provenance is export-time source state, not a test-time binary hash.
+The landscape export occurred during an intermediate test-only evidence change;
+its actual invocation source equals the portrait run's archived patch. All runs
+used the same application fix. The unrelated pre-existing project-file WIP appears
+in export patches but is excluded from this review-fix commit.
+
+Avoidable iterations: one unavailable test identifier before discovery; one
+compile retry for unsupported three-collection parameterization; one fixture retry
+for missing explicit rejoin selection. The corrected regression then reproduced
+R1 before the fix. Two iPhone evidence retries: requiring a tall row fully visible
+in the compact console, then trying to open its intentionally disabled stale
+editor. Both had passed value-preservation assertions before the evidence step.
+Export permission/cache failures were recovered from original results without
+rerunning tests. Approximate effort: diagnosis/authority 5 min, implementation and
+deterministic tests 4 min, UI/evidence 15 min (about 4 min avoidable UI retries),
+delivery/ledger 4 min. Merge and human acceptance remain with the owner.

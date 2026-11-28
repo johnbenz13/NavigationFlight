@@ -1,0 +1,98 @@
+{
+  "exportedAt": "2026-11-28T18:29:19.038644+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.28_20-26-41-+0200.xcresult",
+  "resultInfoSHA256": "16855350bc89ef379da3645faa3b49852bf641f8a404515ef9f4a3014f9fb178",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+          "deviceName": "iPhone 17e",
+          "modelName": "iPhone 17e",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1795890550.954,
+    "passedTests": 1,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1795890401.946,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "b683108471ed389e9a2df1f68d07f72eec778ee9",
+    "status": " M NavigationFlight.xcodeproj/project.pbxproj\n M NavigationFlight/Domain/Flight/RouteAmendmentDraft.swift\n M NavigationFlightTests/AmendmentDraftPersistenceTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testAssistedDepartureCancellationRetainsPilotOverrides()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "E4AD583E-9D4B-4F28-AE08-2291ADC65372.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - r1-assisted-cancel-restored_0_4BDE2900-E084-4415-92D5-4A53BD3B3EFD.png",
+        "timestamp": 1795890522.697
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "cf693bd997ae604f3ec4b46a566e0e6be9eeaf521689b83f94d0c1e08eda53db"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testAssistedDepartureCancellationRetainsPilotOverrides()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "9345D007-EB37-4B8E-BD46-9F203E01C958.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - r1-assisted-pause-restored_0_D519656D-64EC-4F4E-87AF-EE171B03973A.png",
+        "timestamp": 1795890534.856
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "cf693bd997ae604f3ec4b46a566e0e6be9eeaf521689b83f94d0c1e08eda53db"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testAssistedDepartureCancellationRetainsPilotOverrides()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "4DD404B6-77A4-4E2B-99F2-70A1867880A6.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - r1-assisted-cold-restored_0_4BF81BDE-0EF2-4DCD-8F46-36F74DEA37BE.png",
+        "timestamp": 1795890550.59
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "00f98e0a3087d112f7cec957d2d73ffe636ccf20e72251a764fa08f1a8f6b5ab"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "4DD404B6-77A4-4E2B-99F2-70A1867880A6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - r1-assisted-cold-restored_0_4BF81BDE-0EF2-4DCD-8F46-36F74DEA37BE.png",
+        "timestamp" : 1795890550.59
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "9345D007-EB37-4B8E-BD46-9F203E01C958.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - r1-assisted-pause-restored_0_D519656D-64EC-4F4E-87AF-EE171B03973A.png",
+        "timestamp" : 1795890534.856
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "E4AD583E-9D4B-4F28-AE08-2291ADC65372.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - r1-assisted-cancel-restored_0_4BDE2900-E084-4415-92D5-4A53BD3B3EFD.png",
+        "timestamp" : 1795890522.697
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testAssistedDepartureCancellationRetainsPilotOverrides()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testAssistedDepartureCancellationRetainsPilotOverrides"
+  }
+]

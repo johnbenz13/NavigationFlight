@@ -1,0 +1,98 @@
+{
+  "exportedAt": "2026-11-28T18:24:04.387957+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.28_20-17-01-+0200.xcresult",
+  "resultInfoSHA256": "e37ec6b34ece702713584eb43b671610708341df2980b5b663275cbc84bba341",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1795889939.659,
+    "passedTests": 1,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1795889821.372,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "b683108471ed389e9a2df1f68d07f72eec778ee9",
+    "status": " M NavigationFlight.xcodeproj/project.pbxproj\n M NavigationFlight/Domain/Flight/RouteAmendmentDraft.swift\n M NavigationFlightTests/AmendmentDraftPersistenceTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testAssistedDepartureCancellationRetainsPilotOverridesInLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "71B77BD9-E3FF-45D0-9359-71077E2C349D.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - r1-assisted-cancel-restored_0_AD89F39D-ED19-4B12-AF87-F0F2B4691397.png",
+        "timestamp": 1795889921.575
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "73b36d538d1d3ed32e4d7db02f4b8b1ac17880343a5db1a56e413b618cdccd44"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testAssistedDepartureCancellationRetainsPilotOverridesInLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "4528E396-3E5A-4D28-AE60-10DABE23472A.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - r1-assisted-pause-restored_0_B076DAAB-B497-426F-8AC0-FDA0EF1C611C.png",
+        "timestamp": 1795889925.576
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "bf8944d4f67f9d45933f01a1c3df71ad7cd6bb0a338cb9b4fe815d3d7555e4c4"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testAssistedDepartureCancellationRetainsPilotOverridesInLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "C8062DEA-7B9E-43ED-926B-61F7BD91D117.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - r1-assisted-cold-restored_0_CA54565D-F83F-475B-BAC1-94700E6961AE.png",
+        "timestamp": 1795889938.409
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "4db3d0591f4fe1efb28c7296e0cbaef38baa968144b73e12a23019f12bed943a"
+    }
+  ]
+}

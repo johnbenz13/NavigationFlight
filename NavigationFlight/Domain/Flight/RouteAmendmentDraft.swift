@@ -575,13 +575,13 @@ struct RouteAmendmentDraft: Equatable, Sendable {
         _ intent: Intent, route: RouteAmendmentRoute, estimateInputs: RouteAmendmentEstimator.Inputs? = nil
     ) {
         let previous = reviewLegs(on: route)
-        let restoresSnapshot: Bool
+        var restoresSnapshot: Bool
         if case .undo = intent { restoresSnapshot = true } else { restoresSnapshot = false }
         let removesPoint: Bool
         if case .removePoint = intent { removesPoint = true } else { removesPoint = false }
         defer {
             // Geometry signatures, not row offsets, determine estimate invalidation.
-            // Undo restores its complete snapshot without consulting today's inputs.
+            // Undo and departure cancellation restore complete snapshots without re-estimating them.
             if mode == .assisted, !restoresSnapshot {
                 let old = Dictionary(uniqueKeysWithValues: previous.map { ($0.id, $0.geometry) })
                 for leg in reviewLegs(on: route) where old[leg.id] != leg.geometry {
@@ -597,7 +597,7 @@ struct RouteAmendmentDraft: Equatable, Sendable {
         case .pause:
             isPaused = true
             pointDeletionID = nil
-            cancelDepartureSelection()
+            restoresSnapshot = cancelDepartureSelection()
             validateDeparture(on: route)
             return
         case .resume, .open:
@@ -727,7 +727,7 @@ struct RouteAmendmentDraft: Equatable, Sendable {
             pointDeletionID = nil
         case .undo:
             if isUpdatingDeparture {
-                cancelDepartureSelection()
+                restoresSnapshot = cancelDepartureSelection()
                 step = rejoin == nil ? .drawing : .review
                 validateDeparture(on: route)
                 return
@@ -754,7 +754,7 @@ struct RouteAmendmentDraft: Equatable, Sendable {
             step = .rejoin
         case .back:
             if isUpdatingDeparture {
-                cancelDepartureSelection()
+                restoresSnapshot = cancelDepartureSelection()
                 step = rejoin == nil ? .drawing : .review
                 validateDeparture(on: route)
                 return
@@ -932,14 +932,16 @@ struct RouteAmendmentDraft: Equatable, Sendable {
         departureInvalidation?.acknowledged = true
     }
 
-    private mutating func cancelDepartureSelection() {
-        if let snapshot = departureSelectionSnapshot {
+    private mutating func cancelDepartureSelection() -> Bool {
+        let snapshot = departureSelectionSnapshot
+        if let snapshot {
             sketch = snapshot.sketch
             legEntries = snapshot.entries
             step = departure == nil ? .departure : rejoin == nil ? .drawing : .review
         }
         departureSelectionSnapshot = nil
         isUpdatingDeparture = false
+        return snapshot != nil
     }
 
     mutating func validateDeparture(on route: RouteAmendmentRoute) {

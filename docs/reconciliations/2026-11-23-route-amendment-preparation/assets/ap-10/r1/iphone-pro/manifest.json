@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "FAF382BD-302F-4CD1-AFD1-B24C90356455.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - r1-assisted-cold-restored_0_006F1933-C91D-4ACF-BA5F-68A452DD787B.png",
+        "timestamp" : 1795890393.034
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "35E6225D-3668-4C2E-9BFC-0516201487F3.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - r1-assisted-pause-restored_0_797306AB-B053-43FE-9930-00EB1396D46F.png",
+        "timestamp" : 1795890377.283
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "3EDB84B7-7D0D-4D78-80D1-F214A3A14CF4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - r1-assisted-cancel-restored_0_329A7063-86C8-4B95-88F0-C76CD34353FB.png",
+        "timestamp" : 1795890365.192
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testAssistedDepartureCancellationRetainsPilotOverrides()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testAssistedDepartureCancellationRetainsPilotOverrides"
+  }
+]

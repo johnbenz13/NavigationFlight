@@ -10,6 +10,73 @@ import XCTest
 final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
+    func testAssistedDepartureCancellationRetainsPilotOverrides() throws {
+        try verifyAssistedDepartureCancellation()
+    }
+
+    @MainActor
+    func testAssistedDepartureCancellationRetainsPilotOverridesInLandscape() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("iPad landscape only") }
+        defer { XCUIDevice.shared.orientation = .portrait }
+        try verifyAssistedDepartureCancellation(landscape: true)
+    }
+
+    @MainActor
+    private func verifyAssistedDepartureCancellation(landscape: Bool = false) throws {
+        let app = try launchPartialAmendment(fixture: "A", assisted: true)
+        openCorrectionWorkspace(in: app, landscape: landscape)
+        let console = app.descendants(matching: .any)["route-amendment-console"].firstMatch
+        let rows = app.buttons.matching(identifier: "edit-amendment-leg")
+        XCTAssertEqual(rows.count, 3)
+        let last = rows.element(boundBy: 2)
+        tapAmendmentControl(last, in: console)
+        let panel = app.descendants(matching: .any)["amendment-chart-panel"].firstMatch
+        selectAmendmentWheel("heading", value: "123", in: app, panel: panel)
+        selectAmendmentWheel("seconds", value: "20", in: app, panel: panel)
+        selectAmendmentWheel("minutes", value: "03", in: app, panel: panel)
+        tapChartPanelControl(app.buttons["save-amendment-leg-values"], in: panel)
+        let original = last.value as? String
+        XCTAssertTrue((original ?? "").contains("123°"))
+        XCTAssertTrue((original ?? "").contains("03:20"))
+        let pencil = app.buttons["amend-route"]
+        pencil.images["pencil"].tap()
+        app.buttons["waypoint-identified"].tap()
+        app.buttons["waypoint-reached"].tap()
+        closeStartChecklist(in: app)
+        let alert = app.alerts["Amendment departure passed"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.buttons["Later"].tap()
+        pencil.images["pencil"].tap()
+        for pause in [false, true] {
+            tapAmendmentControl(app.buttons["replace-amendment-departure"], in: console)
+            tapAmendmentControl(app.buttons["Choose a different rejoin too"], in: console)
+            if pause {
+                pencil.images["pencil"].tap()
+                pencil.images["pencil"].tap()
+            } else {
+                tapAmendmentControl(app.buttons["Cancel update"], in: console)
+            }
+            XCTAssertEqual(last.value as? String, original)
+            tapAmendmentControl(last, in: console, performTap: false)
+            captureAmendmentState(pause ? "r1-assisted-pause-restored" : "r1-assisted-cancel-restored", in: app)
+        }
+        pencil.images["pencil"].tap()
+        waitForDraftSaved(in: app)
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
+        app.buttons["Continue Flight"].tap()
+        dismissCockpitSidebar(in: app)
+        if app.buttons["leg-start-checklist-close"].exists { closeStartChecklist(in: app) }
+        XCTAssertTrue(pencil.waitForExistence(timeout: 8))
+        pencil.images["pencil"].tap()
+        XCTAssertTrue(console.waitForExistence(timeout: 5))
+        XCTAssertEqual(last.value as? String, original)
+        tapAmendmentControl(last, in: console, performTap: false)
+        captureAmendmentState("r1-assisted-cold-restored", in: app)
+    }
+
+    @MainActor
     func testUnarmedDepartureWarningLaterColdRecoveryAndReplacement() throws {
         try verifyUnarmedDepartureWarning()
     }

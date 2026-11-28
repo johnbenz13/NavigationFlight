@@ -135,6 +135,62 @@ struct AmendmentDraftPersistenceTests {
         #expect(cockpit.routeAmendmentDraft?.departureInvalidation != nil)
     }
 
+    @Test(arguments: [(false, false), (false, true), (true, false), (true, true)], [false, true])
+    func assistedDepartureCancellationPreservesOverrides(
+        selection: (pause: Bool, overtakenRejoin: Bool), estimatesAvailable: Bool
+    ) throws {
+        let (pause, overtakenRejoin) = selection
+        let cockpit = try state()
+        let initialRoute = try #require(cockpit.routeForAmendment)
+        let inputs = RouteAmendmentEstimator.Inputs(
+            mode: .noWind, magneticVariationEast: .init(value: 5),
+            planningAirspeed: .init(value: 90), defaultWind: nil)
+        var draft = RouteAmendmentDraft(flightID: try #require(cockpit.flight).id, mode: .assisted)
+        draft.update(.chooseAnchor(initialRoute.anchor(at: 0, fraction: 0.2)), route: initialRoute)
+        draft.update(.plot(.init(position: .init(latitudeDegrees: 32.2, longitudeDegrees: 35.1))),
+                     route: initialRoute, estimateInputs: inputs)
+        draft.update(.chooseRejoin, route: initialRoute)
+        draft.update(.chooseAnchor(initialRoute.anchor(at: 0, fraction: 0.8)),
+                     route: initialRoute, estimateInputs: inputs)
+        draft.update(.confirmRejoin, route: initialRoute, estimateInputs: inputs)
+        #expect(draft.rejoin != nil)
+        let last = try #require(draft.reviewLegs(on: initialRoute).last)
+        draft.update(.editLeg(last.id), route: initialRoute, estimateInputs: inputs)
+        draft.update(.editLegField(.heading, "123"), route: initialRoute)
+        draft.update(.editLegField(.duration, "03:20"), route: initialRoute)
+        draft.update(.saveLegValues, route: initialRoute)
+        let route = RouteAmendmentRoute(legs: initialRoute.legs, firstAvailable:
+            initialRoute.anchor(at: 0, fraction: overtakenRejoin ? 0.9 : 0.5))
+        draft.validateDeparture(on: route)
+        let original = draft
+        let entries = original.reviewLegs(on: route).map(\.entry)
+        #expect(entries.last?.magneticHeading == 123)
+        #expect(entries.last?.durationSeconds == 200)
+        #expect(entries.last?.estimateProvenance?.headingOverridden == true)
+        #expect(entries.last?.estimateProvenance?.durationOverridden == true)
+        draft.update(.chooseDeparture, route: route)
+        draft.update(.clearRejoin, route: route)
+        draft.update(pause ? .pause : .back, route: route,
+                     estimateInputs: estimatesAvailable ? inputs : nil)
+        if pause { draft.update(.open, route: route, estimateInputs: inputs) }
+        #expect(draft.persistence == original.persistence)
+        #expect(draft.reviewLegs(on: route).map(\.entry) == entries)
+        let encoded = try JSONEncoder().encode(draft.persistence)
+        let saved = try JSONDecoder().decode(RouteAmendmentDraft.Persistence.self, from: encoded)
+        let recovered = try RouteAmendmentDraft(recovering: saved, flightID: draft.flightID, route: route)
+        #expect(recovered.reviewLegs(on: route).map(\.entry) == entries)
+        // Committing replacement still recalculates changed geometry; Undo restores the snapshot.
+        draft.update(.chooseDeparture, route: route)
+        draft.update(.clearRejoin, route: route)
+        draft.update(.chooseAnchor(route.firstAvailable), route: route, estimateInputs: inputs)
+        #expect(draft.departure == route.firstAvailable)
+        #expect(draft.rejoin == nil)
+        #expect(draft.reviewLegs(on: route).first?.entry.estimateProvenance?.headingOverridden == false)
+        draft.update(.undo, route: route, estimateInputs: inputs)
+        #expect(draft.reviewLegs(on: route).map(\.entry) == entries)
+        #expect(draft.rejoin == original.rejoin)
+    }
+
     @Test func cancellingDepartureUpdatePreservesWorkAndReplacementClearsOnlyChangedGeometry() throws {
         var cockpit = try state()
         let initialRoute = try #require(cockpit.routeForAmendment)

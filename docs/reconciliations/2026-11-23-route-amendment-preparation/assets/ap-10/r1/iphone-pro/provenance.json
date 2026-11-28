@@ -1,0 +1,98 @@
+{
+  "exportedAt": "2026-11-28T18:26:41.841579+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.28_20-24-13-+0200.xcresult",
+  "resultInfoSHA256": "45b8b96342dea6d632035b0652cfdbd20bad7a8e052596ba4b8a6e94dfb33c2b",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+          "deviceName": "AP01-iPhone-16-Pro",
+          "modelName": "iPhone 16 Pro",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1795890393.409,
+    "passedTests": 1,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1795890253.268,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "b683108471ed389e9a2df1f68d07f72eec778ee9",
+    "status": " M NavigationFlight.xcodeproj/project.pbxproj\n M NavigationFlight/Domain/Flight/RouteAmendmentDraft.swift\n M NavigationFlightTests/AmendmentDraftPersistenceTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testAssistedDepartureCancellationRetainsPilotOverrides()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "3EDB84B7-7D0D-4D78-80D1-F214A3A14CF4.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - r1-assisted-cancel-restored_0_329A7063-86C8-4B95-88F0-C76CD34353FB.png",
+        "timestamp": 1795890365.192
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "84baa1842a1d5f6d1a02db6a729ba16f8c194fad638f87e743026e3187f711e9"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testAssistedDepartureCancellationRetainsPilotOverrides()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "35E6225D-3668-4C2E-9BFC-0516201487F3.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - r1-assisted-pause-restored_0_797306AB-B053-43FE-9930-00EB1396D46F.png",
+        "timestamp": 1795890377.283
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "84baa1842a1d5f6d1a02db6a729ba16f8c194fad638f87e743026e3187f711e9"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testAssistedDepartureCancellationRetainsPilotOverrides()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "FAF382BD-302F-4CD1-AFD1-B24C90356455.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Route amendment - r1-assisted-cold-restored_0_006F1933-C91D-4ACF-BA5F-68A452DD787B.png",
+        "timestamp": 1795890393.034
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "21f99650c47e60627cb75543e155073a22846c7517ecf8971297abcf67a1eea4"
+    }
+  ]
+}

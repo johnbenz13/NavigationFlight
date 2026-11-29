@@ -20,9 +20,13 @@ The original ticket history below remains intact. Current approved product and
 technical supersessions govern conflicting Start Now UI, repeated-amendment and
 visual language. Closed #224 remains preparation delivery; repeated amendments
 remain deferred to #255. The current proposal preserves original #212 requirements
-by explicit child delegation rather than dropping them. No new issue publication,
-application implementation, tests, build or simulator run is authorized by this
-planning publication.
+by explicit child delegation rather than dropping them. GitHub publication is
+complete: [#211](https://github.com/johnbenz13/NavigationFlight/issues/211),
+[#210](https://github.com/johnbenz13/NavigationFlight/issues/210),
+[#256](https://github.com/johnbenz13/NavigationFlight/issues/256) and
+[#257](https://github.com/johnbenz13/NavigationFlight/issues/257). Exact bodies,
+labels and native relationships were read back and verified. Application
+implementation, tests, build and simulator work remain separately authorized.
 
 ## Implementation tickets
 

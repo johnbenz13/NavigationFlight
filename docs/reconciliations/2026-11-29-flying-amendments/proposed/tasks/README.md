@@ -1,9 +1,9 @@
 # Flying amendments · approved implementation breakdown
 
-Status: **approved by John; publication requested** · 2026-11-29.
+Status: **approved by John; published and read back** · 2026-11-29.
 Product, C01–C09 design/reuse rules and technical agreement are approved.
 John approved the four stories and explicitly requested creating the tickets in
-GitHub. Publication is in progress; implementation authorization remains separate.
+GitHub. Publication is complete; implementation authorization remains separate.
 
 Approved authorities:
 
@@ -18,8 +18,8 @@ Approved authorities:
 | --- | --- | --- |
 | 1 · Reconcile #211 | [Fly Armed route consistently](01-fly-armed-route.md): automatic operational Next leg, map roles/labels, current regular controls, accepted Manual/Assisted/recovered aids and operational geometry. Preserve delivered preparation in #232. | Existing #207/#232 are closed; no new open blocker. |
 | 2 · Reconcile #210 | [Durable departure/rejoin Undo](02-boundary-undo.md): ordinary offer, complete restoration, schema5, journal interpretation, retry/recovery and compatibility. | Existing #208 is closed; no new open blocker. Independent of #211. |
-| 3 · New child of #212 | [Debrief route history](03-debrief-route-history.md): sequence-selected route/action/Undo evidence with or without GPS in existing replay shell. | #210 supplies validated journal groups and schema5 fixtures. |
-| 4 · New child of #212 | [Diagnostic v2 evidence](04-diagnostic-evidence.md): full accepted route/action fact round-trip through real exporter/codec, strict v1 compatibility and unchanged GPX. | #210 supplies validated journal groups and schema5 fixtures. Independent of Debrief child. |
+| 3 · #256 · child of #212 | [Debrief route history](03-debrief-route-history.md): sequence-selected route/action/Undo evidence with or without GPS in existing replay shell. | #210 supplies validated journal groups and schema5 fixtures. |
+| 4 · #257 · child of #212 | [Diagnostic v2 evidence](04-diagnostic-evidence.md): full accepted route/action fact round-trip through real exporter/codec, strict v1 compatibility and unchanged GPX. | #210 supplies validated journal groups and schema5 fixtures. Independent of Debrief child. |
 
 1. **As a pilot, I want to fly my Armed amendment using the normal Cockpit.**
    Preview the route I will fly, report departure, fly ordinary legs and rejoin;
@@ -42,8 +42,8 @@ children and mapped acceptance. Do not reopen #224 or create another umbrella.
 ```mermaid
 flowchart LR
     Flying["#211 · Flying, preview and map"]
-    Undo["#210 · Durable boundary Undo"] --> Debrief["#212 child · Debrief"]
-    Undo --> Export["#212 child · Diagnostic v2"]
+    Undo["#210 · Durable boundary Undo"] --> Debrief["#256 · Debrief"]
+    Undo --> Export["#257 · Diagnostic v2"]
 ```
 
 Arrows mean implementation prerequisites, not preferred coding order. #211 and
@@ -66,12 +66,12 @@ selection. Each slice owns its necessary tests, failure/recovery work and docs.
 | FA-03 · Automatic operational successor | #211 | C01/D02; existing NextLegPreparationCard and focus | FT-02 plus preview/focus interaction |
 | FA-04 · Regular controls, accepted values and geometry | #211 | C02–C05 map/data; checklist/revisions/Previous leg/Position Check references in 23:24 | FT-03/04/05/11/12/17 |
 | FA-05 · Retained route/rejoin/final completion | #211 regression; #210 Undo | C04/C05; Manual Ready reuses C02/ordinary Ready | FT-05/06/08/09/15 |
-| FA-06 · Boundary Undo | #210; history in both #212 children | C05 notice; D02/C04 restore; native failure/recovery and secondary rules | FT-06/07/08/09/13/14/15/17 |
+| FA-06 · Boundary Undo | #210; history in #256/#257 | C05 notice; D02/C04 restore; native failure/recovery and secondary rules | FT-06/07/08/09/13/14/15/17 |
 | FA-07 · Captured Assisted/Manual flying aids | #211 | C03/C08/C09; current drift control | FT-10/11 and restored mode/value tests |
 | FA-08 · Single activated amendment | #211/#210 guard regressions; repeated capability deferred #255 | Existing accepted inspection; no additional editor | FT-09; no second independent activation, same-amendment re-report supported |
-| FA-09 · Debrief/export | Both #212 children | C06/C07 + standard secondary Debrief; export UI unchanged | FT-13/14/16/17 |
+| FA-09 · Debrief/export | #256/#257 | C06/C07 + standard secondary Debrief; export UI unchanged | FT-13/14/16/17 |
 | FA-10 · Durable/recoverable consistency | Each slice for its changed path; #210 owns new journal semantics | Native failure/recovery rules 23:24; C02/C03/C05 restored states | FT-03/05/08/09/14/15 |
-| FA-11 · Optional notes via accepted inspection | #211; exported accepted facts in diagnostic child | Existing AP-12/23:24; no persistent new notes field | FT-04/09/14 |
+| FA-11 · Optional notes via accepted inspection | #211; exported accepted facts in #257 | Existing AP-12/23:24; no persistent new notes field | FT-04/09/14 |
 
 All FT-01–FT-17 groups have an implementation owner. UI tickets contain their own
 enriched visual checklist; there is no second visual handoff. Exact node IDs and
@@ -131,3 +131,19 @@ John explicitly approved the user-story breakdown and requested GitHub publicati
 on 2026-11-29, including expansion of #211, #212's two children and the two #210
 blocking edges. Implementation remains separate. Product/design/technical
 agreements and #255’s deferral are preserved.
+
+## Publication readback · 2026-11-29
+
+Published stories: [#211](https://github.com/johnbenz13/NavigationFlight/issues/211),
+[#210](https://github.com/johnbenz13/NavigationFlight/issues/210),
+[#256](https://github.com/johnbenz13/NavigationFlight/issues/256) and
+[#257](https://github.com/johnbenz13/NavigationFlight/issues/257).
+[#212](https://github.com/johnbenz13/NavigationFlight/issues/212) retains the original
+requirements and is the native parent of #256/#257. Both children are natively
+blocked by #210. Existing closed prerequisites are preserved.
+
+Exact issue bodies, native relationships and labels were read back and verified;
+see [publication evidence](../../evidence/ticket-publication.json). The immutable
+approved ticket contracts are at `4fc5a967235f986a0d40ee0482b63c6d34bd27aa`.
+#211/#210 carry `enhancement` and `ready-for-agent`; #256/#257 and parent #212
+carry `enhancement` only. #224 remains closed; #255 remains open and deferred.

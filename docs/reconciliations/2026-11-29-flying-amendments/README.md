@@ -207,13 +207,13 @@ and new runtime verification are not claimed.
   on 2026-11-29, including schema 5 for boundary Undo and diagnostic v2.
   Preserve existing ownership and stable event/route identities.
 - Ticket breakdown: [four user-story slices approved by John](proposed/tasks/README.md)
-  on 2026-11-29; tracker publication explicitly requested. Reuse
-  #211/#210 and split #212 into two implementation children under the existing parent.
+  on 2026-11-29; published and read back as #211/#210 and native children
+  #256/#257 under #212, each blocked by #210.
 
 The [product/Figma workflow](../../workflows/PRODUCT-SPEC-FIGMA-WORKFLOW.md)
 requires product agreement, primary-screen direction approval, full coverage and
 paired-baseline approval before implementation handoff. This index records
-progress, not completion of those gates.
+completion of the planning gates; implementation remains separately authorized.
 
 John explicitly approved the coverage and authorized a planning-only commit/push
 on 2026-11-29. The resulting commit establishes the immutable current product-spec
@@ -230,5 +230,8 @@ to ticket preparation. Implementation remains a separate authorization.
 
 Approved technical checkpoint: `e0bd553c9928f11b08722f6eac8af9f46d78087a`, pushed
 to the same branch; Figma index links it and records technical approval. Proposed
-ticket contracts were subsequently approved in user-story form; publication is
-in progress, with current issue bodies retained in the evidence directory.
+ticket contracts were subsequently approved in user-story form at
+`4fc5a967235f986a0d40ee0482b63c6d34bd27aa`. Publication is complete; exact bodies,
+labels and native relationships were read back and verified in the
+[publication record](evidence/ticket-publication.json). #224 remains closed and
+#255 remains open and deferred. No application changes were made.

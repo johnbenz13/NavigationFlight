@@ -1,0 +1,127 @@
+{
+  "date": "2026-11-29",
+  "approvedTicketContractCommit": "4fc5a967235f986a0d40ee0482b63c6d34bd27aa",
+  "productDesignCommit": "46de2ac82d85a04efababed1f82253546667eac5",
+  "technicalCommit": "e0bd553c9928f11b08722f6eac8af9f46d78087a",
+  "ownerPublicationApproval": "Now this is great, I approve the breakdown. Please create the tickets in github",
+  "issues": [
+    {
+      "number": 210,
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/210",
+      "title": "[RA-T07] Correct an accidental departure or rejoin report",
+      "state": "OPEN",
+      "labels": [
+        "enhancement",
+        "ready-for-agent"
+      ],
+      "bodySha256": "5073916aff7d252f7d7149eb87f14ccd84494378948ab6462bae069fc1da90d3",
+      "bodyVerifiedAgainstApprovedContract": true,
+      "blockedBy": [
+        {
+          "id": 6541131755,
+          "number": 208,
+          "state": "closed"
+        }
+      ],
+      "parentIssue": null
+    },
+    {
+      "number": 211,
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/211",
+      "title": "[RA-T08] Fly an Armed amendment using the normal Cockpit",
+      "state": "OPEN",
+      "labels": [
+        "enhancement",
+        "ready-for-agent"
+      ],
+      "bodySha256": "29752872d308b78a81c9d375035d5d5e72c13153a1274764af28816e01e77509",
+      "bodyVerifiedAgainstApprovedContract": true,
+      "blockedBy": [
+        {
+          "id": 6541130970,
+          "number": 207,
+          "state": "closed"
+        }
+      ],
+      "parentIssue": null
+    },
+    {
+      "number": 212,
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/212",
+      "title": "[RA-T09] Review the amendment in Flight History and diagnostic evidence",
+      "state": "OPEN",
+      "labels": [
+        "enhancement"
+      ],
+      "bodySha256": "0a4f75510645530c81c088711a204fafae41826afef0d9a749089696d14c97df",
+      "bodyVerifiedAgainstApprovedContract": true,
+      "blockedBy": [
+        {
+          "id": 6541132557,
+          "number": 209,
+          "state": "closed"
+        },
+        {
+          "id": 6541133338,
+          "number": 210,
+          "state": "open"
+        }
+      ],
+      "parentIssue": null
+    },
+    {
+      "number": 256,
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/256",
+      "title": "Review what happened during an amended Flight",
+      "state": "OPEN",
+      "labels": [
+        "enhancement"
+      ],
+      "bodySha256": "37fa0d8cfc8b1b15ae6f5e744d197022725b8a43c6d592d5b852e231f21edead",
+      "bodyVerifiedAgainstApprovedContract": true,
+      "blockedBy": [
+        {
+          "id": 6541133338,
+          "number": 210,
+          "state": "open"
+        }
+      ],
+      "parentIssue": 212
+    },
+    {
+      "number": 257,
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/257",
+      "title": "Export enough evidence to explain an amended Flight",
+      "state": "OPEN",
+      "labels": [
+        "enhancement"
+      ],
+      "bodySha256": "c6c00161785302c81274b9a63fc48d739d44f6ca2928fdc042f935c39115941a",
+      "bodyVerifiedAgainstApprovedContract": true,
+      "blockedBy": [
+        {
+          "id": 6541133338,
+          "number": 210,
+          "state": "open"
+        }
+      ],
+      "parentIssue": 212
+    }
+  ],
+  "parent212Children": [
+    {
+      "id": 6682121059,
+      "number": 256,
+      "state": "open"
+    },
+    {
+      "id": 6682121327,
+      "number": 257,
+      "state": "open"
+    }
+  ],
+  "preparation224StillClosed": true,
+  "successiveAmendments255StillOpenDeferred": true,
+  "implementationAuthorized": false,
+  "newAppValidationRun": false
+}

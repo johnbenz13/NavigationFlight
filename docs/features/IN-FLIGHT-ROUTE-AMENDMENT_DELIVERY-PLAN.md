@@ -6,6 +6,24 @@ John approved the product, detailed Figma design, and technical architecture. He
 
 [Product spec](IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md) · [Technical design](../technical/IN-FLIGHT-ROUTE-AMENDMENT-TECHNICAL-DESIGN.md) · [Approved Figma coverage and dialog link](https://www.figma.com/design/7RYloAn7AntwSMe3zz5F4B?node-id=17-254)
 
+## Flying amendments continuation · approved breakdown · 2026-11-29
+
+John approved the current product/design paired baseline at `46de2ac` and the
+technical agreement at `e0bd553`, including recording schema5 and diagnostic v2.
+The [four-slice enriched breakdown](../reconciliations/2026-11-29-flying-amendments/proposed/tasks/README.md)
+was **explicitly approved by John**, with a request to publish to GitHub.
+It reconciles #211/#210 and retains #212 as the
+tracking parent for two focused Debrief/diagnostic children. #211/#210 can proceed
+independently; both evidence children depend on #210’s journal interpretation.
+
+The original ticket history below remains intact. Current approved product and
+technical supersessions govern conflicting Start Now UI, repeated-amendment and
+visual language. Closed #224 remains preparation delivery; repeated amendments
+remain deferred to #255. The current proposal preserves original #212 requirements
+by explicit child delegation rather than dropping them. No new issue publication,
+application implementation, tests, build or simulator run is authorized by this
+planning publication.
+
 ## Implementation tickets
 
 | Planning ticket | Outcome | GitHub blockers | GitHub issue |

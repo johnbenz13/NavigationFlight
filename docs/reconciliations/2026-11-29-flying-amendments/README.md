@@ -206,8 +206,9 @@ and new runtime verification are not claimed.
 - Technical agreement: [explicitly approved by John](proposed/technical-agreement.md)
   on 2026-11-29, including schema 5 for boundary Undo and diagnostic v2.
   Preserve existing ownership and stable event/route identities.
-- Ticket breakdown/publication: pending approved contracts; use existing issues
-  where their scope remains valid.
+- Ticket breakdown: [four user-story slices approved by John](proposed/tasks/README.md)
+  on 2026-11-29; tracker publication explicitly requested. Reuse
+  #211/#210 and split #212 into two implementation children under the existing parent.
 
 The [product/Figma workflow](../../workflows/PRODUCT-SPEC-FIGMA-WORKFLOW.md)
 requires product agreement, primary-screen direction approval, full coverage and
@@ -226,3 +227,8 @@ Local upstream/tracking metadata could not be written by the sandbox during
 push; remote publication itself succeeded and was independently verified.
 John subsequently approved the technical agreement and requested continuation
 to ticket preparation. Implementation remains a separate authorization.
+
+Approved technical checkpoint: `e0bd553c9928f11b08722f6eac8af9f46d78087a`, pushed
+to the same branch; Figma index links it and records technical approval. Proposed
+ticket contracts were subsequently approved in user-story form; publication is
+in progress, with current issue bodies retained in the evidence directory.

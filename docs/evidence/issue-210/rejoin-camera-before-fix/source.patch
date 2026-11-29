@@ -1,0 +1,50 @@
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index a2e5a96..1f5f9e9 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -4930,6 +4930,36 @@ final class NavigationFlightUITests: XCTestCase {
+         return try JSONSerialization.data(withJSONObject: document)
+     }
+ 
++    @MainActor
++    func testPartwayDepartureRejoinUndoRestoresLegFocus() throws {
++        let app = launchCockpit(planData: try operationalAmendmentPlanData(), progressionPolicy: "manual",
++            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE": "armed",
++                                 "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1"])
++        startAmendmentFixture(in: app)
++        app.buttons["waypoint-identified"].tap()
++        app.buttons["waypoint-reached"].tap()
++        app.buttons["start-leg"].tap()
++        closeStartChecklist(in: app)
++        // The shared Armed fixture has three replacement legs after a partway departure.
++        for _ in 0..<2 {
++            app.buttons["waypoint-identified"].tap()
++            app.buttons["waypoint-reached"].tap()
++            app.buttons["start-leg"].tap()
++            closeStartChecklist(in: app)
++        }
++        app.buttons["waypoint-identified"].tap()
++        let map = app.descendants(matching: .any)["aviation-map"].firstMatch
++        let before = try settledCameraValues(of: map)
++        captureEvidence("210-partway-rejoin-before")
++        app.buttons["waypoint-reached"].tap()
++        let undo = app.buttons["undo-reach"]
++        XCTAssertTrue(undo.waitForExistence(timeout: 4))
++        undo.tap()
++        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 5))
++        captureEvidence("210-partway-rejoin-restored")
++        assertCamera(before, remainsOn: map)
++    }
++
+     @MainActor
+     func testBoundaryUndoManual() throws { try verifyBoundaryUndo(manual: true) }
+ 
+@@ -5008,6 +5038,8 @@ final class NavigationFlightUITests: XCTestCase {
+         undo.tap()
+         XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 5))
+         assertCamera(replacementCamera, remainsOn: map)
++        XCTAssertEqual(try settledCameraValues(of: map)[3], 300.57571, accuracy: 0.01,
++                       "Rejoin Undo must restore active replacement leg track-up focus")
+         captureEvidence(prefix + "-rejoin-restored")
+         app.terminate()
+         app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")

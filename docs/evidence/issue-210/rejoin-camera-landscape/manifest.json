@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "731B3C26-7D7A-4802-85A9-EC61FBCB26EA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "210-partway-rejoin-restored_0_5EF1F0B7-B9A8-41B0-B515-5B74E43AD98A.png",
+        "timestamp" : 1795990653.179
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "E4E9132C-3882-4A1E-A456-5D278FFBD7FE.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_0271138E-8B2F-417D-84AD-44FF295FB717.txt",
+        "timestamp" : 1795990651.784
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "B31EF1E7-9F2A-4F32-A28A-1A325101B5BE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "210-partway-rejoin-before_0_BDEDB2DD-D005-4DB4-A9B1-D7BC40F99FCE.png",
+        "timestamp" : 1795990647.451
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPartwayRejoinUndoRestoresLegFocusInLandscape()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPartwayRejoinUndoRestoresLegFocusInLandscape"
+  }
+]

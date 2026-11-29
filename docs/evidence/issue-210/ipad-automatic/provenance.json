@@ -1,0 +1,114 @@
+{
+  "exportedAt": "2026-11-29T21:49:03.258151+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.29_23-37-52-+0200.xcresult",
+  "resultInfoSHA256": "18a747477928ded7627c60360b4430122b7964135ff7770748fa16cbf0fd117c",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 2,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1795988402.432,
+    "passedTests": 2,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1795988272.516,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 2
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "9113d1646bbc1d19de4c238170e65af07daba5e9",
+    "status": " M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift\n M NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift\n M NavigationFlight/Data/Recording/FlightRecordingStore.swift\n M NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift\n M NavigationFlight/Domain/Recording/FlightRecordingEngine.swift\nAM NavigationFlight/Domain/Recording/RouteBoundaryJournalProjection.swift\n M NavigationFlight/Features/Cockpit/AmendmentDraftPersistence.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureState.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\n M NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift\n M NavigationFlightTests/AmendmentDraftPersistenceTests.swift\n M NavigationFlightTests/FlightRecoveryCoordinatorTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\nA  docs/evidence/issue-210/README.md\n M docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md\n M docs/technical/AUTOMATIC-FLIGHT-RECORDING-AND-RECOVERY-TECHNICAL-DESIGN.md\n M docs/technical/IN-FLIGHT-ROUTE-AMENDMENT-TECHNICAL-DESIGN.md\n?? docs/evidence/issue-210/device-verification/\n?? docs/evidence/issue-210/ipad-landscape/\n?? docs/evidence/issue-210/ipad-manual/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testBoundaryUndoAutomatic()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "783AA840-0FE8-4CA6-ABCB-DE133CCCD30F.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "210-automatic-portrait-departure-notice_0_D1A377D9-D654-41DB-AFDA-63265F7A910B.png",
+        "timestamp": 1795988307.23
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "e155f280ff93ca8621585d1afa9b08bff11fe9029fad893a3218fd996ee7b7c6"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testBoundaryUndoAutomatic()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "E5E6C266-E868-4171-90B2-6BF4D49FEE85.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "210-automatic-portrait-departure-restored_0_9E4F5956-6EE1-46B1-BE9F-21E3673AAE74.png",
+        "timestamp": 1795988311.592
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "0eac7f5aee6cafdcb643ae11340e3d500175bbb3133e5ef5cc526daeaf269061"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testBoundaryUndoAutomatic()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "C7633142-711C-490B-ACD7-6203884AF477.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "210-automatic-portrait-rejoin-notice_0_8A616EE3-F512-4BD4-AB84-14DAD53126FF.png",
+        "timestamp": 1795988327.719
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "205747807ee2e3f04c0c6c7bf96b7304eaf49eafeb32e11ce473d12854691c64"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testBoundaryUndoAutomatic()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "C8ACB4DA-276B-4A24-A69A-DE89475D95B3.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "210-automatic-portrait-rejoin-restored_0_07C87EF5-85A6-4179-8831-99B3CA325279.png",
+        "timestamp": 1795988331.882
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "f80f2c8d0fc85a87ebf4266677d7eaa0605c5ca248239b9bb53c5e9404ccf494"
+    }
+  ]
+}

@@ -27,6 +27,8 @@ private struct ProgressionNoticeBanner: View {
             Spacer(minLength: 12)
             if notice.supportsUndo {
                 Button("Undo · 00:\(remainingSeconds, format: .number.precision(.integerLength(2)))", action: onUndo)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
                     .accessibilityLabel("Undo reach report")
                     .accessibilityValue("\(remainingSeconds) seconds remaining")
                     .accessibilityIdentifier("undo-reach")
@@ -188,6 +190,7 @@ struct CockpitView: View {
     var operationalCues: CockpitOperationalCueState? = nil
     var emphasizedCueEvents: Set<CockpitOperationalCueState.DueEvent> = []
     var pendingReachUndo: CockpitFeatureState.PendingReachUndo? = nil
+    var retriedUndoRestoration: CockpitRestoration? = nil
     var progressionNotice: CockpitProgressionNotice? = nil
     var positionCheck: PositionCheckPresentation? = nil
     var recordingStatus: RecordingStatusPresentation? = nil
@@ -354,6 +357,9 @@ struct CockpitView: View {
             Button("Discard", role: .destructive) { onRouteAmendment(.discard) }
         } message: {
             Text("Remove the prepared route and its saved entries?")
+        }
+        .onChange(of: retriedUndoRestoration) { _, restoration in
+            if let restoration { applyReachRestoration(restoration) }
         }
         .onChange(of: isEditingRouteAmendment) { _, editing in
             guard editing else { return }
@@ -3432,14 +3438,18 @@ struct CockpitView: View {
     private func restoreReach(at now: Date) {
         Task {
             guard let restoration = await onUndoReach(now) else { return }
-            isRestoringReach = true
-            preservedMapCamera = restoration.camera
-            isMapCameraUserControlled = restoration.isCameraUserControlled
-            selectedMapCallout = restoration.selectedCallout
-            mapFocusRequest = restoration.focusRequest
-            mapIdentity = UUID()
-            identificationPointReportError = nil
+            applyReachRestoration(restoration)
         }
+    }
+
+    private func applyReachRestoration(_ restoration: CockpitRestoration) {
+        isRestoringReach = true
+        preservedMapCamera = restoration.camera
+        isMapCameraUserControlled = restoration.isCameraUserControlled
+        selectedMapCallout = restoration.selectedCallout
+        mapFocusRequest = restoration.focusRequest
+        mapIdentity = UUID()
+        identificationPointReportError = nil
     }
 
     private var identificationContext: AviationMapIdentificationContext? {

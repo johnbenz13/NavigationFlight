@@ -19,6 +19,17 @@ nonisolated protocol FlightRecordingStore: Sendable {
 }
 
 extension FlightRecordingStore {
+    nonisolated static func validateOrdinaryAppend(_ event: RecordedFlightEvent,
+                                                 in snapshot: FlightRecordingReadSnapshot) throws {
+        guard case .reachUndone(let target) = event.payload else { return }
+        let projection = try RouteBoundaryJournalProjection(recordingID: snapshot.recording.id,
+            events: snapshot.events, schemaVersion: snapshot.recording.sourceSchemaVersion)
+        // Boundary compensation must use the atomic route-write/schema-promotion seam.
+        guard !projection.groups.values.contains(where: { $0.events.contains { $0.id == target } }) else {
+            throw FlightRecordingStoreError.invalidEventSequence(id: snapshot.recording.id)
+        }
+    }
+
     nonisolated func commitRouteTransaction(_ transaction: FlightRouteTransaction) async throws {
         throw FlightRecordingStoreError.operationFailed(id: transaction.recordingID)
     }
@@ -63,6 +74,10 @@ nonisolated struct FlightRouteTransaction: Sendable {
                   !rejoin.startsRetainedLeg || rejoin.retainedLegID.flatMap({ context.checklists[$0] }) != nil else {
                 throw invalid
             }
+            return
+        }
+        if case .reachUndone = first.payload {
+            guard events.count == 1, first.origin == .pilot else { throw invalid }
             return
         }
         let activationIndex: Int
@@ -147,25 +162,16 @@ nonisolated struct FlightRouteTransaction: Sendable {
     }
 
     func validatePendingIdentity(in journal: [RecordedFlightEvent]) throws {
-        let undoneIDs = Set(journal.compactMap { item -> UUID? in
-            if case .reachUndone(let id) = item.payload { return id }
-            return nil
-        })
-        var currentID: UUID?
-        var awaitingRejoinID: UUID?
-        for item in journal {
-            switch item.payload {
-            case .pendingRouteAmendmentConfirmed(let amendment), .pendingRouteAmendmentReplaced(_, let amendment):
-                currentID = amendment.id
-            case .pendingRouteAmendmentCancelled(_, _, let reachID):
-                if reachID.map(undoneIDs.contains) != true { currentID = nil }
-            case .routeAmendmentActivated(let departure):
-                currentID = nil
-                awaitingRejoinID = departure.amendmentID
-            case .routeAmendmentRejoined:
-                awaitingRejoinID = nil
-            default: break
+        let projection = try RouteBoundaryJournalProjection(recordingID: recordingID, events: journal, schemaVersion: 5)
+        let currentID = projection.pendingAmendmentID
+        let awaitingRejoinID = projection.awaitingRejoinID
+
+        if case .reachUndone(let target) = event.payload {
+            guard projection.groups[target]?.isScheduled == true else {
+                throw FlightRecordingStoreError.invalidEventSequence(id: recordingID)
             }
+            _ = try RouteBoundaryJournalProjection(recordingID: recordingID, events: journal + events, schemaVersion: 5)
+            return
         }
 
         let expectedID: UUID?
@@ -185,6 +191,11 @@ nonisolated struct FlightRouteTransaction: Sendable {
         guard expectedID == currentID else {
             throw FlightRecordingStoreError.invalidEventSequence(id: recordingID)
         }
+    }
+
+    var requiredSchemaVersion: Int {
+        if case .reachUndone = events.first?.payload { return 5 }
+        return 4
     }
 }
 

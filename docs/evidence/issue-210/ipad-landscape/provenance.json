@@ -1,0 +1,131 @@
+{
+  "exportedAt": "2026-11-29T21:49:03.000234+00:00",
+  "originalResultBundle": "/private/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/BDF85E3B-B7D2-4AF3-9DD9-23B010DE76C5/RunSomeTests/Test-NavigationFlight-2026.11.29_23-34-34-+0200.xcresult",
+  "resultInfoSHA256": "8a797f3e831c4f4d244cab60f7c46087a6ecc57816a5e8c5eb4118fb6ce9bc55",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 2,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 2,
+    "finishTime": 1795988197.582,
+    "passedTests": 1,
+    "result": "Failed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1795988074.442,
+    "statistics": [],
+    "testFailures": [
+      {
+        "failureText": "XCTAssertTrue failed",
+        "targetName": "NavigationFlightUITests",
+        "testIdentifier": 1,
+        "testIdentifierString": "NavigationFlightUITests/testBoundaryUndoAutomatic()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testBoundaryUndoAutomatic",
+        "testName": "testBoundaryUndoAutomatic()"
+      },
+      {
+        "failureText": "XCTAssertTrue failed",
+        "targetName": "NavigationFlightUITests",
+        "testIdentifier": 3,
+        "testIdentifierString": "NavigationFlightUITests/testBoundaryUndoSupportedText()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testBoundaryUndoSupportedText",
+        "testName": "testBoundaryUndoSupportedText()"
+      }
+    ],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 3
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "9113d1646bbc1d19de4c238170e65af07daba5e9",
+    "status": " M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift\n M NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift\n M NavigationFlight/Data/Recording/FlightRecordingStore.swift\n M NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift\n M NavigationFlight/Domain/Recording/FlightRecordingEngine.swift\nAM NavigationFlight/Domain/Recording/RouteBoundaryJournalProjection.swift\n M NavigationFlight/Features/Cockpit/AmendmentDraftPersistence.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureState.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\n M NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift\n M NavigationFlightTests/AmendmentDraftPersistenceTests.swift\n M NavigationFlightTests/FlightRecoveryCoordinatorTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\nA  docs/evidence/issue-210/README.md\n M docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md\n M docs/technical/AUTOMATIC-FLIGHT-RECORDING-AND-RECOVERY-TECHNICAL-DESIGN.md\n M docs/technical/IN-FLIGHT-ROUTE-AMENDMENT-TECHNICAL-DESIGN.md\n?? docs/evidence/issue-210/device-verification/\n?? docs/evidence/issue-210/ipad-manual/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testBoundaryUndoLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "2B0301C4-C1AD-49C6-B216-AE69BAA4B836.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "210-manual-landscape-departure-notice_0_EEBEB9C4-DAA0-4722-B885-B9E600D6865B.png",
+        "timestamp": 1795988132.659
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "32852f75cfc820f0cc2cf96878594f05c21fc256a117ffba42c5c9fbf2f39050"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testBoundaryUndoLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "F75DA951-7657-4CBA-868C-431D463A6297.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "210-manual-landscape-departure-restored_0_7982BDD5-712D-4D81-92CC-F2885315ACCF.png",
+        "timestamp": 1795988136.981
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "8e6ffd9ffa2dcd35e4e3689399c0fc527e843d3d93869a4e720e86badb53f2e8"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testBoundaryUndoLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "91BA9A20-DFCD-4CB9-B8B1-AF37DBD970E5.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "210-manual-landscape-rejoin-notice_0_5C7FE1F2-C46A-4997-B402-14E2F431D812.png",
+        "timestamp": 1795988153.949
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "7c430580a11296a0644a70be0a8569612ca695d126fb3615d22ffafceb474ec1"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testBoundaryUndoLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "7E48784A-6C4B-46B0-B92E-94E8CA8316DB.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "210-manual-landscape-rejoin-restored_0_B47FEE00-398A-4646-9E56-2B86BAE840F1.png",
+        "timestamp": 1795988158.033
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "cdacbe1a273920feba019c77c9f146f48b69143b5d97c70787137c53ac3b40cf"
+    }
+  ]
+}

@@ -174,6 +174,8 @@ final class AmendmentDraftPersistence {
             // another draft in this process. Its revision must advance past disk.
             revisions[flight.id] = max(revisions[flight.id] ?? 0, record.revision)
             if let request = record.disarm {
+                if let lastAmendmentSequence, lastAmendmentSequence >= record.recordingSequence,
+                   cancelledOperations[request.operationID] != lastAmendmentSequence { return nil }
                 guard flight.activatedRouteAmendment == nil,
                       flight.pendingRouteAmendment?.id == request.amendmentID
                         || (flight.pendingRouteAmendment == nil

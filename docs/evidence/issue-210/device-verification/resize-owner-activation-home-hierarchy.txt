@@ -1,0 +1,110 @@
+Device orientation: Portrait
+------------------------
+Application bundle identifier: com.apple.springboard
+Application UI orientation: Portrait
+Application, pid: 49640, label: ' '
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+   Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+    Image, {{0.0, 0.0}, {450.0, 75.0}}, identifier: 'StatusBarLegibilityShadow', hitPoint: {225.0, 37.5}
+    Image, {{384.0, 0.0}, {450.0, 75.0}}, hitPoint: {609.0, 37.5}
+   Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+    Image, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+   Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+    RemotePlaceholder, pid: 49875, {{0.0, 0.0}, {0.0, 0.0}}, Disabled, isRemoteLeafPlaceholder: true
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+   Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+    RemotePlaceholder, pid: 49875, {{0.0, 0.0}, {0.0, 0.0}}, Disabled, isRemoteLeafPlaceholder: true
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {1668.0, 2420.0}}, hitPoint: {417.0, 605.0}
+   Other, {{0.0, 0.0}, {1668.0, 2420.0}}, hitPoint: {417.0, 605.0}
+   Other, {{0.0, 0.0}, {1668.0, 2420.0}}, hitPoint: {417.0, 605.0}
+   Other, {{0.0, 0.0}, {1668.0, 2420.0}}, hitPoint: {417.0, 605.0}
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {1668.0, 2420.0}}, hitPoint: {417.0, 605.0}
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, identifier: 'SBSwitcherWindow:Main', hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+   Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+    Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+     Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+      ScrollView, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+      Other, {{0.0, 0.0}, {834.0, 1210.0}}, identifier: 'AppSwitcherContentView', hitPoint: {417.0, 605.0}
+       Other, {{515.7, 128.0}, {242.3, 351.5}}, hitPoint: {636.9, 303.8}
+        Other, {{515.7, 128.0}, {242.3, 351.5}}, hitPoint: {636.9, 303.8}
+         Other, {{515.7, 128.0}, {242.3, 351.5}}, hitPoint: {636.9, 303.8}
+       Other, {{515.7, 583.5}, {242.3, 351.5}}, hitPoint: {636.9, 759.2}
+        Other, {{515.7, 583.5}, {242.3, 351.5}}, hitPoint: {636.9, 759.2}
+         Other, {{515.7, 583.5}, {242.3, 351.5}}, hitPoint: {636.9, 759.2}
+       Other, {{515.7, 583.5}, {242.3, 351.5}}, identifier: 'card:com.apple.Preferences:sceneID:com.apple.Preferences-default', label: 'Settings', value: Active, hitPoint: {636.9, 759.2}
+       Other, {{515.7, 128.0}, {242.3, 351.5}}, identifier: 'card:com.bensaidj.NavigationFlight:sceneID:com.bensaidj.NavigationFlight-36A230F4-DBF0-4510-ADFC-7BF06217DC21', label: 'NavigationFlight', value: Active, hitPoint: {636.9, 303.8}
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+   Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+   Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+ Window, {{0.0, 0.0}, {417.0, 605.0}}, hitPoint: {208.5, 302.5}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {208.5, 302.5}
+   Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {208.5, 302.5}
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+   Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+   Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+    Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+    Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+    Other, {{0.0, 1095.0}, {834.0, 115.0}}, identifier: 'Multitasking Dock', hitPoint: {417.0, 1152.5}
+     Other, {{47.0, 1095.0}, {457.0, 107.0}}, identifier: 'user icon list view', label: 'Dock', hitPoint: {275.5, 1148.5}
+      Icon, {{66.5, 1114.5}, {68.0, 68.0}}, identifier: 'Messages', label: 'Messages', hitPoint: {100.5, 1148.5}
+       Other, {{66.5, 1114.5}, {68.0, 68.0}}, hitPoint: {100.5, 1148.5}
+        Other, {{66.5, 1114.5}, {68.0, 68.0}}, hitPoint: {100.5, 1148.5}
+         Other, {{66.5, 1114.5}, {68.0, 68.0}}, hitPoint: {100.5, 1148.5}
+          Other, {{66.5, 1114.5}, {68.0, 68.0}}, hitPoint: {100.5, 1148.5}
+      Icon, {{154.0, 1114.5}, {68.0, 68.0}}, identifier: 'Safari', label: 'Safari', hitPoint: {188.0, 1148.5}
+       Other, {{154.0, 1114.5}, {68.0, 68.0}}, hitPoint: {188.0, 1148.5}
+        Other, {{154.0, 1114.5}, {68.0, 68.0}}, hitPoint: {188.0, 1148.5}
+         Other, {{154.0, 1114.5}, {68.0, 68.0}}, hitPoint: {188.0, 1148.5}
+          Other, {{154.0, 1114.5}, {68.0, 68.0}}, hitPoint: {188.0, 1148.5}
+      Icon, {{241.5, 1114.5}, {68.0, 68.0}}, identifier: 'Calendar', label: 'Calendar', value: Sunday, 29 November, hitPoint: {275.5, 1148.5}
+       Other, {{241.5, 1114.5}, {68.0, 68.0}}, hitPoint: {275.5, 1148.5}
+        Other, {{241.5, 1114.5}, {68.0, 68.0}}, hitPoint: {275.5, 1148.5}
+         Other, {{241.5, 1114.5}, {68.0, 68.0}}, hitPoint: {275.5, 1148.5}
+          Other, {{241.5, 1114.5}, {68.0, 68.0}}, hitPoint: {275.5, 1148.5}
+      Icon, {{329.0, 1114.5}, {68.0, 68.0}}, identifier: 'Photos', label: 'Photos', hitPoint: {363.0, 1148.5}
+       Other, {{329.0, 1114.5}, {68.0, 68.0}}, hitPoint: {363.0, 1148.5}
+        Other, {{329.0, 1114.5}, {68.0, 68.0}}, hitPoint: {363.0, 1148.5}
+         Other, {{329.0, 1114.5}, {68.0, 68.0}}, hitPoint: {363.0, 1148.5}
+          Other, {{329.0, 1114.5}, {68.0, 68.0}}, hitPoint: {363.0, 1148.5}
+      Icon, {{416.5, 1114.5}, {68.0, 68.0}}, identifier: 'Siri', label: 'Siri', hitPoint: {450.5, 1148.5}
+       Other, {{416.5, 1114.5}, {68.0, 68.0}}, hitPoint: {450.5, 1148.5}
+        Other, {{416.5, 1114.5}, {68.0, 68.0}}, hitPoint: {450.5, 1148.5}
+         Other, {{416.5, 1114.5}, {68.0, 68.0}}, hitPoint: {450.5, 1148.5}
+          Other, {{416.5, 1114.5}, {68.0, 68.0}}, hitPoint: {450.5, 1148.5}
+     Other, {{524.5, 1114.5}, {155.5, 68.0}}, identifier: 'Recent icon list view', label: 'Suggestions', hitPoint: {602.2, 1148.5}
+      Icon, {{525.0, 1114.5}, {68.0, 68.0}}, identifier: 'Settings', label: 'Settings', hitPoint: {559.0, 1148.5}
+       Other, {{525.0, 1114.5}, {68.0, 68.0}}, hitPoint: {559.0, 1148.5}
+        Other, {{525.0, 1114.5}, {68.0, 68.0}}, hitPoint: {559.0, 1148.5}
+         Other, {{525.0, 1114.5}, {68.0, 68.0}}, hitPoint: {559.0, 1148.5}
+          Other, {{525.0, 1114.5}, {68.0, 68.0}}, hitPoint: {559.0, 1148.5}
+      Icon, {{612.5, 1114.5}, {68.0, 68.0}}, identifier: 'NavigationFlight', label: 'NavigationFlight', hitPoint: {646.5, 1148.5}
+       Other, {{612.5, 1114.5}, {68.0, 68.0}}, hitPoint: {646.5, 1148.5}
+        Other, {{612.5, 1114.5}, {68.0, 68.0}}, hitPoint: {646.5, 1148.5}
+         Other, {{612.5, 1114.5}, {68.0, 68.0}}, hitPoint: {646.5, 1148.5}
+          Other, {{612.5, 1114.5}, {68.0, 68.0}}, hitPoint: {646.5, 1148.5}
+     Other, {{680.0, 1095.0}, {19.5, 107.0}}, identifier: 'utilities icon list view', label: 'Utilities', hitPoint: {689.8, 1148.5}
+     Icon, {{697.5, 1112.5}, {72.0, 72.0}}, identifier: 'AppLibrary', label: 'App Library', hitPoint: {733.5, 1148.5}
+      Other, {{708.5, 1123.5}, {22.5, 22.5}}, identifier: 'SBHLibraryCategoryStackView-innerIcon-0:com.bensaidj.NavigationFlight', hitPoint: {719.8, 1134.8}
+      Other, {{736.0, 1123.5}, {22.5, 22.5}}, identifier: 'SBHLibraryCategoryStackView-innerIcon-1:com.bensaidj.NavigationFlightUITests.xctrunner', hitPoint: {747.2, 1134.8}
+   Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}

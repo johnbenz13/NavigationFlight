@@ -1,0 +1,89 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "9FD15934-AA2F-4920-977F-F122338EF762.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "210-manual-portrait-recovered_0_42EB5F9B-FD6B-4AC5-AB8A-D44FA47E0CB5.png",
+        "timestamp" : 1795988929.857
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "DE82F117-8EC1-424D-9541-80EF3CB41DF9.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "210-manual-portrait-rejoin-restored_0_1EBF2253-D865-43B4-81C5-55B6DB0C41B5.png",
+        "timestamp" : 1795988921.354
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B93D2330-4832-429D-9142-1FD9721A550F.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_23D1FA05-0CBE-4DFC-913C-FFB582B18B25.txt",
+        "timestamp" : 1795988920.054
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "1619D324-6662-4251-A898-F5ECD9C35971.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "210-manual-portrait-rejoin-notice_0_902C32C6-95B6-42C5-9576-F6E1A838665D.png",
+        "timestamp" : 1795988917.304
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "08033892-F5B9-4A00-909B-7F2E116BED85.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "210-manual-portrait-rejoin-before_0_AF004277-935F-4758-B6ED-FAF48E1CD2EE.png",
+        "timestamp" : 1795988914.554
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "DE3BE5E2-E394-4BC5-B66D-3C1C56EDE256.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "210-manual-portrait-departure-restored_0_8D58E9BF-2DDE-43CB-BCFA-F604B0565155.png",
+        "timestamp" : 1795988899.562
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "1996494C-1BD0-4092-A108-74F51A811A45.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_A279F610-617A-4429-BD99-8CC4BE3A76D0.txt",
+        "timestamp" : 1795988898.181
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "BAF2CD70-3F15-4FAE-A41B-82740C64CAA1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "210-manual-portrait-departure-notice_0_8B4A56C0-6882-4A25-875E-8E53572C3E71.png",
+        "timestamp" : 1795988895.43
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "6B59B3CC-F603-4D80-94E5-F38163A5E711.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "210-manual-portrait-departure-before_0_FA418FC1-9ABA-4F2D-BA9E-974640028A4E.png",
+        "timestamp" : 1795988892.528
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testBoundaryUndoManual()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testBoundaryUndoManual"
+  }
+]

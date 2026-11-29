@@ -6,6 +6,29 @@ Approved baseline · John · 2026-11-22. Shared operational Cockpit direction ap
 - Inspected NavigationFlight revision `258a42cd060195a24086908fecee9bb44312ff30`. Navigation Editor comparison revision `7abb0d1c5551af401ef5d403252bc864e3679040`.
 - Scope is a local Flight amendment, including confirmed-route recovery and export/debrief context. No implementation, build, simulator, or test run was performed.
 
+## RA-T07 boundary Undo · implementation candidate · 2026-11-29
+
+The [approved technical agreement](https://github.com/johnbenz13/NavigationFlight/blob/e0bd553c9928f11b08722f6eac8af9f46d78087a/docs/reconciliations/2026-11-29-flying-amendments/proposed/technical-agreement.md)
+governs [#210](https://github.com/johnbenz13/NavigationFlight/issues/210).
+`RouteBoundaryJournalProjection` validates transaction groups, linked Undo eligibility,
+suppression, historical context identities and the greatest amendment sequence for
+both commit validation and recovery. A boundary `reachUndone` targets the pilot
+activation/rejoin root and suppresses its complete companion group during replay;
+original journal facts remain intact. Ordinary append rejects boundary targets.
+The engine captures authoritative pre-report Flight/context and retains admitted
+operation IDs through uncertain outcomes. Reconciliation precedes the deadline check;
+a confirmed-absent retry cannot create an expired Undo. Coordinator publication is
+fenced to the current engine/Flight; Cockpit restores its transient camera/focus and
+checklist only after committed publication. The original report clock bounds the
+visible offer, including delayed acknowledgement. Staged disarm recovery also checks
+the monotonic sequence fence when Undo restores an earlier Armed identity.
+
+Schema 5 is required only for boundary Undo. Disk storage promotes the manifest
+before journal installation, retains readers 1–4, and never downgrades subsequent
+route writes. In-memory storage enforces the same Undo schema gate. Existing schema-4
+activation/rejoin groups remain unchanged. A cold launch does not recreate engine
+Undo authority, transient camera/focus or the offer. See [verification ledger](../evidence/issue-210/README.md).
+
 ## RA-T08 successor and map roles · implementation candidate · 2026-11-29
 
 This slice follows the [approved flying-amendment technical agreement](https://github.com/johnbenz13/NavigationFlight/blob/e0bd553c9928f11b08722f6eac8af9f46d78087a/docs/reconciliations/2026-11-29-flying-amendments/proposed/technical-agreement.md)

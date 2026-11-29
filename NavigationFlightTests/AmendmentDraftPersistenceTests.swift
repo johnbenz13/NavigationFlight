@@ -23,6 +23,11 @@ struct AmendmentDraftPersistenceTests {
         #expect(await cold.recover(flight: armed, route: route, lastAmendmentSequence: 3) == nil)
         #expect(cold.stagedDisarms[flight.id] == request)
         #expect(flight == armed)
+        // A boundary Undo can return to the same Armed identity after this request
+        // was staged. Its later journal fence must still supersede the old intent.
+        let afterUndo = AmendmentDraftPersistence(store: store)
+        #expect(await afterUndo.recover(flight: armed, route: route, lastAmendmentSequence: 6) == nil)
+        #expect(afterUndo.stagedDisarms[flight.id] == nil)
         try flight.cancelPendingAmendment(id: amendment.id)
         let unconfirmed = AmendmentDraftPersistence(store: store)
         #expect(await unconfirmed.recover(flight: flight, route: route, lastAmendmentSequence: 4) == nil)

@@ -13,16 +13,20 @@ struct CockpitFeatureView: View {
     @State private var isEndRecordingConfirmationPresented = false
     @State private var progressionNotice: CockpitProgressionNotice?
     @State private var departureAlert: UUID?
-    @State private var failedRouteBoundaryReport: RouteBoundaryReport?
     @State private var isRouteBoundaryFailurePresented = false
-    @State private var isRouteBoundaryOutcomeUncertain = false
+    @State private var isUndoFailurePresented = false
+    @State private var retriedUndoRestoration: CockpitRestoration?
 
-    private struct RouteBoundaryReport {
-        let command: RecordedNavigationCommand
-        let checklist: StartChecklistSelection
-        let target: NavigationTimingTargetKey
-        let navigationGeneration: UUID?
-        let isRejoin: Bool
+    private typealias RouteBoundaryReport = FlightRecordingCoordinator.RouteBoundaryReport
+
+    private var failedRouteBoundaryReport: RouteBoundaryReport? {
+        get { recordingCoordinator.pendingRouteBoundaryReport }
+        nonmutating set { recordingCoordinator.pendingRouteBoundaryReport = newValue }
+    }
+
+    private var isRouteBoundaryOutcomeUncertain: Bool {
+        get { recordingCoordinator.isRouteBoundaryOutcomeUncertain }
+        nonmutating set { recordingCoordinator.isRouteBoundaryOutcomeUncertain = newValue }
     }
     private let amendmentMode: () -> RouteAmendmentMode
     private let checklistSelection: () -> StartChecklistSelection
@@ -64,7 +68,7 @@ struct CockpitFeatureView: View {
         self.onIntent = onIntent
     }
 
-    var body: some View {
+    private var presentedContent: some View {
         content
             .task(id: state.flight?.id) {
                 if let id = state.flight?.id, let request = draftPersistence?.stagedDisarms[id],
@@ -130,9 +134,12 @@ struct CockpitFeatureView: View {
                     endPositionCheck(.activeFlightLost)
                 }
             }
-            .onChange(of: isSectionSelected) { _, selected in
+            .onChange(of: isSectionSelected, initial: true) { _, selected in
                 if !selected {
                     endPositionCheck(.cockpitDismissed)
+                } else if !recordingCoordinator.isCommitting {
+                    isUndoFailurePresented = recordingCoordinator.pendingBoundaryUndo?.isOutcomeUncertain == true
+                    isRouteBoundaryFailurePresented = failedRouteBoundaryReport != nil
                 }
             }
             .alert(item: $presentedError) { error in
@@ -161,6 +168,18 @@ struct CockpitFeatureView: View {
                 Button("Keep Recording", role: .cancel) {}
             } message: {
                 Text(endRecordingConfirmationMessage)
+            }
+    }
+
+    var body: some View {
+        presentedContent
+            .alert("Undo could not be saved", isPresented: $isUndoFailurePresented) {
+                Button("Keep flying", role: .cancel) {
+                    recordingCoordinator.abandonConfirmedAbsentBoundaryUndo()
+                }
+                Button("Retry save", action: retryBoundaryUndo)
+            } message: {
+                Text("The last confirmed route remains operational. A possibly saved correction must be resolved before changing the flight.")
             }
             .task(id: shouldMonitorLocation) {
                 guard shouldMonitorLocation else {
@@ -256,6 +275,7 @@ struct CockpitFeatureView: View {
                         operationalCues: operationalCues,
                         emphasizedCueEvents: emphasizedCueEvents,
                         pendingReachUndo: state.pendingReachUndo,
+                        retriedUndoRestoration: retriedUndoRestoration,
                         progressionNotice: progressionNotice,
                         positionCheck: positionCheck,
                         recordingStatus: RecordingStatusPresentation(status: recordingCoordinator.effectiveStatus),
@@ -788,11 +808,15 @@ struct CockpitFeatureView: View {
                 commitRouteBoundaryReport(failedRouteBoundaryReport)
                 return
             }
+            let eventIDs = [UUID(), UUID(), UUID()]
+            guard let undo = state.routeBoundaryUndo(isRejoin: isRejoin, restoration: restoration,
+                                                     eventID: eventIDs[0], at: timing.now) else { return }
             let report = RouteBoundaryReport(command: .reachCurrentWaypoint(
                 orderedActiveLegPointKeys: mapPresentation.identificationPoints.map(\.id),
-                at: timing.now, elapsed: timing.elapsed, eventIDs: [UUID(), UUID(), UUID()],
+                at: timing.now, elapsed: timing.elapsed, eventIDs: eventIDs,
                 expectedLegID: destination.id.legID, expectedTargetID: destination.id.targetID
-            ), checklist: checklistSelection(), target: destination.id, navigationGeneration: generation, isRejoin: isRejoin)
+            ), checklist: checklistSelection(), target: destination.id, navigationGeneration: generation,
+                isRejoin: isRejoin, undo: undo)
             commitRouteBoundaryReport(report)
             return
         }
@@ -841,22 +865,28 @@ struct CockpitFeatureView: View {
             progressionNotice = .rejected(.actionUnavailable)
             return
         }
+        failedRouteBoundaryReport = report
         Task {
             do {
                 let transition = try await recordingCoordinator.commitNavigation(
                     report.command, context: context, checklistSelection: report.checklist
                 )
-                if report.isRejoin {
-                    state.installCommittedFlight(transition.flight)
-                    state.installCockpitContext(transition.cockpitContext)
-                } else {
-                    state.installPendingAmendment(transition)
-                }
+                guard state.flight?.id == report.undo.flight.id,
+                      state.recordingCockpitContext?.navigationGeneration == report.navigationGeneration else { return }
+                state.installCommittedBoundary(transition, undo: report.undo, acknowledgedAt: .now)
                 failedRouteBoundaryReport = nil
-                progressionNotice = nil
+                isRouteBoundaryOutcomeUncertain = false
+                progressionNotice = state.pendingReachUndo == nil ? nil : .arrivalReached(
+                    waypoint: report.isRejoin ? "Rejoin point" : "Departure point",
+                    progressionPolicy: transition.flight.progressionPolicy,
+                    hasSuccessor: transition.flight.legState != .completed
+                )
             } catch is PendingRouteAmendment.Validation {
+                guard state.flight?.id == report.undo.flight.id else { return }
                 progressionNotice = .rejected(.actionUnavailable)
             } catch {
+                guard state.flight?.id == report.undo.flight.id,
+                      state.recordingCockpitContext?.navigationGeneration == report.navigationGeneration else { return }
                 failedRouteBoundaryReport = report
                 isRouteBoundaryOutcomeUncertain = error as? FlightRecordingEngine.EngineError == .routeOutcomeUncertain
                 isRouteBoundaryFailurePresented = true
@@ -952,27 +982,52 @@ struct CockpitFeatureView: View {
     }
 
     private func undoMostRecentReach(at timestamp: Date) async -> CockpitRestoration? {
-        guard let undo = state.availableReachUndo(at: timestamp),
+        guard let undo = recordingCoordinator.pendingBoundaryUndo?.undo ?? state.availableReachUndo(at: timestamp),
               let originalEventID = undo.originalEventID,
               let timing = recordingTiming() else {
             progressionNotice = .rejected(.undoExpired)
             return nil
         }
+        let generation = recordingCoordinator.pendingBoundaryUndo?.navigationGeneration
+            ?? state.recordingCockpitContext?.navigationGeneration
         do {
-            let transition = try await recordingCoordinator.commitNavigation(.undoReach(
+            let transition: CommittedNavigationTransition
+            if case .routeBoundary = undo.kind {
+                transition = try await recordingCoordinator.commitBoundaryUndo(
+                    undo, at: timing.now, elapsed: timing.elapsed, generation: generation
+                )
+            } else {
+                transition = try await recordingCoordinator.commitNavigation(.undoReach(
                 originalEventID: originalEventID,
                 restoredFlight: undo.flight,
                 at: timing.now,
                 elapsed: timing.elapsed,
                 eventID: UUID()
-            ), context: RecordingCockpitContext(flightID: undo.flight.id, checklists: undo.legStartChecklists, areDriftLinesVisible: state.areDriftLinesVisible))
-            let restoration = state.undoMostRecentReach(at: timestamp)
-            state.installNavigationGeneration(transition.cockpitContext)
+                ), context: RecordingCockpitContext(flightID: undo.flight.id, checklists: undo.legStartChecklists, areDriftLinesVisible: state.areDriftLinesVisible))
+            }
+            guard state.flight?.id == undo.flight.id,
+                  state.recordingCockpitContext?.navigationGeneration == generation else { return nil }
+            let restoration = state.installCommittedReachUndo(transition, undo: undo)
             progressionNotice = nil
             return restoration
         } catch {
-            presentNavigationCommitFailure("Undo Reach")
+            guard state.flight?.id == undo.flight.id else { return nil }
+            if error as? FlightRecordingCoordinator.CoordinationError == .undoExpired {
+                progressionNotice = .rejected(.undoExpired)
+            } else if case .routeBoundary = undo.kind {
+                isUndoFailurePresented = true
+            } else {
+                presentNavigationCommitFailure("Undo Reach")
+            }
             return nil
+        }
+    }
+
+    private func retryBoundaryUndo() {
+        retriedUndoRestoration = nil
+        Task {
+            let restoration = await undoMostRecentReach(at: Date.now)
+            retriedUndoRestoration = restoration
         }
     }
 

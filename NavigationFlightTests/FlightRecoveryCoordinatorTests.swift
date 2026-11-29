@@ -196,6 +196,419 @@ struct FlightRecoveryCoordinatorTests {
         return try JSONSerialization.data(withJSONObject: document)
     }
 
+    @Test("Boundary feature offer uses report time and restores noted/open checklist and revisions",
+          arguments: [false, true])
+    func boundaryFeatureOffer(manual: Bool) async throws {
+        let source = try twoLegFixtureData()
+        let plan = try FPLNavDecoder().decode(source)
+        let time = Date(timeIntervalSince1970: 10_000)
+        var feature = CockpitFeatureState(progressionPolicy: manual ? .manualNextLeg : .automaticNextLeg)
+        try feature.accept(plan)
+        let initial = try #require(feature.flight)
+        let store = InMemoryFlightRecordingStore()
+        let engine = FlightRecordingEngine(store: store, flight: initial,
+            flightPlanSnapshot: .init(id: plan.id, title: plan.title, legIDs: initial.legIDs, sourceData: source))
+        let started = try await engine.promoteForStartLeg(at: time, recordingID: UUID(), eventIDs: [UUID(), UUID()])
+        feature.installCommittedFlight(started.flight)
+        feature.installCockpitContext(started.cockpitContext)
+        feature.noteLegStartChecklist()
+        feature.reopenLegStartChecklist()
+        let amendment = try makePendingAmendment(flight: started.flight, plan: plan, rejoinIndex: 1)
+        let armed = try await engine.commit(.confirmPendingAmendment(amendment, plan: plan,
+            at: time.addingTimeInterval(5), elapsed: .seconds(5)), context: feature.recordingCockpitContext)
+        feature.installPendingAmendment(armed)
+        let map = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: armed.flight)
+        let revised = try await engine.commit(.reviseETA(target: map.destinationTarget.id,
+            plannedElapsedSeconds: 200, committedSeconds: 205, at: time.addingTimeInterval(6),
+            elapsed: .seconds(6), eventID: UUID()), context: feature.recordingCockpitContext)
+        feature.installCommittedFlight(revised.flight)
+        feature.installCockpitContext(revised.cockpitContext)
+        let identified = try await engine.commit(.identifyDestination(at: time.addingTimeInterval(7),
+            elapsed: .seconds(7), eventID: UUID(), targetID: map.destinationTarget.id.targetID),
+            context: feature.recordingCockpitContext)
+        feature.installCommittedDestinationIdentification(identified.flight)
+        feature.installCockpitContext(identified.cockpitContext)
+        let prior = feature
+        let ids = [UUID(), UUID(), UUID()]
+        let undo = try #require(feature.routeBoundaryUndo(isRejoin: false, restoration: .empty,
+            eventID: ids[0], at: time.addingTimeInterval(30)))
+        let boundary = try await engine.commit(.reachCurrentWaypoint(
+            orderedActiveLegPointKeys: map.identificationPoints.map(\.id), at: time.addingTimeInterval(30),
+            elapsed: .seconds(30), eventIDs: ids, expectedLegID: map.destinationTarget.id.legID,
+            expectedTargetID: map.destinationTarget.id.targetID), context: feature.recordingCockpitContext)
+        feature.installCommittedBoundary(boundary, undo: undo, acknowledgedAt: time.addingTimeInterval(49.999))
+        #expect(feature.availableReachUndo(at: time.addingTimeInterval(49.999)) == undo)
+        #expect(feature.availableReachUndo(at: time.addingTimeInterval(50)) == nil)
+        feature.prepareForSectionDeparture()
+        #expect(feature.availableReachUndo(at: time.addingTimeInterval(40)) == undo)
+        var late = prior
+        late.installCommittedBoundary(boundary, undo: undo, acknowledgedAt: time.addingTimeInterval(50))
+        #expect(late.pendingReachUndo == nil)
+        #expect(late.flight == boundary.flight)
+        feature.toggleDriftLines()
+        #expect(feature.areDriftLinesVisible != prior.areDriftLinesVisible)
+        if boundary.recording.navigationState == .active {
+            #expect(try await engine.recordPresentation(#require(feature.recordingCockpitContext),
+                                                        at: time.addingTimeInterval(31)))
+        }
+        let restored = try await engine.commit(.undoReach(originalEventID: ids[0], restoredFlight: undo.flight,
+            at: time.addingTimeInterval(49.999), elapsed: .milliseconds(49_999), eventID: UUID()))
+        #expect(feature.installCommittedReachUndo(restored, undo: undo) == .empty)
+        #expect(feature.flight == prior.flight)
+        #expect(feature.legStartChecklists == prior.legStartChecklists)
+        #expect(feature.flight?.legStartedAt == time)
+        #expect(feature.flight?.committedPilotETA(targetKey: map.destinationTarget.id) == 205)
+        #expect(feature.recordingCockpitContext == restored.cockpitContext)
+        #expect(feature.areDriftLinesVisible == prior.areDriftLinesVisible)
+        let recovery = FlightRecoveryCoordinator(store: store, now: { time.addingTimeInterval(65) })
+        await recovery.bootstrap()
+        let recovered = try await recovery.continueFlight(id: started.recording.id,
+            at: time.addingTimeInterval(65), elapsed: .seconds(65), eventID: UUID())
+        #expect(recovered.cockpitContext == feature.recordingCockpitContext)
+    }
+
+    @Test("Ordinary Reach Undo retains the current passive drift preference", arguments: [false, true])
+    func ordinaryReachUndoPreservesPassiveDrift(manual: Bool) async throws {
+        let source = try twoLegFixtureData()
+        let plan = try FPLNavDecoder().decode(source)
+        let time = Date(timeIntervalSince1970: 10_000)
+        var feature = CockpitFeatureState(progressionPolicy: manual ? .manualNextLeg : .automaticNextLeg)
+        try feature.accept(plan)
+        let initial = try #require(feature.flight)
+        let store = InMemoryFlightRecordingStore()
+        let engine = FlightRecordingEngine(store: store, flight: initial,
+            flightPlanSnapshot: .init(id: plan.id, title: plan.title, legIDs: initial.legIDs, sourceData: source))
+        let started = try await engine.promoteForStartLeg(at: time, recordingID: UUID(), eventIDs: [UUID(), UUID()])
+        feature.installCommittedFlight(started.flight)
+        feature.installCockpitContext(started.cockpitContext)
+        let map = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: started.flight)
+        let reached = try await engine.commit(.reachCurrentWaypoint(orderedActiveLegPointKeys: [],
+            at: time.addingTimeInterval(30), elapsed: .seconds(30), eventIDs: (0..<(manual ? 1 : 2)).map { _ in UUID() },
+            expectedLegID: map.destinationTarget.id.legID, expectedTargetID: map.destinationTarget.id.targetID),
+            context: feature.recordingCockpitContext)
+        feature.installCommittedWaypointReach(reached.flight, originalEventID: reached.eventIDs[0],
+            cockpitRestoration: .empty, at: time.addingTimeInterval(30))
+        feature.installNavigationGeneration(reached.cockpitContext)
+        feature.toggleDriftLines()
+        let undo = try #require(feature.availableReachUndo(at: time.addingTimeInterval(31)))
+        // Match the ordinary Undo call site: restore prior checklists with current drift visibility.
+        let context = RecordingCockpitContext(flightID: undo.flight.id, checklists: undo.legStartChecklists,
+                                             areDriftLinesVisible: feature.areDriftLinesVisible)
+        let restored = try await engine.commit(.undoReach(originalEventID: reached.eventIDs[0],
+            restoredFlight: undo.flight, at: time.addingTimeInterval(31), elapsed: .seconds(31), eventID: UUID()),
+            context: context)
+        #expect(feature.installCommittedReachUndo(restored, undo: undo) == .empty)
+        #expect(!feature.areDriftLinesVisible)
+        #expect(feature.flight == undo.flight)
+        #expect(feature.legStartChecklists == undo.legStartChecklists)
+        #expect(feature.recordingCockpitContext == restored.cockpitContext)
+    }
+
+    @Test("Cancelled admitted Undo cannot publish into a replacement engine", arguments: [false, true])
+    func boundaryUndoPublicationFence(sameFlight: Bool) async throws {
+        let source = try twoLegFixtureData()
+        let plan = try FPLNavDecoder().decode(source)
+        let time = Date(timeIntervalSince1970: 10_000)
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let disk = DiskFlightRecordingStore(rootDirectory: directory)
+        let store = SuspendedPresentationRecordingStore(base: disk)
+        let initial = Flight(flightPlanID: plan.id, legIDs: plan.legs.map(\.id), activeLegIndex: 0, executionMode: .noWind)
+        let seed = FlightRecordingEngine(store: store, flight: initial,
+            flightPlanSnapshot: .init(id: plan.id, title: plan.title, legIDs: initial.legIDs, sourceData: source))
+        let started = try await seed.promoteForStartLeg(at: time, recordingID: UUID(), eventIDs: [UUID(), UUID()])
+        let coordinator = FlightRecordingCoordinator(store: store)
+        await coordinator.restore(.init(flightPlan: plan, flight: started.flight,
+            recording: started.recording, cockpitContext: started.cockpitContext))
+        let amendment = try makePendingAmendment(flight: started.flight, plan: plan, rejoinIndex: 1)
+        let armed = try await coordinator.commitNavigation(.confirmPendingAmendment(amendment, plan: plan,
+            at: time.addingTimeInterval(5), elapsed: .seconds(5)))
+        let map = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: armed.flight)
+        let boundary = try await coordinator.commitNavigation(.reachCurrentWaypoint(
+            orderedActiveLegPointKeys: map.identificationPoints.map(\.id), at: time.addingTimeInterval(30),
+            elapsed: .seconds(30), eventIDs: [UUID(), UUID(), UUID()], expectedLegID: map.destinationTarget.id.legID,
+            expectedTargetID: map.destinationTarget.id.targetID))
+        let undo = CockpitFeatureState.PendingReachUndo(kind: .routeBoundary(isRejoin: false),
+            expiresAt: time.addingTimeInterval(50), flight: armed.flight,
+            legStartChecklists: armed.cockpitContext?.checklists ?? [:], selectedLegIndex: 0,
+            cockpitRestoration: .empty, originalEventID: boundary.eventIDs[0])
+        await store.suspendNextAppend()
+        let task = Task {
+            try await coordinator.commitBoundaryUndo(undo, at: time.addingTimeInterval(31),
+                elapsed: .seconds(31), generation: boundary.cockpitContext?.navigationGeneration)
+        }
+        await store.waitUntilSuspended()
+        let admittedID = try #require(coordinator.pendingBoundaryUndo?.eventID)
+        task.cancel()
+        let replacement = Flight(id: sameFlight ? initial.id : UUID(), flightPlanID: plan.id,
+            legIDs: initial.legIDs, activeLegIndex: 0, executionMode: .noWind)
+        if sameFlight {
+            await coordinator.restore(.init(flightPlan: plan, flight: boundary.flight,
+                recording: boundary.recording, cockpitContext: boundary.cockpitContext))
+        } else {
+            await coordinator.arm(flight: replacement, flightPlanSnapshot: started.recording.flightPlanSnapshot)
+        }
+        await store.release()
+        await #expect(throws: FlightRecordingCoordinator.CoordinationError.noActiveRecording) { try await task.value }
+        #expect(coordinator.snapshot.flight == (sameFlight ? boundary.flight : replacement))
+        let journal = try await disk.readSnapshot(id: started.recording.id)
+        #expect(journal.events.filter { $0.id == admittedID }.count == 1)
+        #expect(journal.events.last?.payload == .reachUndone(originalEventID: boundary.eventIDs[0]))
+    }
+
+    @Test("Boundary Undo failures preserve atomicity, schema promotion and admitted retry identity",
+          arguments: [false, true], [0, 1, 2, 3])
+    func boundaryUndoFailures(rejoin: Bool, phase: Int) async throws {
+        let source = try twoLegFixtureData()
+        let plan = try FPLNavDecoder().decode(source)
+        let time = Date(timeIntervalSince1970: 10_000)
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let fault = OSAllocatedUnfairLock(initialState: -1)
+        let disk = DiskFlightRecordingStore(rootDirectory: directory, beforeAppend: { event in
+            if case .reachUndone = event.payload, fault.withLock({ $0 == 0 || $0 == 3 }) {
+                throw CocoaError(.fileWriteUnknown)
+            }
+        }, afterRouteInstall: {
+            if fault.withLock({ $0 == 1 || $0 == 2 }) { throw CocoaError(.fileWriteUnknown) }
+        })
+        let store = SuspendedPresentationRecordingStore(base: disk)
+        let initial = Flight(flightPlanID: plan.id, legIDs: plan.legs.map(\.id), activeLegIndex: 0, executionMode: .noWind)
+        let engine = FlightRecordingEngine(store: store, flight: initial,
+            flightPlanSnapshot: .init(id: plan.id, title: plan.title, legIDs: initial.legIDs, sourceData: source))
+        let started = try await engine.promoteForStartLeg(at: time, recordingID: UUID(), eventIDs: [UUID(), UUID()])
+        let amendment = try makePendingAmendment(flight: started.flight, plan: plan, rejoinIndex: 1)
+        let armed = try await engine.commit(.confirmPendingAmendment(amendment, plan: plan,
+            at: time.addingTimeInterval(5), elapsed: .seconds(5)))
+        let map = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: armed.flight)
+        var prior = armed
+        var boundary = try await engine.commit(.reachCurrentWaypoint(
+            orderedActiveLegPointKeys: map.identificationPoints.map(\.id), at: time.addingTimeInterval(30),
+            elapsed: .seconds(30), eventIDs: [UUID(), UUID(), UUID()], expectedLegID: map.destinationTarget.id.legID,
+            expectedTargetID: map.destinationTarget.id.targetID))
+        var report = 30
+        if rejoin {
+            prior = boundary
+            let approach = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: boundary.flight)
+            boundary = try await engine.commit(.reachCurrentWaypoint(orderedActiveLegPointKeys: [],
+                at: time.addingTimeInterval(40), elapsed: .seconds(40), eventIDs: [UUID(), UUID(), UUID()],
+                expectedLegID: approach.destinationTarget.id.legID, expectedTargetID: approach.destinationTarget.id.targetID))
+            report = 40
+        }
+        let originalJournal = try await disk.readSnapshot(id: started.recording.id)
+        let undoID = UUID()
+        let admission = time.addingTimeInterval(Double(report + 1))
+        func undo(retryAt: Date? = nil) -> RecordedNavigationCommand {
+            .undoReach(originalEventID: boundary.eventIDs[0], restoredFlight: prior.flight,
+                at: admission, elapsed: .seconds(report + 1), eventID: undoID, retryAt: retryAt)
+        }
+        fault.withLock { $0 = phase }
+        if phase >= 2 { await store.failNextRouteRead() }
+        if phase == 1 {
+            let result = try await engine.commit(undo())
+            #expect(result.flight == prior.flight)
+        } else {
+            await #expect(throws: Error.self) { try await engine.commit(undo()) }
+            #expect(await engine.snapshot().flight == boundary.flight)
+            let persisted = try await disk.readSnapshot(id: started.recording.id)
+            #expect(persisted.recording.sourceSchemaVersion == 5)
+            #expect(persisted.events.count == originalJournal.events.count + (phase == 2 ? 1 : 0))
+            if phase >= 2 {
+                await #expect(throws: FlightRecordingEngine.EngineError.routeOutcomeUncertain) {
+                    try await engine.commit(.identifyDestination(at: admission, elapsed: .seconds(report + 1), eventID: UUID()))
+                }
+            }
+        }
+        fault.withLock { $0 = -1 }
+        if phase == 3 {
+            await #expect(throws: PendingRouteAmendment.Validation.self) {
+                try await engine.commit(undo(retryAt: time.addingTimeInterval(Double(report + 20))))
+            }
+            #expect(await engine.snapshot().flight == boundary.flight)
+            #expect(try await disk.readSnapshot(id: started.recording.id).events.count == originalJournal.events.count)
+        } else {
+            let restored = try await engine.commit(undo(retryAt: time.addingTimeInterval(Double(report + (phase == 2 ? 25 : 2)))))
+            #expect(restored.flight == prior.flight)
+            #expect(try await engine.commit(undo()) == restored)
+            let journal = try await disk.readSnapshot(id: started.recording.id)
+            #expect(journal.events.filter { $0.id == undoID }.count == 1)
+            #expect(journal.events.last?.payload == .reachUndone(originalEventID: boundary.eventIDs[0]))
+        }
+    }
+
+    @Test("Scheduled boundary Undo restores and replays the prior Flight with stable links",
+          arguments: [false, true], [false, true].flatMap { disk in (0..<4).map { ($0, disk) } })
+    func scheduledBoundaryUndo(manual: Bool, configuration: (Int, Bool)) async throws {
+        let (scenario, disk) = configuration
+        let source = try twoLegFixtureData()
+        let plan = try FPLNavDecoder().decode(source)
+        let time = Date(timeIntervalSince1970: 10_000)
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store: any FlightRecordingStore = disk ? DiskFlightRecordingStore(rootDirectory: directory) : InMemoryFlightRecordingStore()
+        let initial = Flight(flightPlanID: plan.id, legIDs: plan.legs.map(\.id), activeLegIndex: 0,
+                             executionMode: .noWind, progressionPolicy: manual ? .manualNextLeg : .automaticNextLeg)
+        let engine = FlightRecordingEngine(store: store, flight: initial,
+            flightPlanSnapshot: .init(id: plan.id, title: plan.title, legIDs: initial.legIDs, sourceData: source))
+        let started = try await engine.promoteForStartLeg(at: time, recordingID: UUID(), eventIDs: [UUID(), UUID()])
+        let amendment = try makePendingAmendment(flight: started.flight, plan: plan,
+            departureFraction: scenario == 0 ? 1 : 0.5, rejoinIndex: 1,
+            rejoinFraction: scenario == 2 ? 0.5 : 1)
+        let armed = try await engine.commit(.confirmPendingAmendment(amendment, plan: plan,
+            at: time.addingTimeInterval(5), elapsed: .seconds(5)))
+        let departureMap = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: armed.flight)
+        let departure = RecordedNavigationCommand.reachCurrentWaypoint(
+            orderedActiveLegPointKeys: departureMap.identificationPoints.map(\.id),
+            at: time.addingTimeInterval(30), elapsed: .seconds(30), eventIDs: [UUID(), UUID(), UUID()],
+            expectedLegID: departureMap.destinationTarget.id.legID, expectedTargetID: departureMap.destinationTarget.id.targetID)
+        var prior = armed
+        var boundary = try await engine.commit(departure)
+        var reportSeconds = 30
+        if scenario >= 2 {
+            if manual {
+                boundary = try await engine.promoteForStartLeg(at: time.addingTimeInterval(35),
+                    recordingID: started.recording.id, eventIDs: [UUID()])
+            }
+            prior = boundary
+            let map = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: boundary.flight)
+            reportSeconds = 40
+            boundary = try await engine.commit(.reachCurrentWaypoint(orderedActiveLegPointKeys: [],
+                at: time.addingTimeInterval(40), elapsed: .seconds(40), eventIDs: [UUID(), UUID(), UUID()],
+                expectedLegID: map.destinationTarget.id.legID, expectedTargetID: map.destinationTarget.id.targetID))
+        }
+        let beforeUndo = try await store.readSnapshot(id: started.recording.id)
+        let expiryEvent = RecordedFlightEvent(id: UUID(), sequence: beforeUndo.recording.nextEventSequence,
+            occurredAt: time.addingTimeInterval(Double(reportSeconds + 20)), elapsed: .seconds(reportSeconds + 20),
+            origin: .pilot, payload: .reachUndone(originalEventID: boundary.eventIDs[0]), cockpitContext: prior.cockpitContext)
+        #expect(throws: FlightRecordingStoreError.self) {
+            try RouteBoundaryJournalProjection(recordingID: beforeUndo.recording.id,
+                events: beforeUndo.events + [expiryEvent], schemaVersion: 5, originalLegIDs: initial.legIDs)
+        }
+        await #expect(throws: PendingRouteAmendment.Validation.unavailableDeparture) {
+            try await engine.commit(.undoReach(originalEventID: boundary.eventIDs[0], restoredFlight: prior.flight,
+                at: expiryEvent.occurredAt, elapsed: expiryEvent.elapsed, eventID: expiryEvent.id))
+        }
+        // A rejected command and explicit cross-check do not invalidate the offer.
+        await #expect(throws: Error.self) {
+            try await engine.commit(.reachCurrentWaypoint(orderedActiveLegPointKeys: [],
+                at: time.addingTimeInterval(Double(reportSeconds + 1)), elapsed: .seconds(reportSeconds + 1),
+                eventIDs: [UUID(), UUID(), UUID()], expectedLegID: UUID(), expectedTargetID: UUID()))
+        }
+        if boundary.flight.legState == .active {
+            _ = try await engine.commit(.requestPositionCheck(at: time.addingTimeInterval(Double(reportSeconds + 1)),
+                elapsed: .seconds(reportSeconds + 1), eventID: UUID()))
+        }
+        var feature = CockpitFeatureState(progressionPolicy: manual ? .manualNextLeg : .automaticNextLeg)
+        feature.restore(flightPlan: plan, flight: prior.flight, sourceData: source, cockpitContext: prior.cockpitContext)
+        let undo = try #require(feature.routeBoundaryUndo(isRejoin: scenario >= 2, restoration: .empty,
+            eventID: boundary.eventIDs[0], at: time.addingTimeInterval(Double(reportSeconds))))
+        feature.installCommittedBoundary(boundary, undo: undo, acknowledgedAt: time.addingTimeInterval(Double(reportSeconds + 1)))
+        feature.toggleDriftLines()
+        if boundary.recording.navigationState == .active {
+            #expect(try await engine.recordPresentation(#require(feature.recordingCockpitContext),
+                at: time.addingTimeInterval(Double(reportSeconds + 2))))
+        }
+        let undoID = UUID()
+        let command = RecordedNavigationCommand.undoReach(originalEventID: boundary.eventIDs[0],
+            restoredFlight: prior.flight, at: time.addingTimeInterval(Double(reportSeconds) + 19.999),
+            elapsed: .milliseconds(reportSeconds * 1000 + 19_999), eventID: undoID)
+        let undone = try await engine.commit(command)
+        #expect(undone.flight == prior.flight)
+        #expect(undone.cockpitContext == prior.cockpitContext)
+        #expect(feature.installCommittedReachUndo(undone, undo: undo) == .empty)
+        #expect(feature.recordingCockpitContext == undone.cockpitContext)
+        #expect(undone.recording.sourceSchemaVersion == 5)
+        #expect(try await engine.commit(command) == undone)
+        let persisted = try await store.readSnapshot(id: started.recording.id)
+        let projection = try RouteBoundaryJournalProjection(recordingID: persisted.recording.id,
+            events: persisted.events, schemaVersion: 5, originalLegIDs: initial.legIDs)
+        #expect(projection.suppressedEventIDs.isSuperset(of: boundary.eventIDs))
+        #expect(persisted.events.last?.payload == .reachUndone(originalEventID: boundary.eventIDs[0]))
+        #expect(persisted.events.contains { $0.id == boundary.eventIDs[0] })
+        for version in 1...4 {
+            #expect(throws: FlightRecordingStoreError.self) {
+                try RouteBoundaryJournalProjection(recordingID: persisted.recording.id,
+                    events: persisted.events, schemaVersion: version, originalLegIDs: initial.legIDs)
+            }
+        }
+        var duplicate = persisted.events
+        duplicate.append(RecordedFlightEvent(id: undoID, sequence: UInt64(duplicate.count),
+            occurredAt: expiryEvent.occurredAt, elapsed: expiryEvent.elapsed, origin: .pilot,
+            payload: .reachUndone(originalEventID: boundary.eventIDs[0]), cockpitContext: prior.cockpitContext))
+        #expect(throws: FlightRecordingStoreError.self) {
+            try RouteBoundaryJournalProjection(recordingID: persisted.recording.id,
+                events: duplicate, schemaVersion: 5, originalLegIDs: initial.legIDs)
+        }
+
+        var downgraded = persisted.recording
+        downgraded.sourceSchemaVersion = 4
+        let oldReader = InMemoryFlightRecordingStore(packageResults: [.available(.init(recording: downgraded, events: persisted.events))])
+        await #expect(throws: FlightRecordingStoreError.self) { try await oldReader.readSnapshot(id: persisted.recording.id) }
+        let group = try #require(projection.groups[boundary.eventIDs[0]])
+        if group.events.count > 1, let missing = group.events.last?.id {
+            let partial = persisted.events.filter { $0.id != missing }.enumerated().map { index, event in
+                RecordedFlightEvent(id: event.id, sequence: UInt64(index), occurredAt: event.occurredAt,
+                    elapsed: event.elapsed, origin: event.origin, payload: event.payload, cockpitContext: event.cockpitContext)
+            }
+            #expect(throws: FlightRecordingStoreError.self) {
+                try RouteBoundaryJournalProjection(recordingID: persisted.recording.id, events: partial, schemaVersion: 5)
+            }
+        }
+        let recovery = FlightRecoveryCoordinator(store: store, now: { time.addingTimeInterval(65) })
+        await recovery.bootstrap()
+        let recovered = try await recovery.continueFlight(id: started.recording.id,
+            at: time.addingTimeInterval(65), elapsed: .seconds(65), eventID: UUID())
+        #expect(recovered.flight == prior.flight)
+        #expect(recovered.cockpitContext == prior.cockpitContext)
+        #expect(recovered.cockpitContext == feature.recordingCockpitContext)
+        #expect(recovered.lastAmendmentSequence == persisted.events.last?.sequence)
+        if scenario < 2 {
+            let resumed = FlightRecordingEngine(store: store, recoveredFlight: recovered.flight,
+                recoveredRecording: recovered.recording, recoveredCockpitContext: recovered.cockpitContext)
+            let reReported = try await resumed.commit(.reachCurrentWaypoint(
+                orderedActiveLegPointKeys: departureMap.identificationPoints.map(\.id),
+                at: time.addingTimeInterval(70), elapsed: .seconds(70), eventIDs: [UUID(), UUID(), UUID()],
+                expectedLegID: departureMap.destinationTarget.id.legID, expectedTargetID: departureMap.destinationTarget.id.targetID))
+            #expect(reReported.flight.activatedRouteAmendment?.amendment.id == amendment.id)
+            #expect(reReported.eventIDs[0] != boundary.eventIDs[0])
+            #expect(reReported.recording.sourceSchemaVersion == 5)
+            #expect(try await store.readSnapshot(id: started.recording.id).recording.sourceSchemaVersion == 5)
+            let afterReport = try await store.readSnapshot(id: started.recording.id)
+            #expect(try RouteBoundaryJournalProjection(recordingID: afterReport.recording.id,
+                events: afterReport.events, schemaVersion: 5).greatestAmendmentSequence == afterReport.events.first { $0.id == reReported.eventIDs[0] }?.sequence)
+            if manual {
+                _ = try await resumed.promoteForStartLeg(at: time.addingTimeInterval(71),
+                    recordingID: started.recording.id, eventIDs: [UUID()])
+            } else {
+                _ = try await resumed.commit(.reviseHeading(legID: reReported.flight.activeLegID,
+                    baselineDegrees: 87, committedDegrees: 88, at: time.addingTimeInterval(71),
+                    elapsed: .seconds(71), eventID: UUID()))
+            }
+            await #expect(throws: FlightRecordingStoreError.self) {
+                try await resumed.commit(.undoReach(originalEventID: reReported.eventIDs[0],
+                    restoredFlight: recovered.flight, at: time.addingTimeInterval(72), elapsed: .seconds(72), eventID: UUID()))
+            }
+
+        } else {
+            let resumed = FlightRecordingEngine(store: store, recoveredFlight: recovered.flight,
+                recoveredRecording: recovered.recording, recoveredCockpitContext: recovered.cockpitContext)
+            let map = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: recovered.flight)
+            let reReported = try await resumed.commit(.reachCurrentWaypoint(orderedActiveLegPointKeys: [],
+                at: time.addingTimeInterval(70), elapsed: .seconds(70), eventIDs: [UUID(), UUID(), UUID()],
+                expectedLegID: map.destinationTarget.id.legID, expectedTargetID: map.destinationTarget.id.targetID))
+            #expect(reReported.eventIDs[0] != boundary.eventIDs[0])
+            #expect(reReported.recording.sourceSchemaVersion == 5)
+            #expect(reReported.flight.activatedRouteAmendment?.amendment.id == amendment.id)
+            if scenario == 3 {
+                _ = try await resumed.commit(.completeNavigation(at: time.addingTimeInterval(71), elapsed: .seconds(71), eventID: UUID()))
+                await #expect(throws: Flight.TransitionError.legNotActive) {
+                    try await resumed.commit(.undoReach(originalEventID: reReported.eventIDs[0],
+                        restoredFlight: recovered.flight, at: time.addingTimeInterval(72), elapsed: .seconds(72), eventID: UUID()))
+                }
+            }
+        }
+    }
+
     @Test("Reporting the scheduled departure starts or readies the saved first replacement leg",
           arguments: [false, true], [0.5, 1.0])
     func scheduledDepartureRespectsProgression(manual: Bool, fraction: Double) async throws {

@@ -1,0 +1,89 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "E3BB21AA-319F-4076-8EC5-331D7B51E44A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "210-manual-landscape-recovered_0_07820D5F-1BC1-4019-B4EC-29855F08A36D.png",
+        "timestamp" : 1795988166.84
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "7E48784A-6C4B-46B0-B92E-94E8CA8316DB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "210-manual-landscape-rejoin-restored_0_B47FEE00-398A-4646-9E56-2B86BAE840F1.png",
+        "timestamp" : 1795988158.033
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "45EAD038-0B16-498D-88FC-8CB5157BB3A6.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_4AC3B68A-EB59-4029-952A-82C812CDCAA2.txt",
+        "timestamp" : 1795988156.682
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "91BA9A20-DFCD-4CB9-B8B1-AF37DBD970E5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "210-manual-landscape-rejoin-notice_0_5C7FE1F2-C46A-4997-B402-14E2F431D812.png",
+        "timestamp" : 1795988153.949
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "911F0FEE-3506-4D4F-AF14-A84AF173B08C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "210-manual-landscape-rejoin-before_0_C31A0F6C-4C5C-4070-94C4-04229E081C91.png",
+        "timestamp" : 1795988151.081
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "F75DA951-7657-4CBA-868C-431D463A6297.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "210-manual-landscape-departure-restored_0_7982BDD5-712D-4D81-92CC-F2885315ACCF.png",
+        "timestamp" : 1795988136.981
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "54B8D07C-31D5-4C83-81B3-6923E099418A.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_60FC8676-8668-4860-A9C0-B0078AAFC1CB.txt",
+        "timestamp" : 1795988135.502
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "2B0301C4-C1AD-49C6-B216-AE69BAA4B836.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "210-manual-landscape-departure-notice_0_EEBEB9C4-DAA0-4722-B885-B9E600D6865B.png",
+        "timestamp" : 1795988132.659
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "417A5D53-2058-4131-8496-4647A9576618.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "210-manual-landscape-departure-before_0_26F3DE40-1A9B-4C56-BE99-AE26455752FE.png",
+        "timestamp" : 1795988129.73
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testBoundaryUndoLandscape()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testBoundaryUndoLandscape"
+  }
+]

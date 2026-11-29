@@ -1,0 +1,205 @@
+diff --git a/NavigationFlight/Features/Cockpit/CockpitFeatureState.swift b/NavigationFlight/Features/Cockpit/CockpitFeatureState.swift
+index 58ba6c9..88fc82c 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitFeatureState.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitFeatureState.swift
+@@ -434,7 +434,7 @@ struct CockpitFeatureState: Equatable, Sendable {
+         selectedLegIndex = undo.selectedLegIndex
+         pendingReachUndo = nil
+         clearAmendmentDraft()
+-        installNavigationGeneration(transition.cockpitContext)
++        installCockpitContext(transition.cockpitContext)
+         return undo.cockpitRestoration
+     }
+ 
+diff --git a/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift b/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+index a27d9df..7598b33 100644
+--- a/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
++++ b/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+@@ -245,6 +245,12 @@ struct FlightRecoveryCoordinatorTests {
+         late.installCommittedBoundary(boundary, undo: undo, acknowledgedAt: time.addingTimeInterval(50))
+         #expect(late.pendingReachUndo == nil)
+         #expect(late.flight == boundary.flight)
++        feature.toggleDriftLines()
++        #expect(feature.areDriftLinesVisible != prior.areDriftLinesVisible)
++        if boundary.recording.navigationState == .active {
++            #expect(try await engine.recordPresentation(#require(feature.recordingCockpitContext),
++                                                        at: time.addingTimeInterval(31)))
++        }
+         let restored = try await engine.commit(.undoReach(originalEventID: ids[0], restoredFlight: undo.flight,
+             at: time.addingTimeInterval(49.999), elapsed: .milliseconds(49_999), eventID: UUID()))
+         #expect(feature.installCommittedReachUndo(restored, undo: undo) == .empty)
+@@ -252,6 +258,50 @@ struct FlightRecoveryCoordinatorTests {
+         #expect(feature.legStartChecklists == prior.legStartChecklists)
+         #expect(feature.flight?.legStartedAt == time)
+         #expect(feature.flight?.committedPilotETA(targetKey: map.destinationTarget.id) == 205)
++        #expect(feature.recordingCockpitContext == restored.cockpitContext)
++        #expect(feature.areDriftLinesVisible == prior.areDriftLinesVisible)
++        let recovery = FlightRecoveryCoordinator(store: store, now: { time.addingTimeInterval(65) })
++        await recovery.bootstrap()
++        let recovered = try await recovery.continueFlight(id: started.recording.id,
++            at: time.addingTimeInterval(65), elapsed: .seconds(65), eventID: UUID())
++        #expect(recovered.cockpitContext == feature.recordingCockpitContext)
++    }
++
++    @Test("Ordinary Reach Undo retains the current passive drift preference", arguments: [false, true])
++    func ordinaryReachUndoPreservesPassiveDrift(manual: Bool) async throws {
++        let source = try twoLegFixtureData()
++        let plan = try FPLNavDecoder().decode(source)
++        let time = Date(timeIntervalSince1970: 10_000)
++        var feature = CockpitFeatureState(progressionPolicy: manual ? .manualNextLeg : .automaticNextLeg)
++        try feature.accept(plan)
++        let initial = try #require(feature.flight)
++        let store = InMemoryFlightRecordingStore()
++        let engine = FlightRecordingEngine(store: store, flight: initial,
++            flightPlanSnapshot: .init(id: plan.id, title: plan.title, legIDs: initial.legIDs, sourceData: source))
++        let started = try await engine.promoteForStartLeg(at: time, recordingID: UUID(), eventIDs: [UUID(), UUID()])
++        feature.installCommittedFlight(started.flight)
++        feature.installCockpitContext(started.cockpitContext)
++        let map = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: started.flight)
++        let reached = try await engine.commit(.reachCurrentWaypoint(orderedActiveLegPointKeys: [],
++            at: time.addingTimeInterval(30), elapsed: .seconds(30), eventIDs: (0..<(manual ? 1 : 2)).map { _ in UUID() },
++            expectedLegID: map.destinationTarget.id.legID, expectedTargetID: map.destinationTarget.id.targetID),
++            context: feature.recordingCockpitContext)
++        feature.installCommittedWaypointReach(reached.flight, originalEventID: reached.eventIDs[0],
++            cockpitRestoration: .empty, at: time.addingTimeInterval(30))
++        feature.installNavigationGeneration(reached.cockpitContext)
++        feature.toggleDriftLines()
++        let undo = try #require(feature.availableReachUndo(at: time.addingTimeInterval(31)))
++        // Match the ordinary Undo call site: restore prior checklists with current drift visibility.
++        let context = RecordingCockpitContext(flightID: undo.flight.id, checklists: undo.legStartChecklists,
++                                             areDriftLinesVisible: feature.areDriftLinesVisible)
++        let restored = try await engine.commit(.undoReach(originalEventID: reached.eventIDs[0],
++            restoredFlight: undo.flight, at: time.addingTimeInterval(31), elapsed: .seconds(31), eventID: UUID()),
++            context: context)
++        #expect(feature.installCommittedReachUndo(restored, undo: undo) == .empty)
++        #expect(!feature.areDriftLinesVisible)
++        #expect(feature.flight == undo.flight)
++        #expect(feature.legStartChecklists == undo.legStartChecklists)
++        #expect(feature.recordingCockpitContext == restored.cockpitContext)
+     }
+ 
+     @Test("Cancelled admitted Undo cannot publish into a replacement engine", arguments: [false, true])
+@@ -448,6 +498,16 @@ struct FlightRecoveryCoordinatorTests {
+             _ = try await engine.commit(.requestPositionCheck(at: time.addingTimeInterval(Double(reportSeconds + 1)),
+                 elapsed: .seconds(reportSeconds + 1), eventID: UUID()))
+         }
++        var feature = CockpitFeatureState(progressionPolicy: manual ? .manualNextLeg : .automaticNextLeg)
++        feature.restore(flightPlan: plan, flight: prior.flight, sourceData: source, cockpitContext: prior.cockpitContext)
++        let undo = try #require(feature.routeBoundaryUndo(isRejoin: scenario >= 2, restoration: .empty,
++            eventID: boundary.eventIDs[0], at: time.addingTimeInterval(Double(reportSeconds))))
++        feature.installCommittedBoundary(boundary, undo: undo, acknowledgedAt: time.addingTimeInterval(Double(reportSeconds + 1)))
++        feature.toggleDriftLines()
++        if boundary.recording.navigationState == .active {
++            #expect(try await engine.recordPresentation(#require(feature.recordingCockpitContext),
++                at: time.addingTimeInterval(Double(reportSeconds + 2))))
++        }
+         let undoID = UUID()
+         let command = RecordedNavigationCommand.undoReach(originalEventID: boundary.eventIDs[0],
+             restoredFlight: prior.flight, at: time.addingTimeInterval(Double(reportSeconds) + 19.999),
+@@ -455,6 +515,8 @@ struct FlightRecoveryCoordinatorTests {
+         let undone = try await engine.commit(command)
+         #expect(undone.flight == prior.flight)
+         #expect(undone.cockpitContext == prior.cockpitContext)
++        #expect(feature.installCommittedReachUndo(undone, undo: undo) == .empty)
++        #expect(feature.recordingCockpitContext == undone.cockpitContext)
+         #expect(undone.recording.sourceSchemaVersion == 5)
+         #expect(try await engine.commit(command) == undone)
+         let persisted = try await store.readSnapshot(id: started.recording.id)
+@@ -498,6 +560,7 @@ struct FlightRecoveryCoordinatorTests {
+             at: time.addingTimeInterval(65), elapsed: .seconds(65), eventID: UUID())
+         #expect(recovered.flight == prior.flight)
+         #expect(recovered.cockpitContext == prior.cockpitContext)
++        #expect(recovered.cockpitContext == feature.recordingCockpitContext)
+         #expect(recovered.lastAmendmentSequence == persisted.events.last?.sequence)
+         if scenario < 2 {
+             let resumed = FlightRecordingEngine(store: store, recoveredFlight: recovered.flight,
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index ce856c5..5df1f43 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -4990,6 +4990,11 @@ final class NavigationFlightUITests: XCTestCase {
+         captureEvidence("210-partway-rejoin-restored")
+     }
+ 
++    @MainActor
++    func testBoundaryUndoRestoresDriftPresentation() throws {
++        try verifyBoundaryUndo(manual: false, toggleDrift: true)
++    }
++
+     @MainActor
+     func testBoundaryUndoManual() throws { try verifyBoundaryUndo(manual: true) }
+ 
+@@ -5006,7 +5011,7 @@ final class NavigationFlightUITests: XCTestCase {
+     func testBoundaryUndoSupportedText() throws { try verifyBoundaryUndo(manual: false, largerText: true) }
+ 
+     @MainActor
+-    private func verifyBoundaryUndo(manual: Bool, landscape: Bool = false, largerText: Bool = false, failUndo: Bool = false) throws {
++    private func verifyBoundaryUndo(manual: Bool, landscape: Bool = false, largerText: Bool = false, failUndo: Bool = false, toggleDrift: Bool = false) throws {
+         defer { XCUIDevice.shared.orientation = .portrait }
+         let app = launchCockpit(planData: try operationalAmendmentPlanData(),
+             progressionPolicy: manual ? "manual" : "automatic",
+@@ -5021,6 +5026,19 @@ final class NavigationFlightUITests: XCTestCase {
+         if manual { app.buttons["start-leg"].tap() }
+         closeStartChecklist(in: app)
+         let prefix = "210-" + (manual ? "manual" : "automatic") + (landscape ? "-landscape" : largerText ? "-text" : "-portrait")
++        func verifyDrift(_ isOn: Bool, changeToOff: Bool = false, evidence: String) {
++            app.buttons["Map tools"].firstMatch.tap()
++            let drift = app.buttons["map-tools-toggle-drift-lines"]
++            XCTAssertTrue(drift.waitForExistence(timeout: 3))
++            XCTAssertEqual(drift.label, isOn ? "Drift lines · On" : "Drift lines · Off")
++            if changeToOff {
++                drift.tap()
++                XCTAssertEqual(drift.label, "Drift lines · Off")
++            }
++            captureEvidence(evidence)
++            app.buttons["close-map-tools"].tap()
++            XCTAssertTrue(drift.waitForNonExistence(timeout: 3))
++        }
+         app.buttons["waypoint-identified"].tap()
+         XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 4))
+         let map = app.descendants(matching: .any)["aviation-map"].firstMatch
+@@ -5032,6 +5050,10 @@ final class NavigationFlightUITests: XCTestCase {
+         XCTAssertTrue(undo.waitForExistence(timeout: 5))
+         XCTAssertGreaterThanOrEqual(undo.frame.height, 44)
+         captureEvidence(prefix + "-departure-notice")
++        if toggleDrift {
++            verifyDrift(true, changeToOff: true, evidence: "210-R1-departure-passive-drift-off")
++            XCTAssertTrue(undo.exists)
++        }
+         undo.tap()
+         if failUndo {
+             let alert = app.alerts["Undo could not be saved"]
+@@ -5045,6 +5067,7 @@ final class NavigationFlightUITests: XCTestCase {
+         assertCamera(priorCamera, remainsOn: map)
+         XCTAssertTrue(app.buttons["amend-route"].exists || app.buttons["pending-amendment-pencil"].exists)
+         captureEvidence(prefix + "-departure-restored")
++        if toggleDrift { verifyDrift(true, evidence: "210-R1-departure-restored-drift-on") }
+         app.buttons["waypoint-reached"].tap()
+         if manual {
+             XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 5))
+@@ -5065,12 +5088,17 @@ final class NavigationFlightUITests: XCTestCase {
+         if !manual { closeStartChecklist(in: app) }
+         XCTAssertTrue(undo.waitForExistence(timeout: 5))
+         captureEvidence(prefix + "-rejoin-notice")
++        if toggleDrift {
++            verifyDrift(true, changeToOff: true, evidence: "210-R1-rejoin-passive-drift-off")
++            XCTAssertTrue(undo.exists)
++        }
+         undo.tap()
+         XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 5))
+         assertCamera(replacementCamera, remainsOn: map)
+         XCTAssertEqual(try settledCameraValues(of: map)[3], 300.57571, accuracy: 0.01,
+                        "Rejoin Undo must restore active replacement leg track-up focus")
+         captureEvidence(prefix + "-rejoin-restored")
++        if toggleDrift { verifyDrift(true, evidence: "210-R1-rejoin-restored-drift-on") }
+         app.terminate()
+         app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
+         app.launch()
+@@ -5080,6 +5108,7 @@ final class NavigationFlightUITests: XCTestCase {
+         XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 8))
+         XCTAssertFalse(undo.exists)
+         captureEvidence(prefix + "-recovered")
++        if toggleDrift { verifyDrift(true, evidence: "210-R1-recovered-drift-on") }
+         // The next allowed interaction is another ordinary rejoin report.
+         app.buttons["waypoint-reached"].tap()
+         if manual { XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 5)) }

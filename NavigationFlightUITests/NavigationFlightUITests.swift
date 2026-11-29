@@ -4991,6 +4991,11 @@ final class NavigationFlightUITests: XCTestCase {
     }
 
     @MainActor
+    func testBoundaryUndoRestoresDriftPresentation() throws {
+        try verifyBoundaryUndo(manual: false, toggleDrift: true)
+    }
+
+    @MainActor
     func testBoundaryUndoManual() throws { try verifyBoundaryUndo(manual: true) }
 
     @MainActor
@@ -5006,7 +5011,7 @@ final class NavigationFlightUITests: XCTestCase {
     func testBoundaryUndoSupportedText() throws { try verifyBoundaryUndo(manual: false, largerText: true) }
 
     @MainActor
-    private func verifyBoundaryUndo(manual: Bool, landscape: Bool = false, largerText: Bool = false, failUndo: Bool = false) throws {
+    private func verifyBoundaryUndo(manual: Bool, landscape: Bool = false, largerText: Bool = false, failUndo: Bool = false, toggleDrift: Bool = false) throws {
         defer { XCUIDevice.shared.orientation = .portrait }
         let app = launchCockpit(planData: try operationalAmendmentPlanData(),
             progressionPolicy: manual ? "manual" : "automatic",
@@ -5021,6 +5026,19 @@ final class NavigationFlightUITests: XCTestCase {
         if manual { app.buttons["start-leg"].tap() }
         closeStartChecklist(in: app)
         let prefix = "210-" + (manual ? "manual" : "automatic") + (landscape ? "-landscape" : largerText ? "-text" : "-portrait")
+        func verifyDrift(_ isOn: Bool, changeToOff: Bool = false, evidence: String) {
+            app.buttons["Map tools"].firstMatch.tap()
+            let drift = app.buttons["map-tools-toggle-drift-lines"]
+            XCTAssertTrue(drift.waitForExistence(timeout: 3))
+            XCTAssertEqual(drift.label, isOn ? "Drift lines · On" : "Drift lines · Off")
+            if changeToOff {
+                drift.tap()
+                XCTAssertEqual(drift.label, "Drift lines · Off")
+            }
+            captureEvidence(evidence)
+            app.buttons["close-map-tools"].tap()
+            XCTAssertTrue(drift.waitForNonExistence(timeout: 3))
+        }
         app.buttons["waypoint-identified"].tap()
         XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 4))
         let map = app.descendants(matching: .any)["aviation-map"].firstMatch
@@ -5032,6 +5050,10 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertTrue(undo.waitForExistence(timeout: 5))
         XCTAssertGreaterThanOrEqual(undo.frame.height, 44)
         captureEvidence(prefix + "-departure-notice")
+        if toggleDrift {
+            verifyDrift(true, changeToOff: true, evidence: "210-R1-departure-passive-drift-off")
+            XCTAssertTrue(undo.exists)
+        }
         undo.tap()
         if failUndo {
             let alert = app.alerts["Undo could not be saved"]
@@ -5045,6 +5067,7 @@ final class NavigationFlightUITests: XCTestCase {
         assertCamera(priorCamera, remainsOn: map)
         XCTAssertTrue(app.buttons["amend-route"].exists || app.buttons["pending-amendment-pencil"].exists)
         captureEvidence(prefix + "-departure-restored")
+        if toggleDrift { verifyDrift(true, evidence: "210-R1-departure-restored-drift-on") }
         app.buttons["waypoint-reached"].tap()
         if manual {
             XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 5))
@@ -5065,12 +5088,17 @@ final class NavigationFlightUITests: XCTestCase {
         if !manual { closeStartChecklist(in: app) }
         XCTAssertTrue(undo.waitForExistence(timeout: 5))
         captureEvidence(prefix + "-rejoin-notice")
+        if toggleDrift {
+            verifyDrift(true, changeToOff: true, evidence: "210-R1-rejoin-passive-drift-off")
+            XCTAssertTrue(undo.exists)
+        }
         undo.tap()
         XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 5))
         assertCamera(replacementCamera, remainsOn: map)
         XCTAssertEqual(try settledCameraValues(of: map)[3], 300.57571, accuracy: 0.01,
                        "Rejoin Undo must restore active replacement leg track-up focus")
         captureEvidence(prefix + "-rejoin-restored")
+        if toggleDrift { verifyDrift(true, evidence: "210-R1-rejoin-restored-drift-on") }
         app.terminate()
         app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
         app.launch()
@@ -5080,6 +5108,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 8))
         XCTAssertFalse(undo.exists)
         captureEvidence(prefix + "-recovered")
+        if toggleDrift { verifyDrift(true, evidence: "210-R1-recovered-drift-on") }
         // The next allowed interaction is another ordinary rejoin report.
         app.buttons["waypoint-reached"].tap()
         if manual { XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 5)) }

@@ -434,7 +434,7 @@ struct CockpitFeatureState: Equatable, Sendable {
         selectedLegIndex = undo.selectedLegIndex
         pendingReachUndo = nil
         clearAmendmentDraft()
-        installNavigationGeneration(transition.cockpitContext)
+        installCockpitContext(transition.cockpitContext)
         return undo.cockpitRestoration
     }
 

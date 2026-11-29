@@ -245,6 +245,12 @@ struct FlightRecoveryCoordinatorTests {
         late.installCommittedBoundary(boundary, undo: undo, acknowledgedAt: time.addingTimeInterval(50))
         #expect(late.pendingReachUndo == nil)
         #expect(late.flight == boundary.flight)
+        feature.toggleDriftLines()
+        #expect(feature.areDriftLinesVisible != prior.areDriftLinesVisible)
+        if boundary.recording.navigationState == .active {
+            #expect(try await engine.recordPresentation(#require(feature.recordingCockpitContext),
+                                                        at: time.addingTimeInterval(31)))
+        }
         let restored = try await engine.commit(.undoReach(originalEventID: ids[0], restoredFlight: undo.flight,
             at: time.addingTimeInterval(49.999), elapsed: .milliseconds(49_999), eventID: UUID()))
         #expect(feature.installCommittedReachUndo(restored, undo: undo) == .empty)
@@ -252,6 +258,50 @@ struct FlightRecoveryCoordinatorTests {
         #expect(feature.legStartChecklists == prior.legStartChecklists)
         #expect(feature.flight?.legStartedAt == time)
         #expect(feature.flight?.committedPilotETA(targetKey: map.destinationTarget.id) == 205)
+        #expect(feature.recordingCockpitContext == restored.cockpitContext)
+        #expect(feature.areDriftLinesVisible == prior.areDriftLinesVisible)
+        let recovery = FlightRecoveryCoordinator(store: store, now: { time.addingTimeInterval(65) })
+        await recovery.bootstrap()
+        let recovered = try await recovery.continueFlight(id: started.recording.id,
+            at: time.addingTimeInterval(65), elapsed: .seconds(65), eventID: UUID())
+        #expect(recovered.cockpitContext == feature.recordingCockpitContext)
+    }
+
+    @Test("Ordinary Reach Undo retains the current passive drift preference", arguments: [false, true])
+    func ordinaryReachUndoPreservesPassiveDrift(manual: Bool) async throws {
+        let source = try twoLegFixtureData()
+        let plan = try FPLNavDecoder().decode(source)
+        let time = Date(timeIntervalSince1970: 10_000)
+        var feature = CockpitFeatureState(progressionPolicy: manual ? .manualNextLeg : .automaticNextLeg)
+        try feature.accept(plan)
+        let initial = try #require(feature.flight)
+        let store = InMemoryFlightRecordingStore()
+        let engine = FlightRecordingEngine(store: store, flight: initial,
+            flightPlanSnapshot: .init(id: plan.id, title: plan.title, legIDs: initial.legIDs, sourceData: source))
+        let started = try await engine.promoteForStartLeg(at: time, recordingID: UUID(), eventIDs: [UUID(), UUID()])
+        feature.installCommittedFlight(started.flight)
+        feature.installCockpitContext(started.cockpitContext)
+        let map = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: started.flight)
+        let reached = try await engine.commit(.reachCurrentWaypoint(orderedActiveLegPointKeys: [],
+            at: time.addingTimeInterval(30), elapsed: .seconds(30), eventIDs: (0..<(manual ? 1 : 2)).map { _ in UUID() },
+            expectedLegID: map.destinationTarget.id.legID, expectedTargetID: map.destinationTarget.id.targetID),
+            context: feature.recordingCockpitContext)
+        feature.installCommittedWaypointReach(reached.flight, originalEventID: reached.eventIDs[0],
+            cockpitRestoration: .empty, at: time.addingTimeInterval(30))
+        feature.installNavigationGeneration(reached.cockpitContext)
+        feature.toggleDriftLines()
+        let undo = try #require(feature.availableReachUndo(at: time.addingTimeInterval(31)))
+        // Match the ordinary Undo call site: restore prior checklists with current drift visibility.
+        let context = RecordingCockpitContext(flightID: undo.flight.id, checklists: undo.legStartChecklists,
+                                             areDriftLinesVisible: feature.areDriftLinesVisible)
+        let restored = try await engine.commit(.undoReach(originalEventID: reached.eventIDs[0],
+            restoredFlight: undo.flight, at: time.addingTimeInterval(31), elapsed: .seconds(31), eventID: UUID()),
+            context: context)
+        #expect(feature.installCommittedReachUndo(restored, undo: undo) == .empty)
+        #expect(!feature.areDriftLinesVisible)
+        #expect(feature.flight == undo.flight)
+        #expect(feature.legStartChecklists == undo.legStartChecklists)
+        #expect(feature.recordingCockpitContext == restored.cockpitContext)
     }
 
     @Test("Cancelled admitted Undo cannot publish into a replacement engine", arguments: [false, true])
@@ -448,6 +498,16 @@ struct FlightRecoveryCoordinatorTests {
             _ = try await engine.commit(.requestPositionCheck(at: time.addingTimeInterval(Double(reportSeconds + 1)),
                 elapsed: .seconds(reportSeconds + 1), eventID: UUID()))
         }
+        var feature = CockpitFeatureState(progressionPolicy: manual ? .manualNextLeg : .automaticNextLeg)
+        feature.restore(flightPlan: plan, flight: prior.flight, sourceData: source, cockpitContext: prior.cockpitContext)
+        let undo = try #require(feature.routeBoundaryUndo(isRejoin: scenario >= 2, restoration: .empty,
+            eventID: boundary.eventIDs[0], at: time.addingTimeInterval(Double(reportSeconds))))
+        feature.installCommittedBoundary(boundary, undo: undo, acknowledgedAt: time.addingTimeInterval(Double(reportSeconds + 1)))
+        feature.toggleDriftLines()
+        if boundary.recording.navigationState == .active {
+            #expect(try await engine.recordPresentation(#require(feature.recordingCockpitContext),
+                at: time.addingTimeInterval(Double(reportSeconds + 2))))
+        }
         let undoID = UUID()
         let command = RecordedNavigationCommand.undoReach(originalEventID: boundary.eventIDs[0],
             restoredFlight: prior.flight, at: time.addingTimeInterval(Double(reportSeconds) + 19.999),
@@ -455,6 +515,8 @@ struct FlightRecoveryCoordinatorTests {
         let undone = try await engine.commit(command)
         #expect(undone.flight == prior.flight)
         #expect(undone.cockpitContext == prior.cockpitContext)
+        #expect(feature.installCommittedReachUndo(undone, undo: undo) == .empty)
+        #expect(feature.recordingCockpitContext == undone.cockpitContext)
         #expect(undone.recording.sourceSchemaVersion == 5)
         #expect(try await engine.commit(command) == undone)
         let persisted = try await store.readSnapshot(id: started.recording.id)
@@ -498,6 +560,7 @@ struct FlightRecoveryCoordinatorTests {
             at: time.addingTimeInterval(65), elapsed: .seconds(65), eventID: UUID())
         #expect(recovered.flight == prior.flight)
         #expect(recovered.cockpitContext == prior.cockpitContext)
+        #expect(recovered.cockpitContext == feature.recordingCockpitContext)
         #expect(recovered.lastAmendmentSequence == persisted.events.last?.sequence)
         if scenario < 2 {
             let resumed = FlightRecordingEngine(store: store, recoveredFlight: recovered.flight,

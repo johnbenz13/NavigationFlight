@@ -196,3 +196,57 @@ also tested. Existing AC7 acceptance/resizing limits remain unchanged.
 
 Final follow-up iPhone Pro portrait: **1/1 passed**, no skips, original 00:17:48 result. [Inspected restored state](rejoin-camera-iphone/0E01A4B9-7240-4318-AA70-F0CEF457CBF1.png) · [provenance](rejoin-camera-iphone/provenance.json). Total post-fix focused UI runs: **5 passed**. Final `git diff --check` and local link audit passed.
 [Corrected live candidate handoff](rejoin-camera-handoff.png) was inspected after launch.
+
+## Review R1 · complete committed Undo presentation · 2026-11-30
+
+[Originating review](https://github.com/johnbenz13/NavigationFlight/pull/260#issuecomment-7263813993),
+reviewed/local/remote starting head `4d6aa5b4e080956450e45f08fee3fb24d9324f2e`.
+R1 is reproduced and fixed: `installCommittedReachUndo` now calls the existing
+`installCockpitContext`, installing the committed checklists, drift visibility and
+generation together. Flight, selection and transient map restoration keep their
+existing ownership. No schema, actor or navigation contract changes.
+
+| Finding / acceptance | Disposition and verification |
+| --- | --- |
+| R1 · AC2/AC5 complete committed presentation | Fixed and verified: an intervening passive drift toggle restores the authoritative prior context in live feature and recovery; departure/interior/final rejoin, both policies, disk/memory. Ordinary Undo preserves its current passive drift preference and prior checklists. |
+| AC8 evidence | This ledger and original-result screenshots/summary updated. AC7 human visual approval and live resizing remain pending. No issue-completion declaration. |
+
+Red test at 00:40:37 on the unchanged implementation showed live drift `false`
+versus committed/recovered `true` at all three new equality assertions. The first
+red attempt exposed a fixture calling presentation persistence in Manual Ready,
+which the current recording seam rejects; the fixture now writes that passive
+presentation only in active recording state. The live toggle/Undo/context assertions
+still run for every policy and boundary case. Initial expanded fixtures also used
+a fresh Flight identity and three IDs for ordinary Reach; switched to the existing
+restore seam and correct 1/2 ordinary companion count. No application behavior or
+assertion was weakened to fix these fixture errors. One affected-suite rerun was
+avoidable fixture repair; the red/green run was deliberate regression validation.
+
+| Revision / check | Result | Evidence |
+| --- | --- | --- |
+| Working R1 candidate · Xcode BuildProject including tests, 00:44:24 | Pass, no errors | BuildProject-Log-20261130-004424.txt in session ActionArtifacts. |
+| Working R1 candidate · complete FlightRecoveryCoordinatorTests | 43 named tests / 111 executions passed; 0 failed/skipped | [Summary](review-R1/recovery-summary.json), original `/private/tmp/issue-210-R1-recovery-fixed.xcresult`, log sibling `.log`. Includes 16 boundary restoration scenarios, feature offer/recovery equality and two ordinary Undo policy cases. |
+| Working R1 candidate · testBoundaryUndoRestoresDriftPresentation | 1 passed, 0 failed/skipped | Original `Test-NavigationFlight-2026.11.30_00-44-24-+0200.xcresult`; [export provenance](review-R1/provenance.json). Primary 834×1194 iPad portrait, iOS 27.2, Automatic, synthetic operational amendment, standard text. |
+| Scoped verification | Fresh UI covers passive drift Off → departure Undo On → re-report; passive Off → rejoin Undo On → cold Continue On → next report | Directly inspected full-screen exports below; UI checks actual menu value, offer survival, restored target/camera and next action. |
+| Final whitespace/local links | Pass | `git diff --check` and Markdown path audit. |
+
+- [210-R1-departure-passive-drift-off](review-R1/27394CFB-C662-43FD-9F1D-524A776AB1EC.png)
+- [210-R1-departure-restored-drift-on](review-R1/77EB34C9-C95B-4FA0-9203-87BF0F531C28.png)
+- [210-R1-rejoin-passive-drift-off](review-R1/F9B1130B-2D88-4E18-9FEA-5918E714E750.png)
+- [210-R1-rejoin-restored-drift-on](review-R1/D9D290F5-68BD-4B86-90A9-F87B998522B6.png)
+- [210-R1-recovered-drift-on](review-R1/C7BA2C38-4CF6-413B-BBD0-02EAC8C8A16D.png)
+
+Fresh D02 8:24, C04 17:114 and C05 19:24 reference images were retrieved and directly
+viewed during remediation. Restored target/continuous timer and ordinary notice
+reuse remain consistent with those affected-state rules; Map tools uses its existing
+native panel under reuse rules 23:24. These captures expose the restored drift setting,
+not a new Figma control variant. The overlay intentionally covers part of the map/notice
+while open; the test closes it before tapping Undo. Synthetic manual-amendment routing
+can suppress replacement drift arms independently of this saved visibility preference,
+so the observed On/Off menu value and deterministic committed/recovered contexts are
+the R1 evidence. No full-map pixel fidelity, full secondary-layout review or explicit
+owner acceptance is claimed. Earlier unaffected checks remain valid; the full app
+unit suite was not rerun for this one-line feature installation change.
+
+Approximate R1 effort: review/reproduction 3 min, scoped fix/test additions 3 min,
+verification/evidence 5 min, delivery 2 min; about 1 min of avoidable fixture reruns.

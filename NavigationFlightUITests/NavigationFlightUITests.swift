@@ -4931,6 +4931,100 @@ final class NavigationFlightUITests: XCTestCase {
     }
 
     @MainActor
+    func testBoundaryUndoManual() throws { try verifyBoundaryUndo(manual: true) }
+
+    @MainActor
+    func testBoundaryUndoAutomatic() throws { try verifyBoundaryUndo(manual: false) }
+
+    @MainActor
+    func testBoundaryUndoLandscape() throws { try verifyBoundaryUndo(manual: true, landscape: true) }
+
+    @MainActor
+    func testBoundaryUndoSaveRetry() throws { try verifyBoundaryUndo(manual: true, failUndo: true) }
+
+    @MainActor
+    func testBoundaryUndoSupportedText() throws { try verifyBoundaryUndo(manual: false, largerText: true) }
+
+    @MainActor
+    private func verifyBoundaryUndo(manual: Bool, landscape: Bool = false, largerText: Bool = false, failUndo: Bool = false) throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launchCockpit(planData: try operationalAmendmentPlanData(),
+            progressionPolicy: manual ? "manual" : "automatic",
+            preferredContentSizeCategory: largerText ? "UICTContentSizeCategoryAccessibilityMedium" : nil,
+            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE": "armed",
+                                 "NAVIGATION_FLIGHT_UI_TEST_OPERATIONAL_AMENDMENT": "1",
+                                 "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1",
+                                 "NAVIGATION_FLIGHT_UI_TEST_BOUNDARY_UNDO_FAILURE": failUndo ? "1" : "0"])
+        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
+        startAmendmentFixture(in: app)
+        app.buttons["reached-now"].tap()
+        if manual { app.buttons["start-leg"].tap() }
+        closeStartChecklist(in: app)
+        let prefix = "210-" + (manual ? "manual" : "automatic") + (landscape ? "-landscape" : largerText ? "-text" : "-portrait")
+        app.buttons["waypoint-identified"].tap()
+        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 4))
+        let map = app.descendants(matching: .any)["aviation-map"].firstMatch
+        let priorCamera = try settledCameraValues(of: map)
+        captureEvidence(prefix + "-departure-before")
+        app.buttons["waypoint-reached"].tap()
+        let undo = app.buttons["undo-reach"]
+        if !manual { closeStartChecklist(in: app) }
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(undo.frame.height, 44)
+        captureEvidence(prefix + "-departure-notice")
+        undo.tap()
+        if failUndo {
+            let alert = app.alerts["Undo could not be saved"]
+            XCTAssertTrue(alert.waitForExistence(timeout: 5))
+            captureEvidence(prefix + "-undo-save-failure")
+            alert.buttons["Retry save"].tap()
+            XCTAssertTrue(alert.waitForNonExistence(timeout: 5))
+        }
+        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["start-leg"].exists)
+        assertCamera(priorCamera, remainsOn: map)
+        XCTAssertTrue(app.buttons["amend-route"].exists || app.buttons["pending-amendment-pencil"].exists)
+        captureEvidence(prefix + "-departure-restored")
+        app.buttons["waypoint-reached"].tap()
+        if manual {
+            XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 5))
+            XCTAssertTrue(undo.exists)
+            app.buttons["start-leg"].tap()
+            XCTAssertTrue(undo.waitForNonExistence(timeout: 4))
+        }
+        closeStartChecklist(in: app)
+        app.buttons["waypoint-identified"].tap()
+        app.buttons["waypoint-reached"].tap()
+        if manual { app.buttons["start-leg"].tap() }
+        closeStartChecklist(in: app)
+        app.buttons["waypoint-identified"].tap()
+        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 4))
+        let replacementCamera = try settledCameraValues(of: map)
+        captureEvidence(prefix + "-rejoin-before")
+        app.buttons["waypoint-reached"].tap()
+        if !manual { closeStartChecklist(in: app) }
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        captureEvidence(prefix + "-rejoin-notice")
+        undo.tap()
+        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 5))
+        assertCamera(replacementCamera, remainsOn: map)
+        captureEvidence(prefix + "-rejoin-restored")
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
+        app.launch()
+        XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
+        dismissCockpitSidebar(in: app)
+        app.buttons["Continue Flight"].tap()
+        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 8))
+        XCTAssertFalse(undo.exists)
+        captureEvidence(prefix + "-recovered")
+        // The next allowed interaction is another ordinary rejoin report.
+        app.buttons["waypoint-reached"].tap()
+        if manual { XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 5)) }
+        else { XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 5)) }
+    }
+
+    @MainActor
     func testFirstReplacementUsesTrackUp() throws {
         try verifyArmedOperationalRoute(manual: true, stopAtFirstReplacement: true)
     }

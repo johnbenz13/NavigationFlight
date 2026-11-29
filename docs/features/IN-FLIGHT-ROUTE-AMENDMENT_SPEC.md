@@ -4,6 +4,23 @@ Product approved by John · 2026-11-22. Shared operational Cockpit revision appr
 
 Planning baseline: NavigationFlight `258a42cd060195a24086908fecee9bb44312ff30` (local `origin/main` at checkout creation).
 
+## RA-T07 implementation candidate · 2026-11-29
+
+[#210](https://github.com/johnbenz13/NavigationFlight/issues/210) implements the
+[approved flying-amendment continuation](https://github.com/johnbenz13/NavigationFlight/blob/46de2ac82d85a04efababed1f82253546667eac5/docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md).
+Scheduled departure and rejoin reports use ordinary Reach Undo for strictly less
+than 20 seconds from the report, after durable acknowledgement. Undo restores the
+prior target, identification, accepted revisions, continuous timing and checklist;
+it restores the same Armed amendment at departure or prior replacement at rejoin.
+Automatic successor start does not invalidate the offer. A later successful pilot
+flight action does; passive interaction and rejected commands do not. Recovery
+restores the durable route but never recreates the transient offer. Final rejoin
+can be undone before explicit navigation completion; closed recordings stay closed.
+This supersedes historical Start Now recovery controls only for scheduled reports.
+Legacy Start Now recordings remain readable. Further independent amendments (#255)
+are excluded. See [acceptance evidence](../evidence/issue-210/README.md); human visual
+acceptance remains pending.
+
 ## RA-T08 implementation candidate · 2026-11-29
 
 Issue [#211](https://github.com/johnbenz13/NavigationFlight/issues/211) implements

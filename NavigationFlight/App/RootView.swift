@@ -256,7 +256,16 @@ struct RootView: View {
                 environment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_MANAGEMENT_FAILURE"] == "1"
             )
             let amendmentFixture = environment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_CONFIRMATION"] == "1"
+            let boundaryUndoFailure = OSAllocatedUnfairLock(initialState:
+                environment["NAVIGATION_FLIGHT_UI_TEST_BOUNDARY_UNDO_FAILURE"] == "1"
+            )
             recordingStore = DiskFlightRecordingStore(rootDirectory: recordingDirectory, beforeAppend: { event in
+                if case .reachUndone = event.payload, boundaryUndoFailure.withLock({ fail in
+                    defer { fail = false }
+                    return fail
+                }) {
+                    throw FlightRecordingStoreError.operationFailed(id: nil)
+                }
                 if amendmentFixture, case .pendingRouteAmendmentConfirmed = event.payload {
                     let first = routeSaveAttempts.withLock { count in
                         count += 1

@@ -332,14 +332,10 @@ final class FlightRecoveryCoordinator {
             flight: flight,
             recording: recording,
             cockpitContext: try replayCockpitContext(snapshot: snapshot, flight: flight),
-            lastAmendmentSequence: snapshot.events.compactMap { event -> UInt64? in
-                switch event.payload {
-                case .pendingRouteAmendmentConfirmed, .pendingRouteAmendmentReplaced,
-                     .pendingRouteAmendmentCancelled, .routeAmendmentActivated, .routeAmendmentRejoined:
-                    event.sequence
-                default: nil
-                }
-            }.max(),
+            lastAmendmentSequence: try RouteBoundaryJournalProjection(
+                recordingID: snapshot.recording.id, events: snapshot.events,
+                schemaVersion: snapshot.recording.sourceSchemaVersion, originalLegIDs: flight.sourceLegIDs
+            ).greatestAmendmentSequence,
             cancelledAmendmentOperations: Dictionary(uniqueKeysWithValues: snapshot.events.compactMap { event in
                 if case .pendingRouteAmendmentCancelled = event.payload { return (event.id, event.sequence) }
                 return nil
@@ -519,85 +515,26 @@ final class FlightRecoveryCoordinator {
     }
 
     private func replayUndoLinks(in snapshot: FlightRecordingReadSnapshot, originalLegIDs: [UUID]) throws -> Set<UUID> {
-        let events = snapshot.events
-        let hasAmendment = events.contains {
-            if case .pendingRouteAmendmentConfirmed = $0.payload { return true }
-            return false
+        do {
+            return try RouteBoundaryJournalProjection(
+                recordingID: snapshot.recording.id, events: snapshot.events,
+                schemaVersion: snapshot.recording.sourceSchemaVersion, originalLegIDs: originalLegIDs,
+                progression: snapshot.recording.recordedProgression
+            ).suppressedEventIDs
+        } catch {
+            throw FlightRecoveryError.invalidJournal
         }
-        if !hasAmendment {
-            return Set(events.compactMap { event in
-                guard case .reachUndone(let target) = event.payload else { return nil }
-                return target
-            })
-        }
-
-        var seen = Set<UUID>()
-        var candidateReaches = Set<UUID>()
-        var departureArrivalEvidence: (legID: UUID, sequence: UInt64)?
-        var undone = Set<UUID>()
-        var linkedCancellations: [UUID: UUID] = [:]
-        for (index, event) in events.enumerated() {
-            guard seen.insert(event.id).inserted else { throw FlightRecoveryError.invalidJournal }
-            switch event.payload {
-            case .waypointReached(let legID):
-                if departureArrivalEvidence?.legID != legID || departureArrivalEvidence?.sequence != event.sequence {
-                    candidateReaches.insert(event.id)
-                }
-            case .identificationPointReached:
-                candidateReaches.insert(event.id)
-            case .routeAmendmentActivated(let departure):
-                candidateReaches.removeAll()
-                if departure.recordedOriginalArrival {
-                    departureArrivalEvidence = (departure.sourceLegID, event.sequence + 1)
-                }
-            case .routeAmendmentRejoined(let rejoin):
-                candidateReaches.removeAll()
-                departureArrivalEvidence = (rejoin.replacementLegID, event.sequence + 1)
-            case .pendingRouteAmendmentConfirmed, .pendingRouteAmendmentReplaced:
-                candidateReaches.removeAll()
-            case .pendingRouteAmendmentCancelled(let pendingID, let report, let reachEventID):
-                candidateReaches.removeAll()
-                if let report, let reachEventID {
-                    guard report.amendmentID == pendingID,
-                          let legIndex = originalLegIDs.firstIndex(of: report.legID) else {
-                        throw FlightRecoveryError.invalidJournal
-                    }
-                    let successorIndex = legIndex + 1
-                    let progression: RecordedFlightEventPayload?
-                    if !originalLegIDs.indices.contains(successorIndex) {
-                        progression = .finalWaypointReached(legID: report.legID)
-                    } else if snapshot.recording.recordedProgression == .automatic {
-                        progression = .automaticNextLegTransition(fromLegID: report.legID, toLegID: originalLegIDs[successorIndex])
-                    } else {
-                        progression = nil
-                    }
-                    let group = Array(events.dropFirst(index).prefix(progression == nil ? 2 : 3))
-                    let transaction = FlightRouteTransaction(
-                        recordingID: snapshot.recording.id, expectedSequence: event.sequence, events: group
-                    )
-                    do { try transaction.validate() }
-                    catch { throw FlightRecoveryError.invalidJournal }
-                    if let progression, group.last?.payload != progression { throw FlightRecoveryError.invalidJournal }
-                    linkedCancellations[reachEventID] = event.id
-                } else if report != nil || reachEventID != nil {
-                    throw FlightRecoveryError.invalidJournal
-                }
-            case .reachUndone(let target):
-                guard candidateReaches.remove(target) != nil else { throw FlightRecoveryError.invalidJournal }
-                undone.insert(target)
-                if let cancellation = linkedCancellations[target] { undone.insert(cancellation) }
-            default:
-                break
-            }
-        }
-        return undone
     }
 
     private func replayCockpitContext(snapshot: FlightRecordingReadSnapshot, flight: Flight) throws -> RecordingCockpitContext? {
+        let projection = try RouteBoundaryJournalProjection(
+            recordingID: snapshot.recording.id, events: snapshot.events,
+            schemaVersion: snapshot.recording.sourceSchemaVersion, originalLegIDs: flight.sourceLegIDs
+        )
         var result: RecordingCockpitContext?
         for event in snapshot.events {
             if let context = event.cockpitContext {
-                try context.validate(flightID: flight.id, legIDs: flight.legIDs)
+                try context.validate(flightID: flight.id, legIDs: Array(projection.legitimateLegIDsBySequence[event.sequence] ?? []))
                 switch event.payload {
                 case .legStarted(let legID):
                     guard context.checklists[legID] != nil else { throw FlightRecoveryError.invalidJournal }

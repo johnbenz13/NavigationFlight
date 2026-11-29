@@ -28,12 +28,15 @@ struct CockpitFeatureState: Equatable, Sendable {
         enum Kind: Equatable, Sendable {
             case identificationPoint(String)
             case destination(legNumber: Int, isFinalLeg: Bool)
+            case routeBoundary(isRejoin: Bool)
 
             var label: String {
                 switch self {
                 case .identificationPoint(let name): "\(name) reached"
                 case .destination(let legNumber, let isFinalLeg):
                     isFinalLeg ? "Final arrival reached" : "Leg \(legNumber) arrival reached"
+                case .routeBoundary(let isRejoin):
+                    isRejoin ? "Rejoin point reached" : "Departure point reached"
                 }
             }
         }
@@ -405,6 +408,34 @@ struct CockpitFeatureState: Equatable, Sendable {
     mutating func installCommittedDestinationIdentification(_ committedFlight: Flight) {
         installCommittedFlight(committedFlight)
         hideActiveLegStartChecklistForPhase()
+    }
+
+    func routeBoundaryUndo(isRejoin: Bool, restoration: CockpitRestoration,
+                           eventID: UUID, at timestamp: Date) -> PendingReachUndo? {
+        guard let flight else { return nil }
+        return PendingReachUndo(kind: .routeBoundary(isRejoin: isRejoin),
+                                expiresAt: timestamp.addingTimeInterval(20), flight: flight,
+                                legStartChecklists: legStartChecklists, selectedLegIndex: selectedLegIndex,
+                                cockpitRestoration: restoration, originalEventID: eventID)
+    }
+
+    mutating func installCommittedBoundary(_ transition: CommittedNavigationTransition,
+                                           undo: PendingReachUndo, acknowledgedAt: Date) {
+        guard flight?.id == undo.flight.id else { return }
+        installPendingAmendment(transition)
+        pendingReachUndo = acknowledgedAt < undo.expiresAt ? undo : nil
+    }
+
+    mutating func installCommittedReachUndo(_ transition: CommittedNavigationTransition,
+                                            undo: PendingReachUndo) -> CockpitRestoration? {
+        guard flight?.id == undo.flight.id, transition.flight.id == undo.flight.id else { return nil }
+        flight = transition.flight
+        legStartChecklists = undo.legStartChecklists
+        selectedLegIndex = undo.selectedLegIndex
+        pendingReachUndo = nil
+        clearAmendmentDraft()
+        installNavigationGeneration(transition.cockpitContext)
+        return undo.cockpitRestoration
     }
 
     mutating func installCommittedWaypointReach(

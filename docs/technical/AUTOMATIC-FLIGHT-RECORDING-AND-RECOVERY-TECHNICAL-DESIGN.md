@@ -1,5 +1,17 @@
 # Automatic Flight Recording and Recovery — Technical Design
 
+## Boundary Undo format continuation · RA-T07
+
+Issue [#210](https://github.com/johnbenz13/NavigationFlight/issues/210) adds schema 5
+for linked Undo of scheduled departure/rejoin transaction groups. Readers retain
+schemas 1–4; a boundary Undo in a lower schema is invalid. Manifest promotion precedes
+journal installation and later writes preserve the greatest schema. Recovery validates
+and suppresses the entire linked group while retaining its original evidence and
+monotonic amendment sequence. Historical checklist contexts are validated against
+identities valid at their journal position. Recovery restores durable Flight/context,
+without recreating the transient Undo offer or cockpit camera/focus. See the
+[route amendment technical continuation](IN-FLIGHT-ROUTE-AMENDMENT-TECHNICAL-DESIGN.md#ra-t07-boundary-undo--implementation-candidate--2026-11-29).
+
 ## Status and authority
 
 This document defines the implementation design for the approved **Automatic

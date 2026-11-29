@@ -46,7 +46,8 @@ nonisolated enum RecordedNavigationCommand: Sendable {
         restoredFlight: Flight,
         at: Date,
         elapsed: Duration,
-        eventID: UUID
+        eventID: UUID,
+        retryAt: Date? = nil
     )
     case requestPositionCheck(at: Date, elapsed: Duration, eventID: UUID)
     case endPositionCheck(outcome: PositionCheckRecordedOutcome, at: Date, elapsed: Duration, eventID: UUID)
@@ -79,6 +80,13 @@ nonisolated enum FlightRecordingLocationOutcome: Equatable, Sendable {
 }
 
 actor FlightRecordingEngine {
+    private struct BoundaryUndoAuthority {
+        let eventID: UUID
+        let flight: Flight
+        let context: RecordingCockpitContext?
+    }
+
+    private var boundaryUndoAuthority: BoundaryUndoAuthority?
     enum EngineError: Error, Equatable, Sendable {
         case navigationNotReadyForCompletion
         case routeOutcomeUncertain
@@ -455,7 +463,7 @@ actor FlightRecordingEngine {
         defer { releaseMutation() }
         if unresolvedRouteWrite != nil {
             switch command {
-            case .confirmPendingAmendment, .managePendingAmendment, .startAmendmentNow, .reachCurrentWaypoint: break
+            case .confirmPendingAmendment, .managePendingAmendment, .startAmendmentNow, .reachCurrentWaypoint, .undoReach: break
             default: throw EngineError.routeOutcomeUncertain
             }
         }
@@ -731,7 +739,21 @@ actor FlightRecordingEngine {
                     committedDegrees: Flight.normalizedHeading(committedDegrees)
                 ))], nil)
             }
-        case .undoReach(let originalEventID, let restoredFlight, let timestamp, let elapsed, let eventID):
+        case .undoReach(let originalEventID, let restoredFlight, let timestamp, let elapsed, let eventID, let retryAt):
+            if boundaryUndoAuthority?.eventID == originalEventID {
+                return try await undoRouteBoundary(originalEventID: originalEventID,
+                                                   at: timestamp, elapsed: elapsed, eventID: eventID, retryAt: retryAt)
+            }
+            if let recording {
+                let journal = try await store.readSnapshot(id: recording.id)
+                let projection = try RouteBoundaryJournalProjection(
+                    recordingID: recording.id, events: journal.events,
+                    schemaVersion: journal.recording.sourceSchemaVersion, originalLegIDs: flight.sourceLegIDs
+                )
+                guard !projection.groups.values.contains(where: { $0.events.contains { $0.id == originalEventID } }) else {
+                    throw PendingRouteAmendment.Validation.unavailableDeparture
+                }
+            }
             let current = flight
             let routeMatches = await MainActor.run {
                 current.activatedRouteAmendment == restoredFlight.activatedRouteAmendment
@@ -830,7 +852,7 @@ actor FlightRecordingEngine {
         if candidate.sourceSchemaVersion < 3 {
             candidate.cockpitContextStartSequence = expectedSequence
         }
-        candidate.sourceSchemaVersion = 4
+        candidate.sourceSchemaVersion = max(4, candidate.sourceSchemaVersion)
         let transaction = FlightRouteTransaction(recordingID: candidate.id, expectedSequence: expectedSequence, event: event)
         let transition = CommittedNavigationTransition(
             flight: changedFlight, recording: candidate, eventIDs: [event.id], cockpitContext: capturedContext
@@ -885,11 +907,14 @@ actor FlightRecordingEngine {
         if candidate.sourceSchemaVersion < 3 {
             candidate.cockpitContextStartSequence = expectedSequence
         }
-        candidate.sourceSchemaVersion = 4
+        candidate.sourceSchemaVersion = max(4, candidate.sourceSchemaVersion)
         let transaction = FlightRouteTransaction(recordingID: candidate.id, expectedSequence: expectedSequence, events: events)
         let transition = CommittedNavigationTransition(
             flight: changedFlight, recording: candidate, eventIDs: events.map(\.id), cockpitContext: capturedContext
         )
+        if confirmation == nil {
+            try await captureBoundaryUndoAuthority(eventID: events[0].id, prior: current, context: sourceContext)
+        }
         let committed = try await persistRouteWrite(transaction, transition: transition)
         lastRouteTransition = committed
         return committed
@@ -964,7 +989,7 @@ actor FlightRecordingEngine {
         captured.navigationGeneration = eventID
         for index in events.indices { events[index].cockpitContext = captured }
         if candidate.sourceSchemaVersion < 3 { candidate.cockpitContextStartSequence = expectedSequence }
-        candidate.sourceSchemaVersion = 4
+        candidate.sourceSchemaVersion = max(4, candidate.sourceSchemaVersion)
         let transaction = FlightRouteTransaction(recordingID: candidate.id, expectedSequence: expectedSequence, events: events)
         let transition = CommittedNavigationTransition(
             flight: result.flight, recording: candidate, eventIDs: events.map(\.id), cockpitContext: captured
@@ -1030,6 +1055,70 @@ actor FlightRecordingEngine {
             throw error
         }
         return publishRouteWrite(transition)
+    }
+
+    private func captureBoundaryUndoAuthority(eventID: UUID, prior: Flight,
+                                              context: RecordingCockpitContext?) async throws {
+        guard boundaryUndoAuthority?.eventID != eventID else { return }
+        let priorContext = context ?? cockpitContext
+        let priorLegIDs = await prior.legIDs
+        try priorContext?.validate(flightID: prior.id, legIDs: priorLegIDs)
+        boundaryUndoAuthority = .init(eventID: eventID, flight: prior, context: priorContext)
+    }
+
+    private func undoRouteBoundary(originalEventID: UUID, at timestamp: Date,
+                                   elapsed: Duration, eventID: UUID, retryAt: Date?) async throws -> CommittedNavigationTransition {
+        if let lastRouteTransition, lastRouteTransition.eventIDs == [eventID],
+           lastRouteTransition.recording.nextEventSequence == recording?.nextEventSequence {
+            return lastRouteTransition
+        }
+        // Reconciliation resolves an already admitted command, even after its offer
+        // expires. It cannot be replaced with a new command or a new timestamp.
+        if let outstanding = unresolvedRouteWrite {
+            guard outstanding.transaction.event.id == eventID,
+                  outstanding.transaction.event.payload == .reachUndone(originalEventID: originalEventID) else {
+                throw EngineError.routeOutcomeUncertain
+            }
+            if try await reconcileRouteWrite(outstanding.transaction) {
+                let committed = publishRouteWrite(outstanding.transition)
+                lastRouteTransition = committed
+                return committed
+            }
+            unresolvedRouteWrite = nil
+        }
+        guard let authority = boundaryUndoAuthority, authority.eventID == originalEventID,
+              var candidate = recording, candidate.closure == nil,
+              candidate.navigationState != .complete else {
+            throw Flight.TransitionError.legNotActive
+        }
+        let snapshot = try await store.readSnapshot(id: candidate.id)
+        let projection = try RouteBoundaryJournalProjection(
+            recordingID: candidate.id, events: snapshot.events,
+            schemaVersion: snapshot.recording.sourceSchemaVersion, originalLegIDs: flight.sourceLegIDs
+        )
+        guard let group = projection.groups[originalEventID], group.isScheduled,
+              (retryAt ?? timestamp) < group.root.occurredAt.addingTimeInterval(20) else {
+            throw PendingRouteAmendment.Validation.unavailableDeparture
+        }
+        let expectedSequence = candidate.nextEventSequence
+        var context = authority.context
+        context?.navigationGeneration = eventID
+        var events = try candidate.recordNavigationEvents(
+            at: timestamp, elapsed: elapsed, entries: [(.pilot, .reachUndone(originalEventID: originalEventID))],
+            eventIDs: [eventID], navigationState: .active
+        )
+        events[0].cockpitContext = context
+        // Validate expiry, intervening actions and the complete original group before
+        // promoting the recording or attempting any durable write.
+        _ = try RouteBoundaryJournalProjection(recordingID: candidate.id, events: snapshot.events + events,
+                                               schemaVersion: 5, originalLegIDs: flight.sourceLegIDs)
+        candidate.sourceSchemaVersion = max(5, candidate.sourceSchemaVersion)
+        let transaction = FlightRouteTransaction(recordingID: candidate.id, expectedSequence: expectedSequence, events: events)
+        let transition = CommittedNavigationTransition(flight: authority.flight, recording: candidate,
+                                                       eventIDs: [eventID], cockpitContext: context)
+        let committed = try await persistRouteWrite(transaction, transition: transition)
+        lastRouteTransition = committed
+        return committed
     }
 
     private func reconcileRouteWrite(_ transaction: FlightRouteTransaction) async throws -> Bool {
@@ -1115,7 +1204,8 @@ actor FlightRecordingEngine {
             eventIDs: ids,
             navigationState: result.1.navigationState
         )
-        var capturedContext = await transitionContext(context, flight: result.0,
+        let sourceContext = isRejoin && context?.navigationGeneration != cockpitContext?.navigationGeneration ? nil : context
+        var capturedContext = await transitionContext(sourceContext, flight: result.0,
                                                        payload: events[0].payload, selection: selection)
         if isRejoin { capturedContext.navigationGeneration = events[0].id }
         for index in events.indices { events[index].cockpitContext = capturedContext }
@@ -1126,6 +1216,7 @@ actor FlightRecordingEngine {
             let transition = CommittedNavigationTransition(
                 flight: result.0, recording: candidateRecording, eventIDs: ids, cockpitContext: capturedContext
             )
+            try await captureBoundaryUndoAuthority(eventID: events[0].id, prior: currentFlight, context: sourceContext)
             let committed = try await persistRouteWrite(transaction, transition: transition)
             lastRouteTransition = committed
             return committed

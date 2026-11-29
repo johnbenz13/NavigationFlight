@@ -1,0 +1,114 @@
+{
+  "exportedAt": "2026-11-29T21:49:15.339965+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.29_23-47-33-+0200.xcresult",
+  "resultInfoSHA256": "de06fc828b260a2fd0ecdab6267e73fdce073d36f0adc813ba4f280b389d5868",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+          "deviceName": "AP01-iPhone-16-Pro",
+          "modelName": "iPhone 16 Pro",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1795988931.803,
+    "passedTests": 1,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1795988853.482,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "9113d1646bbc1d19de4c238170e65af07daba5e9",
+    "status": " M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift\n M NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift\n M NavigationFlight/Data/Recording/FlightRecordingStore.swift\n M NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift\n M NavigationFlight/Domain/Recording/FlightRecordingEngine.swift\nAM NavigationFlight/Domain/Recording/RouteBoundaryJournalProjection.swift\n M NavigationFlight/Features/Cockpit/AmendmentDraftPersistence.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureState.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\n M NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift\n M NavigationFlightTests/AmendmentDraftPersistenceTests.swift\n M NavigationFlightTests/FlightRecoveryCoordinatorTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\nA  docs/evidence/issue-210/README.md\n M docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md\n M docs/technical/AUTOMATIC-FLIGHT-RECORDING-AND-RECOVERY-TECHNICAL-DESIGN.md\n M docs/technical/IN-FLIGHT-ROUTE-AMENDMENT-TECHNICAL-DESIGN.md\n?? docs/evidence/issue-210/device-verification/\n?? docs/evidence/issue-210/ipad-automatic/\n?? docs/evidence/issue-210/ipad-landscape/\n?? docs/evidence/issue-210/ipad-manual/\n?? docs/evidence/issue-210/ipad-retry/\n?? docs/evidence/issue-210/ipad-text/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testBoundaryUndoManual()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "BAF2CD70-3F15-4FAE-A41B-82740C64CAA1.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "210-manual-portrait-departure-notice_0_8B4A56C0-6882-4A25-875E-8E53572C3E71.png",
+        "timestamp": 1795988895.43
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "9626a7acc0dc10d4c42d43ac18e9e2f3d1b99ea73592787a613449fca67f0c83"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testBoundaryUndoManual()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "DE3BE5E2-E394-4BC5-B66D-3C1C56EDE256.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "210-manual-portrait-departure-restored_0_8D58E9BF-2DDE-43CB-BCFA-F604B0565155.png",
+        "timestamp": 1795988899.562
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "89e3c02dd8f56a30ceb7c94aa0fe0140a24d0d70f400201223a61f3c30e37f30"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testBoundaryUndoManual()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "1619D324-6662-4251-A898-F5ECD9C35971.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "210-manual-portrait-rejoin-notice_0_902C32C6-95B6-42C5-9576-F6E1A838665D.png",
+        "timestamp": 1795988917.304
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "bdc6a126bbcc4445a02453f8f356a6cab09abc75ea63c04b9fb72d38366482ce"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testBoundaryUndoManual()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "DE82F117-8EC1-424D-9541-80EF3CB41DF9.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "210-manual-portrait-rejoin-restored_0_1EBF2253-D865-43B4-81C5-55B6DB0C41B5.png",
+        "timestamp": 1795988921.354
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "3151e9191869095c994f96dd0a2a2292bd21f8a7b8eb2da42c9a9cb25b22e414"
+    }
+  ]
+}

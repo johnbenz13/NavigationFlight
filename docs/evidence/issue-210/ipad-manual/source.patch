@@ -1,0 +1,1508 @@
+diff --git a/NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift b/NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift
+index 5c2ac37..6b76516 100644
+--- a/NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift
++++ b/NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift
+@@ -192,6 +192,7 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
+         defer { Darwin.close(writer) }
+         try beforeAppend(event)
+         let snapshot = try readSnapshot(at: packageDirectory(id: recordingID), expectedID: recordingID)
++        try Self.validateOrdinaryAppend(event, in: snapshot)
+         guard snapshot.recording.closure == nil else {
+             throw FlightRecordingStoreError.operationFailed(id: recordingID)
+         }
+@@ -263,13 +264,13 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
+             }
+             try writeAndSynchronize(data, to: nextJournal)
+ 
+-            // A schema-4 manifest paired with the old journal is valid after an
++            // A promoted manifest paired with the old journal is valid after an
+             // interruption here. Install it durably before introducing new events.
+-            if snapshot.recording.sourceSchemaVersion < 4 {
++            if snapshot.recording.sourceSchemaVersion < transaction.requiredSchemaVersion {
+                 var manifest = try FlightRecordingCoding.decoder.decode(
+                     FlightRecordingManifestDTO.self, from: Data(contentsOf: manifestURL)
+                 )
+-                manifest.schemaVersion = 4
++                manifest.schemaVersion = transaction.requiredSchemaVersion
+                 manifest.progressionPolicy = snapshot.recording.recordedProgression
+                 if snapshot.recording.sourceSchemaVersion < 3 {
+                     manifest.cockpitContextStartSequence = transaction.expectedSequence
+@@ -431,6 +432,10 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
+                   !containsAmendment || manifest.schemaVersion >= 4 else {
+                 throw FlightRecordingStoreError.corruptPackage(id: manifest.id)
+             }
++            _ = try RouteBoundaryJournalProjection(
++                recordingID: manifest.id, events: events, schemaVersion: manifest.schemaVersion,
++                originalLegIDs: plan.domain.legIDs
++            )
+             let trackSegments = try readTrackSegments(recordingID: manifest.id, directory: directory)
+             let gpsCoverage: GPSCoverageState = trackSegments.isEmpty
+                 ? .unavailable
+diff --git a/NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift b/NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift
+index fa20dd2..1fc74b0 100644
+--- a/NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift
++++ b/NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift
+@@ -2,7 +2,7 @@ import CryptoKit
+ import Foundation
+ 
+ nonisolated struct FlightRecordingManifestDTO: Codable {
+-    static let currentSchemaVersion = 4
++    static let currentSchemaVersion = 5
+ 
+     var schemaVersion: Int
+     let id: UUID
+diff --git a/NavigationFlight/Data/Recording/FlightRecordingStore.swift b/NavigationFlight/Data/Recording/FlightRecordingStore.swift
+index 1f3008a..41eccaa 100644
+--- a/NavigationFlight/Data/Recording/FlightRecordingStore.swift
++++ b/NavigationFlight/Data/Recording/FlightRecordingStore.swift
+@@ -19,6 +19,17 @@ nonisolated protocol FlightRecordingStore: Sendable {
+ }
+ 
+ extension FlightRecordingStore {
++    nonisolated static func validateOrdinaryAppend(_ event: RecordedFlightEvent,
++                                                 in snapshot: FlightRecordingReadSnapshot) throws {
++        guard case .reachUndone(let target) = event.payload else { return }
++        let projection = try RouteBoundaryJournalProjection(recordingID: snapshot.recording.id,
++            events: snapshot.events, schemaVersion: snapshot.recording.sourceSchemaVersion)
++        // Boundary compensation must use the atomic route-write/schema-promotion seam.
++        guard !projection.groups.values.contains(where: { $0.events.contains { $0.id == target } }) else {
++            throw FlightRecordingStoreError.invalidEventSequence(id: snapshot.recording.id)
++        }
++    }
++
+     nonisolated func commitRouteTransaction(_ transaction: FlightRouteTransaction) async throws {
+         throw FlightRecordingStoreError.operationFailed(id: transaction.recordingID)
+     }
+@@ -65,6 +76,10 @@ nonisolated struct FlightRouteTransaction: Sendable {
+             }
+             return
+         }
++        if case .reachUndone = first.payload {
++            guard events.count == 1, first.origin == .pilot else { throw invalid }
++            return
++        }
+         let activationIndex: Int
+         let immediate: Bool
+         switch first.payload {
+@@ -147,25 +162,16 @@ nonisolated struct FlightRouteTransaction: Sendable {
+     }
+ 
+     func validatePendingIdentity(in journal: [RecordedFlightEvent]) throws {
+-        let undoneIDs = Set(journal.compactMap { item -> UUID? in
+-            if case .reachUndone(let id) = item.payload { return id }
+-            return nil
+-        })
+-        var currentID: UUID?
+-        var awaitingRejoinID: UUID?
+-        for item in journal {
+-            switch item.payload {
+-            case .pendingRouteAmendmentConfirmed(let amendment), .pendingRouteAmendmentReplaced(_, let amendment):
+-                currentID = amendment.id
+-            case .pendingRouteAmendmentCancelled(_, _, let reachID):
+-                if reachID.map(undoneIDs.contains) != true { currentID = nil }
+-            case .routeAmendmentActivated(let departure):
+-                currentID = nil
+-                awaitingRejoinID = departure.amendmentID
+-            case .routeAmendmentRejoined:
+-                awaitingRejoinID = nil
+-            default: break
++        let projection = try RouteBoundaryJournalProjection(recordingID: recordingID, events: journal, schemaVersion: 5)
++        let currentID = projection.pendingAmendmentID
++        let awaitingRejoinID = projection.awaitingRejoinID
++
++        if case .reachUndone(let target) = event.payload {
++            guard projection.groups[target]?.isScheduled == true else {
++                throw FlightRecordingStoreError.invalidEventSequence(id: recordingID)
+             }
++            _ = try RouteBoundaryJournalProjection(recordingID: recordingID, events: journal + events, schemaVersion: 5)
++            return
+         }
+ 
+         let expectedID: UUID?
+@@ -186,6 +192,11 @@ nonisolated struct FlightRouteTransaction: Sendable {
+             throw FlightRecordingStoreError.invalidEventSequence(id: recordingID)
+         }
+     }
++
++    var requiredSchemaVersion: Int {
++        if case .reachUndone = events.first?.payload { return 5 }
++        return 4
++    }
+ }
+ 
+ nonisolated struct FlightRecordingSeed: Equatable, Sendable {
+diff --git a/NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift b/NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift
+index 5670655..0afd43b 100644
+--- a/NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift
++++ b/NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift
+@@ -93,6 +93,7 @@ actor InMemoryFlightRecordingStore: FlightRecordingStore {
+             throw FlightRecordingStoreError.corruptPackage(id: recordingID)
+         }
+         let expectedSequence = current.events.last.map { $0.sequence + 1 } ?? 0
++        try Self.validateOrdinaryAppend(event, in: current)
+         guard event.sequence == expectedSequence else {
+             throw FlightRecordingStoreError.invalidEventSequence(id: recordingID)
+         }
+@@ -153,6 +154,8 @@ actor InMemoryFlightRecordingStore: FlightRecordingStore {
+                 navigationState = departure.startsReplacement ? .active : .ready
+             case .routeAmendmentRejoined(let rejoin):
+                 navigationState = rejoin.navigationState
++            case .reachUndone:
++                navigationState = .active
+             default: break
+             }
+         }
+@@ -162,7 +165,7 @@ actor InMemoryFlightRecordingStore: FlightRecordingStore {
+         if recording.sourceSchemaVersion < 3 {
+             recording.cockpitContextStartSequence = transaction.expectedSequence
+         }
+-        recording.sourceSchemaVersion = 4
++        recording.sourceSchemaVersion = max(recording.sourceSchemaVersion, transaction.requiredSchemaVersion)
+         snapshotsByID[id] = FlightRecordingReadSnapshot(
+             recording: recording, events: events, trackSegments: current.trackSegments, detectorPolicy: current.detectorPolicy
+         )
+diff --git a/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift b/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift
+index 236497d..2612991 100644
+--- a/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift
++++ b/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift
+@@ -46,7 +46,8 @@ nonisolated enum RecordedNavigationCommand: Sendable {
+         restoredFlight: Flight,
+         at: Date,
+         elapsed: Duration,
+-        eventID: UUID
++        eventID: UUID,
++        retryAt: Date? = nil
+     )
+     case requestPositionCheck(at: Date, elapsed: Duration, eventID: UUID)
+     case endPositionCheck(outcome: PositionCheckRecordedOutcome, at: Date, elapsed: Duration, eventID: UUID)
+@@ -79,6 +80,13 @@ nonisolated enum FlightRecordingLocationOutcome: Equatable, Sendable {
+ }
+ 
+ actor FlightRecordingEngine {
++    private struct BoundaryUndoAuthority {
++        let eventID: UUID
++        let flight: Flight
++        let context: RecordingCockpitContext?
++    }
++
++    private var boundaryUndoAuthority: BoundaryUndoAuthority?
+     enum EngineError: Error, Equatable, Sendable {
+         case navigationNotReadyForCompletion
+         case routeOutcomeUncertain
+@@ -455,7 +463,7 @@ actor FlightRecordingEngine {
+         defer { releaseMutation() }
+         if unresolvedRouteWrite != nil {
+             switch command {
+-            case .confirmPendingAmendment, .managePendingAmendment, .startAmendmentNow, .reachCurrentWaypoint: break
++            case .confirmPendingAmendment, .managePendingAmendment, .startAmendmentNow, .reachCurrentWaypoint, .undoReach: break
+             default: throw EngineError.routeOutcomeUncertain
+             }
+         }
+@@ -731,7 +739,21 @@ actor FlightRecordingEngine {
+                     committedDegrees: Flight.normalizedHeading(committedDegrees)
+                 ))], nil)
+             }
+-        case .undoReach(let originalEventID, let restoredFlight, let timestamp, let elapsed, let eventID):
++        case .undoReach(let originalEventID, let restoredFlight, let timestamp, let elapsed, let eventID, let retryAt):
++            if boundaryUndoAuthority?.eventID == originalEventID {
++                return try await undoRouteBoundary(originalEventID: originalEventID,
++                                                   at: timestamp, elapsed: elapsed, eventID: eventID, retryAt: retryAt)
++            }
++            if let recording {
++                let journal = try await store.readSnapshot(id: recording.id)
++                let projection = try RouteBoundaryJournalProjection(
++                    recordingID: recording.id, events: journal.events,
++                    schemaVersion: journal.recording.sourceSchemaVersion, originalLegIDs: flight.sourceLegIDs
++                )
++                guard !projection.groups.values.contains(where: { $0.events.contains { $0.id == originalEventID } }) else {
++                    throw PendingRouteAmendment.Validation.unavailableDeparture
++                }
++            }
+             let current = flight
+             let routeMatches = await MainActor.run {
+                 current.activatedRouteAmendment == restoredFlight.activatedRouteAmendment
+@@ -830,7 +852,7 @@ actor FlightRecordingEngine {
+         if candidate.sourceSchemaVersion < 3 {
+             candidate.cockpitContextStartSequence = expectedSequence
+         }
+-        candidate.sourceSchemaVersion = 4
++        candidate.sourceSchemaVersion = max(4, candidate.sourceSchemaVersion)
+         let transaction = FlightRouteTransaction(recordingID: candidate.id, expectedSequence: expectedSequence, event: event)
+         let transition = CommittedNavigationTransition(
+             flight: changedFlight, recording: candidate, eventIDs: [event.id], cockpitContext: capturedContext
+@@ -885,7 +907,7 @@ actor FlightRecordingEngine {
+         if candidate.sourceSchemaVersion < 3 {
+             candidate.cockpitContextStartSequence = expectedSequence
+         }
+-        candidate.sourceSchemaVersion = 4
++        candidate.sourceSchemaVersion = max(4, candidate.sourceSchemaVersion)
+         let transaction = FlightRouteTransaction(recordingID: candidate.id, expectedSequence: expectedSequence, events: events)
+         let transition = CommittedNavigationTransition(
+             flight: changedFlight, recording: candidate, eventIDs: events.map(\.id), cockpitContext: capturedContext
+@@ -964,7 +986,7 @@ actor FlightRecordingEngine {
+         captured.navigationGeneration = eventID
+         for index in events.indices { events[index].cockpitContext = captured }
+         if candidate.sourceSchemaVersion < 3 { candidate.cockpitContextStartSequence = expectedSequence }
+-        candidate.sourceSchemaVersion = 4
++        candidate.sourceSchemaVersion = max(4, candidate.sourceSchemaVersion)
+         let transaction = FlightRouteTransaction(recordingID: candidate.id, expectedSequence: expectedSequence, events: events)
+         let transition = CommittedNavigationTransition(
+             flight: result.flight, recording: candidate, eventIDs: events.map(\.id), cockpitContext: captured
+@@ -1018,6 +1040,13 @@ actor FlightRecordingEngine {
+     private func persistRouteWrite(
+         _ transaction: FlightRouteTransaction, transition: CommittedNavigationTransition
+     ) async throws -> CommittedNavigationTransition {
++        switch transaction.event.payload {
++        case .routeAmendmentActivated, .routeAmendmentRejoined:
++            if boundaryUndoAuthority?.eventID != transaction.event.id {
++                boundaryUndoAuthority = .init(eventID: transaction.event.id, flight: flight, context: cockpitContext)
++            }
++        default: break
++        }
+         unresolvedRouteWrite = (transaction, transition)
+         do {
+             try await store.commitRouteTransaction(transaction)
+@@ -1032,6 +1061,61 @@ actor FlightRecordingEngine {
+         return publishRouteWrite(transition)
+     }
+ 
++    private func undoRouteBoundary(originalEventID: UUID, at timestamp: Date,
++                                   elapsed: Duration, eventID: UUID, retryAt: Date?) async throws -> CommittedNavigationTransition {
++        if let lastRouteTransition, lastRouteTransition.eventIDs == [eventID],
++           lastRouteTransition.recording.nextEventSequence == recording?.nextEventSequence {
++            return lastRouteTransition
++        }
++        // Reconciliation resolves an already admitted command, even after its offer
++        // expires. It cannot be replaced with a new command or a new timestamp.
++        if let outstanding = unresolvedRouteWrite {
++            guard outstanding.transaction.event.id == eventID,
++                  outstanding.transaction.event.payload == .reachUndone(originalEventID: originalEventID) else {
++                throw EngineError.routeOutcomeUncertain
++            }
++            if try await reconcileRouteWrite(outstanding.transaction) {
++                let committed = publishRouteWrite(outstanding.transition)
++                lastRouteTransition = committed
++                return committed
++            }
++            unresolvedRouteWrite = nil
++        }
++        guard let authority = boundaryUndoAuthority, authority.eventID == originalEventID,
++              var candidate = recording, candidate.closure == nil,
++              candidate.navigationState != .complete else {
++            throw Flight.TransitionError.legNotActive
++        }
++        let snapshot = try await store.readSnapshot(id: candidate.id)
++        let projection = try RouteBoundaryJournalProjection(
++            recordingID: candidate.id, events: snapshot.events,
++            schemaVersion: snapshot.recording.sourceSchemaVersion, originalLegIDs: flight.sourceLegIDs
++        )
++        guard let group = projection.groups[originalEventID], group.isScheduled,
++              (retryAt ?? timestamp) < group.root.occurredAt.addingTimeInterval(20) else {
++            throw PendingRouteAmendment.Validation.unavailableDeparture
++        }
++        let expectedSequence = candidate.nextEventSequence
++        var context = authority.context
++        context?.navigationGeneration = eventID
++        var events = try candidate.recordNavigationEvents(
++            at: timestamp, elapsed: elapsed, entries: [(.pilot, .reachUndone(originalEventID: originalEventID))],
++            eventIDs: [eventID], navigationState: .active
++        )
++        events[0].cockpitContext = context
++        // Validate expiry, intervening actions and the complete original group before
++        // promoting the recording or attempting any durable write.
++        _ = try RouteBoundaryJournalProjection(recordingID: candidate.id, events: snapshot.events + events,
++                                               schemaVersion: 5, originalLegIDs: flight.sourceLegIDs)
++        candidate.sourceSchemaVersion = max(5, candidate.sourceSchemaVersion)
++        let transaction = FlightRouteTransaction(recordingID: candidate.id, expectedSequence: expectedSequence, events: events)
++        let transition = CommittedNavigationTransition(flight: authority.flight, recording: candidate,
++                                                       eventIDs: [eventID], cockpitContext: context)
++        let committed = try await persistRouteWrite(transaction, transition: transition)
++        lastRouteTransition = committed
++        return committed
++    }
++
+     private func reconcileRouteWrite(_ transaction: FlightRouteTransaction) async throws -> Bool {
+         do { return try await store.routeTransactionIsCommitted(transaction) }
+         catch { throw EngineError.routeOutcomeUncertain }
+diff --git a/NavigationFlight/Domain/Recording/RouteBoundaryJournalProjection.swift b/NavigationFlight/Domain/Recording/RouteBoundaryJournalProjection.swift
+new file mode 100644
+index 0000000..ce608e6
+--- /dev/null
++++ b/NavigationFlight/Domain/Recording/RouteBoundaryJournalProjection.swift
+@@ -0,0 +1,182 @@
++import Foundation
++
++/// One interpretation of immutable route groups and their compensating links.
++/// Original facts remain in the journal; replay omits every effect of an undone group.
++nonisolated struct RouteBoundaryJournalProjection: Sendable {
++    struct Group: Sendable {
++        let root: RecordedFlightEvent
++        let events: [RecordedFlightEvent]
++        let amendmentID: UUID
++        let isScheduled: Bool
++    }
++
++    let groups: [UUID: Group]
++    let suppressedEventIDs: Set<UUID>
++    let pendingAmendmentID: UUID?
++    let awaitingRejoinID: UUID?
++    let greatestAmendmentSequence: UInt64?
++    let legitimateLegIDsBySequence: [UInt64: Set<UUID>]
++
++    init(recordingID: UUID, events: [RecordedFlightEvent], schemaVersion: Int,
++         originalLegIDs: [UUID] = [], progression: AppPreferences.Progression? = nil) throws {
++        let invalid = FlightRecordingStoreError.invalidEventSequence(id: recordingID)
++        guard Set(events.map(\.id)).count == events.count,
++              events.enumerated().allSatisfy({ $0.element.sequence == UInt64($0.offset) }) else { throw invalid }
++        let hasAmendment = events.contains {
++            if case .pendingRouteAmendmentConfirmed = $0.payload { return true }
++            return false
++        }
++        if !hasAmendment {
++            groups = [:]
++            suppressedEventIDs = Set(events.compactMap {
++                if case .reachUndone(let target) = $0.payload { return target }
++                return nil
++            })
++            pendingAmendmentID = nil
++            awaitingRejoinID = nil
++            greatestAmendmentSequence = nil
++            legitimateLegIDsBySequence = Dictionary(uniqueKeysWithValues: events.map {
++                ($0.sequence, Set(originalLegIDs))
++            })
++            return
++        }
++        var groups: [UUID: Group] = [:]
++        var companions = Set<UUID>()
++        var knownLegIDs = Set(originalLegIDs)
++        var identities: [UInt64: Set<UUID>] = [:]
++        var amendmentSequence: UInt64?
++
++        for (index, event) in events.enumerated() {
++            switch event.payload {
++            case .pendingRouteAmendmentConfirmed(let amendment), .pendingRouteAmendmentReplaced(_, let amendment):
++                knownLegIDs.formUnion(amendment.replacementLegs.map(\.id))
++                amendmentSequence = event.sequence
++            case .pendingRouteAmendmentCancelled:
++                amendmentSequence = event.sequence
++                if case .pendingRouteAmendmentCancelled(let amendmentID, let report?, let reachID?) = event.payload {
++                    guard report.amendmentID == amendmentID else { throw invalid }
++                    var expectedCompanion: RecordedFlightEventPayload?
++                    if let legIndex = originalLegIDs.firstIndex(of: report.legID) {
++                        if legIndex + 1 == originalLegIDs.count {
++                            expectedCompanion = .finalWaypointReached(legID: report.legID)
++                        } else if progression == .automatic {
++                            expectedCompanion = .automaticNextLegTransition(fromLegID: report.legID,
++                                                                          toLegID: originalLegIDs[legIndex + 1])
++                        }
++                    }
++                    let hasCompanion = expectedCompanion != nil || (progression == nil && events.indices.contains(index + 2) && {
++                        switch events[index + 2].payload {
++                        case .automaticNextLegTransition, .finalWaypointReached: true
++                        default: false
++                        }
++                    }())
++                    let entries = Array(events.dropFirst(index).prefix(hasCompanion ? 3 : 2))
++                    try FlightRouteTransaction(recordingID: recordingID, expectedSequence: event.sequence, events: entries).validate()
++                    guard entries.count >= 2, entries[1].id == reachID,
++                          expectedCompanion == nil || entries.last?.payload == expectedCompanion else { throw invalid }
++                } else if case .pendingRouteAmendmentCancelled(_, nil, nil) = event.payload {
++                    break
++                } else { throw invalid }
++            case .routeAmendmentActivated(let departure):
++                let immediate = index > 0 && {
++                    if case .pendingRouteAmendmentConfirmed(let amendment) = events[index - 1].payload {
++                        return amendment.id == departure.amendmentID && amendment.startsImmediately == true
++                    }
++                    return false
++                }()
++                let count = RecordedFlightEventPayload.routeActivationCompanions(departure, immediate: immediate).count
++                let start = immediate ? index - 1 : index
++                guard index + count < events.count else { throw invalid }
++                let entries = Array(events[start...(index + count)])
++                try FlightRouteTransaction(recordingID: recordingID, expectedSequence: entries[0].sequence,
++                                           events: entries).validate()
++                groups[event.id] = Group(root: event, events: entries, amendmentID: departure.amendmentID,
++                                         isScheduled: !immediate)
++                companions.formUnion(events.dropFirst(index + 1).prefix(count).map(\.id))
++                amendmentSequence = event.sequence
++            case .routeAmendmentRejoined(let rejoin):
++                if let retainedLegID = rejoin.retainedLegID { knownLegIDs.insert(retainedLegID) }
++                let count = RecordedFlightEventPayload.rejoinCompanions(rejoin).count
++                guard index + count < events.count else { throw invalid }
++                let entries = Array(events[index...(index + count)])
++                try FlightRouteTransaction(recordingID: recordingID, expectedSequence: event.sequence,
++                                           events: entries).validate()
++                groups[event.id] = Group(root: event, events: entries, amendmentID: rejoin.amendmentID,
++                                         isScheduled: true)
++                companions.formUnion(entries.dropFirst().map(\.id))
++                amendmentSequence = event.sequence
++            default: break
++            }
++            identities[event.sequence] = knownLegIDs
++        }
++
++        var eligible: RecordedFlightEvent?
++        var suppressed = Set<UUID>()
++        var linkedCancellations: [UUID: UUID] = [:]
++        for event in events {
++            if companions.contains(event.id) { continue }
++            switch event.payload {
++            case .routeAmendmentActivated, .routeAmendmentRejoined:
++                eligible = groups[event.id]?.isScheduled == true ? event : nil
++            case .waypointReached, .identificationPointReached:
++                eligible = event
++            case .pendingRouteAmendmentCancelled(_, _?, let reachID?):
++                linkedCancellations[reachID] = event.id
++                eligible = nil
++            case .reachUndone(let target):
++                guard let original = eligible, original.id == target, !suppressed.contains(target) else { throw invalid }
++                if let group = groups[target] {
++                    guard schemaVersion >= 5, group.isScheduled, event.origin == .pilot,
++                          event.occurredAt >= original.occurredAt,
++                          event.occurredAt < original.occurredAt.addingTimeInterval(20),
++                          event.elapsed >= original.elapsed,
++                          event.elapsed - original.elapsed < .seconds(20) else { throw invalid }
++                    suppressed.formUnion(group.events.map(\.id))
++                    amendmentSequence = max(amendmentSequence ?? event.sequence, event.sequence)
++                } else {
++                    suppressed.insert(target)
++                    if let cancellation = linkedCancellations[target] { suppressed.insert(cancellation) }
++                }
++                eligible = nil
++            case .legStarted, .destinationIdentified, .amendmentDepartureIdentified,
++                 .etaRevised, .headingRevised, .navigationCompleted,
++                 .pendingRouteAmendmentConfirmed, .pendingRouteAmendmentReplaced,
++                 .pendingRouteAmendmentCancelled:
++                eligible = nil
++            default: break
++            }
++        }
++
++        var pending: UUID?
++        var awaiting: UUID?
++        var activated: UUID?
++        for event in events where !suppressed.contains(event.id) {
++            switch event.payload {
++            case .pendingRouteAmendmentConfirmed(let amendment):
++                guard pending == nil, activated == nil else { throw invalid }
++                pending = amendment.id
++            case .pendingRouteAmendmentReplaced(let previous, let amendment):
++                guard pending == previous, activated == nil else { throw invalid }
++                pending = amendment.id
++            case .pendingRouteAmendmentCancelled(let previous, _, _):
++                guard pending == previous else { throw invalid }
++                pending = nil
++            case .routeAmendmentActivated(let departure):
++                guard pending == departure.amendmentID, activated == nil else { throw invalid }
++                pending = nil
++                awaiting = departure.amendmentID
++                activated = departure.amendmentID
++            case .routeAmendmentRejoined(let rejoin):
++                guard awaiting == rejoin.amendmentID else { throw invalid }
++                awaiting = nil
++            default: break
++            }
++        }
++        self.groups = groups
++        suppressedEventIDs = suppressed
++        pendingAmendmentID = pending
++        awaitingRejoinID = awaiting
++        greatestAmendmentSequence = amendmentSequence
++        legitimateLegIDsBySequence = identities
++    }
++}
+diff --git a/NavigationFlight/Features/Cockpit/AmendmentDraftPersistence.swift b/NavigationFlight/Features/Cockpit/AmendmentDraftPersistence.swift
+index 914db5b..688385b 100644
+--- a/NavigationFlight/Features/Cockpit/AmendmentDraftPersistence.swift
++++ b/NavigationFlight/Features/Cockpit/AmendmentDraftPersistence.swift
+@@ -174,6 +174,8 @@ final class AmendmentDraftPersistence {
+             // another draft in this process. Its revision must advance past disk.
+             revisions[flight.id] = max(revisions[flight.id] ?? 0, record.revision)
+             if let request = record.disarm {
++                if let lastAmendmentSequence, lastAmendmentSequence >= record.recordingSequence,
++                   cancelledOperations[request.operationID] != lastAmendmentSequence { return nil }
+                 guard flight.activatedRouteAmendment == nil,
+                       flight.pendingRouteAmendment?.id == request.amendmentID
+                         || (flight.pendingRouteAmendment == nil
+diff --git a/NavigationFlight/Features/Cockpit/CockpitFeatureState.swift b/NavigationFlight/Features/Cockpit/CockpitFeatureState.swift
+index 56325d4..58ba6c9 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitFeatureState.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitFeatureState.swift
+@@ -28,12 +28,15 @@ struct CockpitFeatureState: Equatable, Sendable {
+         enum Kind: Equatable, Sendable {
+             case identificationPoint(String)
+             case destination(legNumber: Int, isFinalLeg: Bool)
++            case routeBoundary(isRejoin: Bool)
+ 
+             var label: String {
+                 switch self {
+                 case .identificationPoint(let name): "\(name) reached"
+                 case .destination(let legNumber, let isFinalLeg):
+                     isFinalLeg ? "Final arrival reached" : "Leg \(legNumber) arrival reached"
++                case .routeBoundary(let isRejoin):
++                    isRejoin ? "Rejoin point reached" : "Departure point reached"
+                 }
+             }
+         }
+@@ -407,6 +410,34 @@ struct CockpitFeatureState: Equatable, Sendable {
+         hideActiveLegStartChecklistForPhase()
+     }
+ 
++    func routeBoundaryUndo(isRejoin: Bool, restoration: CockpitRestoration,
++                           eventID: UUID, at timestamp: Date) -> PendingReachUndo? {
++        guard let flight else { return nil }
++        return PendingReachUndo(kind: .routeBoundary(isRejoin: isRejoin),
++                                expiresAt: timestamp.addingTimeInterval(20), flight: flight,
++                                legStartChecklists: legStartChecklists, selectedLegIndex: selectedLegIndex,
++                                cockpitRestoration: restoration, originalEventID: eventID)
++    }
++
++    mutating func installCommittedBoundary(_ transition: CommittedNavigationTransition,
++                                           undo: PendingReachUndo, acknowledgedAt: Date) {
++        guard flight?.id == undo.flight.id else { return }
++        installPendingAmendment(transition)
++        pendingReachUndo = acknowledgedAt < undo.expiresAt ? undo : nil
++    }
++
++    mutating func installCommittedReachUndo(_ transition: CommittedNavigationTransition,
++                                            undo: PendingReachUndo) -> CockpitRestoration? {
++        guard flight?.id == undo.flight.id, transition.flight.id == undo.flight.id else { return nil }
++        flight = transition.flight
++        legStartChecklists = undo.legStartChecklists
++        selectedLegIndex = undo.selectedLegIndex
++        pendingReachUndo = nil
++        clearAmendmentDraft()
++        installNavigationGeneration(transition.cockpitContext)
++        return undo.cockpitRestoration
++    }
++
+     mutating func installCommittedWaypointReach(
+         _ committedFlight: Flight,
+         originalEventID: UUID,
+diff --git a/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift b/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
+index fc9557c..081b9f3 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
+@@ -13,16 +13,20 @@ struct CockpitFeatureView: View {
+     @State private var isEndRecordingConfirmationPresented = false
+     @State private var progressionNotice: CockpitProgressionNotice?
+     @State private var departureAlert: UUID?
+-    @State private var failedRouteBoundaryReport: RouteBoundaryReport?
+     @State private var isRouteBoundaryFailurePresented = false
+-    @State private var isRouteBoundaryOutcomeUncertain = false
++    @State private var isUndoFailurePresented = false
++    @State private var retriedUndoRestoration: CockpitRestoration?
+ 
+-    private struct RouteBoundaryReport {
+-        let command: RecordedNavigationCommand
+-        let checklist: StartChecklistSelection
+-        let target: NavigationTimingTargetKey
+-        let navigationGeneration: UUID?
+-        let isRejoin: Bool
++    private typealias RouteBoundaryReport = FlightRecordingCoordinator.RouteBoundaryReport
++
++    private var failedRouteBoundaryReport: RouteBoundaryReport? {
++        get { recordingCoordinator.pendingRouteBoundaryReport }
++        nonmutating set { recordingCoordinator.pendingRouteBoundaryReport = newValue }
++    }
++
++    private var isRouteBoundaryOutcomeUncertain: Bool {
++        get { recordingCoordinator.isRouteBoundaryOutcomeUncertain }
++        nonmutating set { recordingCoordinator.isRouteBoundaryOutcomeUncertain = newValue }
+     }
+     private let amendmentMode: () -> RouteAmendmentMode
+     private let checklistSelection: () -> StartChecklistSelection
+@@ -64,7 +68,7 @@ struct CockpitFeatureView: View {
+         self.onIntent = onIntent
+     }
+ 
+-    var body: some View {
++    private var presentedContent: some View {
+         content
+             .task(id: state.flight?.id) {
+                 if let id = state.flight?.id, let request = draftPersistence?.stagedDisarms[id],
+@@ -130,9 +134,12 @@ struct CockpitFeatureView: View {
+                     endPositionCheck(.activeFlightLost)
+                 }
+             }
+-            .onChange(of: isSectionSelected) { _, selected in
++            .onChange(of: isSectionSelected, initial: true) { _, selected in
+                 if !selected {
+                     endPositionCheck(.cockpitDismissed)
++                } else if !recordingCoordinator.isCommitting {
++                    isUndoFailurePresented = recordingCoordinator.pendingBoundaryUndo?.isOutcomeUncertain == true
++                    isRouteBoundaryFailurePresented = failedRouteBoundaryReport != nil
+                 }
+             }
+             .alert(item: $presentedError) { error in
+@@ -162,6 +169,18 @@ struct CockpitFeatureView: View {
+             } message: {
+                 Text(endRecordingConfirmationMessage)
+             }
++    }
++
++    var body: some View {
++        presentedContent
++            .alert("Undo could not be saved", isPresented: $isUndoFailurePresented) {
++                Button("Keep flying", role: .cancel) {
++                    recordingCoordinator.abandonConfirmedAbsentBoundaryUndo()
++                }
++                Button("Retry save", action: retryBoundaryUndo)
++            } message: {
++                Text("The last confirmed route remains operational. A possibly saved correction must be resolved before changing the flight.")
++            }
+             .task(id: shouldMonitorLocation) {
+                 guard shouldMonitorLocation else {
+                     await locationService.stopMonitoring()
+@@ -256,6 +275,7 @@ struct CockpitFeatureView: View {
+                         operationalCues: operationalCues,
+                         emphasizedCueEvents: emphasizedCueEvents,
+                         pendingReachUndo: state.pendingReachUndo,
++                        retriedUndoRestoration: retriedUndoRestoration,
+                         progressionNotice: progressionNotice,
+                         positionCheck: positionCheck,
+                         recordingStatus: RecordingStatusPresentation(status: recordingCoordinator.effectiveStatus),
+@@ -788,11 +808,15 @@ struct CockpitFeatureView: View {
+                 commitRouteBoundaryReport(failedRouteBoundaryReport)
+                 return
+             }
++            let eventIDs = [UUID(), UUID(), UUID()]
++            guard let undo = state.routeBoundaryUndo(isRejoin: isRejoin, restoration: restoration,
++                                                     eventID: eventIDs[0], at: timing.now) else { return }
+             let report = RouteBoundaryReport(command: .reachCurrentWaypoint(
+                 orderedActiveLegPointKeys: mapPresentation.identificationPoints.map(\.id),
+-                at: timing.now, elapsed: timing.elapsed, eventIDs: [UUID(), UUID(), UUID()],
++                at: timing.now, elapsed: timing.elapsed, eventIDs: eventIDs,
+                 expectedLegID: destination.id.legID, expectedTargetID: destination.id.targetID
+-            ), checklist: checklistSelection(), target: destination.id, navigationGeneration: generation, isRejoin: isRejoin)
++            ), checklist: checklistSelection(), target: destination.id, navigationGeneration: generation,
++                isRejoin: isRejoin, undo: undo)
+             commitRouteBoundaryReport(report)
+             return
+         }
+@@ -841,22 +865,28 @@ struct CockpitFeatureView: View {
+             progressionNotice = .rejected(.actionUnavailable)
+             return
+         }
++        failedRouteBoundaryReport = report
+         Task {
+             do {
+                 let transition = try await recordingCoordinator.commitNavigation(
+                     report.command, context: context, checklistSelection: report.checklist
+                 )
+-                if report.isRejoin {
+-                    state.installCommittedFlight(transition.flight)
+-                    state.installCockpitContext(transition.cockpitContext)
+-                } else {
+-                    state.installPendingAmendment(transition)
+-                }
++                guard state.flight?.id == report.undo.flight.id,
++                      state.recordingCockpitContext?.navigationGeneration == report.navigationGeneration else { return }
++                state.installCommittedBoundary(transition, undo: report.undo, acknowledgedAt: .now)
+                 failedRouteBoundaryReport = nil
+-                progressionNotice = nil
++                isRouteBoundaryOutcomeUncertain = false
++                progressionNotice = state.pendingReachUndo == nil ? nil : .arrivalReached(
++                    waypoint: report.isRejoin ? "Rejoin point" : "Departure point",
++                    progressionPolicy: transition.flight.progressionPolicy,
++                    hasSuccessor: transition.flight.legState != .completed
++                )
+             } catch is PendingRouteAmendment.Validation {
++                guard state.flight?.id == report.undo.flight.id else { return }
+                 progressionNotice = .rejected(.actionUnavailable)
+             } catch {
++                guard state.flight?.id == report.undo.flight.id,
++                      state.recordingCockpitContext?.navigationGeneration == report.navigationGeneration else { return }
+                 failedRouteBoundaryReport = report
+                 isRouteBoundaryOutcomeUncertain = error as? FlightRecordingEngine.EngineError == .routeOutcomeUncertain
+                 isRouteBoundaryFailurePresented = true
+@@ -952,30 +982,55 @@ struct CockpitFeatureView: View {
+     }
+ 
+     private func undoMostRecentReach(at timestamp: Date) async -> CockpitRestoration? {
+-        guard let undo = state.availableReachUndo(at: timestamp),
++        guard let undo = recordingCoordinator.pendingBoundaryUndo?.undo ?? state.availableReachUndo(at: timestamp),
+               let originalEventID = undo.originalEventID,
+               let timing = recordingTiming() else {
+             progressionNotice = .rejected(.undoExpired)
+             return nil
+         }
++        let generation = recordingCoordinator.pendingBoundaryUndo?.navigationGeneration
++            ?? state.recordingCockpitContext?.navigationGeneration
+         do {
+-            let transition = try await recordingCoordinator.commitNavigation(.undoReach(
++            let transition: CommittedNavigationTransition
++            if case .routeBoundary = undo.kind {
++                transition = try await recordingCoordinator.commitBoundaryUndo(
++                    undo, at: timing.now, elapsed: timing.elapsed, generation: generation
++                )
++            } else {
++                transition = try await recordingCoordinator.commitNavigation(.undoReach(
+                 originalEventID: originalEventID,
+                 restoredFlight: undo.flight,
+                 at: timing.now,
+                 elapsed: timing.elapsed,
+                 eventID: UUID()
+-            ), context: RecordingCockpitContext(flightID: undo.flight.id, checklists: undo.legStartChecklists, areDriftLinesVisible: state.areDriftLinesVisible))
+-            let restoration = state.undoMostRecentReach(at: timestamp)
+-            state.installNavigationGeneration(transition.cockpitContext)
++                ), context: RecordingCockpitContext(flightID: undo.flight.id, checklists: undo.legStartChecklists, areDriftLinesVisible: state.areDriftLinesVisible))
++            }
++            guard state.flight?.id == undo.flight.id,
++                  state.recordingCockpitContext?.navigationGeneration == generation else { return nil }
++            let restoration = state.installCommittedReachUndo(transition, undo: undo)
+             progressionNotice = nil
+             return restoration
+         } catch {
+-            presentNavigationCommitFailure("Undo Reach")
++            guard state.flight?.id == undo.flight.id else { return nil }
++            if error as? FlightRecordingCoordinator.CoordinationError == .undoExpired {
++                progressionNotice = .rejected(.undoExpired)
++            } else if case .routeBoundary = undo.kind {
++                isUndoFailurePresented = true
++            } else {
++                presentNavigationCommitFailure("Undo Reach")
++            }
+             return nil
+         }
+     }
+ 
++    private func retryBoundaryUndo() {
++        retriedUndoRestoration = nil
++        Task {
++            let restoration = await undoMostRecentReach(at: Date.now)
++            retriedUndoRestoration = restoration
++        }
++    }
++
+     private func progressionRejection(
+         for error: Flight.TransitionError
+     ) -> CockpitProgressionNotice {
+diff --git a/NavigationFlight/Features/Cockpit/CockpitView.swift b/NavigationFlight/Features/Cockpit/CockpitView.swift
+index 0f4e437..e88e3b6 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitView.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitView.swift
+@@ -27,6 +27,8 @@ private struct ProgressionNoticeBanner: View {
+             Spacer(minLength: 12)
+             if notice.supportsUndo {
+                 Button("Undo · 00:\(remainingSeconds, format: .number.precision(.integerLength(2)))", action: onUndo)
++                    .frame(minWidth: 44, minHeight: 44)
++                    .contentShape(Rectangle())
+                     .accessibilityLabel("Undo reach report")
+                     .accessibilityValue("\(remainingSeconds) seconds remaining")
+                     .accessibilityIdentifier("undo-reach")
+@@ -188,6 +190,7 @@ struct CockpitView: View {
+     var operationalCues: CockpitOperationalCueState? = nil
+     var emphasizedCueEvents: Set<CockpitOperationalCueState.DueEvent> = []
+     var pendingReachUndo: CockpitFeatureState.PendingReachUndo? = nil
++    var retriedUndoRestoration: CockpitRestoration? = nil
+     var progressionNotice: CockpitProgressionNotice? = nil
+     var positionCheck: PositionCheckPresentation? = nil
+     var recordingStatus: RecordingStatusPresentation? = nil
+@@ -355,6 +358,9 @@ struct CockpitView: View {
+         } message: {
+             Text("Remove the prepared route and its saved entries?")
+         }
++        .onChange(of: retriedUndoRestoration) { _, restoration in
++            if let restoration { applyReachRestoration(restoration) }
++        }
+         .onChange(of: isEditingRouteAmendment) { _, editing in
+             guard editing else { return }
+             dismissMapCallout()
+@@ -3432,16 +3438,20 @@ struct CockpitView: View {
+     private func restoreReach(at now: Date) {
+         Task {
+             guard let restoration = await onUndoReach(now) else { return }
+-            isRestoringReach = true
+-            preservedMapCamera = restoration.camera
+-            isMapCameraUserControlled = restoration.isCameraUserControlled
+-            selectedMapCallout = restoration.selectedCallout
+-            mapFocusRequest = restoration.focusRequest
+-            mapIdentity = UUID()
+-            identificationPointReportError = nil
++            applyReachRestoration(restoration)
+         }
+     }
+ 
++    private func applyReachRestoration(_ restoration: CockpitRestoration) {
++        isRestoringReach = true
++        preservedMapCamera = restoration.camera
++        isMapCameraUserControlled = restoration.isCameraUserControlled
++        selectedMapCallout = restoration.selectedCallout
++        mapFocusRequest = restoration.focusRequest
++        mapIdentity = UUID()
++        identificationPointReportError = nil
++    }
++
+     private var identificationContext: AviationMapIdentificationContext? {
+         guard let point = selectedIdentificationPoint else { return nil }
+         let nextTarget = mapPresentation.nextETATarget(after: point.id)
+diff --git a/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift b/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
+index 5865845..496fee3 100644
+--- a/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
++++ b/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
+@@ -10,6 +10,7 @@ final class FlightRecordingCoordinator {
+         case checkpointPersistenceFailed
+         case noActiveRecording
+         case commandInFlight
++        case undoExpired
+     }
+ 
+     private let store: any FlightRecordingStore
+@@ -30,6 +31,27 @@ final class FlightRecordingCoordinator {
+     private(set) var status = RecordingStatus.ready
+     private(set) var lastError: CoordinationError?
+     private(set) var isCommitting = false
++    struct BoundaryUndoOperation {
++        let undo: CockpitFeatureState.PendingReachUndo
++        let timestamp: Date
++        let elapsed: Duration
++        let eventID: UUID
++        let navigationGeneration: UUID?
++        var isOutcomeUncertain = false
++    }
++
++    private(set) var pendingBoundaryUndo: BoundaryUndoOperation?
++    struct RouteBoundaryReport {
++        let command: RecordedNavigationCommand
++        let checklist: StartChecklistSelection
++        let target: NavigationTimingTargetKey
++        let navigationGeneration: UUID?
++        let isRejoin: Bool
++        let undo: CockpitFeatureState.PendingReachUndo
++    }
++
++    var pendingRouteBoundaryReport: RouteBoundaryReport?
++    var isRouteBoundaryOutcomeUncertain = false
+     private(set) var storageDegradations: Set<RecordingStorageDegradation> = []
+ 
+     var effectiveStatus: RecordingStatus {
+@@ -89,6 +111,9 @@ final class FlightRecordingCoordinator {
+         )
+         await candidate.arm()
+         engine = candidate
++        pendingBoundaryUndo = nil
++        pendingRouteBoundaryReport = nil
++        isRouteBoundaryOutcomeUncertain = false
+         publishedFlight = flight
+         publishedRecording = nil
+         status = .prepared
+@@ -137,6 +162,9 @@ final class FlightRecordingCoordinator {
+         await candidate.arm()
+         engine = candidate
+         publishedFlight = recovered.flight
++        pendingBoundaryUndo = nil
++        pendingRouteBoundaryReport = nil
++        isRouteBoundaryOutcomeUncertain = false
+         publishedRecording = recovered.recording
+         startRecoveryCheckpointing()
+         storageDegradations = degradations
+@@ -374,11 +402,15 @@ final class FlightRecordingCoordinator {
+     ) async throws -> CommittedNavigationTransition {
+         guard !isCommitting else { throw CoordinationError.commandInFlight }
+         guard let engine else { throw CoordinationError.noActiveRecording }
++        let expectedFlightID = publishedFlight?.id
+         lastError = nil
+         isCommitting = true
+         defer { isCommitting = false }
+ 
+         let committed = try await engine.commit(command, context: context, checklistSelection: checklistSelection)
++        guard self.engine === engine, publishedFlight?.id == expectedFlightID else {
++            throw CoordinationError.noActiveRecording
++        }
+         publishedFlight = committed.flight
+         publishedRecording = committed.recording
+         // A carried-forward durable context does not include unsaved Cockpit edits.
+@@ -387,6 +419,41 @@ final class FlightRecordingCoordinator {
+         return committed
+     }
+ 
++    func commitBoundaryUndo(_ undo: CockpitFeatureState.PendingReachUndo, at now: Date,
++                            elapsed: Duration, generation: UUID?) async throws -> CommittedNavigationTransition {
++        guard let originalID = undo.originalEventID, publishedFlight?.id == undo.flight.id else {
++            throw CoordinationError.noActiveRecording
++        }
++        if pendingBoundaryUndo?.undo.originalEventID != originalID {
++            pendingBoundaryUndo = BoundaryUndoOperation(undo: undo, timestamp: now, elapsed: elapsed,
++                                                        eventID: UUID(), navigationGeneration: generation)
++        }
++        guard let operation = pendingBoundaryUndo,
++              operation.isOutcomeUncertain || now < operation.undo.expiresAt else {
++            pendingBoundaryUndo = nil
++            throw CoordinationError.undoExpired
++        }
++        do {
++            let result = try await commitNavigation(.undoReach(
++                originalEventID: originalID, restoredFlight: operation.undo.flight,
++                at: operation.timestamp, elapsed: operation.elapsed, eventID: operation.eventID, retryAt: now
++            ))
++            pendingBoundaryUndo = nil
++            return result
++        } catch {
++            if publishedFlight?.id == operation.undo.flight.id {
++                pendingBoundaryUndo?.isOutcomeUncertain = error as? FlightRecordingEngine.EngineError == .routeOutcomeUncertain
++            } else {
++                pendingBoundaryUndo = nil
++            }
++            throw error
++        }
++    }
++
++    func abandonConfirmedAbsentBoundaryUndo() {
++        if pendingBoundaryUndo?.isOutcomeUncertain == false { pendingBoundaryUndo = nil }
++    }
++
+     func recordPresentation(_ context: RecordingCockpitContext, at timestamp: Date = .now) async {
+         guard let engine, publishedFlight?.id == context.flightID else { return }
+         do {
+diff --git a/NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift b/NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift
+index f6ada04..1ada62d 100644
+--- a/NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift
++++ b/NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift
+@@ -332,14 +332,10 @@ final class FlightRecoveryCoordinator {
+             flight: flight,
+             recording: recording,
+             cockpitContext: try replayCockpitContext(snapshot: snapshot, flight: flight),
+-            lastAmendmentSequence: snapshot.events.compactMap { event -> UInt64? in
+-                switch event.payload {
+-                case .pendingRouteAmendmentConfirmed, .pendingRouteAmendmentReplaced,
+-                     .pendingRouteAmendmentCancelled, .routeAmendmentActivated, .routeAmendmentRejoined:
+-                    event.sequence
+-                default: nil
+-                }
+-            }.max(),
++            lastAmendmentSequence: try RouteBoundaryJournalProjection(
++                recordingID: snapshot.recording.id, events: snapshot.events,
++                schemaVersion: snapshot.recording.sourceSchemaVersion, originalLegIDs: flight.sourceLegIDs
++            ).greatestAmendmentSequence,
+             cancelledAmendmentOperations: Dictionary(uniqueKeysWithValues: snapshot.events.compactMap { event in
+                 if case .pendingRouteAmendmentCancelled = event.payload { return (event.id, event.sequence) }
+                 return nil
+@@ -519,85 +515,26 @@ final class FlightRecoveryCoordinator {
+     }
+ 
+     private func replayUndoLinks(in snapshot: FlightRecordingReadSnapshot, originalLegIDs: [UUID]) throws -> Set<UUID> {
+-        let events = snapshot.events
+-        let hasAmendment = events.contains {
+-            if case .pendingRouteAmendmentConfirmed = $0.payload { return true }
+-            return false
+-        }
+-        if !hasAmendment {
+-            return Set(events.compactMap { event in
+-                guard case .reachUndone(let target) = event.payload else { return nil }
+-                return target
+-            })
+-        }
+-
+-        var seen = Set<UUID>()
+-        var candidateReaches = Set<UUID>()
+-        var departureArrivalEvidence: (legID: UUID, sequence: UInt64)?
+-        var undone = Set<UUID>()
+-        var linkedCancellations: [UUID: UUID] = [:]
+-        for (index, event) in events.enumerated() {
+-            guard seen.insert(event.id).inserted else { throw FlightRecoveryError.invalidJournal }
+-            switch event.payload {
+-            case .waypointReached(let legID):
+-                if departureArrivalEvidence?.legID != legID || departureArrivalEvidence?.sequence != event.sequence {
+-                    candidateReaches.insert(event.id)
+-                }
+-            case .identificationPointReached:
+-                candidateReaches.insert(event.id)
+-            case .routeAmendmentActivated(let departure):
+-                candidateReaches.removeAll()
+-                if departure.recordedOriginalArrival {
+-                    departureArrivalEvidence = (departure.sourceLegID, event.sequence + 1)
+-                }
+-            case .routeAmendmentRejoined(let rejoin):
+-                candidateReaches.removeAll()
+-                departureArrivalEvidence = (rejoin.replacementLegID, event.sequence + 1)
+-            case .pendingRouteAmendmentConfirmed, .pendingRouteAmendmentReplaced:
+-                candidateReaches.removeAll()
+-            case .pendingRouteAmendmentCancelled(let pendingID, let report, let reachEventID):
+-                candidateReaches.removeAll()
+-                if let report, let reachEventID {
+-                    guard report.amendmentID == pendingID,
+-                          let legIndex = originalLegIDs.firstIndex(of: report.legID) else {
+-                        throw FlightRecoveryError.invalidJournal
+-                    }
+-                    let successorIndex = legIndex + 1
+-                    let progression: RecordedFlightEventPayload?
+-                    if !originalLegIDs.indices.contains(successorIndex) {
+-                        progression = .finalWaypointReached(legID: report.legID)
+-                    } else if snapshot.recording.recordedProgression == .automatic {
+-                        progression = .automaticNextLegTransition(fromLegID: report.legID, toLegID: originalLegIDs[successorIndex])
+-                    } else {
+-                        progression = nil
+-                    }
+-                    let group = Array(events.dropFirst(index).prefix(progression == nil ? 2 : 3))
+-                    let transaction = FlightRouteTransaction(
+-                        recordingID: snapshot.recording.id, expectedSequence: event.sequence, events: group
+-                    )
+-                    do { try transaction.validate() }
+-                    catch { throw FlightRecoveryError.invalidJournal }
+-                    if let progression, group.last?.payload != progression { throw FlightRecoveryError.invalidJournal }
+-                    linkedCancellations[reachEventID] = event.id
+-                } else if report != nil || reachEventID != nil {
+-                    throw FlightRecoveryError.invalidJournal
+-                }
+-            case .reachUndone(let target):
+-                guard candidateReaches.remove(target) != nil else { throw FlightRecoveryError.invalidJournal }
+-                undone.insert(target)
+-                if let cancellation = linkedCancellations[target] { undone.insert(cancellation) }
+-            default:
+-                break
+-            }
++        do {
++            return try RouteBoundaryJournalProjection(
++                recordingID: snapshot.recording.id, events: snapshot.events,
++                schemaVersion: snapshot.recording.sourceSchemaVersion, originalLegIDs: originalLegIDs,
++                progression: snapshot.recording.recordedProgression
++            ).suppressedEventIDs
++        } catch {
++            throw FlightRecoveryError.invalidJournal
+         }
+-        return undone
+     }
+ 
+     private func replayCockpitContext(snapshot: FlightRecordingReadSnapshot, flight: Flight) throws -> RecordingCockpitContext? {
++        let projection = try RouteBoundaryJournalProjection(
++            recordingID: snapshot.recording.id, events: snapshot.events,
++            schemaVersion: snapshot.recording.sourceSchemaVersion, originalLegIDs: flight.sourceLegIDs
++        )
+         var result: RecordingCockpitContext?
+         for event in snapshot.events {
+             if let context = event.cockpitContext {
+-                try context.validate(flightID: flight.id, legIDs: flight.legIDs)
++                try context.validate(flightID: flight.id, legIDs: Array(projection.legitimateLegIDsBySequence[event.sequence] ?? []))
+                 switch event.payload {
+                 case .legStarted(let legID):
+                     guard context.checklists[legID] != nil else { throw FlightRecoveryError.invalidJournal }
+diff --git a/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift b/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+index addfc87..25cc45f 100644
+--- a/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
++++ b/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+@@ -196,6 +196,267 @@ struct FlightRecoveryCoordinatorTests {
+         return try JSONSerialization.data(withJSONObject: document)
+     }
+ 
++    @Test("Cancelled admitted Undo cannot publish into a replacement engine", arguments: [false, true])
++    func boundaryUndoPublicationFence(sameFlight: Bool) async throws {
++        let source = try twoLegFixtureData()
++        let plan = try FPLNavDecoder().decode(source)
++        let time = Date(timeIntervalSince1970: 10_000)
++        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let disk = DiskFlightRecordingStore(rootDirectory: directory)
++        let store = SuspendedPresentationRecordingStore(base: disk)
++        let initial = Flight(flightPlanID: plan.id, legIDs: plan.legs.map(\.id), activeLegIndex: 0, executionMode: .noWind)
++        let seed = FlightRecordingEngine(store: store, flight: initial,
++            flightPlanSnapshot: .init(id: plan.id, title: plan.title, legIDs: initial.legIDs, sourceData: source))
++        let started = try await seed.promoteForStartLeg(at: time, recordingID: UUID(), eventIDs: [UUID(), UUID()])
++        let coordinator = FlightRecordingCoordinator(store: store)
++        await coordinator.restore(.init(flightPlan: plan, flight: started.flight,
++            recording: started.recording, cockpitContext: started.cockpitContext))
++        let amendment = try makePendingAmendment(flight: started.flight, plan: plan, rejoinIndex: 1)
++        let armed = try await coordinator.commitNavigation(.confirmPendingAmendment(amendment, plan: plan,
++            at: time.addingTimeInterval(5), elapsed: .seconds(5)))
++        let map = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: armed.flight)
++        let boundary = try await coordinator.commitNavigation(.reachCurrentWaypoint(
++            orderedActiveLegPointKeys: map.identificationPoints.map(\.id), at: time.addingTimeInterval(30),
++            elapsed: .seconds(30), eventIDs: [UUID(), UUID(), UUID()], expectedLegID: map.destinationTarget.id.legID,
++            expectedTargetID: map.destinationTarget.id.targetID))
++        let undo = CockpitFeatureState.PendingReachUndo(kind: .routeBoundary(isRejoin: false),
++            expiresAt: time.addingTimeInterval(50), flight: armed.flight,
++            legStartChecklists: armed.cockpitContext?.checklists ?? [:], selectedLegIndex: 0,
++            cockpitRestoration: .empty, originalEventID: boundary.eventIDs[0])
++        await store.suspendNextAppend()
++        let task = Task {
++            try await coordinator.commitBoundaryUndo(undo, at: time.addingTimeInterval(31),
++                elapsed: .seconds(31), generation: boundary.cockpitContext?.navigationGeneration)
++        }
++        await store.waitUntilSuspended()
++        let admittedID = try #require(coordinator.pendingBoundaryUndo?.eventID)
++        task.cancel()
++        let replacement = Flight(id: sameFlight ? initial.id : UUID(), flightPlanID: plan.id,
++            legIDs: initial.legIDs, activeLegIndex: 0, executionMode: .noWind)
++        if sameFlight {
++            await coordinator.restore(.init(flightPlan: plan, flight: boundary.flight,
++                recording: boundary.recording, cockpitContext: boundary.cockpitContext))
++        } else {
++            await coordinator.arm(flight: replacement, flightPlanSnapshot: started.recording.flightPlanSnapshot)
++        }
++        await store.release()
++        await #expect(throws: FlightRecordingCoordinator.CoordinationError.noActiveRecording) { try await task.value }
++        #expect(coordinator.snapshot.flight == (sameFlight ? boundary.flight : replacement))
++        let journal = try await disk.readSnapshot(id: started.recording.id)
++        #expect(journal.events.filter { $0.id == admittedID }.count == 1)
++        #expect(journal.events.last?.payload == .reachUndone(originalEventID: boundary.eventIDs[0]))
++    }
++
++    @Test("Boundary Undo failures preserve atomicity, schema promotion and admitted retry identity",
++          arguments: [false, true], [0, 1, 2, 3])
++    func boundaryUndoFailures(rejoin: Bool, phase: Int) async throws {
++        let source = try twoLegFixtureData()
++        let plan = try FPLNavDecoder().decode(source)
++        let time = Date(timeIntervalSince1970: 10_000)
++        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let fault = OSAllocatedUnfairLock(initialState: -1)
++        let disk = DiskFlightRecordingStore(rootDirectory: directory, beforeAppend: { event in
++            if case .reachUndone = event.payload, fault.withLock({ $0 == 0 || $0 == 3 }) {
++                throw CocoaError(.fileWriteUnknown)
++            }
++        }, afterRouteInstall: {
++            if fault.withLock({ $0 == 1 || $0 == 2 }) { throw CocoaError(.fileWriteUnknown) }
++        })
++        let store = SuspendedPresentationRecordingStore(base: disk)
++        let initial = Flight(flightPlanID: plan.id, legIDs: plan.legs.map(\.id), activeLegIndex: 0, executionMode: .noWind)
++        let engine = FlightRecordingEngine(store: store, flight: initial,
++            flightPlanSnapshot: .init(id: plan.id, title: plan.title, legIDs: initial.legIDs, sourceData: source))
++        let started = try await engine.promoteForStartLeg(at: time, recordingID: UUID(), eventIDs: [UUID(), UUID()])
++        let amendment = try makePendingAmendment(flight: started.flight, plan: plan, rejoinIndex: 1)
++        let armed = try await engine.commit(.confirmPendingAmendment(amendment, plan: plan,
++            at: time.addingTimeInterval(5), elapsed: .seconds(5)))
++        let map = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: armed.flight)
++        var prior = armed
++        var boundary = try await engine.commit(.reachCurrentWaypoint(
++            orderedActiveLegPointKeys: map.identificationPoints.map(\.id), at: time.addingTimeInterval(30),
++            elapsed: .seconds(30), eventIDs: [UUID(), UUID(), UUID()], expectedLegID: map.destinationTarget.id.legID,
++            expectedTargetID: map.destinationTarget.id.targetID))
++        var report = 30
++        if rejoin {
++            prior = boundary
++            let approach = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: boundary.flight)
++            boundary = try await engine.commit(.reachCurrentWaypoint(orderedActiveLegPointKeys: [],
++                at: time.addingTimeInterval(40), elapsed: .seconds(40), eventIDs: [UUID(), UUID(), UUID()],
++                expectedLegID: approach.destinationTarget.id.legID, expectedTargetID: approach.destinationTarget.id.targetID))
++            report = 40
++        }
++        let originalJournal = try await disk.readSnapshot(id: started.recording.id)
++        let undoID = UUID()
++        let admission = time.addingTimeInterval(Double(report + 1))
++        func undo(retryAt: Date? = nil) -> RecordedNavigationCommand {
++            .undoReach(originalEventID: boundary.eventIDs[0], restoredFlight: prior.flight,
++                at: admission, elapsed: .seconds(report + 1), eventID: undoID, retryAt: retryAt)
++        }
++        fault.withLock { $0 = phase }
++        if phase >= 2 { await store.failNextRouteRead() }
++        if phase == 1 {
++            let result = try await engine.commit(undo())
++            #expect(result.flight == prior.flight)
++        } else {
++            await #expect(throws: Error.self) { try await engine.commit(undo()) }
++            #expect(await engine.snapshot().flight == boundary.flight)
++            let persisted = try await disk.readSnapshot(id: started.recording.id)
++            #expect(persisted.recording.sourceSchemaVersion == 5)
++            #expect(persisted.events.count == originalJournal.events.count + (phase == 2 ? 1 : 0))
++            if phase >= 2 {
++                await #expect(throws: FlightRecordingEngine.EngineError.routeOutcomeUncertain) {
++                    try await engine.commit(.identifyDestination(at: admission, elapsed: .seconds(report + 1), eventID: UUID()))
++                }
++            }
++        }
++        fault.withLock { $0 = -1 }
++        if phase == 3 {
++            await #expect(throws: PendingRouteAmendment.Validation.self) {
++                try await engine.commit(undo(retryAt: time.addingTimeInterval(Double(report + 20))))
++            }
++            #expect(await engine.snapshot().flight == boundary.flight)
++            #expect(try await disk.readSnapshot(id: started.recording.id).events.count == originalJournal.events.count)
++        } else {
++            let restored = try await engine.commit(undo(retryAt: time.addingTimeInterval(Double(report + (phase == 2 ? 25 : 2)))))
++            #expect(restored.flight == prior.flight)
++            #expect(try await engine.commit(undo()) == restored)
++            let journal = try await disk.readSnapshot(id: started.recording.id)
++            #expect(journal.events.filter { $0.id == undoID }.count == 1)
++            #expect(journal.events.last?.payload == .reachUndone(originalEventID: boundary.eventIDs[0]))
++        }
++    }
++
++    @Test("Scheduled boundary Undo restores and replays the prior Flight with stable links",
++          arguments: [false, true], [false, true].flatMap { disk in (0..<4).map { ($0, disk) } })
++    func scheduledBoundaryUndo(manual: Bool, configuration: (Int, Bool)) async throws {
++        let (scenario, disk) = configuration
++        let source = try twoLegFixtureData()
++        let plan = try FPLNavDecoder().decode(source)
++        let time = Date(timeIntervalSince1970: 10_000)
++        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let store: any FlightRecordingStore = disk ? DiskFlightRecordingStore(rootDirectory: directory) : InMemoryFlightRecordingStore()
++        let initial = Flight(flightPlanID: plan.id, legIDs: plan.legs.map(\.id), activeLegIndex: 0,
++                             executionMode: .noWind, progressionPolicy: manual ? .manualNextLeg : .automaticNextLeg)
++        let engine = FlightRecordingEngine(store: store, flight: initial,
++            flightPlanSnapshot: .init(id: plan.id, title: plan.title, legIDs: initial.legIDs, sourceData: source))
++        let started = try await engine.promoteForStartLeg(at: time, recordingID: UUID(), eventIDs: [UUID(), UUID()])
++        let amendment = try makePendingAmendment(flight: started.flight, plan: plan,
++            departureFraction: scenario == 0 ? 1 : 0.5, rejoinIndex: 1,
++            rejoinFraction: scenario == 2 ? 0.5 : 1)
++        let armed = try await engine.commit(.confirmPendingAmendment(amendment, plan: plan,
++            at: time.addingTimeInterval(5), elapsed: .seconds(5)))
++        let departureMap = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: armed.flight)
++        let departure = RecordedNavigationCommand.reachCurrentWaypoint(
++            orderedActiveLegPointKeys: departureMap.identificationPoints.map(\.id),
++            at: time.addingTimeInterval(30), elapsed: .seconds(30), eventIDs: [UUID(), UUID(), UUID()],
++            expectedLegID: departureMap.destinationTarget.id.legID, expectedTargetID: departureMap.destinationTarget.id.targetID)
++        var prior = armed
++        var boundary = try await engine.commit(departure)
++        var reportSeconds = 30
++        if scenario >= 2 {
++            if manual {
++                boundary = try await engine.promoteForStartLeg(at: time.addingTimeInterval(35),
++                    recordingID: started.recording.id, eventIDs: [UUID()])
++            }
++            prior = boundary
++            let map = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: boundary.flight)
++            reportSeconds = 40
++            boundary = try await engine.commit(.reachCurrentWaypoint(orderedActiveLegPointKeys: [],
++                at: time.addingTimeInterval(40), elapsed: .seconds(40), eventIDs: [UUID(), UUID(), UUID()],
++                expectedLegID: map.destinationTarget.id.legID, expectedTargetID: map.destinationTarget.id.targetID))
++        }
++        let beforeUndo = try await store.readSnapshot(id: started.recording.id)
++        let expiryEvent = RecordedFlightEvent(id: UUID(), sequence: beforeUndo.recording.nextEventSequence,
++            occurredAt: time.addingTimeInterval(Double(reportSeconds + 20)), elapsed: .seconds(reportSeconds + 20),
++            origin: .pilot, payload: .reachUndone(originalEventID: boundary.eventIDs[0]), cockpitContext: prior.cockpitContext)
++        #expect(throws: FlightRecordingStoreError.self) {
++            try RouteBoundaryJournalProjection(recordingID: beforeUndo.recording.id,
++                events: beforeUndo.events + [expiryEvent], schemaVersion: 5, originalLegIDs: initial.legIDs)
++        }
++        await #expect(throws: PendingRouteAmendment.Validation.unavailableDeparture) {
++            try await engine.commit(.undoReach(originalEventID: boundary.eventIDs[0], restoredFlight: prior.flight,
++                at: expiryEvent.occurredAt, elapsed: expiryEvent.elapsed, eventID: expiryEvent.id))
++        }
++        // A rejected command and explicit cross-check do not invalidate the offer.
++        await #expect(throws: Error.self) {
++            try await engine.commit(.reachCurrentWaypoint(orderedActiveLegPointKeys: [],
++                at: time.addingTimeInterval(Double(reportSeconds + 1)), elapsed: .seconds(reportSeconds + 1),
++                eventIDs: [UUID(), UUID(), UUID()], expectedLegID: UUID(), expectedTargetID: UUID()))
++        }
++        if boundary.flight.legState == .active {
++            _ = try await engine.commit(.requestPositionCheck(at: time.addingTimeInterval(Double(reportSeconds + 1)),
++                elapsed: .seconds(reportSeconds + 1), eventID: UUID()))
++        }
++        let undoID = UUID()
++        let command = RecordedNavigationCommand.undoReach(originalEventID: boundary.eventIDs[0],
++            restoredFlight: prior.flight, at: time.addingTimeInterval(Double(reportSeconds) + 19.999),
++            elapsed: .milliseconds(reportSeconds * 1000 + 19_999), eventID: undoID)
++        let undone = try await engine.commit(command)
++        #expect(undone.flight == prior.flight)
++        #expect(undone.cockpitContext == prior.cockpitContext)
++        #expect(undone.recording.sourceSchemaVersion == 5)
++        #expect(try await engine.commit(command) == undone)
++        let persisted = try await store.readSnapshot(id: started.recording.id)
++        let projection = try RouteBoundaryJournalProjection(recordingID: persisted.recording.id,
++            events: persisted.events, schemaVersion: 5, originalLegIDs: initial.legIDs)
++        #expect(projection.suppressedEventIDs.isSuperset(of: boundary.eventIDs))
++        #expect(persisted.events.last?.payload == .reachUndone(originalEventID: boundary.eventIDs[0]))
++        #expect(persisted.events.contains { $0.id == boundary.eventIDs[0] })
++        for version in 1...4 {
++            #expect(throws: FlightRecordingStoreError.self) {
++                try RouteBoundaryJournalProjection(recordingID: persisted.recording.id,
++                    events: persisted.events, schemaVersion: version, originalLegIDs: initial.legIDs)
++            }
++        }
++        var duplicate = persisted.events
++        duplicate.append(RecordedFlightEvent(id: undoID, sequence: UInt64(duplicate.count),
++            occurredAt: expiryEvent.occurredAt, elapsed: expiryEvent.elapsed, origin: .pilot,
++            payload: .reachUndone(originalEventID: boundary.eventIDs[0]), cockpitContext: prior.cockpitContext))
++        #expect(throws: FlightRecordingStoreError.self) {
++            try RouteBoundaryJournalProjection(recordingID: persisted.recording.id,
++                events: duplicate, schemaVersion: 5, originalLegIDs: initial.legIDs)
++        }
++
++        let recovery = FlightRecoveryCoordinator(store: store, now: { time.addingTimeInterval(65) })
++        await recovery.bootstrap()
++        let recovered = try await recovery.continueFlight(id: started.recording.id,
++            at: time.addingTimeInterval(65), elapsed: .seconds(65), eventID: UUID())
++        #expect(recovered.flight == prior.flight)
++        #expect(recovered.cockpitContext == prior.cockpitContext)
++        #expect(recovered.lastAmendmentSequence == persisted.events.last?.sequence)
++        if scenario < 2 {
++            let resumed = FlightRecordingEngine(store: store, recoveredFlight: recovered.flight,
++                recoveredRecording: recovered.recording, recoveredCockpitContext: recovered.cockpitContext)
++            let reReported = try await resumed.commit(.reachCurrentWaypoint(
++                orderedActiveLegPointKeys: departureMap.identificationPoints.map(\.id),
++                at: time.addingTimeInterval(70), elapsed: .seconds(70), eventIDs: [UUID(), UUID(), UUID()],
++                expectedLegID: departureMap.destinationTarget.id.legID, expectedTargetID: departureMap.destinationTarget.id.targetID))
++            #expect(reReported.flight.activatedRouteAmendment?.amendment.id == amendment.id)
++            #expect(reReported.eventIDs[0] != boundary.eventIDs[0])
++            #expect(reReported.recording.sourceSchemaVersion == 5)
++            #expect(try await store.readSnapshot(id: started.recording.id).recording.sourceSchemaVersion == 5)
++            let afterReport = try await store.readSnapshot(id: started.recording.id)
++            #expect(try RouteBoundaryJournalProjection(recordingID: afterReport.recording.id,
++                events: afterReport.events, schemaVersion: 5).greatestAmendmentSequence == afterReport.events.first { $0.id == reReported.eventIDs[0] }?.sequence)
++            if manual {
++                _ = try await resumed.promoteForStartLeg(at: time.addingTimeInterval(71),
++                    recordingID: started.recording.id, eventIDs: [UUID()])
++            } else {
++                _ = try await resumed.commit(.reviseHeading(legID: reReported.flight.activeLegID,
++                    baselineDegrees: 87, committedDegrees: 88, at: time.addingTimeInterval(71),
++                    elapsed: .seconds(71), eventID: UUID()))
++            }
++            await #expect(throws: FlightRecordingStoreError.self) {
++                try await resumed.commit(.undoReach(originalEventID: reReported.eventIDs[0],
++                    restoredFlight: recovered.flight, at: time.addingTimeInterval(72), elapsed: .seconds(72), eventID: UUID()))
++            }
++
++        }
++    }
++
+     @Test("Reporting the scheduled departure starts or readies the saved first replacement leg",
+           arguments: [false, true], [0.5, 1.0])
+     func scheduledDepartureRespectsProgression(manual: Bool, fraction: Double) async throws {
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index 13be3d7..2210c89 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -4930,6 +4930,87 @@ final class NavigationFlightUITests: XCTestCase {
+         return try JSONSerialization.data(withJSONObject: document)
+     }
+ 
++    @MainActor
++    func testBoundaryUndoManual() throws { try verifyBoundaryUndo(manual: true) }
++
++    @MainActor
++    func testBoundaryUndoAutomatic() throws { try verifyBoundaryUndo(manual: false) }
++
++    @MainActor
++    func testBoundaryUndoLandscape() throws { try verifyBoundaryUndo(manual: true, landscape: true) }
++
++    @MainActor
++    func testBoundaryUndoSupportedText() throws { try verifyBoundaryUndo(manual: false, largerText: true) }
++
++    @MainActor
++    private func verifyBoundaryUndo(manual: Bool, landscape: Bool = false, largerText: Bool = false) throws {
++        defer { XCUIDevice.shared.orientation = .portrait }
++        let app = launchCockpit(planData: try operationalAmendmentPlanData(),
++            progressionPolicy: manual ? "manual" : "automatic",
++            preferredContentSizeCategory: largerText ? "UICTContentSizeCategoryAccessibilityMedium" : nil,
++            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE": "armed",
++                                 "NAVIGATION_FLIGHT_UI_TEST_OPERATIONAL_AMENDMENT": "1",
++                                 "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1"])
++        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
++        startAmendmentFixture(in: app)
++        app.buttons["reached-now"].tap()
++        if manual { app.buttons["start-leg"].tap() }
++        closeStartChecklist(in: app)
++        let prefix = "210-" + (manual ? "manual" : "automatic") + (landscape ? "-landscape" : largerText ? "-text" : "-portrait")
++        app.buttons["waypoint-identified"].tap()
++        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 4))
++        let map = app.descendants(matching: .any)["aviation-map"].firstMatch
++        let priorCamera = try settledCameraValues(of: map)
++        captureEvidence(prefix + "-departure-before")
++        app.buttons["waypoint-reached"].tap()
++        let undo = app.buttons["undo-reach"]
++        XCTAssertTrue(undo.waitForExistence(timeout: 5))
++        XCTAssertGreaterThanOrEqual(undo.frame.height, 44)
++        captureEvidence(prefix + "-departure-notice")
++        undo.tap()
++        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 5))
++        XCTAssertFalse(app.buttons["start-leg"].exists)
++        assertCamera(priorCamera, remainsOn: map)
++        XCTAssertTrue(app.buttons["amend-route"].exists || app.buttons["pending-amendment-pencil"].exists)
++        captureEvidence(prefix + "-departure-restored")
++        app.buttons["waypoint-reached"].tap()
++        if manual {
++            XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 5))
++            XCTAssertTrue(undo.exists)
++            app.buttons["start-leg"].tap()
++            XCTAssertTrue(undo.waitForNonExistence(timeout: 4))
++        }
++        closeStartChecklist(in: app)
++        app.buttons["waypoint-identified"].tap()
++        app.buttons["waypoint-reached"].tap()
++        if manual { app.buttons["start-leg"].tap() }
++        closeStartChecklist(in: app)
++        app.buttons["waypoint-identified"].tap()
++        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 4))
++        let replacementCamera = try settledCameraValues(of: map)
++        captureEvidence(prefix + "-rejoin-before")
++        app.buttons["waypoint-reached"].tap()
++        XCTAssertTrue(undo.waitForExistence(timeout: 5))
++        captureEvidence(prefix + "-rejoin-notice")
++        undo.tap()
++        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 5))
++        assertCamera(replacementCamera, remainsOn: map)
++        captureEvidence(prefix + "-rejoin-restored")
++        app.terminate()
++        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
++        app.launch()
++        XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
++        dismissCockpitSidebar(in: app)
++        app.buttons["Continue Flight"].tap()
++        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 8))
++        XCTAssertFalse(undo.exists)
++        captureEvidence(prefix + "-recovered")
++        // The next allowed interaction is another ordinary rejoin report.
++        app.buttons["waypoint-reached"].tap()
++        if manual { XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 5)) }
++        else { XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 5)) }
++    }
++
+     @MainActor
+     func testFirstReplacementUsesTrackUp() throws {
+         try verifyArmedOperationalRoute(manual: true, stopAtFirstReplacement: true)
+diff --git a/docs/evidence/issue-210/README.md b/docs/evidence/issue-210/README.md
+new file mode 100644
+index 0000000..9b675c8
+--- /dev/null
++++ b/docs/evidence/issue-210/README.md
+@@ -0,0 +1,58 @@
++# RA-T07 · Boundary Undo acceptance and verification
++
++Status: pre-implementation. Branch: `feature/correct-accidental-departure-or-rejoin-report`.
++Base: `9113d16`. Human visual acceptance, merge and closure remain John’s decisions.
++
++Authorities: [issue #210](https://github.com/johnbenz13/NavigationFlight/issues/210),
++[approved product](https://github.com/johnbenz13/NavigationFlight/blob/46de2ac82d85a04efababed1f82253546667eac5/docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md),
++[technical agreement](https://github.com/johnbenz13/NavigationFlight/blob/e0bd553c9928f11b08722f6eac8af9f46d78087a/docs/reconciliations/2026-11-29-flying-amendments/proposed/technical-agreement.md),
++[approved reuse rules](https://www.figma.com/design/xWhkbk6rNMsqXG8oSLUoLQ?node-id=23-24).
++
++## Acceptance matrix
++
++| Criterion | Observable result and fixture | Verification / status |
++| --- | --- | --- |
++| AC1 / FT-06–07 | Scheduled departure/rejoin publishes ordinary Undo only after durable acknowledgement, bounded by original report time; stable pilot-root links. | Pending engine/feature clocks and timed UI. |
++| AC2 / FT-06 | Automatic, Manual Ready, waypoint/interior/final rejoin restore prior target, identification, revisions, checklist and continuous start; remove successor effects. | Pending exact Flight/context assertions, disk replay and rendered interaction. |
++| AC3 / FT-07 | Passive/rejected action preserves offer; successful flight action invalidates; strict 19.999/20 seconds and background expiry; no cold offer. | Pending deterministic clocks and UI. |
++| AC4 / FT-08 | Pre-write and uncertain outcomes remain safe; same-ID reconciliation survives expiry/cancellation; no publication into another Flight/generation. | Pending suspension/failure tests across stores, engine and coordinator. |
++| AC5 / FT-09 | Reopen after Undo, re-report same Armed identity with new report IDs, disarm/draft interleavings and historical checklists remain valid. | Pending recovery and persistence integration. |
++| AC6 / FT-15 | Read schemas 1–4; boundary Undo requires 5; promote before journal install, never downgrade; invalid groups fail closed. | Pending disk/in-memory parity and malformed fixtures. |
++| AC7 / FT-17 | Ordinary notice and restored controls usable on iPad portrait/landscape and iPhone Pro portrait, supported text, 44pt actions and Reduce Motion; regular Undo/legacy Start Now preserved. | Pending rendered comparisons and regression suites; owner visual approval outstanding. |
++| AC8 | Canonical Undo/recovery/format docs and evidence mapping agree with delivered behavior. | Pending implementation/documentation audit. |
++
++## Visual contract and reproduction
++
++Use shared `launchCockpit`, `startAmendmentFixture`, adaptive control helpers and
++`captureEvidence` with disposable libraries. Synthetic A→B→C→D→E and C→X→D,
++accepted 087°/03:20 and 04:10; add partway and final boundary variants.
++
++| State / requirement | Authority | Reproduction and comparison region |
++| --- | --- | --- |
++| Departure committed / FA-06 | C05 [19:24](https://www.figma.com/design/xWhkbk6rNMsqXG8oSLUoLQ?node-id=19-24), ordinary notice 199:442 | Report departure; ordinary bounded notice above independent disclosures. |
++| Departure restored / FA-02, FA-06 | D02 [8:24](https://www.figma.com/design/xWhkbk6rNMsqXG8oSLUoLQ?node-id=8-24) | Undo before another flight action; Armed pencil, prior target/timer/checklist/map. |
++| Manual Ready / FA-02, FA-06 | C02 [14:115](https://www.figma.com/design/xWhkbk6rNMsqXG8oSLUoLQ?node-id=14-115) | Report departure under Manual, Undo before Start; Start invalidates. |
++| Rejoin restored / FA-05–06 | C04 [17:114](https://www.figma.com/design/xWhkbk6rNMsqXG8oSLUoLQ?node-id=17-114) | Reach rejoin then Undo; prior last replacement identification and continuous timer. |
++| Rejoin committed / FA-05–06 | C05 19:24 | Report rejoin; normal retained route, ordinary notice and independent disclosures. |
++| Expiry/failure/retry/recovery/secondary layouts | Approved reuse rules 23:24 | Native alerts/recovery, existing adaptive containers and horizontal disclosures. No camera/focus restoration on cold recovery (recovery spec invariant 71). |
++
++C05’s illustrative notice is x20/y606, 794×76 on an 834×1194 canvas,
++16pt horizontal content inset, 12pt content spacing, 16pt radius, green status dot,
++17pt semibold title and 15pt detail, trailing blue 17pt Undo/countdown. The approved
++reuse contract preserves the existing `ProgressionNoticeBanner` and adaptive native
++fonts/wrapping rather than imposing the illustrative chart/shell geometry. D02/C02/C04
++reuse current cockpit, pencil and aligned horizontal disclosures (44pt actions).
++Map palette/preview changes belong to #211. Native alert geometry is system supplied.
++Cold recovery excludes transient camera, focus and Undo; in-session Undo restores them.
++
++## Verification ledger
++
++| Revision | Check / fixture / settings | Result | Retained evidence |
++| --- | --- | --- | --- |
++| 9113d16 | Readiness: #208 CLOSED, PR #222 MERGED into main, merge 7060082 ancestor; main synchronized 0/0; clean tree; no overlapping open PR. | Pass | Git/gh preflight output in implementation session. |
++| 9113d16 | `testFirstReplacementUsesTrackUp`, AP01-iPad-11-Reference, iOS 27.2, portrait, standard text, Manual. | 1 passed; baseline only. | Original result `Test-NavigationFlight-2026.11.29_23-12-38-+0200.xcresult` under ActionArtifacts/BDF85E3B-B7D2-4AF3-9DD9-23B010DE76C5/RunSomeTests; exported provenance `/private/tmp/issue-210-baseline`. |
++| 9113d16 | Direct baseline Armed/Ready screenshots against retrieved D02/C02. | Inspected; boundary notice absent. No implementation conformance claim. | Exported PNGs E59A70BC-D40C-4E2D-8B49-1B3BCCCDD8AA and 665C67EA-FCB9-4DD5-8B7C-89EE739E8E78; Figma D02/C02/C04/C05 retrieved in session. |
++
++Tooling: initial export lacked TestReport-cache permission; export succeeded with
++filesystem access using the same original result. No test rerun. Initial destination
++switch used an incorrect argument name; corrected to `displayTitle`, no test rerun.

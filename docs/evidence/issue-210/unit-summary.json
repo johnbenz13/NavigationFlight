@@ -1,0 +1,55 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "modelName" : "iPad Pro (11-inch) (4th generation)",
+        "osBuildNumber" : "24B8117",
+        "osVersion" : "27.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 1,
+      "passedTests" : 899,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "NavigationFlight · Built with macOS 27.2.1",
+  "expectedFailures" : 0,
+  "failedTests" : 1,
+  "finishTime" : 1795988870.758,
+  "passedTests" : 600,
+  "result" : "Failed",
+  "runtimeWarnings" : [
+
+  ],
+  "skippedTests" : 0,
+  "startTime" : 1795988819.146,
+  "statistics" : [
+    {
+      "subtitle" : "377 test runs",
+      "title" : "78 tests ran with dynamic parameters"
+    }
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "Expectation failed: detail.flightPlanTitle == \"Unavailable recording\"\ndetail.flightPlanTitle → \"Unreadable recording\"",
+      "targetName" : "NavigationFlightTests",
+      "testIdentifier" : 446,
+      "testIdentifierString" : "FlightRecordingLibraryTests/corruptPackageDetail()",
+      "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightTests/FlightRecordingLibraryTests/corruptPackageDetail()",
+      "testName" : "Corrupt package exposes a deletable unavailable detail without reading evidence"
+    }
+  ],
+  "title" : "Test - NavigationFlight",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 601
+}

@@ -10,6 +10,7 @@ final class FlightRecordingCoordinator {
         case checkpointPersistenceFailed
         case noActiveRecording
         case commandInFlight
+        case undoExpired
     }
 
     private let store: any FlightRecordingStore
@@ -30,6 +31,27 @@ final class FlightRecordingCoordinator {
     private(set) var status = RecordingStatus.ready
     private(set) var lastError: CoordinationError?
     private(set) var isCommitting = false
+    struct BoundaryUndoOperation {
+        let undo: CockpitFeatureState.PendingReachUndo
+        let timestamp: Date
+        let elapsed: Duration
+        let eventID: UUID
+        let navigationGeneration: UUID?
+        var isOutcomeUncertain = false
+    }
+
+    private(set) var pendingBoundaryUndo: BoundaryUndoOperation?
+    struct RouteBoundaryReport {
+        let command: RecordedNavigationCommand
+        let checklist: StartChecklistSelection
+        let target: NavigationTimingTargetKey
+        let navigationGeneration: UUID?
+        let isRejoin: Bool
+        let undo: CockpitFeatureState.PendingReachUndo
+    }
+
+    var pendingRouteBoundaryReport: RouteBoundaryReport?
+    var isRouteBoundaryOutcomeUncertain = false
     private(set) var storageDegradations: Set<RecordingStorageDegradation> = []
 
     var effectiveStatus: RecordingStatus {
@@ -89,6 +111,9 @@ final class FlightRecordingCoordinator {
         )
         await candidate.arm()
         engine = candidate
+        pendingBoundaryUndo = nil
+        pendingRouteBoundaryReport = nil
+        isRouteBoundaryOutcomeUncertain = false
         publishedFlight = flight
         publishedRecording = nil
         status = .prepared
@@ -137,6 +162,9 @@ final class FlightRecordingCoordinator {
         await candidate.arm()
         engine = candidate
         publishedFlight = recovered.flight
+        pendingBoundaryUndo = nil
+        pendingRouteBoundaryReport = nil
+        isRouteBoundaryOutcomeUncertain = false
         publishedRecording = recovered.recording
         startRecoveryCheckpointing()
         storageDegradations = degradations
@@ -374,17 +402,65 @@ final class FlightRecordingCoordinator {
     ) async throws -> CommittedNavigationTransition {
         guard !isCommitting else { throw CoordinationError.commandInFlight }
         guard let engine else { throw CoordinationError.noActiveRecording }
+        let expectedFlightID = publishedFlight?.id
         lastError = nil
         isCommitting = true
         defer { isCommitting = false }
 
         let committed = try await engine.commit(command, context: context, checklistSelection: checklistSelection)
+        guard self.engine === engine, publishedFlight?.id == expectedFlightID else {
+            throw CoordinationError.noActiveRecording
+        }
         publishedFlight = committed.flight
         publishedRecording = committed.recording
+        switch command {
+        case .startLeg, .confirmPendingAmendment, .managePendingAmendment, .startAmendmentNow,
+             .identifyDestination, .reachIdentificationPoint, .reachCurrentWaypoint,
+             .completeNavigation, .reviseETA, .reviseHeading:
+            pendingBoundaryUndo = nil
+            pendingRouteBoundaryReport = nil
+            isRouteBoundaryOutcomeUncertain = false
+        default: break
+        }
         // A carried-forward durable context does not include unsaved Cockpit edits.
         // Clear the warning only when this command supplied presentation to save.
         if context != nil, committed.cockpitContext != nil { presentationWriteFailed = false }
         return committed
+    }
+
+    func commitBoundaryUndo(_ undo: CockpitFeatureState.PendingReachUndo, at now: Date,
+                            elapsed: Duration, generation: UUID?) async throws -> CommittedNavigationTransition {
+        guard let originalID = undo.originalEventID, publishedFlight?.id == undo.flight.id else {
+            throw CoordinationError.noActiveRecording
+        }
+        if pendingBoundaryUndo?.undo.originalEventID != originalID {
+            pendingBoundaryUndo = BoundaryUndoOperation(undo: undo, timestamp: now, elapsed: elapsed,
+                                                        eventID: UUID(), navigationGeneration: generation)
+        }
+        guard let operation = pendingBoundaryUndo,
+              operation.isOutcomeUncertain || now < operation.undo.expiresAt else {
+            pendingBoundaryUndo = nil
+            throw CoordinationError.undoExpired
+        }
+        do {
+            let result = try await commitNavigation(.undoReach(
+                originalEventID: originalID, restoredFlight: operation.undo.flight,
+                at: operation.timestamp, elapsed: operation.elapsed, eventID: operation.eventID, retryAt: now
+            ))
+            pendingBoundaryUndo = nil
+            return result
+        } catch {
+            if publishedFlight?.id == operation.undo.flight.id {
+                pendingBoundaryUndo?.isOutcomeUncertain = error as? FlightRecordingEngine.EngineError == .routeOutcomeUncertain
+            } else {
+                pendingBoundaryUndo = nil
+            }
+            throw error
+        }
+    }
+
+    func abandonConfirmedAbsentBoundaryUndo() {
+        if pendingBoundaryUndo?.isOutcomeUncertain == false { pendingBoundaryUndo = nil }
     }
 
     func recordPresentation(_ context: RecordingCockpitContext, at timestamp: Date = .now) async {

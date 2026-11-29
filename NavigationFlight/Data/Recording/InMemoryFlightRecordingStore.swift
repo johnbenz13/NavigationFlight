@@ -93,6 +93,7 @@ actor InMemoryFlightRecordingStore: FlightRecordingStore {
             throw FlightRecordingStoreError.corruptPackage(id: recordingID)
         }
         let expectedSequence = current.events.last.map { $0.sequence + 1 } ?? 0
+        try Self.validateOrdinaryAppend(event, in: current)
         guard event.sequence == expectedSequence else {
             throw FlightRecordingStoreError.invalidEventSequence(id: recordingID)
         }
@@ -153,6 +154,8 @@ actor InMemoryFlightRecordingStore: FlightRecordingStore {
                 navigationState = departure.startsReplacement ? .active : .ready
             case .routeAmendmentRejoined(let rejoin):
                 navigationState = rejoin.navigationState
+            case .reachUndone:
+                navigationState = .active
             default: break
             }
         }
@@ -162,7 +165,7 @@ actor InMemoryFlightRecordingStore: FlightRecordingStore {
         if recording.sourceSchemaVersion < 3 {
             recording.cockpitContextStartSequence = transaction.expectedSequence
         }
-        recording.sourceSchemaVersion = 4
+        recording.sourceSchemaVersion = max(recording.sourceSchemaVersion, transaction.requiredSchemaVersion)
         snapshotsByID[id] = FlightRecordingReadSnapshot(
             recording: recording, events: events, trackSegments: current.trackSegments, detectorPolicy: current.detectorPolicy
         )
@@ -179,6 +182,18 @@ actor InMemoryFlightRecordingStore: FlightRecordingStore {
         }
         guard let snapshot = snapshotsByID[id] else {
             throw FlightRecordingStoreError.corruptPackage(id: id)
+        }
+        if snapshot.recording.sourceSchemaVersion < 5 {
+            let boundaryIDs = Set(snapshot.events.compactMap { event -> UUID? in
+                switch event.payload {
+                case .routeAmendmentActivated, .routeAmendmentRejoined: event.id
+                default: nil
+                }
+            })
+            guard !snapshot.events.contains(where: {
+                if case .reachUndone(let target) = $0.payload { return boundaryIDs.contains(target) }
+                return false
+            }) else { throw FlightRecordingStoreError.invalidEventSequence(id: id) }
         }
         return snapshot
     }

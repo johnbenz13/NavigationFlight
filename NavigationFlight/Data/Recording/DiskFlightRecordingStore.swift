@@ -192,6 +192,7 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
         defer { Darwin.close(writer) }
         try beforeAppend(event)
         let snapshot = try readSnapshot(at: packageDirectory(id: recordingID), expectedID: recordingID)
+        try Self.validateOrdinaryAppend(event, in: snapshot)
         guard snapshot.recording.closure == nil else {
             throw FlightRecordingStoreError.operationFailed(id: recordingID)
         }
@@ -263,13 +264,13 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
             }
             try writeAndSynchronize(data, to: nextJournal)
 
-            // A schema-4 manifest paired with the old journal is valid after an
+            // A promoted manifest paired with the old journal is valid after an
             // interruption here. Install it durably before introducing new events.
-            if snapshot.recording.sourceSchemaVersion < 4 {
+            if snapshot.recording.sourceSchemaVersion < transaction.requiredSchemaVersion {
                 var manifest = try FlightRecordingCoding.decoder.decode(
                     FlightRecordingManifestDTO.self, from: Data(contentsOf: manifestURL)
                 )
-                manifest.schemaVersion = 4
+                manifest.schemaVersion = transaction.requiredSchemaVersion
                 manifest.progressionPolicy = snapshot.recording.recordedProgression
                 if snapshot.recording.sourceSchemaVersion < 3 {
                     manifest.cockpitContextStartSequence = transaction.expectedSequence
@@ -431,6 +432,10 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
                   !containsAmendment || manifest.schemaVersion >= 4 else {
                 throw FlightRecordingStoreError.corruptPackage(id: manifest.id)
             }
+            _ = try RouteBoundaryJournalProjection(
+                recordingID: manifest.id, events: events, schemaVersion: manifest.schemaVersion,
+                originalLegIDs: plan.domain.legIDs
+            )
             let trackSegments = try readTrackSegments(recordingID: manifest.id, directory: directory)
             let gpsCoverage: GPSCoverageState = trackSegments.isEmpty
                 ? .unavailable

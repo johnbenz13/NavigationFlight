@@ -79,6 +79,41 @@ preparation only; the remaining operational decisions below are retained. Reuse 
 flying/rejoin/recovery evidence contracts. Each implementing task updates only
 its delivered technical section after the approved planning baseline lands.
 
+## AP-12 accepted inspection and disarm handoff · 2026-11-28
+
+`RouteAmendmentDraft.isAcceptedInspection` projects accepted immutable legs through
+the shared row/chart-panel presentation. Its command guard accepts only visibility,
+leg selection and dismissal; geometry/entry commands have no effect. Feature state
+owns visibility and uses the original source route for activated inspection.
+`CockpitView` reuses its resting layout and leaves normal operational regions
+unchanged. Accepted inspection does not request the old draft rejoin autofocus.
+The map coordinator refreshes its camera-ownership binding on each representable
+update, preserving a user-controlled camera when inspection opens or closes.
+
+`AmendmentDisarmRequest` is local draft-store metadata, containing the source
+amendment, stable cancellation operation ID, explicit edit/discard disposition and
+original command time. `AmendmentDraftPersistence.stageDisarm` drains older writes
+and stages that request plus accepted geometry/entries before the existing recording
+management command runs. `CockpitFeatureView` keeps a guarded operation through
+staging, cancellation and final save/deletion; no editable state is exposed between
+these boundaries. Failed/uncertain cancellation retries the same event ID. After
+cancellation, failed finalization retries only the remaining draft-store boundary.
+
+The optional request field preserves compatibility with schema-1 local records;
+there is no operational journal, evidence/export or navigation-engine format change.
+Recovery projects cancellation event IDs/sequences from existing journal entries.
+An Armed staged request remains noneditable and offers Retry. A cancelled staged
+request is eligible only when its exact operation is the latest amendment event;
+Retry completes the edit-save or discard deletion. Later amendments/activation win.
+An ordinary finalized edit record uses a sequence fence newer than cancellation.
+A discard request remains a tombstone until deletion succeeds, including restart.
+
+Owner clarification for #236: after reported departure (including Manual Ready),
+inspection only. The existing pending cancellation command is never extended to
+reverse activation. Legacy engine replacement/replay behavior remains intact;
+the pending UI's old replacement-draft entry is superseded by explicit disarm.
+See the [AP-12 matrix/ledger](../reconciliations/2026-11-23-route-amendment-preparation/evidence/ap-12-implementation.md).
+
 ## AP-11 preparation admission and durable Arm · 2026-11-28
 
 `RouteAmendmentReadiness` projects the shared geometric/entry eligibility and

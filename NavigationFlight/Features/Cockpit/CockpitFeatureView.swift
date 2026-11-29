@@ -66,6 +66,15 @@ struct CockpitFeatureView: View {
 
     var body: some View {
         content
+            .task(id: state.flight?.id) {
+                if let id = state.flight?.id, let request = draftPersistence?.stagedDisarms[id],
+                   state.pendingAmendmentManagementSave == nil {
+                    state.pendingAmendmentManagementSave = .init(
+                        change: .cancel(expectedPendingID: request.amendmentID), eventID: request.operationID,
+                        timestamp: request.timestamp, elapsed: .seconds(request.elapsedSeconds),
+                        restoration: .empty, destinationName: nil, status: .failed(canEdit: false), disarm: request)
+                }
+            }
             .onChange(of: state.routeAmendmentDraft?.departureInvalidation?.id, initial: true) { _, _ in
                 presentDepartureAlertIfNeeded()
             }
@@ -466,6 +475,11 @@ struct CockpitFeatureView: View {
     }
 
     private func updateAmendmentDraft(_ intent: RouteAmendmentDraft.Intent) {
+        let accepted = state.flight?.pendingRouteAmendment != nil || state.flight?.activatedRouteAmendment != nil
+        if accepted {
+            state.updateRouteAmendment(intent, mode: amendmentMode())
+            return
+        }
         if presentDraftRecoveryErrorIfNeeded() { return }
         if case .discard = intent, state.replacingPendingAmendmentID == nil {
             discardAmendmentDraft()
@@ -592,9 +606,9 @@ struct CockpitFeatureView: View {
 
     private func managePendingAmendment(_ intent: PendingAmendmentManagement.Intent) {
         switch intent {
-        case .replace(let pendingID):
+        case .replace(let pendingID), .disarmAndEdit(let pendingID):
             if presentDraftRecoveryErrorIfNeeded() { return }
-            state.openReplacementDraft(pendingID: pendingID)
+            beginDisarm(pendingID: pendingID, disposition: .edit)
         case .dismissFailedSave:
             if state.pendingAmendmentManagementSave?.status == .failed(canEdit: true) {
                 state.pendingAmendmentManagementSave = nil
@@ -608,6 +622,9 @@ struct CockpitFeatureView: View {
             let change: PendingAmendmentChange
             let destinationName: String?
             switch confirmation {
+            case .disarmAndDiscard(let pendingID):
+                beginDisarm(pendingID: pendingID, disposition: .discard)
+                return
             case .cancel(let pendingID):
                 change = .cancel(expectedPendingID: pendingID)
                 destinationName = nil
@@ -623,6 +640,10 @@ struct CockpitFeatureView: View {
     }
 
     private func commitPendingAmendmentManagement(_ requested: CockpitFeatureState.PendingAmendmentManagementSave) {
+        if requested.disarm != nil {
+            commitDisarm(requested)
+            return
+        }
         guard let plan = state.flightPlan else { return }
         var operation = requested
         operation.status = .saving
@@ -665,6 +686,71 @@ struct CockpitFeatureView: View {
                 state.pendingAmendmentManagementSave?.status = .failed(
                     canEdit: error as? FlightRecordingEngine.EngineError != .routeOutcomeUncertain
                 )
+            }
+        }
+    }
+
+    private func beginDisarm(pendingID: UUID, disposition: AmendmentDisarmRequest.Disposition) {
+        if presentDraftRecoveryErrorIfNeeded() { return }
+        guard state.pendingAmendmentManagementSave == nil, let flight = state.flight,
+              flight.pendingRouteAmendment?.id == pendingID,
+              let timing = recordingTiming() else { return }
+        let request = draftPersistence?.stagedDisarms[flight.id] ?? AmendmentDisarmRequest(
+            amendmentID: pendingID, operationID: UUID(), disposition: disposition,
+            timestamp: timing.now, elapsedSeconds: Double(timing.elapsed.components.seconds)
+                + Double(timing.elapsed.components.attoseconds) / 1e18)
+        commitDisarm(.init(change: .cancel(expectedPendingID: pendingID), eventID: request.operationID,
+            timestamp: request.timestamp, elapsed: .seconds(request.elapsedSeconds), restoration: .empty,
+            destinationName: nil, status: .saving, disarm: request))
+    }
+
+    private func commitDisarm(_ requested: CockpitFeatureState.PendingAmendmentManagementSave) {
+        guard let request = requested.disarm, let plan = state.flightPlan, let flight = state.flight,
+              let persistence = draftPersistence,
+              state.pendingAmendmentManagementSave?.status != .saving else { return }
+        var operation = requested
+        operation.status = .saving
+        state.pendingAmendmentManagementSave = operation
+        let context = state.recordingCockpitContext
+        let selection = checklistSelection()
+        // This transaction outlives view-task cancellation, just like Arm. State
+        // is guarded by Flight and operation identity after each suspension.
+        Task {
+            do {
+                if let pending = flight.pendingRouteAmendment {
+                    guard pending.id == request.amendmentID, let route = state.routeForAmendment,
+                          let recording = recordingCoordinator.snapshot.recording else {
+                        throw PendingRouteAmendment.Validation.stalePendingAmendment
+                    }
+                    let draft = RouteAmendmentDraft(replacing: pending, on: route)
+                    try await persistence.stageDisarm(request, draft: draft,
+                                                      recordingSequence: recording.nextEventSequence)
+                    guard state.flight?.id == flight.id,
+                          state.pendingAmendmentManagementSave?.eventID == request.operationID else { return }
+                    let transition = try await recordingCoordinator.commitNavigation(.managePendingAmendment(
+                        .cancel(expectedPendingID: request.amendmentID), plan: plan,
+                        at: request.timestamp, elapsed: .seconds(request.elapsedSeconds), eventID: request.operationID
+                    ), context: context, checklistSelection: selection)
+                    guard state.flight?.id == flight.id,
+                          state.pendingAmendmentManagementSave?.eventID == request.operationID else { return }
+                    state.installPendingAmendment(transition)
+                }
+                guard state.flight?.id == flight.id, state.flight?.pendingRouteAmendment == nil,
+                      state.flight?.activatedRouteAmendment == nil,
+                      let recording = recordingCoordinator.snapshot.recording else {
+                    throw PendingRouteAmendment.Validation.stalePendingAmendment
+                }
+                let saved = try await persistence.finishDisarm(flightID: flight.id,
+                                                              recordingSequence: recording.nextEventSequence)
+                guard state.flight?.id == flight.id,
+                      state.pendingAmendmentManagementSave?.eventID == request.operationID else { return }
+                state.pendingAmendmentManagementSave = nil
+                try state.installDisarmedPreparation(saved)
+                progressionNotice = nil
+            } catch {
+                guard state.flight?.id == flight.id,
+                      state.pendingAmendmentManagementSave?.eventID == request.operationID else { return }
+                state.pendingAmendmentManagementSave?.status = .failed(canEdit: false)
             }
         }
     }

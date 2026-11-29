@@ -11,6 +11,7 @@ final class AmendmentDraftPersistence {
     private let store: any AmendmentDraftStore
     private let beforeRetry: () -> Void
     private(set) var statuses: [UUID: Status] = [:]
+    private(set) var stagedDisarms: [UUID: AmendmentDisarmRequest] = [:]
     private var revisions: [UUID: UInt64] = [:]
     private var latest: [UUID: AmendmentDraftRecord] = [:]
     private var latestSnapshots: [UUID: RouteAmendmentDraft.Persistence] = [:]
@@ -26,7 +27,8 @@ final class AmendmentDraftPersistence {
 
     func save(_ draft: RouteAmendmentDraft, recordingSequence: UInt64) {
         let id = draft.flightID
-        guard !blocked.contains(id), !deleting.contains(id), let snapshot = draft.persistence else { return }
+        guard !blocked.contains(id), !deleting.contains(id), stagedDisarms[id] == nil,
+              !draft.isAcceptedInspection, let snapshot = draft.persistence else { return }
         guard latestSnapshots[id] != snapshot else { return }
         do {
             let data = try JSONEncoder().encode(snapshot)
@@ -75,6 +77,69 @@ final class AmendmentDraftPersistence {
         while let writer { await writer.value }
     }
 
+    /// Stage before cancellation, after draining older preparation writes. Retry
+    /// retains this exact record even when a store reports an uncertain save.
+    func stageDisarm(_ request: AmendmentDisarmRequest, draft: RouteAmendmentDraft,
+                     recordingSequence: UInt64) async throws {
+        let id = draft.flightID
+        guard !blocked.contains(id), !deleting.contains(id), let snapshot = draft.persistence else {
+            throw AmendmentDraftStoreError.operationFailed
+        }
+        if let staged = stagedDisarms[id] {
+            guard staged == request else { throw AmendmentDraftStoreError.operationFailed }
+            beforeRetry()
+        }
+        stagedDisarms[id] = request
+        await flush()
+        if latest[id]?.disarm != request {
+            let (revision, overflow) = (revisions[id] ?? 0).addingReportingOverflow(1)
+            guard !overflow else { throw AmendmentDraftStoreError.operationFailed }
+            revisions[id] = revision
+            latest[id] = .init(flightID: id, revision: revision, recordingSequence: recordingSequence,
+                               payload: try JSONEncoder().encode(snapshot), disarm: request)
+            latestSnapshots[id] = snapshot
+        }
+        guard let record = latest[id] else { throw AmendmentDraftStoreError.operationFailed }
+        statuses[id] = .saving
+        do {
+            try await store.save(record)
+            statuses[id] = .saved
+        } catch {
+            statuses[id] = .saveFailed
+            throw error
+        }
+    }
+
+    /// Only after durable cancellation. A discard tombstone stays on disk until
+    /// removal succeeds. An edit snapshot gets a fence newer than cancellation.
+    func finishDisarm(flightID: UUID, recordingSequence: UInt64) async throws -> RouteAmendmentDraft.Persistence? {
+        guard let request = stagedDisarms[flightID], let record = latest[flightID] else {
+            throw AmendmentDraftStoreError.operationFailed
+        }
+        if statuses[flightID] == .saveFailed || statuses[flightID] == .deleteFailed { beforeRetry() }
+        if request.disposition == .discard {
+            guard await discard(flightID: flightID) else { throw AmendmentDraftStoreError.operationFailed }
+            stagedDisarms[flightID] = nil
+            return nil
+        }
+        let (revision, overflow) = (revisions[flightID] ?? record.revision).addingReportingOverflow(1)
+        guard !overflow else { throw AmendmentDraftStoreError.operationFailed }
+        let committed = AmendmentDraftRecord(flightID: flightID, revision: revision,
+            recordingSequence: recordingSequence, payload: record.payload)
+        revisions[flightID] = revision
+        do {
+            try await store.save(committed)
+        } catch {
+            statuses[flightID] = .saveFailed
+            throw error
+        }
+        revisions[flightID] = revision
+        latest[flightID] = committed
+        stagedDisarms[flightID] = nil
+        statuses[flightID] = .saved
+        return try JSONDecoder().decode(RouteAmendmentDraft.Persistence.self, from: record.payload)
+    }
+
     func discard(flightID: UUID) async -> Bool {
         guard !deleting.contains(flightID), !blocked.contains(flightID) else { return false }
         deleting.insert(flightID)
@@ -97,7 +162,8 @@ final class AmendmentDraftPersistence {
         }
     }
 
-    func recover(flight: Flight, route: RouteAmendmentRoute?, lastAmendmentSequence: UInt64?) async -> RouteAmendmentDraft? {
+    func recover(flight: Flight, route: RouteAmendmentRoute?, lastAmendmentSequence: UInt64?,
+                 cancelledOperations: [UUID: UInt64] = [:]) async -> RouteAmendmentDraft? {
         guard flight.legState != .completed else { return nil }
         let canRecover = flight.pendingRouteAmendment == nil && flight.activatedRouteAmendment == nil && route != nil
         await flush()
@@ -107,6 +173,20 @@ final class AmendmentDraftPersistence {
             // Operational recovery still wins, but a later cancellation can create
             // another draft in this process. Its revision must advance past disk.
             revisions[flight.id] = max(revisions[flight.id] ?? 0, record.revision)
+            if let request = record.disarm {
+                guard flight.activatedRouteAmendment == nil,
+                      flight.pendingRouteAmendment?.id == request.amendmentID
+                        || (flight.pendingRouteAmendment == nil
+                            && cancelledOperations[request.operationID] != nil
+                            && cancelledOperations[request.operationID] == lastAmendmentSequence) else { return nil }
+                // Keep the intent available to Retry; never expose a staged
+                // snapshot as editable while operational outcome is unresolved.
+                _ = try JSONDecoder().decode(RouteAmendmentDraft.Persistence.self, from: record.payload)
+                stagedDisarms[flight.id] = request
+                latest[flight.id] = record
+                statuses[flight.id] = .saved
+                return nil
+            }
             guard canRecover, let route else { return nil }
             // A confirmed route operation after this snapshot makes it obsolete,
             // even if cleanup failed and the armed amendment was later cancelled.

@@ -355,7 +355,8 @@ struct RouteAmendmentDraft: Equatable, Sendable {
     }
 
     var acceptsPointCorrection: Bool {
-        !isPaused && !isUpdatingDeparture && legPanel == nil && (step == .departure || step == .drawing || step == .review)
+        if isAcceptedInspection { return false }
+        return !isPaused && !isUpdatingDeparture && legPanel == nil && (step == .departure || step == .drawing || step == .review)
     }
 
     struct ReviewLeg: Identifiable, Equatable, Sendable {
@@ -428,6 +429,7 @@ struct RouteAmendmentDraft: Equatable, Sendable {
 
     let flightID: UUID
     let mode: RouteAmendmentMode
+    private(set) var isAcceptedInspection = false
     private(set) var editor: Editor?
     private(set) var legPanel: LegPanel?
     private(set) var overlapPosition: WGS84Coordinate?
@@ -514,6 +516,11 @@ struct RouteAmendmentDraft: Equatable, Sendable {
         validateDeparture(on: route)
     }
 
+    init(inspecting amendment: PendingRouteAmendment, on route: RouteAmendmentRoute) {
+        self.init(replacing: amendment, on: route)
+        isAcceptedInspection = true
+    }
+
     func reviewLegs(on route: RouteAmendmentRoute) -> [ReviewLeg] {
         typealias Stop = (id: ReviewLeg.Endpoint, name: String, position: WGS84Coordinate)
         func stop(_ anchor: RouteAmendmentAnchor, endpoint: ReviewLeg.Endpoint) -> Stop {
@@ -574,6 +581,38 @@ struct RouteAmendmentDraft: Equatable, Sendable {
     mutating func update(
         _ intent: Intent, route: RouteAmendmentRoute, estimateInputs: RouteAmendmentEstimator.Inputs? = nil
     ) {
+        if isAcceptedInspection {
+            // Accepted values and geometry never enter the editing command path.
+            switch intent {
+            case .pause: isPaused = true
+            case .open, .resume: isPaused = false
+            case .editLeg(let id):
+                guard !isPaused else { return }
+                openEditor(id, on: route)
+            case .backToLegReview, .closeLegPanel:
+                editor = nil
+                legPanel = nil
+            case .plot(let input):
+                guard !isPaused, legPanel == nil else { return }
+                let eligible = legChoices(on: route, originalsOnly: false)
+                let choices = (input.legHits ?? []).filter {
+                    if case .proposed = $0 { return eligible.contains($0) }
+                    return false
+                }
+                if choices.count > 1 {
+                    legPanel = .chooser(choices, inspecting: false, overlap: true)
+                } else if let choice = choices.first, case .proposed(let id) = choice {
+                    openEditor(id, on: route)
+                }
+            case .selectLeg(let choice):
+                guard case .chooser(let choices, _, _) = legPanel, choices.contains(choice),
+                      case .proposed(let id) = choice else { return }
+                legPanel = nil
+                openEditor(id, on: route)
+            default: break
+            }
+            return
+        }
         let previous = reviewLegs(on: route)
         var restoresSnapshot: Bool
         if case .undo = intent { restoresSnapshot = true } else { restoresSnapshot = false }

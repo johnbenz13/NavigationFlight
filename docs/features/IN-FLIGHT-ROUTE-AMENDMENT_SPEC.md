@@ -232,6 +232,37 @@ and elapsed-time behavior retain their contracts. Arm delivery remains AP-11.
 The [AP-10 matrix and ledger](../reconciliations/2026-11-23-route-amendment-preparation/evidence/ap-10-implementation.md)
 records verification and separate human visual acceptance.
 
+## AP-12 accepted inspection and explicit disarm · 2026-11-28
+
+The pending Armed pencil opens read-only accepted route/leg values in the shared
+workspace. Leg rows and map legs open the same static value inspection; plotting,
+field entry, Check and replacement confirmation are unavailable. Closing with the
+pencil returns to the unchanged regular Cockpit.
+
+Before reported departure, **Disarm and edit** stages a Flight-keyed recoverable
+copy of the accepted preparation, commits the existing durable pending cancellation,
+and persists the resulting unarmed preparation before enabling editing. Heading,
+leg time, mode, optional cues and geometry are preserved. **Disarm and discard**
+uses the explicit F10 confirmation (Keep armed / Discard); cancellation preserves
+Armed, and completion returns to Cockpit only after reversal and deletion succeed.
+Failure retains the last committed operational state and a Retry with the same
+operation identity. A failed deletion cannot reopen discarded preparation.
+
+Owner clarification in the #236 implementation conversation: **reported departure
+is the disarm cutoff**. Manual Awaiting Start leg remains grey with its explanation
+and permits inspection only. Starting the first replacement leg changes the pencil
+to green Flying; it also permits inspection only. No activated-route reversal,
+further amendment creation/replacement, Start now, or new flying control is added.
+This clarifies G04/G07's Armed/Awaiting boundary without changing progression.
+
+This slice supersedes the earlier pending-menu Replace/Cancel preparation entry
+and activated-route draft creation. Existing operational cancellation/replacement
+commands and journal contracts remain available to their existing recording/replay
+boundaries. Ordinary original-destination reporting, timer, target, checklist,
+heading/ETA revisions, missed-departure handling and Flight Undo remain unchanged.
+See the [AP-12 acceptance matrix and verification ledger](../reconciliations/2026-11-23-route-amendment-preparation/evidence/ap-12-implementation.md).
+Human visual acceptance remains separate.
+
 ## AP-11 explicit Arm · 2026-11-28
 
 Preparation now derives readiness from eligible forward anchors, distinct formed

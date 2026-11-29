@@ -645,6 +645,56 @@ struct FlightRecoveryCoordinatorTests {
         #expect(reopened.flight == pending.flight)
     }
 
+    @Test("Disarm retries preserve the route and publish one cancellation",
+          arguments: [false, true], [false, true])
+    func disarmFailureAndUncertainOutcomeAreIdempotent(manual: Bool, uncertain: Bool) async throws {
+        let source = try twoLegFixtureData()
+        let plan = try FPLNavDecoder().decode(source)
+        let time = Date(timeIntervalSince1970: 10_000)
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let failCancellation = OSAllocatedUnfairLock(initialState: false)
+        let disk = DiskFlightRecordingStore(rootDirectory: directory, beforeAppend: { event in
+            if !uncertain, case .pendingRouteAmendmentCancelled = event.payload,
+               failCancellation.withLock({ fail in let result = fail; fail = false; return result }) {
+                throw FlightRecordingStoreError.operationFailed(id: nil)
+            }
+        }, afterRouteInstall: {
+            if uncertain, failCancellation.withLock({ $0 }) { throw CocoaError(.fileWriteUnknown) }
+        })
+        let store = SuspendedPresentationRecordingStore(base: disk)
+        let flight = Flight(flightPlanID: plan.id, legIDs: plan.legs.map(\.id), activeLegIndex: 0,
+            executionMode: .noWind, progressionPolicy: manual ? .manualNextLeg : .automaticNextLeg)
+        let engine = FlightRecordingEngine(store: store, flight: flight,
+            flightPlanSnapshot: .init(id: plan.id, title: plan.title, legIDs: flight.legIDs, sourceData: source))
+        let started = try await engine.promoteForStartLeg(at: time, recordingID: UUID(), eventIDs: [UUID(), UUID()])
+        let amendment = try makePendingAmendment(flight: started.flight, plan: plan)
+        let armed = try await engine.commit(.confirmPendingAmendment(amendment, plan: plan,
+            at: time.addingTimeInterval(5), elapsed: .seconds(5)))
+        let operationID = UUID()
+        let command = RecordedNavigationCommand.managePendingAmendment(.cancel(expectedPendingID: amendment.id),
+            plan: plan, at: time.addingTimeInterval(9), elapsed: .seconds(9), eventID: operationID)
+        failCancellation.withLock { $0 = true }
+        if uncertain { await store.failNextRouteRead() }
+        await #expect(throws: (any Error).self) { try await engine.commit(command) }
+        #expect(await engine.snapshot().flight == armed.flight)
+        failCancellation.withLock { $0 = false }
+        let cancelled = try await engine.commit(command)
+        #expect(cancelled.flight == started.flight)
+        #expect(cancelled.flight.legStartedAt == time)
+        let repeated = try await engine.commit(command)
+        #expect(repeated.flight == cancelled.flight)
+        let saved = try await disk.readSnapshot(id: started.recording.id)
+        #expect(saved.events.filter { $0.id == operationID }.count == 1)
+        #expect(saved.events.filter { if case .pendingRouteAmendmentCancelled = $0.payload { true } else { false } }.count == 1)
+        let recovery = FlightRecoveryCoordinator(store: disk, now: { time.addingTimeInterval(12) })
+        await recovery.bootstrap()
+        let recovered = try await recovery.continueFlight(id: started.recording.id,
+            at: time.addingTimeInterval(12), elapsed: .seconds(12), eventID: UUID())
+        #expect(recovered.flight == cancelled.flight)
+        #expect(recovered.cancelledAmendmentOperations[operationID] == recovered.lastAmendmentSequence)
+    }
+
     @Test("Replacement keeps the old pending amendment until confirmation, and cancellation restores the original timer")
     func pendingAmendmentReplacementAndCancellation() async throws {
         let source = try twoLegFixtureData()
@@ -796,17 +846,16 @@ struct FlightRecoveryCoordinatorTests {
         var cockpit = CockpitFeatureState()
         cockpit.restore(flightPlan: plan, flight: recovered.flight, sourceData: source, cockpitContext: recovered.cockpitContext)
         cockpit.updateRouteAmendment(.open)
+        let inspection = try #require(cockpit.routeAmendmentDraft)
+        #expect(inspection.isAcceptedInspection)
+        let originalEntries = inspection.persistence
+        cockpit.updateRouteAmendment(.chooseDeparture)
         cockpit.updateRouteAmendment(.togglePlotting)
-        let newDraft = try #require(cockpit.routeAmendmentDraft)
-        #expect(newDraft.step == .departure)
-        let departure = route.anchor(at: recovered.flight.activeLegIndex, fraction: 0.5)
-        cockpit.updateRouteAmendment(.chooseAnchor(departure))
-        #expect(cockpit.routeAmendmentDraft?.departure == departure)
+        #expect(cockpit.routeAmendmentDraft?.persistence == originalEntries)
         #expect(cockpit.flight == recovered.flight)
-        #expect(!PendingRouteAmendment.canConfirm(departure, flight: recovered.flight, route: route, startNow: false))
     }
 
-    @Test("A draft on the activated route preserves its geometry, inputs and existing flight")
+    @Test("An activated amendment exposes accepted values without permitting a further draft")
     func draftAfterActivationUsesRemainingRoute() async throws {
         let source = try twoLegFixtureData()
         let plan = try FPLNavDecoder().decode(source)
@@ -833,36 +882,22 @@ struct FlightRecoveryCoordinatorTests {
         #expect(route.contains(route.anchor(at: 0, fraction: 0.5)) == false)
         #expect(route.originalLeg(activated.flight.activeLegID)?.durationSeconds == 200)
         #expect(route.legs[0].arrival.id == amendment.departureStop?.id)
-        let departure = route.anchor(at: activated.flight.activeLegIndex, fraction: 0.5)
-        let rejoin = route.anchor(at: activated.flight.activeLegIndex + 1, fraction: 1)
         state.updateRouteAmendment(.open)
-        state.updateRouteAmendment(.togglePlotting)
-        state.updateRouteAmendment(.chooseAnchor(departure))
-        state.updateRouteAmendment(.chooseRejoin)
-        state.updateRouteAmendment(.chooseAnchor(rejoin))
-        state.updateRouteAmendment(.confirmRejoin)
-        state.updateRouteAmendment(.review)
-        let initialDraft = try #require(state.routeAmendmentDraft)
-        #expect(initialDraft.step == .review)
-        let proposed = try #require(initialDraft.reviewLegs(on: route).first)
-        state.updateRouteAmendment(.editLeg(proposed.id))
+        let inspectionRoute = try #require(state.routeForAmendment)
+        let inspection = try #require(state.routeAmendmentDraft)
+        #expect(inspection.isAcceptedInspection)
+        let leg = try #require(inspection.reviewLegs(on: inspectionRoute).first)
+        state.updateRouteAmendment(.editLeg(leg.id))
         state.updateRouteAmendment(.editLegField(.heading, "093"))
-        state.updateRouteAmendment(.editLegField(.minutes, "02"))
-        state.updateRouteAmendment(.editLegField(.seconds, "30"))
+        state.updateRouteAmendment(.selectLegTime(.minutes, 2))
         state.updateRouteAmendment(.saveLegValues)
+        #expect(state.routeAmendmentDraft?.reviewLegs(on: inspectionRoute).first?.values == leg.values)
         state.updateRouteAmendment(.pause)
-        #expect(state.routeAmendmentDraft?.isPaused == true)
+        #expect(!state.isAmendmentWorkspaceVisible)
         state.updateRouteAmendment(.resume)
-        let resumed = try #require(state.routeAmendmentDraft)
-        #expect(resumed.departure == departure)
-        #expect(resumed.rejoin == rejoin)
-        #expect(resumed.reviewLegs(on: route).first?.values?.headingMagnetic == 93)
-        #expect(resumed.reviewLegs(on: route).first?.values?.durationSeconds == 150)
+        #expect(state.isAmendmentWorkspaceVisible)
         #expect(state.flight == activated.flight)
         #expect(try await store.readSnapshot(id: started.recording.id).events == beforeDraft.events)
-        #expect(throws: PendingRouteAmendment.Validation.unavailableDeparture) {
-            try PendingRouteAmendment(id: UUID(), draft: resumed, flight: activated.flight, route: route)
-        }
     }
 
     @Test("A pending amendment is invisible until its writer finishes and queued checkpoints preserve it", .timeLimit(.minutes(1)))

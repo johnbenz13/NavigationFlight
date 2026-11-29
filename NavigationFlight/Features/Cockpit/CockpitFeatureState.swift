@@ -76,6 +76,7 @@ struct CockpitFeatureState: Equatable, Sendable {
         let restoration: CockpitRestoration
         let destinationName: String?
         var status: RouteAmendmentSave.Status
+        var disarm: AmendmentDisarmRequest? = nil
     }
 
     struct RouteAmendmentSave: Equatable {
@@ -95,6 +96,11 @@ struct CockpitFeatureState: Equatable, Sendable {
 
     var routeForAmendment: RouteAmendmentRoute? {
         guard let flightPlan else { return nil }
+        if routeAmendmentDraft?.isAcceptedInspection == true,
+           let flight, let activation = flight.activatedRouteAmendment {
+            return .init(legs: flightPlan.legs, firstAvailable: activation.amendment.departure,
+                         navigationMode: flight.executionMode)
+        }
         var route = flight?.routeForAmendment(in: flightPlan)
         route?.driftAngleDegrees = flightPlan.parameters.driftAngle.value
         return route
@@ -103,6 +109,22 @@ struct CockpitFeatureState: Equatable, Sendable {
     mutating func updateRouteAmendment(
         _ intent: RouteAmendmentDraft.Intent, mode: RouteAmendmentMode = .manual
     ) {
+        if let flight, flight.pendingRouteAmendment != nil || flight.activatedRouteAmendment != nil {
+            switch intent {
+            case .toggleWorkspace:
+                if isAmendmentWorkspaceVisible { updateRouteAmendment(.pause) }
+                else { openAcceptedAmendment() }
+            case .open, .resume: openAcceptedAmendment()
+            case .pause:
+                isAmendmentWorkspaceVisible = false
+                isAmendmentPlotting = false
+            default:
+                guard isAmendmentWorkspaceVisible, routeAmendmentDraft?.isAcceptedInspection == true,
+                      let route = routeForAmendment else { return }
+                routeAmendmentDraft?.update(intent, route: route)
+            }
+            return
+        }
         // Presentation commands never invoke a Flight transition or recording operation.
         if case .toggleWorkspace = intent {
             updateRouteAmendment(isAmendmentWorkspaceVisible ? .pause : .open, mode: mode)
@@ -313,16 +335,33 @@ struct CockpitFeatureState: Equatable, Sendable {
     }
 
     mutating func openReplacementDraft(pendingID: UUID) {
-        guard pendingAmendmentManagementSave == nil, let route = routeForAmendment,
-              let pending = flight?.pendingRouteAmendment, pending.id == pendingID else { return }
-        if replacingPendingAmendmentID == pendingID, routeAmendmentDraft != nil {
-            updateRouteAmendment(.resume)
-        } else {
-            replacingPendingAmendmentID = pendingID
-            routeAmendmentDraft = RouteAmendmentDraft(replacing: pending, on: route)
-            isAmendmentWorkspaceVisible = true
-            isAmendmentPlotting = false
+        guard flight?.pendingRouteAmendment?.id == pendingID else { return }
+        openAcceptedAmendment()
+    }
+
+    private mutating func openAcceptedAmendment() {
+        guard pendingAmendmentManagementSave == nil, let flight,
+              let amendment = flight.pendingRouteAmendment ?? flight.activatedRouteAmendment?.amendment,
+              let plan = flightPlan else { return }
+        let route = flight.activatedRouteAmendment == nil ? routeForAmendment
+            : RouteAmendmentRoute(legs: plan.legs, firstAvailable: amendment.departure,
+                                  navigationMode: flight.executionMode)
+        guard let route else { return }
+        if routeAmendmentDraft?.isAcceptedInspection != true {
+            routeAmendmentDraft = .init(inspecting: amendment, on: route)
         }
+        routeAmendmentDraft?.update(.open, route: route)
+        isAmendmentWorkspaceVisible = true
+        isAmendmentPlotting = false
+    }
+
+    mutating func installDisarmedPreparation(_ saved: RouteAmendmentDraft.Persistence?) throws {
+        clearAmendmentDraft()
+        guard let saved, let flight, flight.pendingRouteAmendment == nil,
+              flight.activatedRouteAmendment == nil, let route = routeForAmendment else { return }
+        let draft = try RouteAmendmentDraft(recovering: saved, flightID: flight.id, route: route)
+        restoreAmendmentDraft(draft)
+        updateRouteAmendment(.open)
     }
 
     var pendingAmendmentManagement: PendingAmendmentManagement? {

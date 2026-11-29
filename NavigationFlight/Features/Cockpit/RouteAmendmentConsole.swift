@@ -6,6 +6,10 @@ struct RouteAmendmentConsole: View {
     let currentLegTiming: RouteAmendmentLegTiming?
     let compact: Bool
     var isPlotting = false
+    var acceptedStatus: AmendmentLifecycleStatus? = nil
+    var onDisarmAndEdit: () -> Void = {}
+    var onDisarmAndDiscard: () -> Void = {}
+    var onReportOriginalDestination: (() -> Void)? = nil
     let onIntent: (RouteAmendmentDraft.Intent) -> Void
     let saveStatus: CockpitFeatureState.RouteAmendmentSave.Status?
     var draftPersistenceStatus: AmendmentDraftPersistence.Status?
@@ -83,10 +87,18 @@ struct RouteAmendmentConsole: View {
                         RouteAmendmentReview(draft: draft, route: route, compact: compact,
                                              isPlotting: isPlotting, isReplacing: isReplacing, onIntent: onIntent)
                             .allowsHitTesting(draft.legPanel == nil)
-                        controls
-                            .id("amendment-route-controls")
-                            .allowsHitTesting(draft.legPanel == nil)
-                        if confirmationUnavailableWhileAmended {
+                        if !draft.isAcceptedInspection {
+                            controls
+                                .id("amendment-route-controls")
+                                .allowsHitTesting(draft.legPanel == nil)
+                        }
+                        if draft.isAcceptedInspection, let onReportOriginalDestination {
+                            Button(action: onReportOriginalDestination) {
+                                Text("Report original destination reached…").frame(minHeight: 44)
+                            }
+                            .accessibilityIdentifier("report-original-destination")
+                        }
+                        if confirmationUnavailableWhileAmended && !draft.isAcceptedInspection {
                             Text("You can keep editing this draft. Confirming another amendment on this revised route is unavailable.")
                                 .font(.subheadline)
                                 .foregroundStyle(PendingAmendmentPalette.secondary)
@@ -159,9 +171,11 @@ struct RouteAmendmentConsole: View {
     private var workspaceHeading: some View {
         if dynamicTypeSize.isAccessibilitySize {
             HStack(spacing: 8) {
-                Text("Amend")
+                Text(draft.isAcceptedInspection ? (acceptedStatus == .flying ? "Flying" : "Armed") : "Amend")
                     .font(.caption2.weight(.semibold))
-                    .accessibilityLabel("Amend route, \(draft.mode.title)")
+                    .accessibilityLabel(draft.isAcceptedInspection
+                        ? "\(acceptedStatus == .flying ? "Flying" : "Armed") amendment, \(draft.mode.title)"
+                        : "Amend route, \(draft.mode.title)")
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 drawingStatus.font(.caption2)
@@ -185,7 +199,9 @@ struct RouteAmendmentConsole: View {
 
     private var workspaceTitle: some View {
         HStack(spacing: 12) {
-            Text(isReplacing ? "Review replacement" : compact ? "Amend · \(draft.mode.title)" : "Amend route")
+            Text(draft.isAcceptedInspection
+                 ? (acceptedStatus == .flying ? "Flying amendment" : "Armed amendment")
+                 : isReplacing ? "Review replacement" : compact ? "Amend · \(draft.mode.title)" : "Amend route")
                 .font(compact ? .title3.bold() : .title2.bold())
                 .accessibilityAddTraits(.isHeader)
             if !compact {
@@ -200,14 +216,35 @@ struct RouteAmendmentConsole: View {
     }
 
     private var drawingStatus: some View {
-        Text(draft.rejoin == nil ? "Drawing" : "Rejoined")
+        Text(draft.isAcceptedInspection
+             ? (acceptedStatus == .awaitingStartLeg ? "Awaiting Start leg" : "Read-only")
+             : draft.rejoin == nil ? "Drawing" : "Rejoined")
             .font(.subheadline.weight(.semibold))
             .accessibilityIdentifier("amendment-drawing-status")
     }
 
     @ViewBuilder
     private var workspaceActions: some View {
-        if isReplacing {
+        if draft.isAcceptedInspection {
+            VStack(alignment: .leading, spacing: 4) {
+                if acceptedStatus == .armed {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) { disarmActions }
+                        VStack(alignment: .leading, spacing: 0) { disarmActions }
+                    }
+                    if compact {
+                        Text("Departure remains pilot-reported").font(.caption).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Text(acceptedStatus == .armed ? "Values are read-only. Disarm to make changes."
+                     : acceptedStatus == .awaitingStartLeg ? "Awaiting Start leg. Values are read-only."
+                     : "Flying amendment. Values are read-only.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.bottom, 4)
+        } else if isReplacing {
             HStack(spacing: 8) {
                 Button("Keep saved route") { onIntent(.discard) }
                     .frame(minHeight: 44)
@@ -221,6 +258,21 @@ struct RouteAmendmentConsole: View {
             .padding(.bottom, 4)
         } else {
             preparationActions
+        }
+    }
+
+    @ViewBuilder
+    private var disarmActions: some View {
+        Button(action: onDisarmAndEdit) { Text("Disarm and edit").frame(minHeight: 44) }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("disarm-and-edit")
+        Button(role: .destructive, action: onDisarmAndDiscard) {
+            Text("Disarm and discard").frame(minHeight: 44)
+        }
+        .accessibilityIdentifier("disarm-and-discard")
+        if !compact {
+            Text("Departure remains pilot-reported").font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

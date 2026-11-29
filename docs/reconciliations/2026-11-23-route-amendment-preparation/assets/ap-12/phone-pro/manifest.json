@@ -1,0 +1,89 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "F509D6E7-6B16-4E31-86FE-355B29AAD215.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-discard-recovered_0_C383BFBA-73FF-4713-91E8-B7169E516045.png",
+        "timestamp" : 1795899186.199
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "DFD8725B-7592-4497-B3C4-19F5E253797D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-discarded-cockpit_0_139BC2C6-B458-43FC-9976-82DF0011E343.png",
+        "timestamp" : 1795899176.235
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "C6E58CEB-C706-42A3-86C5-FE9E92C30251.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-kept-armed_0_C3BC5B4D-D513-4311-BF6E-B9085188CEB0.png",
+        "timestamp" : 1795899170.174
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "6D8207A4-A2D3-4E0A-9BDD-8096E57B5FDF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-discard-confirmation_0_720A460A-4553-47D1-BE20-D2413355133B.png",
+        "timestamp" : 1795899165.602
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "A620D0F5-2010-4E04-BE56-7A70B87FDDEF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-preserved-preparation_0_0602D409-3322-41AA-A487-326FC65E833C.png",
+        "timestamp" : 1795899159.547
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "0B933C24-0B56-4C08-8428-EDFD4808929F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-disarm-failure_0_8BFC7F9E-3293-47B4-9B38-BDB314A5D39F.png",
+        "timestamp" : 1795899156.662
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "FE8A4944-0D34-4B1F-B8E1-7009D08E0CA9.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-accepted-values_0_6015E510-120B-4B1E-AB49-A413562A56ED.png",
+        "timestamp" : 1795899152.761
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "999F8BB8-429F-4443-AD59-9262AE007784.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-armed-inspection_0_815E23F3-3964-4CD9-89D5-F4A82C192336.png",
+        "timestamp" : 1795899149.664
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "CE7C6D93-6817-4FA4-9479-D9FD1E8E91B2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-protected-cockpit_0_5D13874C-EE23-443E-A28D-4D854D88D271.png",
+        "timestamp" : 1795899146.834
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPendingAmendmentManagementAndOriginalDestinationReport()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPendingAmendmentManagementAndOriginalDestinationReport"
+  }
+]

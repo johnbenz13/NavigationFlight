@@ -1,0 +1,187 @@
+{
+  "exportedAt": "2026-11-28T20:50:38.743568+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.28_22-43-22-+0200.xcresult",
+  "resultInfoSHA256": "c3222094a84046f25115f5142d5e9498df1ad43ff22d5889818ffd3da583f22f",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 5,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1795898861.778,
+    "passedTests": 5,
+    "result": "Passed",
+    "runtimeWarnings": [
+      {
+        "issueType": "Runtime Warning",
+        "message": "Modifying state during view update, this will cause undefined behavior."
+      },
+      {
+        "issueType": "Runtime Warning",
+        "message": "Modifying state during view update, this will cause undefined behavior."
+      }
+    ],
+    "skippedTests": 0,
+    "startTime": 1795898602.096,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 5
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "1a784f1b12c3435ace5807d4323eddd9aa50ae38",
+    "status": " M NavigationFlight/App/RootView.swift\nA  NavigationFlight/Domain/Flight/AmendmentDisarmRequest.swift\n M NavigationFlight/Domain/Flight/AmendmentDraftStore.swift\n M NavigationFlight/Domain/Flight/RouteAmendmentDraft.swift\n M NavigationFlight/Features/Cockpit/AmendmentDraftPersistence.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureState.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Cockpit/PendingAmendmentDialog.swift\n M NavigationFlight/Features/Cockpit/PendingAmendmentManagement.swift\n M NavigationFlight/Features/Cockpit/RouteAmendmentChartPanel.swift\n M NavigationFlight/Features/Cockpit/RouteAmendmentConsole.swift\n M NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift\n M NavigationFlight/Map/OfflineAviationMapView.swift\n M NavigationFlightTests/AmendmentDraftPersistenceTests.swift\n M NavigationFlightTests/FlightRecoveryCoordinatorTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md\n M docs/technical/IN-FLIGHT-ROUTE-AMENDMENT-TECHNICAL-DESIGN.md\n M scripts/UI-TEST-HELPERS.md\n?? docs/reconciliations/2026-11-23-route-amendment-preparation/evidence/ap-12-implementation.md\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testPendingAmendmentManagementInIPadLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "7AF432CA-C376-4706-8101-A478A15B7158.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ap12-protected-cockpit_0_E273C0E5-C809-48C5-B83D-86D8F9C25863.png",
+        "timestamp": 1795898818.856
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "00b1e955b3b354c7d52c463bbb33a8aa66eca1a8f01844120e9d9130545a361c"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPendingAmendmentManagementInIPadLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "B95C5D58-0AD8-4489-9F4A-15A984E471BA.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ap12-armed-inspection_0_6BD67E38-04D5-474C-A1A4-AF0371EF65FD.png",
+        "timestamp": 1795898821.856
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "1b44b0a094fbf03a1e18b2a23cb1e9910fda2308b9ea4f3dae04c716ad6c2abb"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPendingAmendmentManagementInIPadLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "F6BF946A-54F1-4D17-B628-01F1B93115FB.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ap12-accepted-values_0_BBD9A377-0B97-4BC9-B689-F097BE95B463.png",
+        "timestamp": 1795898825.23
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "af6ab08f371d8b3cf1d1df019a39ef387a2647e62e90fe454a4fd5a04b07dd82"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPendingAmendmentManagementInIPadLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "720F2C72-FEA6-41E7-AF84-FAE9F7C28930.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ap12-disarm-failure_0_D84DFE05-5149-47F3-B03E-EA30D8BD1E0D.png",
+        "timestamp": 1795898829.35
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "45a8a83a4dfaf3ed911204acd7bee9b7f0dddf66a26c46d5ca26507d2397d11a"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPendingAmendmentManagementInIPadLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "FEEC7AEA-1C7F-41D4-8A20-7079ADBD3AA0.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ap12-preserved-preparation_0_63D905ED-4DF5-4D02-8EA0-7ED4209D2AF0.png",
+        "timestamp": 1795898832.4
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "4efd9fe215d9a7dff853ca9b58b31a7314976c2496cf723b3ecd855adff3ca68"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPendingAmendmentManagementInIPadLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "ADB60251-E496-459F-A5E2-A095396EEC29.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ap12-discard-confirmation_0_0B339B1F-799E-409C-BABF-30E1317D4229.png",
+        "timestamp": 1795898838.689
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "545ad1d97cf7478d7060ae273f040247be6cf31afb1d555f62f100a8a7958bed"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPendingAmendmentManagementInIPadLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "C67B929A-0DD3-4772-BBE1-E862F9065728.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ap12-kept-armed_0_B7AF311D-7758-4B5A-9C90-02925CB1DBBE.png",
+        "timestamp": 1795898843.528
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "fbc1bcb6d26eb62de1836e8e26012b7ff1a3cc0dee15b26b30a5a7fd13a84131"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPendingAmendmentManagementInIPadLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "D04C4057-F465-4C73-9C48-B526D8EC64AC.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ap12-discarded-cockpit_0_3B4D675B-6956-4739-876F-EB259E74C162.png",
+        "timestamp": 1795898849.653
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "99b5d8693da11f84d693fdf7b841105125d430aefcdba2b1d604d591766fb9e5"
+    }
+  ]
+}

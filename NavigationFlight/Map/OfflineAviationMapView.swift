@@ -199,6 +199,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
     }
 
     func updateUIView(_ mapView: MLNMapView, context: Context) {
+        context.coordinator.updateCameraOwnership($isCameraUserControlled)
         context.coordinator.updateHandlers(
             onSelectIdentificationPoint: onSelectIdentificationPoint,
             onSelectTimingTarget: onSelectTimingTarget,
@@ -279,6 +280,12 @@ struct OfflineAviationMapView: UIViewRepresentable {
             amendmentOverlay = overlay
         }
 
+        func updateCameraOwnership(_ ownership: Binding<Bool>) {
+            // A coordinator outlives a representable update. Refresh the binding's
+            // current value before deciding whether a presentation change may fit.
+            isCameraUserControlled = ownership
+        }
+
         func updateAmendment(
             _ amendment: RouteAmendmentMapOverlay.Presentation?,
             pending: RouteAmendmentMapOverlay.Pending?,
@@ -345,7 +352,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
         private var cachedIdentificationPointCalloutOffsets: [IdentificationPointKey: AviationMapCalloutOffset]
         private let initialCamera: AviationMapCameraState?
         private let preservedCamera: Binding<AviationMapCameraState?>
-        private let isCameraUserControlled: Binding<Bool>
+        private var isCameraUserControlled: Binding<Bool>
         private var reducesMotion: Bool
         private var styleIsReady = false
         private var needsInitialFocus = true

@@ -5,6 +5,162 @@ import Testing
 @MainActor
 @Suite("Unfinished amendment persistence")
 struct AmendmentDraftPersistenceTests {
+    @Test(arguments: [AmendmentDisarmRequest.Disposition.edit, .discard])
+    func stagedDisarmRequiresConfirmedCancellationBeforeRecovery(disposition: AmendmentDisarmRequest.Disposition) async throws {
+        let cockpit = try state()
+        var flight = try #require(cockpit.flight)
+        let route = try #require(cockpit.routeForAmendment)
+        let draft = try #require(cockpit.routeAmendmentDraft)
+        let amendment = try PendingRouteAmendment(id: UUID(), draft: draft, flight: flight, route: route)
+        try flight.installPendingAmendment(amendment, in: #require(cockpit.flightPlan))
+        let request = AmendmentDisarmRequest(amendmentID: amendment.id, operationID: UUID(),
+            disposition: disposition, timestamp: Date(timeIntervalSince1970: 1_010), elapsedSeconds: 10)
+        let store = InMemoryAmendmentDraftStore()
+        let persistence = AmendmentDraftPersistence(store: store)
+        try await persistence.stageDisarm(request, draft: draft, recordingSequence: 4)
+        let armed = flight
+        let cold = AmendmentDraftPersistence(store: store)
+        #expect(await cold.recover(flight: armed, route: route, lastAmendmentSequence: 3) == nil)
+        #expect(cold.stagedDisarms[flight.id] == request)
+        #expect(flight == armed)
+        try flight.cancelPendingAmendment(id: amendment.id)
+        let unconfirmed = AmendmentDraftPersistence(store: store)
+        #expect(await unconfirmed.recover(flight: flight, route: route, lastAmendmentSequence: 4) == nil)
+        #expect(unconfirmed.stagedDisarms[flight.id] == nil)
+        let superseded = AmendmentDraftPersistence(store: store)
+        #expect(await superseded.recover(flight: flight, route: route, lastAmendmentSequence: 6,
+            cancelledOperations: [request.operationID: 4]) == nil)
+        #expect(superseded.stagedDisarms[flight.id] == nil)
+        let cancelled = AmendmentDraftPersistence(store: store)
+        #expect(await cancelled.recover(flight: flight, route: route, lastAmendmentSequence: 4,
+            cancelledOperations: [request.operationID: 4]) == nil)
+        #expect(cancelled.stagedDisarms[flight.id] == request)
+        // No editable preparation until both durable boundaries complete.
+        let saved = try await cancelled.finishDisarm(flightID: flight.id, recordingSequence: 5)
+        if disposition == .edit {
+            let restored = try RouteAmendmentDraft(recovering: #require(saved), flightID: flight.id, route: route)
+            #expect(restored.reviewLegs(on: route).map(\.entry) == draft.reviewLegs(on: route).map(\.entry))
+            let final = AmendmentDraftPersistence(store: store)
+            #expect(await final.recover(flight: flight, route: route, lastAmendmentSequence: 4) != nil)
+        } else {
+            #expect(saved == nil)
+            #expect(try await store.load(flightID: flight.id) == nil)
+        }
+        #expect(cancelled.stagedDisarms[flight.id] == nil)
+    }
+
+    @Test(arguments: [AmendmentDisarmRequest.Disposition.edit, .discard])
+    func disarmFailuresRetainIntentAndRetryIdentity(disposition: AmendmentDisarmRequest.Disposition) async throws {
+        let cockpit = try state()
+        let draft = try #require(cockpit.routeAmendmentDraft)
+        let id = draft.flightID
+        let request = AmendmentDisarmRequest(amendmentID: UUID(), operationID: UUID(),
+            disposition: disposition, timestamp: Date(timeIntervalSince1970: 1_010), elapsedSeconds: 10)
+        let store = InMemoryAmendmentDraftStore(failure: .save)
+        let persistence = AmendmentDraftPersistence(store: store)
+        await #expect(throws: AmendmentDraftStoreError.self) {
+            try await persistence.stageDisarm(request, draft: draft, recordingSequence: 4)
+        }
+        #expect(persistence.stagedDisarms[id] == request)
+        #expect(persistence.statuses[id] == .saveFailed)
+        await store.setFailure(nil)
+        try await persistence.stageDisarm(request, draft: draft, recordingSequence: 4)
+        #expect(try await store.load(flightID: id)?.disarm == request)
+        await store.setFailure(disposition == .edit ? .save : .remove)
+        await #expect(throws: AmendmentDraftStoreError.self) {
+            try await persistence.finishDisarm(flightID: id, recordingSequence: 5)
+        }
+        #expect(persistence.stagedDisarms[id] == request)
+        #expect(try await store.load(flightID: id)?.disarm == request)
+        // Normal saves cannot overwrite a staged edit/discard intent.
+        persistence.save(draft, recordingSequence: 99)
+        await persistence.flush()
+        #expect(try await store.load(flightID: id)?.disarm == request)
+        await store.setFailure(nil)
+        _ = try await persistence.finishDisarm(flightID: id, recordingSequence: 5)
+        #expect(persistence.stagedDisarms[id] == nil)
+    }
+
+    @Test(arguments: ["stage", "finish", "delete"])
+    func uncertainDraftStoreOutcomesDoNotResurrectOrDuplicateIntent(boundary: String) async throws {
+        let cockpit = try state()
+        var flight = try #require(cockpit.flight)
+        let draft = try #require(cockpit.routeAmendmentDraft)
+        let route = try #require(cockpit.routeForAmendment)
+        let amendment = try PendingRouteAmendment(id: UUID(), draft: draft, flight: flight, route: route)
+        try flight.installPendingAmendment(amendment, in: #require(cockpit.flightPlan))
+        let request = AmendmentDisarmRequest(amendmentID: amendment.id, operationID: UUID(),
+            disposition: boundary == "delete" ? .discard : .edit,
+            timestamp: Date(timeIntervalSince1970: 1_010), elapsedSeconds: 10)
+        let store = UncertainDisarmDraftStore(failSave: boundary == "stage" ? 1 : boundary == "finish" ? 2 : nil,
+                                             failRemove: boundary == "delete")
+        let persistence = AmendmentDraftPersistence(store: store)
+        if boundary == "stage" {
+            await #expect(throws: AmendmentDraftStoreError.self) {
+                try await persistence.stageDisarm(request, draft: draft, recordingSequence: 4)
+            }
+            let restarted = AmendmentDraftPersistence(store: store)
+            #expect(await restarted.recover(flight: flight, route: route, lastAmendmentSequence: 3) == nil)
+            #expect(restarted.stagedDisarms[flight.id] == request)
+        }
+        try await persistence.stageDisarm(request, draft: draft, recordingSequence: 4)
+        try flight.cancelPendingAmendment(id: amendment.id)
+        if boundary != "stage" {
+            await #expect(throws: AmendmentDraftStoreError.self) {
+                try await persistence.finishDisarm(flightID: flight.id, recordingSequence: 5)
+            }
+            let cold = AmendmentDraftPersistence(store: store)
+            let recovered = await cold.recover(flight: flight, route: route, lastAmendmentSequence: 4,
+                                               cancelledOperations: [request.operationID: 4])
+            #expect((recovered != nil) == (boundary == "finish"))
+            #expect(cold.stagedDisarms[flight.id] == nil)
+        }
+        _ = try await persistence.finishDisarm(flightID: flight.id, recordingSequence: 5)
+        #expect(persistence.stagedDisarms[flight.id] == nil)
+    }
+
+    @Test func acceptedInspectionRejectsEveryEditingIntentAndKeepsValues() throws {
+        var cockpit = try state()
+        var flight = try #require(cockpit.flight)
+        let route = try #require(cockpit.routeForAmendment)
+        let draft = try #require(cockpit.routeAmendmentDraft)
+        let amendment = try PendingRouteAmendment(id: UUID(), draft: draft, flight: flight, route: route)
+        try flight.installPendingAmendment(amendment, in: #require(cockpit.flightPlan))
+        cockpit.installCommittedFlight(flight)
+        cockpit.clearAmendmentDraft()
+        cockpit.updateRouteAmendment(.open)
+        let inspection = try #require(cockpit.routeAmendmentDraft)
+        #expect(inspection.isAcceptedInspection)
+        let legs = inspection.reviewLegs(on: route)
+        let leg = try #require(legs.first)
+        cockpit.updateRouteAmendment(.editLeg(leg.id))
+        for intent: RouteAmendmentDraft.Intent in [.editLegField(.heading, "123"), .selectLegTime(.minutes, 9),
+             .toggleCues, .toggleCheck, .chooseDeparture, .chooseRejoin, .clearRejoin, .undo, .discard,
+             .saveLegValues, .removePoint(try #require(inspection.points.first).id)] {
+            cockpit.updateRouteAmendment(intent)
+        }
+        #expect(cockpit.routeAmendmentDraft?.reviewLegs(on: route) == legs)
+        #expect(cockpit.flight == flight)
+        #expect(!cockpit.isAmendmentPlotting)
+        cockpit.updateRouteAmendment(.backToLegReview)
+        cockpit.updateRouteAmendment(.plot(.init(position: leg.from,
+            legHits: [.original(route.legs[0].id), .proposed(leg.id)])))
+        #expect(cockpit.routeAmendmentDraft?.editor?.id == leg.id)
+        cockpit.updateRouteAmendment(.closeLegPanel)
+        let second = try #require(legs.dropFirst().first)
+        cockpit.updateRouteAmendment(.plot(.init(position: leg.to,
+            legHits: [.proposed(leg.id), .proposed(second.id)])))
+        #expect(cockpit.routeAmendmentDraft?.editor == nil)
+        cockpit.updateRouteAmendment(.selectLeg(.proposed(second.id)))
+        #expect(cockpit.routeAmendmentDraft?.editor?.id == second.id)
+        cockpit.updateRouteAmendment(.backToLegReview)
+        cockpit.updateRouteAmendment(.toggleWorkspace)
+        #expect(!cockpit.isAmendmentWorkspaceVisible)
+        cockpit.updateRouteAmendment(.toggleWorkspace)
+        #expect(cockpit.isAmendmentWorkspaceVisible)
+        #expect(cockpit.routeAmendmentDraft?.reviewLegs(on: route) == legs)
+    }
+
     @Test(arguments: [false, true])
     func reportedProgressInvalidatesOpenAndHiddenDrafts(hidden: Bool) throws {
         var cockpit = try state()
@@ -660,4 +816,36 @@ private actor SuspendedDraftStore: AmendmentDraftStore {
     }
 
     func remove(flightID: UUID) { if record?.flightID == flightID { record = nil } }
+}
+
+
+private actor UncertainDisarmDraftStore: AmendmentDraftStore {
+    private var record: AmendmentDraftRecord?
+    private var saves = 0
+    private let failSave: Int?
+    private var failRemove: Bool
+
+    init(failSave: Int?, failRemove: Bool) {
+        self.failSave = failSave
+        self.failRemove = failRemove
+    }
+
+    func load(flightID: UUID) -> AmendmentDraftRecord? { record }
+
+    func save(_ record: AmendmentDraftRecord) throws {
+        guard self.record.map({ $0.revision <= record.revision }) ?? true else {
+            throw AmendmentDraftStoreError.staleRevision
+        }
+        self.record = record
+        saves += 1
+        if saves == failSave { throw AmendmentDraftStoreError.operationFailed }
+    }
+
+    func remove(flightID: UUID) throws {
+        record = nil
+        if failRemove {
+            failRemove = false
+            throw AmendmentDraftStoreError.operationFailed
+        }
+    }
 }

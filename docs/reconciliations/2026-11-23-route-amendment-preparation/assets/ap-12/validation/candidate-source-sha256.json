@@ -1,0 +1,19 @@
+{
+  "NavigationFlight/App/RootView.swift": "21d4e72df35988bd2c85fd31b707aace2a8abac7c26c6de519dd29f949b7c62d",
+  "NavigationFlight/Domain/Flight/AmendmentDisarmRequest.swift": "4de6db7d2dfaa26a02a5481a07a7f9bf8707a0354c53f6db6043a6d82b2be043",
+  "NavigationFlight/Domain/Flight/AmendmentDraftStore.swift": "203da61056b4baac4a2bcadea3ccc27bd942094e6be3150c27ad819ae854d783",
+  "NavigationFlight/Domain/Flight/RouteAmendmentDraft.swift": "03be257598d5506358d273e6d00edc628381f41d80a0cacccb9c8a58c1b6215b",
+  "NavigationFlight/Features/Cockpit/AmendmentDraftPersistence.swift": "9c4fc2d6f07a78da82740557cf5493d20ff1c47b9f9475af96991f86e9828987",
+  "NavigationFlight/Features/Cockpit/CockpitFeatureState.swift": "5a5e43dfc890f98f067e806b80f2d5abd3628cfc13175c3ca1bd6960d8797a69",
+  "NavigationFlight/Features/Cockpit/CockpitFeatureView.swift": "618770453d6aea45f5a6bcfa75738376270be91917890054877dd3567ea523e4",
+  "NavigationFlight/Features/Cockpit/CockpitView.swift": "cf4c394dcb54d045fb5f2604063725e0d148f7f16a8d6d3a812f769bb5ac062f",
+  "NavigationFlight/Features/Cockpit/PendingAmendmentDialog.swift": "f76ca7d6f316930324e9871ec37d93809bc335e39738dba53548e5ae4d63024e",
+  "NavigationFlight/Features/Cockpit/PendingAmendmentManagement.swift": "210023d3f11f52afd10cff9e5943385895db81d7627bf5df1717244e7de52921",
+  "NavigationFlight/Features/Cockpit/RouteAmendmentChartPanel.swift": "a518b243aed0ece25c224358466fd5fccae3e37d7c1a2cbb7916d561307ce23c",
+  "NavigationFlight/Features/Cockpit/RouteAmendmentConsole.swift": "e1e1cd56fcfbe4810765b32126b2ed9198b2516e54c2de78aa54d2769188582f",
+  "NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift": "25097cc13956a806c477517f17f51f19e3847d6ae1fc45f20b568db1159eac57",
+  "NavigationFlight/Map/OfflineAviationMapView.swift": "93d8d2aec565b7972f1a061958f19368d8ebaac558082b05f05a809220e6ff42",
+  "NavigationFlightTests/AmendmentDraftPersistenceTests.swift": "abbaedb915d66722bbbe757072bcabb70af50ca01a16d25439a64c694f0a8c96",
+  "NavigationFlightTests/FlightRecoveryCoordinatorTests.swift": "6e17460f8eff893affb47f25f85748b233f4a0dfb03a94097cd90602f3e2c858",
+  "NavigationFlightUITests/NavigationFlightUITests.swift": "e03c41c328ead900260156f512eab25eacf7b9e714160f1483261205554ed61f"
+}

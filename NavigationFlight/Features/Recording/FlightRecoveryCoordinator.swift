@@ -47,6 +47,7 @@ nonisolated struct RecoveredFlight: Equatable, Sendable {
     let recording: FlightRecording
     var cockpitContext: RecordingCockpitContext? = nil
     var lastAmendmentSequence: UInt64? = nil
+    var cancelledAmendmentOperations: [UUID: UInt64] = [:]
 }
 
 nonisolated enum FlightRecoveryError: Error, Equatable, Sendable {
@@ -338,7 +339,11 @@ final class FlightRecoveryCoordinator {
                     event.sequence
                 default: nil
                 }
-            }.max()
+            }.max(),
+            cancelledAmendmentOperations: Dictionary(uniqueKeysWithValues: snapshot.events.compactMap { event in
+                if case .pendingRouteAmendmentCancelled = event.payload { return (event.id, event.sequence) }
+                return nil
+            })
         )
     }
 

@@ -100,9 +100,7 @@ final class NavigationFlightUITests: XCTestCase {
             captureEvidence(prefix + "-armed")
             pending.tap()
             XCTAssertFalse(app.buttons["start-amendment-now"].exists)
-            let done = app.buttons["dismiss-pending-amendment-management"]
-            if done.exists { done.tap() }
-            else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.45)).tap() }
+            pending.tap()
             XCTAssertTrue(app.buttons["report-original-destination"].waitForNonExistence(timeout: 4))
             app.terminate()
             app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
@@ -121,7 +119,7 @@ final class NavigationFlightUITests: XCTestCase {
     }
 
     @MainActor
-    private func captureArmSpeech(required: [String], name: String) throws {
+    private func captureArmSpeech(required: [String], name: String, prefix: String = "AP11") throws {
         let service = XCUIDevice.shared.voiceOverService
         try service.enable()
         defer { try? service.disable() }
@@ -133,7 +131,7 @@ final class NavigationFlightUITests: XCTestCase {
         let spoken = speech.joined(separator: " ")
         for phrase in required { XCTAssertTrue(spoken.localizedCaseInsensitiveContains(phrase), spoken) }
         let attachment = XCTAttachment(string: speech.joined(separator: "\n"))
-        attachment.name = "AP11 actual VoiceOver " + name
+        attachment.name = prefix + " actual VoiceOver " + name
         attachment.lifetime = .keepAlways
         add(attachment)
     }
@@ -540,17 +538,18 @@ final class NavigationFlightUITests: XCTestCase {
             }
             let savedLabel = pending.label
             pending.tap()
-            let replacement = app.buttons["replace-pending-amendment"]
+            let replacement = app.buttons["disarm-and-edit"]
             XCTAssertTrue(replacement.waitForExistence(timeout: 4))
             replacement.tap()
             let alert = app.alerts["Amendment draft unavailable"]
             XCTAssertTrue(alert.waitForExistence(timeout: 4))
-            XCTAssertFalse(app.descendants(matching: .any)["route-amendment-console"].firstMatch.exists)
+            XCTAssertTrue(app.descendants(matching: .any)["route-amendment-console"].firstMatch.exists)
             XCTAssertFalse(app.buttons["confirm-amendment-replacement"].exists)
             captureAmendmentState("ap09-r3-replacement-entry-rejected", in: app)
             alert.buttons["OK"].tap()
             XCTAssertTrue(pending.waitForExistence(timeout: 4))
             XCTAssertEqual(pending.label, savedLabel)
+            pending.tap()
             XCTAssertEqual(app.buttons["waypoint-identified"].label, "Identify departure point")
             app.buttons["waypoint-identified"].tap()
             XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 4))
@@ -560,7 +559,7 @@ final class NavigationFlightUITests: XCTestCase {
             return
         }
         pending.tap()
-        let cancel = app.buttons["cancel-pending-amendment"]
+        let cancel = app.buttons["report-original-destination"]
         XCTAssertTrue(cancel.waitForExistence(timeout: 4))
         cancel.tap()
         let commit = app.buttons["confirm-pending-amendment-management"]
@@ -3266,87 +3265,195 @@ final class NavigationFlightUITests: XCTestCase {
     }
 
     @MainActor
-    private func verifyPendingAmendmentManagement(landscape: Bool) throws {
-        let app = try launchPendingAmendmentForManagement(landscape: landscape)
-        let prefix = landscape ? "209-landscape-" : "209-"
+    func testDisarmDraftSaveFailureRetriesBeforeExposingEditing() throws {
+        try verifyDisarmDraftFailure(discard: false)
+    }
+
+    @MainActor
+    func testDisarmDeletionFailureColdRecoveryRetainsDiscardIntent() throws {
+        try verifyDisarmDraftFailure(discard: true)
+    }
+
+    @MainActor
+    private func verifyDisarmDraftFailure(discard: Bool) throws {
+        let app = try launchPendingAmendmentForManagement()
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE")
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_MANAGEMENT_FAILURE")
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
+        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_DRAFT_FAILURE"] = discard ? "delete" : "save"
+        func resume() {
+            app.launch()
+            XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
+            app.buttons["Continue Flight"].tap()
+            dismissCockpitSidebar(in: app)
+        }
+        resume()
+        let pending = app.buttons["pending-amendment-pencil"]
+        XCTAssertTrue(pending.waitForExistence(timeout: 8))
+        pending.tap()
+        let action = app.buttons[discard ? "disarm-and-discard" : "disarm-and-edit"]
+        XCTAssertTrue(action.waitForExistence(timeout: 4))
+        action.tap()
+        if discard {
+            let alert = app.alerts["Disarm and discard?"]
+            XCTAssertTrue(alert.waitForExistence(timeout: 4))
+            alert.buttons["Discard"].tap()
+        }
+        let retry = app.buttons["retry-pending-amendment-management"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["arm-amendment"].exists)
+        XCTAssertEqual(pending.exists, !discard)
+        captureEvidence(discard ? "ap12-delete-failure" : "ap12-stage-failure")
+        if discard {
+            app.terminate()
+            app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_DRAFT_FAILURE")
+            resume()
+            XCTAssertTrue(retry.waitForExistence(timeout: 8))
+            XCTAssertFalse(pending.exists)
+            XCTAssertFalse(app.buttons["arm-amendment"].exists)
+            captureEvidence("ap12-discard-recovery-retry")
+        }
+        retry.tap()
+        XCTAssertTrue(retry.waitForNonExistence(timeout: 8))
+        if discard {
+            let pencil = app.buttons["amend-route"]
+            XCTAssertTrue(pencil.waitForExistence(timeout: 5))
+            pencil.tap()
+            XCTAssertEqual(app.buttons.matching(identifier: "edit-amendment-leg").count, 0)
+        } else {
+            XCTAssertTrue(app.buttons["arm-amendment"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["arm-amendment"].isEnabled)
+        }
+        captureEvidence(discard ? "ap12-discard-reconciled" : "ap12-stage-retried")
+    }
+
+    @MainActor
+    func testAcceptedInspectionPreservesOriginalDestinationReportAndUndo() throws {
+        let app = try launchPendingAmendmentForManagement()
+        let pending = app.buttons["pending-amendment-pencil"]
+        let console = app.descendants(matching: .any)["route-amendment-console"].firstMatch
+        pending.tap()
+        let report = app.buttons["report-original-destination"]
+        tapAmendmentControl(report, in: console)
+        let keep = app.buttons["keep-pending-amendment"]
+        XCTAssertTrue(keep.waitForExistence(timeout: 4))
+        keep.tap()
+        tapAmendmentControl(report, in: console)
+        let confirm = app.buttons["confirm-pending-amendment-management"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 4))
+        confirm.tap()
+        let retry = app.buttons["retry-pending-amendment-management"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 8))
+        XCTAssertTrue(pending.exists)
+        captureEvidence("ap12-original-report-failure")
+        retry.tap()
+        XCTAssertTrue(pending.waitForNonExistence(timeout: 8))
+        closeStartChecklist(in: app)
+        let undo = app.buttons["undo-reach"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        undo.tap()
+        XCTAssertTrue(pending.waitForExistence(timeout: 8))
+        captureEvidence("ap12-original-report-undone")
+    }
+
+    @MainActor
+    func testAcceptedAmendmentWithLargerText() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Supported maximum cockpit text on iPad")
+        try verifyPendingAmendmentManagement(landscape: false, largerText: true)
+    }
+
+    @MainActor
+    func testAcceptedAmendmentVoiceOver() throws {
+        try verifyPendingAmendmentManagement(landscape: false, voiceOver: true)
+    }
+
+    @MainActor
+    private func verifyPendingAmendmentManagement(
+        landscape: Bool, largerText: Bool = false, voiceOver: Bool = false
+    ) throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = try launchPendingAmendmentForManagement(landscape: landscape,
+            preferredContentSize: largerText ? "UICTContentSizeCategoryAccessibilityXXXL" : nil)
+        let prefix = "ap12"
         let pencil = app.buttons["pending-amendment-pencil"]
-        XCTAssertEqual(pencil.label, "Amend route, armed, not flying")
-        assertPendingTapTarget(pencil)
+        let console = app.descendants(matching: .any)["route-amendment-console"].firstMatch
+        let map = app.descendants(matching: .any)["aviation-map"].firstMatch
+        let originalFrame = map.frame
         let identify = app.buttons["waypoint-identified"]
         XCTAssertEqual(identify.label, "Identify departure point")
-
+        captureEvidence(prefix + "-protected-cockpit")
         pencil.tap()
-        let report = app.buttons["report-original-destination"]
-        let replace = app.buttons["replace-pending-amendment"]
-        let cancel = app.buttons["cancel-pending-amendment"]
-        XCTAssertTrue(report.waitForExistence(timeout: 4))
-        captureAmendmentState(prefix + "management", in: app)
-        let done = app.buttons["dismiss-pending-amendment-management"]
-        if done.exists { done.tap() }
-        else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.45)).tap() }
-        XCTAssertTrue(report.waitForNonExistence(timeout: 4))
-        XCTAssertTrue(pencil.isHittable)
-
-        pencil.tap()
-        XCTAssertTrue(report.waitForExistence(timeout: 4))
-        report.tap()
-        let keep = app.buttons["keep-pending-amendment"]
-        let commit = app.buttons["confirm-pending-amendment-management"]
-        XCTAssertTrue(keep.waitForExistence(timeout: 4))
-        XCTAssertTrue(app.staticTexts["Report original destination reached?"].exists)
-        XCTAssertEqual(commit.label, "Cancel and record reach")
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Ramat")).firstMatch.exists)
-        captureAmendmentState(prefix + "original-destination", in: app)
-        keep.tap()
-        XCTAssertTrue(keep.waitForNonExistence(timeout: 3))
-        XCTAssertEqual(identify.label, "Identify departure point")
-
-        pencil.tap()
-        XCTAssertTrue(replace.waitForExistence(timeout: 4))
-        replace.tap()
-        let keepSaved = app.buttons["keep-saved-amendment"]
-        let confirmReplacement = app.buttons["confirm-amendment-replacement"]
-        XCTAssertTrue(keepSaved.waitForExistence(timeout: 4))
-        XCTAssertTrue(confirmReplacement.isEnabled)
-        captureAmendmentState(prefix + "replacement-review", in: app)
-        keepSaved.tap()
-        XCTAssertTrue(pencil.waitForExistence(timeout: 4))
-        XCTAssertEqual(identify.label, "Identify departure point")
-        pencil.tap()
-        XCTAssertTrue(replace.waitForExistence(timeout: 4))
-        replace.tap()
-        XCTAssertTrue(confirmReplacement.waitForExistence(timeout: 4))
-        confirmReplacement.tap()
-        XCTAssertTrue(pencil.waitForExistence(timeout: 6))
-
-        pencil.tap()
-        XCTAssertTrue(cancel.waitForExistence(timeout: 4))
-        cancel.tap()
-        XCTAssertTrue(keep.waitForExistence(timeout: 4))
-        XCTAssertEqual(commit.label, "Cancel amendment")
-        captureAmendmentState(prefix + "cancel-confirmation", in: app)
-        keep.tap()
-
-        pencil.tap()
-        XCTAssertTrue(report.waitForExistence(timeout: 4))
-        report.tap()
-        XCTAssertTrue(commit.waitForExistence(timeout: 4))
-        commit.tap()
-        let retry = app.buttons["retry-pending-amendment-management"]
-        XCTAssertTrue(retry.waitForExistence(timeout: 5))
-        captureAmendmentState(prefix + "original-destination-retry", in: app)
-        retry.tap()
-        XCTAssertTrue(pencil.waitForNonExistence(timeout: 6))
-        let successorChecklist = app.buttons["leg-start-checklist-close"]
-        if successorChecklist.waitForExistence(timeout: 2) { successorChecklist.tap() }
-        let undo = app.buttons["undo-reach"]
-        if undo.waitForExistence(timeout: 4) {
-            XCTAssertTrue(undo.isHittable)
-            undo.tap()
-            XCTAssertTrue(pencil.waitForExistence(timeout: 5))
-        } else {
-            XCTFail("Expected ordinary reach Undo after cancel and reach")
+        XCTAssertTrue(console.waitForExistence(timeout: 5))
+        XCTAssertEqual(map.frame, originalFrame)
+        XCTAssertFalse(app.buttons["arm-amendment"].exists)
+        XCTAssertFalse(app.buttons["toggle-amendment-plotting"].exists)
+        captureEvidence(prefix + "-armed-inspection")
+        let first = app.buttons.matching(identifier: "edit-amendment-leg").firstMatch
+        let acceptedValue = first.value as? String
+        tapAmendmentControl(first, in: console)
+        let panel = app.descendants(matching: .any)["amendment-chart-panel"].firstMatch
+        XCTAssertTrue(app.descendants(matching: .any)["accepted-amendment-values"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.pickerWheels.count, 0)
+        XCTAssertFalse(app.buttons["save-amendment-leg-values"].exists)
+        XCTAssertTrue(app.staticTexts["087°"].exists)
+        captureEvidence(prefix + "-accepted-values")
+        if voiceOver {
+            try captureArmSpeech(required: ["Read-only", "Magnetic heading", "Leg time"],
+                                 name: "Accepted values", prefix: "AP12")
         }
+        tapChartPanelControl(app.buttons["close-accepted-amendment-leg"], in: panel)
+        let edit = app.buttons["disarm-and-edit"]
+        assertPendingTapTarget(edit)
+        if voiceOver {
+            try captureArmSpeech(required: ["Disarm and edit", "Disarm and discard"], name: "Armed inspection", prefix: "AP12")
+        }
+        edit.tap()
+        let retry = app.buttons["retry-pending-amendment-management"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 8))
+        XCTAssertTrue(pencil.exists, "Failed cancellation must keep Armed")
+        XCTAssertFalse(app.buttons["arm-amendment"].exists)
+        captureEvidence(prefix + "-disarm-failure")
+        retry.tap()
+        let arm = app.buttons["arm-amendment"]
+        XCTAssertTrue(arm.waitForExistence(timeout: 8))
+        XCTAssertTrue(arm.isEnabled)
+        XCTAssertFalse(pencil.exists)
+        XCTAssertEqual(app.buttons.matching(identifier: "edit-amendment-leg").firstMatch.value as? String, acceptedValue)
+        captureEvidence(prefix + "-preserved-preparation")
+        arm.tap()
+        XCTAssertTrue(pencil.waitForExistence(timeout: 8))
+        pencil.tap()
+        let discard = app.buttons["disarm-and-discard"]
+        XCTAssertTrue(discard.waitForExistence(timeout: 5))
+        discard.tap()
+        let alert = app.alerts["Disarm and discard?"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 4))
+        captureEvidence(prefix + "-discard-confirmation")
+        alert.buttons["Keep armed"].tap()
+        tapAmendmentControl(app.buttons.matching(identifier: "edit-amendment-leg").firstMatch, in: console)
+        XCTAssertTrue(panel.waitForExistence(timeout: 4))
+        tapChartPanelControl(app.buttons["close-accepted-amendment-leg"], in: panel)
+        captureEvidence(prefix + "-kept-armed")
+        discard.tap()
+        XCTAssertTrue(alert.waitForExistence(timeout: 4))
+        alert.buttons["Discard"].tap()
+        XCTAssertTrue(pencil.waitForNonExistence(timeout: 8))
+        XCTAssertTrue(console.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(identify.label.lowercased(), "report destination identified")
+        captureEvidence(prefix + "-discarded-cockpit")
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE")
+        app.launch()
+        XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
+        app.buttons["Continue Flight"].tap()
+        dismissCockpitSidebar(in: app)
+        XCTAssertFalse(pencil.exists)
+        app.buttons["amend-route"].tap()
+        XCTAssertTrue(console.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons.matching(identifier: "edit-amendment-leg").count, 0)
+        captureEvidence(prefix + "-discard-recovered")
     }
 
     @MainActor
@@ -3354,14 +3461,8 @@ final class NavigationFlightUITests: XCTestCase {
         let app = try launchPendingAmendmentForManagement()
         let pendingPencil = app.buttons["pending-amendment-pencil"]
         pendingPencil.tap()
-        let replace = app.buttons["replace-pending-amendment"]
-        XCTAssertTrue(replace.waitForExistence(timeout: 4))
-        replace.tap()
-        let confirm = app.buttons["confirm-amendment-replacement"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: 4))
-        confirm.tap()
-        XCTAssertTrue(pendingPencil.waitForExistence(timeout: 5))
-
+        XCTAssertTrue(app.descendants(matching: .any)["route-amendment-console"].firstMatch.waitForExistence(timeout: 4))
+        pendingPencil.tap()
         let identify = app.buttons["waypoint-identified"]
         XCTAssertEqual(identify.label, "Identify departure point")
         identify.tap()
@@ -3375,7 +3476,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertNotEqual(amendedIdentify.label, "Identify departure point")
         captureAmendmentState("209-actual-departure-active", in: app)
         closeStartChecklist(in: app)
-        let amend = app.buttons["amend-route"]
+        let amend = app.buttons["flying-amendment-pencil"]
         XCTAssertTrue(amend.waitForExistence(timeout: 5))
         amend.tap()
         XCTAssertTrue(app.descendants(matching: .any)["route-amendment-console"].firstMatch.waitForExistence(timeout: 5))
@@ -3421,10 +3522,7 @@ final class NavigationFlightUITests: XCTestCase {
         let pendingPencil = app.buttons["pending-amendment-pencil"]
         func openReplacement() {
             pendingPencil.tap()
-            let replace = app.buttons["replace-pending-amendment"]
-            XCTAssertTrue(replace.waitForExistence(timeout: 4))
-            replace.tap()
-            XCTAssertTrue(app.buttons["keep-saved-amendment"].waitForExistence(timeout: 4))
+            XCTAssertTrue(app.descendants(matching: .any)["route-amendment-console"].firstMatch.waitForExistence(timeout: 4))
         }
         func captureCameraState(_ name: String, in app: XCUIApplication) {
             captureEvidence(name)
@@ -3444,7 +3542,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertNotEqual(initial[3], manual[3], "Rotation must change the observed bearing")
         captureCameraState("r2-manual-camera", in: app)
 
-        app.buttons["amend-route"].tap()
+        pendingPencil.tap()
         XCTAssertTrue(pendingPencil.waitForExistence(timeout: 4))
         assertCamera(manual, remainsOn: map)
         captureCameraState("r2-hidden-camera", in: app)
@@ -3461,7 +3559,7 @@ final class NavigationFlightUITests: XCTestCase {
         let editorCamera = try settledCameraValues(of: map)
         XCTAssertNotEqual(manual[0], editorCamera[0], "Map remains pannable beside the editor")
         captureCameraState("r2-editor-camera", in: app)
-        panel.buttons["Cancel"].tap()
+        tapChartPanelControl(app.buttons["close-accepted-amendment-leg"], in: panel)
         XCTAssertTrue(panel.waitForNonExistence(timeout: 4))
         assertCamera(editorCamera, remainsOn: map)
         captureCameraState("r2-editor-closed-camera", in: app)
@@ -4093,7 +4191,7 @@ final class NavigationFlightUITests: XCTestCase {
             let visible = element.identifier == "amendment-keyboard-done"
                 ? visibleBounds.contains(frame)
                 : visibleBounds.contains(target)
-            let isPinnedAction = ["save-amendment-leg-values", "check-working-amendment-leg"].contains(element.identifier)
+            let isPinnedAction = ["save-amendment-leg-values", "check-working-amendment-leg", "close-accepted-amendment-leg"].contains(element.identifier)
             let inFooter = isPinnedAction && frame.minY >= viewport.frame.maxY && frame.maxY <= panel.frame.maxY
             if inFooter, !frame.isEmpty {
                 // Native AX may report a pinned sibling as outside the scroll view.
@@ -5510,30 +5608,67 @@ final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
     func testAmendmentLifecycleBadgeStaysArmedUntilManualStart() throws {
-        let app = XCUIApplication()
-        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = UUID().uuidString
-        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_PLAN"] = try crossingAmendmentPlanData().base64EncodedString()
-        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE"] = "armed"
-        app.launchEnvironment["NAVIGATION_FLIGHT_PROGRESSION_POLICY"] = "manual"
-        app.launch()
+        try verifyAcceptedAmendmentLifecycle()
+    }
+
+    @MainActor
+    func testAcceptedLifecycleInspectionInLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape only")
+        try verifyAcceptedAmendmentLifecycle(landscape: true)
+    }
+
+    @MainActor
+    func testAcceptedLifecycleInspectionWithLargerText() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Supported maximum cockpit text on iPad")
+        try verifyAcceptedAmendmentLifecycle(largerText: true)
+    }
+
+    @MainActor
+    private func verifyAcceptedAmendmentLifecycle(landscape: Bool = false, largerText: Bool = false) throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launchCockpit(planData: try crossingAmendmentPlanData(), progressionPolicy: "manual",
+            preferredContentSizeCategory: largerText ? "UICTContentSizeCategoryAccessibilityXXXL" : nil,
+            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE": "armed"])
+        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
+        startAmendmentFixture(in: app)
         let start = app.buttons["start-leg"]
-        XCTAssertTrue(start.waitForExistence(timeout: 8))
-        start.tap()
-        closeStartChecklist(in: app)
         let pending = app.buttons["pending-amendment-pencil"]
         XCTAssertTrue(pending.waitForExistence(timeout: 8))
         XCTAssertEqual(pending.value as? String, "Armed · awaiting departure")
-        captureAmendmentState("ap01-armed", in: app)
+        captureEvidence("ap12-armed")
         app.buttons["reached-now"].tap()
         XCTAssertTrue(start.waitForExistence(timeout: 8))
-        let pencil = app.descendants(matching: .any)["flying-amendment-pencil"].firstMatch
+        let pencil = app.buttons["flying-amendment-pencil"]
         XCTAssertTrue(pencil.waitForExistence(timeout: 5))
         XCTAssertEqual(pencil.value as? String, "Armed · awaiting Start leg")
-        captureAmendmentState("ap01-awaiting-start-leg", in: app)
+        let console = app.descendants(matching: .any)["route-amendment-console"].firstMatch
+        func inspect(_ state: String) {
+            pencil.tap()
+            XCTAssertTrue(console.waitForExistence(timeout: 5))
+            XCTAssertFalse(app.buttons["disarm-and-edit"].exists)
+            XCTAssertFalse(app.buttons["disarm-and-discard"].exists)
+            XCTAssertFalse(app.buttons["arm-amendment"].exists)
+            XCTAssertFalse(app.buttons["start-amendment-now"].exists)
+            captureEvidence("ap12-" + state + "-inspection")
+            tapAmendmentControl(app.buttons.matching(identifier: "edit-amendment-leg").firstMatch, in: console)
+            let panel = app.descendants(matching: .any)["amendment-chart-panel"].firstMatch
+            XCTAssertTrue(panel.waitForExistence(timeout: 4))
+            XCTAssertEqual(app.pickerWheels.count, 0)
+            XCTAssertFalse(app.buttons["save-amendment-leg-values"].exists)
+            captureEvidence("ap12-" + state + "-values")
+            tapChartPanelControl(app.buttons["close-accepted-amendment-leg"], in: panel)
+            pencil.tap()
+            XCTAssertTrue(console.waitForNonExistence(timeout: 4))
+        }
+        captureEvidence("ap12-awaiting-cockpit")
+        inspect("awaiting")
+        XCTAssertTrue(start.isHittable)
         start.tap()
         closeStartChecklist(in: app)
         XCTAssertEqual(pencil.value as? String, "Flying · read-only")
-        captureAmendmentState("ap01-flying", in: app)
+        captureEvidence("ap12-flying-cockpit")
+        inspect("flying")
+        XCTAssertTrue(app.buttons["waypoint-identified"].isHittable)
     }
 
     @MainActor

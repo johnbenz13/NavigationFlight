@@ -1,0 +1,89 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "4C72B3E7-2C23-4D42-B41E-1CA4D56D0AE4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-discard-recovered_0_B50C35B3-8B23-4CA1-8905-3BD4B5ECE7E5.png",
+        "timestamp" : 1795898860.529
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "D04C4057-F465-4C73-9C48-B526D8EC64AC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-discarded-cockpit_0_3B4D675B-6956-4739-876F-EB259E74C162.png",
+        "timestamp" : 1795898849.653
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "C67B929A-0DD3-4772-BBE1-E862F9065728.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-kept-armed_0_B7AF311D-7758-4B5A-9C90-02925CB1DBBE.png",
+        "timestamp" : 1795898843.528
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "ADB60251-E496-459F-A5E2-A095396EEC29.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-discard-confirmation_0_0B339B1F-799E-409C-BABF-30E1317D4229.png",
+        "timestamp" : 1795898838.689
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "FEEC7AEA-1C7F-41D4-8A20-7079ADBD3AA0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-preserved-preparation_0_63D905ED-4DF5-4D02-8EA0-7ED4209D2AF0.png",
+        "timestamp" : 1795898832.4
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "720F2C72-FEA6-41E7-AF84-FAE9F7C28930.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-disarm-failure_0_D84DFE05-5149-47F3-B03E-EA30D8BD1E0D.png",
+        "timestamp" : 1795898829.35
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "F6BF946A-54F1-4D17-B628-01F1B93115FB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-accepted-values_0_BBD9A377-0B97-4BC9-B689-F097BE95B463.png",
+        "timestamp" : 1795898825.23
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "B95C5D58-0AD8-4489-9F4A-15A984E471BA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-armed-inspection_0_6BD67E38-04D5-474C-A1A4-AF0371EF65FD.png",
+        "timestamp" : 1795898821.856
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "7AF432CA-C376-4706-8101-A478A15B7158.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-protected-cockpit_0_E273C0E5-C809-48C5-B83D-86D8F9C25863.png",
+        "timestamp" : 1795898818.856
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPendingAmendmentManagementInIPadLandscape()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPendingAmendmentManagementInIPadLandscape"
+  }
+]

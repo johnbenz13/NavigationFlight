@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "07CD7979-78C7-4816-A332-E980665EF126.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-discard-reconciled_0_39E52E28-714E-41B3-9D77-280A7509B92B.png",
+        "timestamp" : 1795897649.837
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "F4C3CF8C-6FC6-4A82-81D2-AA1206FE3B1F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-discard-recovery-retry_0_CC53F1B4-70BC-4DFB-B633-2EB56199FEAD.png",
+        "timestamp" : 1795897645.373
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "8B5EBBE2-469A-4948-BDF6-315B71053BBA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-delete-failure_0_13B990D6-F0D9-4A2A-9F1C-91D778CEA89C.png",
+        "timestamp" : 1795897636.4
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testDisarmDeletionFailureColdRecoveryRetainsDiscardIntent()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testDisarmDeletionFailureColdRecoveryRetainsDiscardIntent"
+  }
+]

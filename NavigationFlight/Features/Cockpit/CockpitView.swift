@@ -268,6 +268,7 @@ struct CockpitView: View {
     @State private var amendmentCenterRequest: UUID?
     @State private var amendmentLegendHeight: CGFloat = 0
     @State private var amendmentDiscardConfirmation = false
+    @State private var isDisarmDiscardConfirmationPresented = false
     @State private var isPendingAmendmentMenuPresented = false
     @State private var isPendingDraftRecoveryErrorPresented = false
     @State private var pendingAmendmentConfirmation: PendingAmendmentManagement.Confirmation?
@@ -366,7 +367,8 @@ struct CockpitView: View {
             focusMap(.replacementReview(focus))
         }
         .onChange(of: amendmentFocusAnchor) { _, rejoin in
-            guard !(isReplacingPendingAmendment && routeAmendmentDraft?.step == .review),
+            guard routeAmendmentDraft?.isAcceptedInspection != true,
+                  !(isReplacingPendingAmendment && routeAmendmentDraft?.step == .review),
                   let rejoin, let amendmentMapPresentation,
                   let departure = amendmentMapPresentation.draft.departure else { return }
             let route = amendmentMapPresentation.route
@@ -757,6 +759,14 @@ struct CockpitView: View {
             currentLegTiming: amendmentLegTiming,
             compact: compact,
             isPlotting: isAmendmentPlotting,
+            acceptedStatus: presentation.draft.isAcceptedInspection ? amendmentLifecycle : nil,
+            onDisarmAndEdit: {
+                if let pending = flight.pendingRouteAmendment { onManagePendingAmendment(.disarmAndEdit(pending.id)) }
+            },
+            onDisarmAndDiscard: { isDisarmDiscardConfirmationPresented = true },
+            onReportOriginalDestination: pendingAmendmentManagement?.originalDestination.map { original in
+                { pendingAmendmentConfirmation = .reportOriginalDestination(original) }
+            },
             onIntent: onRouteAmendment,
             saveStatus: amendmentSaveStatus,
             draftPersistenceStatus: draftPersistenceStatus,
@@ -778,6 +788,16 @@ struct CockpitView: View {
             },
             isPointPickerPresented: $isAmendmentPointPickerPresented
         )
+        .alert("Disarm and discard?", isPresented: $isDisarmDiscardConfirmationPresented) {
+            Button("Keep armed", role: .cancel) {}
+            Button("Discard", role: .destructive) {
+                if let pending = flight.pendingRouteAmendment {
+                    onManagePendingAmendment(.confirm(.disarmAndDiscard(pending.id), cockpitRestoration))
+                }
+            }
+        } message: {
+            Text("Restore the preceding operational route and remove this amendment?")
+        }
     }
 
     private var amendmentLegTiming: RouteAmendmentLegTiming? {
@@ -1160,7 +1180,8 @@ struct CockpitView: View {
                 onShowPlanInspection()
             },
             onClose: { cockpitPresentationState.setMapToolsPresented(false) },
-            onAmendmentPointInput: isEditingRouteAmendment && routeAmendmentDraft?.legPanel == nil ? {
+            onAmendmentPointInput: isEditingRouteAmendment && routeAmendmentDraft?.isAcceptedInspection != true
+                && routeAmendmentDraft?.legPanel == nil ? {
                 cockpitPresentationState.setMapToolsPresented(false)
                 isAmendmentPointPickerPresented = true
             } : nil
@@ -1360,12 +1381,13 @@ struct CockpitView: View {
     @ViewBuilder
     private var amendmentToolbar: some View {
         if routeForAmendment != nil {
-            if let management = pendingAmendmentManagement, !isEditingRouteAmendment {
+            if let management = pendingAmendmentManagement {
                 pendingAmendmentPencil(management)
             } else if flight.activatedRouteAmendment != nil {
-                // AP-01 projects accepted lifecycle facts; inspection commands belong to AP-12.
-                amendmentPencilLabel(highlighted: false)
-                    .accessibilityElement(children: .ignore)
+                Button { onRouteAmendment(.toggleWorkspace) } label: {
+                    amendmentPencilLabel(highlighted: isAmendmentWorkspaceVisible)
+                }
+                    .buttonStyle(.plain)
                     .accessibilityLabel(amendmentLifecycle == .flying
                         ? "Flying amendment, read-only" : "Armed amendment, awaiting Start leg")
                     .accessibilityValue(amendmentStatusDescription)
@@ -1411,12 +1433,12 @@ struct CockpitView: View {
     }
 
     private func pendingAmendmentPencil(_ management: PendingAmendmentManagement) -> some View {
-        return Button {
+        Button {
             dismissMapCallout()
             dismissTransientPresentations()
-            isPendingAmendmentMenuPresented = true
+            onRouteAmendment(.toggleWorkspace)
         } label: {
-            amendmentPencilLabel(highlighted: isPendingAmendmentMenuPresented)
+            amendmentPencilLabel(highlighted: isAmendmentWorkspaceVisible)
         }
         .buttonStyle(.plain)
         .disabled(isRecordingCommitInFlight)
@@ -1424,30 +1446,6 @@ struct CockpitView: View {
         .accessibilityValue(amendmentLifecycle.title)
         .accessibilityIdentifier("pending-amendment-pencil")
         .accessibilityFocused($pendingAmendmentPencilFocused)
-        .popover(isPresented: $isPendingAmendmentMenuPresented, arrowEdge: .top) {
-            PendingAmendmentMenu(
-                management: management, compact: horizontalSizeClass == .compact,
-                onDone: { isPendingAmendmentMenuPresented = false },
-                onReplace: {
-                    if draftPersistenceStatus == .recoveryFailed {
-                        isPendingDraftRecoveryErrorPresented = true
-                        return
-                    }
-                    isPendingAmendmentMenuPresented = false
-                    onManagePendingAmendment(.replace(management.id))
-                },
-                onConfirm: {
-                    pendingAmendmentConfirmation = $0
-                    isPendingAmendmentMenuPresented = false
-                }
-            )
-            .presentationCompactAdaptation(.sheet)
-            .alert("Amendment draft unavailable", isPresented: $isPendingDraftRecoveryErrorPresented) {
-                Button("OK") { isPendingAmendmentMenuPresented = false }
-            } message: {
-                Text("The saved draft couldn’t be recovered. Its data is preserved. The operational route continues.")
-            }
-        }
     }
 
     private func dismissPendingAmendmentDialog() {

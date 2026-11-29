@@ -31,6 +31,14 @@ action (including actual keyboard dismissal), rather than relying only on
   does not inject an unrelated confirmation-save failure. AP-11 reactivates the
   dedicated scheduled future-amendment retry/recovery checks through Arm. Immediate
   departure tests retain their separate historical deferral/exclusion.
+- `verifyPendingAmendmentManagement` covers AP-12's accepted inspection, static
+  leg values, failed cancellation/Retry, preserved preparation/rearm, explicit
+  discard cancellation and cold discard recovery. Landscape, supported iPad
+  Larger Text and actual VoiceOver wrappers reuse the same flow.
+  `verifyAcceptedAmendmentLifecycle` uses ordinary Manual departure and Start leg
+  to inspect Awaiting/Flying without entering editing. Draft-store failure tests
+  cold-recover with the existing disposable library before injecting save/delete
+  failures; they never re-import or seed another Flight during recovery.
 - `verifyPreparationArm` reuses `launchCockpit`, `startAmendmentFixture`, native
   wheel input and the full-screen evidence helper. Fixture A explicitly Arms
   under Manual progression; fixture C completes its partial editor and injects
@@ -49,7 +57,8 @@ action (including actual keyboard dismissal), rather than relying only on
   `tapAmendmentControl(requireFullyVisible: true)` requires the full action frame
   inside the console before tapping/capturing; use it for draft Retry controls.
   `performTap: false` reveals the control for an evidence capture without activation.
-  Editor scrolling uses measured, bounded slow drags beside the wheels to avoid
+  The accepted-values Done control uses the same measured pinned-footer path as
+  editor Done/Check. Editor scrolling uses measured, bounded slow drags beside the wheels to avoid
   overshooting controls in the compact accessibility viewport. Fully visible,
   enabled buttons may use their measured center when native AX incorrectly reports
   them unhittable; callers must still assert the resulting action. A failed reveal

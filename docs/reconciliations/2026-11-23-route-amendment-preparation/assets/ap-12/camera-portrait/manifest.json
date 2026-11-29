@@ -1,0 +1,89 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "E50411D1-2AD8-46B8-B1C2-4F9748E434C2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "r2-editor-closed-camera_0_A7DFF203-1F09-4158-AD67-DAD4518DECE0.png",
+        "timestamp" : 1795898527.65
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "5127F401-99EB-4607-AF9F-CF39F301964E.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_E949CC76-E272-4660-8D80-3665E9F31504.txt",
+        "timestamp" : 1795898526.36
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "B921D3FC-9A6C-412B-BA26-3C5B7EE00494.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "r2-editor-camera_0_46182097-E991-4758-AD06-E8DF847B852B.png",
+        "timestamp" : 1795898522.936
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "2D157C81-E299-4D3E-AA97-A3B600B7A020.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_8600CE32-E4B4-4ED4-94E9-89C3E2225545.txt",
+        "timestamp" : 1795898518.487
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "4A832ED4-C474-4E6A-A36A-CE976A720988.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "r2-reopened-camera_0_CC7D29C4-1937-4F3E-91BF-BB11E47A1CA3.png",
+        "timestamp" : 1795898515.877
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "09A48C48-BABD-4EBF-B037-F112CCDA544D.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_C8901034-AA01-4350-9EBD-BA281092055B.txt",
+        "timestamp" : 1795898514.557
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "08878FD7-753E-48D9-9094-8EADAE13F887.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "r2-hidden-camera_0_C1A5E9CE-F557-48B0-94FB-B821D05B6746.png",
+        "timestamp" : 1795898511.934
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "9274B6B8-0576-4CF8-8CE3-48B08D407C36.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_7184B105-E62A-4ECE-9814-4DFAF4B891EF.txt",
+        "timestamp" : 1795898510.606
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "03248A21-04A8-4966-A10A-70FC8922938F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "r2-manual-camera_0_7040C7A0-B2B7-4446-A2E4-3DE85EFE2826.png",
+        "timestamp" : 1795898507.944
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testReplacementReviewPreservesManualCameraAcrossPresentationChanges()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testReplacementReviewPreservesManualCameraAcrossPresentationChanges"
+  }
+]

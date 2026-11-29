@@ -8,11 +8,13 @@ struct PendingAmendmentManagement: Equatable {
 
     enum Confirmation: Equatable {
         case cancel(UUID)
+        case disarmAndDiscard(UUID)
         case reportOriginalDestination(OriginalDestination)
     }
 
     enum Intent {
         case replace(UUID)
+        case disarmAndEdit(UUID)
         case confirm(Confirmation, CockpitRestoration)
         case retry
         case dismissFailedSave

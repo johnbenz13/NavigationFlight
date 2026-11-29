@@ -62,7 +62,15 @@ struct RouteAmendmentChartPanel: View {
                     .clipped()
                     if pinnedActions {
                         Divider()
-                        saveActions
+                        Group {
+                            if draft.isAcceptedInspection {
+                                Button { onIntent(.backToLegReview) } label: {
+                                    Text("Done").frame(maxWidth: .infinity, minHeight: 44)
+                                }
+                                .buttonStyle(.bordered)
+                                .accessibilityIdentifier("close-accepted-amendment-leg")
+                            } else { saveActions }
+                        }
                             .padding(.horizontal, 16)
                             .padding(.vertical, 6)
                             .onGeometryChange(for: CGFloat.self, of: { $0.size.height + 1 }) { footerHeight = $0 }
@@ -196,7 +204,9 @@ struct RouteAmendmentChartPanel: View {
             case .editor:
                 if let editor = draft.editor,
                    let leg = draft.reviewLegs(on: route).first(where: { $0.id == editor.id }) {
-                    editorContent(editor, leg: leg)
+                    if draft.isAcceptedInspection {
+                        acceptedValues(leg)
+                    } else { editorContent(editor, leg: leg) }
                 }
             case .drawingOverlap:
                 Text("Edit / Rejoin").font(.headline)
@@ -224,6 +234,34 @@ struct RouteAmendmentChartPanel: View {
         .padding(draft.legPanel == .editor ? 16 : 19)
         .frame(maxWidth: .infinity, alignment: .leading)
         .tint(Style.action)
+    }
+
+    private func acceptedValues(_ leg: RouteAmendmentDraft.ReviewLeg) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(leg.name).font(.headline)
+            Text("Read-only").font(.subheadline).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Magnetic heading").font(.subheadline)
+                Text(leg.entry.magneticHeading.map { String(format: "%03d°", $0) } ?? "Not set")
+                    .font(.title2.monospacedDigit())
+            }
+            Divider()
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Leg time · planned").font(.subheadline)
+                Text(leg.entry.durationSeconds.map(RouteAmendmentLegEntry.durationText) ?? "Not set")
+                    .font(.title2.monospacedDigit())
+            }
+            Divider()
+            Text("Optional cues").font(.headline)
+            if let values = leg.values {
+                Text(values.altitude.map { "Altitude · \($0.value) ft MSL" } ?? "Altitude · Not set")
+                Text(values.frequency.map { "Frequency · \($0.value) MHz" } ?? "Frequency · Not set")
+                Text(values.visualReference ?? "Visual reference · Not set")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityIdentifier("accepted-amendment-values")
     }
 
     @ViewBuilder

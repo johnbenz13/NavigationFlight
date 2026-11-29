@@ -1,0 +1,740 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project NavigationFlight.xcodeproj -scheme NavigationFlight -destination "platform=iOS Simulator,id=07C2B017-8241-45BD-B859-E82C930C634F" "-only-testing:NavigationFlightTests/NavigationFlightTests" "-only-testing:NavigationFlightTests/FlightRecoveryCoordinatorTests" "-only-testing:NavigationFlightTests/AmendmentDraftPersistenceTests" "-only-testing:NavigationFlightTests/RouteAmendmentEstimateTests" -parallel-testing-enabled NO -resultBundlePath /private/tmp/ap12-domain-final.xcresult
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  FlightEvidenceCore: /Users/john/Code/Aviation/NavigationFlight/FlightEvidenceCore @ local
+  MapLibre Native: https://github.com/maplibre/maplibre-gl-native-distribution @ 6.31.0
+
+Writing result bundle at path:
+	/private/tmp/ap12-domain-final.xcresult
+
+2026-11-28 22:48:23.420805+0200 NavigationFlight[87207:1937853] [Core] {"msg":"file does not exist... clearing", "file":/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.QDTLgn/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/private/var/Managed Preferences/kCFPreferencesCurrentUser/com.apple.CoreMotion.plist, "error":Error Domain=NSCocoaErrorDomain Code=260 "The file “com.apple.CoreMotion.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.QDTLgn/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/private/var/Managed Preferences/kCFPreferencesCurrentUser/com.apple.CoreMotion.plist, NSURL=file:///private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.QDTLgn/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS%2027.2.simruntime/Contents/Resources/RuntimeRoot/private/var/Managed%20Preferences/kCFPreferencesCurrentUser/com.apple.CoreMotion.plist, NSUnderlyingError=0x104015530 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}}
+2026-11-28 22:48:23.582487+0200 NavigationFlight[87207:1937741] [TrackingElementWindowController] The tracking window controller is unable to get the keyboard scene from <UIWindowScene: 0x1036e4780; role: UIWindowSceneSessionRoleApplication; persistentIdentifier: 30BC03A5-8C3F-42B9-AB62-FB164E24D4FD; activationState: UISceneActivationStateForegroundInactive> for conversions
+2026-11-28 22:48:24.691620+0200 NavigationFlight[87207:1937741] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+2026-11-28 22:48:24.739387+0200 NavigationFlight[87207:1937741] [Invalid Configuration] Update NavigationRequestObserver tried to update multiple times per frame.
+Test Suite 'Selected tests' started at 2026-11-28 22:48:24.779.
+Test Suite 'NavigationFlightTests.xctest' started at 2026-11-28 22:48:24.780.
+Test Suite 'NavigationFlightTests.xctest' passed at 2026-11-28 22:48:24.780.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-11-28 22:48:24.780.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+2026-11-28 22:48:24.904375+0200 NavigationFlight[87207:1937741] [API] cannot add handler to 0 from 0 - dropping
+2026-11-28 22:48:24.904500+0200 NavigationFlight[87207:1937741] [API] cannot add handler to 0 from 0 - dropping
+2026-11-28 22:48:24.904533+0200 NavigationFlight[87207:1937741] [API] cannot add handler to 0 from 0 - dropping
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64-apple-ios17.0-simulator
+◇ Suite "Unfinished amendment persistence" started.
+◇ Test stagedDisarmRequiresConfirmedCancellationBeforeRecovery(disposition:) started.
+◇ Test case passing 1 argument disposition → .edit to stagedDisarmRequiresConfirmedCancellationBeforeRecovery(disposition:) started.
+​◇ Test case passing 1 argument disposition → .discard to stagedDisarmRequiresConfirmedCancellationBeforeRecovery(disposition:) started.
+​✔ Test stagedDisarmRequiresConfirmedCancellationBeforeRecovery(disposition:) with 2 test cases passed after 0.014 seconds.
+◇ Test disarmFailuresRetainIntentAndRetryIdentity(disposition:) started.
+◇ Test case passing 1 argument disposition → .edit to disarmFailuresRetainIntentAndRetryIdentity(disposition:) started.
+​◇ Test case passing 1 argument disposition → .discard to disarmFailuresRetainIntentAndRetryIdentity(disposition:) started.
+​✔ Test disarmFailuresRetainIntentAndRetryIdentity(disposition:) with 2 test cases passed after 0.006 seconds.
+◇ Test uncertainDraftStoreOutcomesDoNotResurrectOrDuplicateIntent(boundary:) started.
+◇ Test case passing 1 argument boundary → "stage" to uncertainDraftStoreOutcomesDoNotResurrectOrDuplicateIntent(boundary:) started.
+​◇ Test case passing 1 argument boundary → "finish" to uncertainDraftStoreOutcomesDoNotResurrectOrDuplicateIntent(boundary:) started.
+​◇ Test case passing 1 argument boundary → "delete" to uncertainDraftStoreOutcomesDoNotResurrectOrDuplicateIntent(boundary:) started.
+​✔ Test uncertainDraftStoreOutcomesDoNotResurrectOrDuplicateIntent(boundary:) with 3 test cases passed after 0.007 seconds.
+◇ Test acceptedInspectionRejectsEveryEditingIntentAndKeepsValues() started.
+✔ Test acceptedInspectionRejectsEveryEditingIntentAndKeepsValues() passed after 0.002 seconds.
+◇ Test reportedProgressInvalidatesOpenAndHiddenDrafts(hidden:) started.
+◇ Test case passing 1 argument hidden → false to reportedProgressInvalidatesOpenAndHiddenDrafts(hidden:) started.
+​◇ Test case passing 1 argument hidden → true to reportedProgressInvalidatesOpenAndHiddenDrafts(hidden:) started.
+​✔ Test reportedProgressInvalidatesOpenAndHiddenDrafts(hidden:) with 2 test cases passed after 0.005 seconds.
+◇ Test reportedSameLegFixInvalidatesOnlyStrictlyLaterProgress(fraction:) started.
+◇ Test case passing 1 argument fraction → 0.46 to reportedSameLegFixInvalidatesOnlyStrictlyLaterProgress(fraction:) started.
+​◇ Test case passing 1 argument fraction → 0.47 to reportedSameLegFixInvalidatesOnlyStrictlyLaterProgress(fraction:) started.
+​✔ Test reportedSameLegFixInvalidatesOnlyStrictlyLaterProgress(fraction:) with 2 test cases passed after 0.005 seconds.
+◇ Test laterAcknowledgmentSurvivesColdRoundTripAndRenewedInvalidation() started.
+✔ Test laterAcknowledgmentSurvivesColdRoundTripAndRenewedInvalidation() passed after 0.002 seconds.
+◇ Test legacySnapshotWithoutAcknowledgmentRechecksRecoveredProgress() started.
+✔ Test legacySnapshotWithoutAcknowledgmentRechecksRecoveredProgress() passed after 0.002 seconds.
+◇ Test overtakenRejoinCorrectionCanCancelPauseRecoverCommitAndUndo() started.
+✔ Test overtakenRejoinCorrectionCanCancelPauseRecoverCommitAndUndo() passed after 0.002 seconds.
+◇ Test assistedDepartureCancellationPreservesOverrides(selection:estimatesAvailable:) started.
+◇ Test case passing 2 arguments selection → (false, false), estimatesAvailable → false to assistedDepartureCancellationPreservesOverrides(selection:estimatesAvailable:) started.
+​◇ Test case passing 2 arguments selection → (false, false), estimatesAvailable → true to assistedDepartureCancellationPreservesOverrides(selection:estimatesAvailable:) started.
+​◇ Test case passing 2 arguments selection → (false, true), estimatesAvailable → false to assistedDepartureCancellationPreservesOverrides(selection:estimatesAvailable:) started.
+​◇ Test case passing 2 arguments selection → (false, true), estimatesAvailable → true to assistedDepartureCancellationPreservesOverrides(selection:estimatesAvailable:) started.
+​◇ Test case passing 2 arguments selection → (true, false), estimatesAvailable → false to assistedDepartureCancellationPreservesOverrides(selection:estimatesAvailable:) started.
+​◇ Test case passing 2 arguments selection → (true, false), estimatesAvailable → true to assistedDepartureCancellationPreservesOverrides(selection:estimatesAvailable:) started.
+​◇ Test case passing 2 arguments selection → (true, true), estimatesAvailable → false to assistedDepartureCancellationPreservesOverrides(selection:estimatesAvailable:) started.
+​◇ Test case passing 2 arguments selection → (true, true), estimatesAvailable → true to assistedDepartureCancellationPreservesOverrides(selection:estimatesAvailable:) started.
+​✔ Test assistedDepartureCancellationPreservesOverrides(selection:estimatesAvailable:) with 8 test cases passed after 0.035 seconds.
+◇ Test cancellingDepartureUpdatePreservesWorkAndReplacementClearsOnlyChangedGeometry() started.
+✔ Test cancellingDepartureUpdatePreservesWorkAndReplacementClearsOnlyChangedGeometry() passed after 0.002 seconds.
+◇ Test equalOccurrenceIsEligibleAndPassivePresentationDoesNotInvalidate() started.
+✔ Test equalOccurrenceIsEligibleAndPassivePresentationDoesNotInvalidate() passed after 0.002 seconds.
+◇ Test losslessPartialEditorAndUndoRoundTrip() started.
+✔ Test losslessPartialEditorAndUndoRoundTrip() passed after 0.004 seconds.
+◇ Test recoveredOpenGeometryResumesDirectDrawingWithoutAddingOnOpen() started.
+✔ Test recoveredOpenGeometryResumesDirectDrawingWithoutAddingOnOpen() passed after 0.002 seconds.
+◇ Test untouchedExitStoresNothing() started.
+✔ Test untouchedExitStoresNothing() passed after 0.001 seconds.
+◇ Test failedSaveRetainsLatestAndRetryPersistsIt() started.
+✔ Test failedSaveRetainsLatestAndRetryPersistsIt() passed after 0.002 seconds.
+◇ Test failedDeletePreservesDraftThenRetryRemovesIt() started.
+✔ Test failedDeletePreservesDraftThenRetryRemovesIt() passed after 0.002 seconds.
+◇ Test flightIsolationClosedAndArmedPrecedence() started.
+✔ Test flightIsolationClosedAndArmedPrecedence() passed after 0.004 seconds.
+◇ Test corruptPayloadIsPreservedAndCannotBeOverwritten() started.
+✔ Test corruptPayloadIsPreservedAndCannotBeOverwritten() passed after 0.001 seconds.
+◇ Test assistedModeProvenanceAndStaleDepartureSurviveRestart() started.
+✔ Test assistedModeProvenanceAndStaleDepartureSurviveRestart() passed after 0.002 seconds.
+◇ Test delayedSaveCannotWinOverNewEditsOrRecreateDiscard() started.
+✔ Test delayedSaveCannotWinOverNewEditsOrRecreateDiscard() passed after 0.002 seconds.
+◇ Test draftWritesLeaveRecordingAndPlanSnapshotUnchanged() started.
+✔ Test draftWritesLeaveRecordingAndPlanSnapshotUnchanged() passed after 0.003 seconds.
+◇ Test failedRetirementRestartCancellationAndNewDraftRoundTrip() started.
+✔ Test failedRetirementRestartCancellationAndNewDraftRoundTrip() passed after 0.005 seconds.
+◇ Test armedLoadFailureRemainsVisibleAfterCancellation(failure:) started.
+◇ Test case passing 1 argument failure → "corrupt" to armedLoadFailureRemainsVisibleAfterCancellation(failure:) started.
+​◇ Test case passing 1 argument failure → "unsupported" to armedLoadFailureRemainsVisibleAfterCancellation(failure:) started.
+​◇ Test case passing 1 argument failure → "load" to armedLoadFailureRemainsVisibleAfterCancellation(failure:) started.
+​✔ Test armedLoadFailureRemainsVisibleAfterCancellation(failure:) with 3 test cases passed after 0.008 seconds.
+◇ Test rejectedDiskWriteAndRetryNeverPublishSaved() started.
+✔ Test rejectedDiskWriteAndRetryNeverPublishSaved() passed after 0.003 seconds.
+◇ Test diskRejectsOlderRevisionsAndPreservesUnsupportedAndMismatchedBytes() started.
+✔ Test diskRejectsOlderRevisionsAndPreservesUnsupportedAndMismatchedBytes() passed after 0.002 seconds.
+✔ Suite "Unfinished amendment persistence" passed after 0.139 seconds.
+◇ Suite "Flight recovery coordination" started.
+◇ Test "Reporting the scheduled departure starts or readies the saved first replacement leg" started.
+◇ Test case passing 2 arguments manual → false, fraction → 0.5 to "Reporting the scheduled departure starts or readies the saved first replacement leg" started.
+​◇ Test case passing 2 arguments manual → false, fraction → 1.0 to "Reporting the scheduled departure starts or readies the saved first replacement leg" started.
+​◇ Test case passing 2 arguments manual → true, fraction → 0.5 to "Reporting the scheduled departure starts or readies the saved first replacement leg" started.
+​◇ Test case passing 2 arguments manual → true, fraction → 1.0 to "Reporting the scheduled departure starts or readies the saved first replacement leg" started.
+​✔ Test "Reporting the scheduled departure starts or readies the saved first replacement leg" with 4 test cases passed after 0.060 seconds.
+◇ Test "Start Now journals departure and starts immediately with Manual scheduled progression" started.
+◇ Test case passing 1 argument departureFraction → 0.0 to "Start Now journals departure and starts immediately with Manual scheduled progression" started.
+​◇ Test case passing 1 argument departureFraction → 0.5 to "Start Now journals departure and starts immediately with Manual scheduled progression" started.
+​✔ Test "Start Now journals departure and starts immediately with Manual scheduled progression" with 2 test cases passed after 0.007 seconds.
+◇ Test "Ordinary Reach restores the retained route and survives disk recovery" started.
+◇ Test case passing 2 arguments manual → false, scenario → 0 to "Ordinary Reach restores the retained route and survives disk recovery" started.
+​◇ Test case passing 2 arguments manual → false, scenario → 1 to "Ordinary Reach restores the retained route and survives disk recovery" started.
+​◇ Test case passing 2 arguments manual → false, scenario → 2 to "Ordinary Reach restores the retained route and survives disk recovery" started.
+​◇ Test case passing 2 arguments manual → false, scenario → 3 to "Ordinary Reach restores the retained route and survives disk recovery" started.
+​◇ Test case passing 2 arguments manual → true, scenario → 0 to "Ordinary Reach restores the retained route and survives disk recovery" started.
+​◇ Test case passing 2 arguments manual → true, scenario → 1 to "Ordinary Reach restores the retained route and survives disk recovery" started.
+​◇ Test case passing 2 arguments manual → true, scenario → 2 to "Ordinary Reach restores the retained route and survives disk recovery" started.
+​◇ Test case passing 2 arguments manual → true, scenario → 3 to "Ordinary Reach restores the retained route and survives disk recovery" started.
+​✔ Test "Ordinary Reach restores the retained route and survives disk recovery" with 8 test cases passed after 0.196 seconds.
+◇ Test "An omitted first-leg frequency keeps the first listed source reference across phases" started.
+✔ Test "An omitted first-leg frequency keeps the first listed source reference across phases" passed after 0.001 seconds.
+◇ Test "Failure writing an arrival companion preserves the pending route and identical retry commits once" started.
+✔ Test "Failure writing an arrival companion preserves the pending route and identical retry commits once" passed after 0.010 seconds.
+◇ Test "A later partway departure leaves the preceding leg operational and shortens the manually started successor" started.
+✔ Test "A later partway departure leaves the preceding leg operational and shortens the manually started successor" passed after 0.001 seconds.
+◇ Test "Cancel and original reach publish once, reopen, and undo as one operation" started.
+◇ Test case passing 1 argument manual → false to "Cancel and original reach publish once, reopen, and undo as one operation" started.
+​◇ Test case passing 1 argument manual → true to "Cancel and original reach publish once, reopen, and undo as one operation" started.
+​✔ Test "Cancel and original reach publish once, reopen, and undo as one operation" with 2 test cases passed after 0.045 seconds.
+◇ Test "Disarm retries preserve the route and publish one cancellation" started.
+◇ Test case passing 2 arguments manual → false, uncertain → false to "Disarm retries preserve the route and publish one cancellation" started.
+​◇ Test case passing 2 arguments manual → false, uncertain → true to "Disarm retries preserve the route and publish one cancellation" started.
+​◇ Test case passing 2 arguments manual → true, uncertain → false to "Disarm retries preserve the route and publish one cancellation" started.
+​◇ Test case passing 2 arguments manual → true, uncertain → true to "Disarm retries preserve the route and publish one cancellation" started.
+​✔ Test "Disarm retries preserve the route and publish one cancellation" with 4 test cases passed after 0.052 seconds.
+◇ Test "Replacement keeps the old pending amendment until confirmation, and cancellation restores the original timer" started.
+✔ Test "Replacement keeps the old pending amendment until confirmation, and cancellation restores the original timer" passed after 0.013 seconds.
+◇ Test "Pending management, ordinary Undo, activation and retained rejoin replay together" started.
+◇ Test case passing 1 argument rejoinFraction → 0.5 to "Pending management, ordinary Undo, activation and retained rejoin replay together" started.
+​◇ Test case passing 1 argument rejoinFraction → 1.0 to "Pending management, ordinary Undo, activation and retained rejoin replay together" started.
+​✔ Test "Pending management, ordinary Undo, activation and retained rejoin replay together" with 2 test cases passed after 0.046 seconds.
+◇ Test "An activated amendment exposes accepted values without permitting a further draft" started.
+✔ Test "An activated amendment exposes accepted values without permitting a further draft" passed after 0.001 seconds.
+◇ Test "A pending amendment is invisible until its writer finishes and queued checkpoints preserve it" started.
+✔ Test "A pending amendment is invisible until its writer finishes and queued checkpoints preserve it" passed after 0.006 seconds.
+◇ Test "Track samples and checkpointing survive an uncertain route write and refused replacement" started.
+✔ Test "Track samples and checkpointing survive an uncertain route write and refused replacement" passed after 0.274 seconds.
+◇ Test "Checkpoint expiry uses the newest durable amendment or track activity" started.
+✔ Test "Checkpoint expiry uses the newest durable amendment or track activity" passed after 0.002 seconds.
+◇ Test "A saved partway departure retains timing, changes the target and recovers the same route" started.
+◇ Test case passing 1 argument loseAcknowledgment → false to "A saved partway departure retains timing, changes the target and recovers the same route" started.
+​◇ Test case passing 1 argument loseAcknowledgment → true to "A saved partway departure retains timing, changes the target and recovers the same route" started.
+​✔ Test "A saved partway departure retains timing, changes the target and recovers the same route" with 2 test cases passed after 0.035 seconds.
+◇ Test "A failed first install exposes the old route and an identical retry can commit" started.
+✔ Test "A failed first install exposes the old route and an identical retry can commit" passed after 0.007 seconds.
+◇ Test "Readable but invalid committed geometry can be closed through recovery" started.
+✔ Test "Readable but invalid committed geometry can be closed through recovery" passed after 0.001 seconds.
+◇ Test "A malformed Reach Undo cannot conceal a committed amendment during recovery" started.
+✔ Test "A malformed Reach Undo cannot conceal a committed amendment during recovery" passed after 0.001 seconds.
+◇ Test "Bootstrap expires a recording whose captured recovery window elapsed" started.
+✔ Test "Bootstrap expires a recording whose captured recovery window elapsed" passed after 0.001 seconds.
+◇ Test "The exact recovery cutoff is expired and cannot be continued" started.
+✔ Test "The exact recovery cutoff is expired and cannot be continued" passed after 0.001 seconds.
+◇ Test "A future durable timestamp fails closed" started.
+✔ Test "A future durable timestamp fails closed" passed after 0.001 seconds.
+◇ Test "Continue revalidates freshness at command time" started.
+✔ Test "Continue revalidates freshness at command time" passed after 0.001 seconds.
+◇ Test "A durable checkpoint extends eligibility without relaunch refreshing it" started.
+✔ Test "A durable checkpoint extends eligibility without relaunch refreshing it" passed after 0.001 seconds.
+◇ Test "Each Flight keeps the recovery window captured when recording began" started.
+✔ Test "Each Flight keeps the recovery window captured when recording began" passed after 0.001 seconds.
+◇ Test "Bootstrap presents every recoverable package without selecting one" started.
+✔ Test "Bootstrap presents every recoverable package without selecting one" passed after 0.001 seconds.
+◇ Test "Bootstrap does not offer Continue for a package without an immutable Flight Plan" started.
+✔ Test "Bootstrap does not offer Continue for a package without an immutable Flight Plan" passed after 0.001 seconds.
+◇ Test "Ending a recovery appends its incomplete closure before removing the launch gate" started.
+✔ Test "Ending a recovery appends its incomplete closure before removing the launch gate" passed after 0.001 seconds.
+◇ Test "Recovery elapsed time rebases from persisted monotonic time, not wall clock" started.
+✔ Test "Recovery elapsed time rebases from persisted monotonic time, not wall clock" passed after 0.001 seconds.
+◇ Test "Continue restores the captured Flight Plan and active leg before opening Cockpit" started.
+✔ Test "Continue restores the captured Flight Plan and active leg before opening Cockpit" passed after 0.001 seconds.
+◇ Test "Replay restores committed navigation facts and excludes transient editors and undo" started.
+✔ Test "Replay restores committed navigation facts and excludes transient editors and undo" passed after 0.001 seconds.
+◇ Test "Schema 3 captures checklist identity, review and explicit absence through disk recovery" started.
+◇ Test case passing 1 argument selection → .tzeKivun to "Schema 3 captures checklist identity, review and explicit absence through disk recovery" started.
+​◇ Test case passing 1 argument selection → .establishHeading to "Schema 3 captures checklist identity, review and explicit absence through disk recovery" started.
+​◇ Test case passing 1 argument selection → .none to "Schema 3 captures checklist identity, review and explicit absence through disk recovery" started.
+​✔ Test "Schema 3 captures checklist identity, review and explicit absence through disk recovery" with 3 test cases passed after 0.021 seconds.
+◇ Test "Queued presentation snapshots cannot replace arrival or undo context on disk" started.
+◇ Test case passing 2 arguments selection → .tzeKivun, undo → false to "Queued presentation snapshots cannot replace arrival or undo context on disk" started.
+​◇ Test case passing 2 arguments selection → .tzeKivun, undo → true to "Queued presentation snapshots cannot replace arrival or undo context on disk" started.
+​◇ Test case passing 2 arguments selection → .establishHeading, undo → false to "Queued presentation snapshots cannot replace arrival or undo context on disk" started.
+​◇ Test case passing 2 arguments selection → .establishHeading, undo → true to "Queued presentation snapshots cannot replace arrival or undo context on disk" started.
+​◇ Test case passing 2 arguments selection → .none, undo → false to "Queued presentation snapshots cannot replace arrival or undo context on disk" started.
+​◇ Test case passing 2 arguments selection → .none, undo → true to "Queued presentation snapshots cannot replace arrival or undo context on disk" started.
+​✔ Test "Queued presentation snapshots cannot replace arrival or undo context on disk" with 6 test cases passed after 0.074 seconds.
+◇ Test "Heading revision clears a failed Noted warning only when it saves the current checklist" started.
+◇ Test case passing 1 argument suppliesCurrentContext → false to "Heading revision clears a failed Noted warning only when it saves the current checklist" started.
+​◇ Test case passing 1 argument suppliesCurrentContext → true to "Heading revision clears a failed Noted warning only when it saves the current checklist" started.
+​✔ Test "Heading revision clears a failed Noted warning only when it saves the current checklist" with 2 test cases passed after 0.016 seconds.
+◇ Test "Mismatched and missing required schema 3 context fail recovery" started.
+◇ Test case passing 1 argument missing → false to "Mismatched and missing required schema 3 context fail recovery" started.
+​◇ Test case passing 1 argument missing → true to "Mismatched and missing required schema 3 context fail recovery" started.
+​✔ Test "Mismatched and missing required schema 3 context fail recovery" with 2 test cases passed after 0.001 seconds.
+◇ Test "Captured choices survive rerenders and never fabricate acknowledgements" started.
+◇ Test case passing 1 argument selection → .tzeKivun to "Captured choices survive rerenders and never fabricate acknowledgements" started.
+​◇ Test case passing 1 argument selection → .establishHeading to "Captured choices survive rerenders and never fabricate acknowledgements" started.
+​◇ Test case passing 1 argument selection → .none to "Captured choices survive rerenders and never fabricate acknowledgements" started.
+​✔ Test "Captured choices survive rerenders and never fabricate acknowledgements" with 3 test cases passed after 0.001 seconds.
+◇ Test "A schema upgrade interrupted before its first context record preserves legacy recovery" started.
+✔ Test "A schema upgrade interrupted before its first context record preserves legacy recovery" passed after 0.007 seconds.
+◇ Test "Schema 3 replays the captured Manual policy independently of defaults" started.
+✔ Test "Schema 3 replays the captured Manual policy independently of defaults" passed after 0.001 seconds.
+✔ Suite "Flight recovery coordination" passed after 0.905 seconds.
+◇ Suite NavigationFlightTests started.
+◇ Test preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+◇ Test case passing 2 arguments mode → .manual, scenario → "complete" to preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+​◇ Test case passing 2 arguments mode → .manual, scenario → "heading" to preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+​◇ Test case passing 2 arguments mode → .manual, scenario → "duration" to preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+​◇ Test case passing 2 arguments mode → .manual, scenario → "zero" to preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+​◇ Test case passing 2 arguments mode → .manual, scenario → "cap" to preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+​◇ Test case passing 2 arguments mode → .manual, scenario → "maximum" to preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+​◇ Test case passing 2 arguments mode → .manual, scenario → "return" to preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+​◇ Test case passing 2 arguments mode → .manual, scenario → "stale" to preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+​◇ Test case passing 2 arguments mode → .manual, scenario → "cue" to preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+​◇ Test case passing 2 arguments mode → .assisted, scenario → "complete" to preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+​◇ Test case passing 2 arguments mode → .assisted, scenario → "heading" to preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+​◇ Test case passing 2 arguments mode → .assisted, scenario → "duration" to preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+​◇ Test case passing 2 arguments mode → .assisted, scenario → "zero" to preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+​◇ Test case passing 2 arguments mode → .assisted, scenario → "cap" to preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+​◇ Test case passing 2 arguments mode → .assisted, scenario → "maximum" to preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+​◇ Test case passing 2 arguments mode → .assisted, scenario → "return" to preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+​◇ Test case passing 2 arguments mode → .assisted, scenario → "stale" to preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+​◇ Test case passing 2 arguments mode → .assisted, scenario → "cue" to preparationReadinessAndScheduledAdmission(mode:scenario:) started.
+​✔ Test preparationReadinessAndScheduledAdmission(mode:scenario:) with 18 test cases passed after 0.013 seconds.
+◇ Test amendmentModeIsCapturedUntilTheNextDraft(_:) started.
+◇ Test case passing 1 argument initial → .manual to amendmentModeIsCapturedUntilTheNextDraft(_:) started.
+​◇ Test case passing 1 argument initial → .assisted to amendmentModeIsCapturedUntilTheNextDraft(_:) started.
+​✔ Test amendmentModeIsCapturedUntilTheNextDraft(_:) with 2 test cases passed after 0.001 seconds.
+◇ Test assistedGeometryOverrideUndoAndSavedProvenance() started.
+✔ Test assistedGeometryOverrideUndoAndSavedProvenance() passed after 0.001 seconds.
+◇ Test assistedUnavailableAndOutOfRangePrefillRequirePilotEntry() started.
+✔ Test assistedUnavailableAndOutOfRangePrefillRequirePilotEntry() passed after 0.001 seconds.
+◇ Test preparationMapAidsUseWorkingDurationIndependentlyOfDrift(_:) started.
+◇ Test case passing 1 argument mode → .manual to preparationMapAidsUseWorkingDurationIndependentlyOfDrift(_:) started.
+​◇ Test case passing 1 argument mode → .assisted to preparationMapAidsUseWorkingDurationIndependentlyOfDrift(_:) started.
+​✔ Test preparationMapAidsUseWorkingDurationIndependentlyOfDrift(_:) with 2 test cases passed after 0.001 seconds.
+◇ Test pointCorrectionRetainsOnlySurvivingEdgesAndUndoRestoresAllFields(_:) started.
+◇ Test case passing 1 argument index → 0 to pointCorrectionRetainsOnlySurvivingEdgesAndUndoRestoresAllFields(_:) started.
+​◇ Test case passing 1 argument index → 1 to pointCorrectionRetainsOnlySurvivingEdgesAndUndoRestoresAllFields(_:) started.
+​◇ Test case passing 1 argument index → 2 to pointCorrectionRetainsOnlySurvivingEdgesAndUndoRestoresAllFields(_:) started.
+​✔ Test pointCorrectionRetainsOnlySurvivingEdgesAndUndoRestoresAllFields(_:) with 3 test cases passed after 0.003 seconds.
+◇ Test anchorCorrectionRejectsInvalidDropsAndRecoversDeletion(_:) started.
+◇ Test case passing 1 argument isDeparture → true to anchorCorrectionRejectsInvalidDropsAndRecoversDeletion(_:) started.
+​◇ Test case passing 1 argument isDeparture → false to anchorCorrectionRejectsInvalidDropsAndRecoversDeletion(_:) started.
+​✔ Test anchorCorrectionRejectsInvalidDropsAndRecoversDeletion(_:) with 2 test cases passed after 0.002 seconds.
+◇ Test anchorCorrectionsRespectProgressAndCanonicalOccurrences() started.
+✔ Test anchorCorrectionsRespectProgressAndCanonicalOccurrences() passed after 0.001 seconds.
+◇ Test correctionRejectionCancellationAndOperationalIsolation() started.
+✔ Test correctionRejectionCancellationAndOperationalIsolation() passed after 0.001 seconds.
+◇ Test legTimeBoundaryValidation(_:) started.
+◇ Test case passing 1 argument duration → "" to legTimeBoundaryValidation(_:) started.
+​◇ Test case passing 1 argument duration → "00:00" to legTimeBoundaryValidation(_:) started.
+​◇ Test case passing 1 argument duration → "00:01" to legTimeBoundaryValidation(_:) started.
+​◇ Test case passing 1 argument duration → "59:59" to legTimeBoundaryValidation(_:) started.
+​◇ Test case passing 1 argument duration → "60:00" to legTimeBoundaryValidation(_:) started.
+​◇ Test case passing 1 argument duration → "60:01" to legTimeBoundaryValidation(_:) started.
+​◇ Test case passing 1 argument duration → "61:00" to legTimeBoundaryValidation(_:) started.
+​✔ Test legTimeBoundaryValidation(_:) with 7 test cases passed after 0.001 seconds.
+◇ Test deliberateTimeSelectionAndIndependentClearing(_:) started.
+◇ Test case passing 1 argument first → .minutes to deliberateTimeSelectionAndIndependentClearing(_:) started.
+​◇ Test case passing 1 argument first → .seconds to deliberateTimeSelectionAndIndependentClearing(_:) started.
+​✔ Test deliberateTimeSelectionAndIndependentClearing(_:) with 2 test cases passed after 0.001 seconds.
+◇ Test acceptedLegTimeIsLosslessUntilDeliberatelyEdited(_:) started.
+◇ Test case passing 1 argument duration → 3600 to acceptedLegTimeIsLosslessUntilDeliberatelyEdited(_:) started.
+​◇ Test case passing 1 argument duration → 3601 to acceptedLegTimeIsLosslessUntilDeliberatelyEdited(_:) started.
+​◇ Test case passing 1 argument duration → 5400 to acceptedLegTimeIsLosslessUntilDeliberatelyEdited(_:) started.
+​✔ Test acceptedLegTimeIsLosslessUntilDeliberatelyEdited(_:) with 3 test cases passed after 0.001 seconds.
+◇ Test cyclicDurationMatchesAllSecondsAndBothDirections() started.
+✔ Test cyclicDurationMatchesAllSecondsAndBothDirections() passed after 0.131 seconds.
+◇ Test cyclicDurationPreservesPartialAndLegacyUntilEdited() started.
+✔ Test cyclicDurationPreservesPartialAndLegacyUntilEdited() passed after 0.001 seconds.
+◇ Test unsetTimeIsOutsideTheNumericCycle(_:) started.
+◇ Test case passing 1 argument component → .minutes to unsetTimeIsOutsideTheNumericCycle(_:) started.
+​◇ Test case passing 1 argument component → .seconds to unsetTimeIsOutsideTheNumericCycle(_:) started.
+​✔ Test unsetTimeIsOutsideTheNumericCycle(_:) with 2 test cases passed after 0.001 seconds.
+◇ Test compassMotionNeverJumpsOnContactAndCrossesNorthContinuously() started.
+✔ Test compassMotionNeverJumpsOnContactAndCrossesNorthContinuously() passed after 0.001 seconds.
+◇ Test timeReadinessAndPartialExitUseSharedValidation(_:) started.
+◇ Test case passing 1 argument duration → "" to timeReadinessAndPartialExitUseSharedValidation(_:) started.
+​◇ Test case passing 1 argument duration → "00:00" to timeReadinessAndPartialExitUseSharedValidation(_:) started.
+​◇ Test case passing 1 argument duration → "00:01" to timeReadinessAndPartialExitUseSharedValidation(_:) started.
+​◇ Test case passing 1 argument duration → "59:59" to timeReadinessAndPartialExitUseSharedValidation(_:) started.
+​◇ Test case passing 1 argument duration → "60:00" to timeReadinessAndPartialExitUseSharedValidation(_:) started.
+​◇ Test case passing 1 argument duration → "60:01" to timeReadinessAndPartialExitUseSharedValidation(_:) started.
+​✔ Test timeReadinessAndPartialExitUseSharedValidation(_:) with 6 test cases passed after 0.006 seconds.
+◇ Test partialHeadingAndTimeSurviveDoneClearAndPencil(_:_:) started.
+◇ Test case passing 2 arguments heading → "", duration → "" to partialHeadingAndTimeSurviveDoneClearAndPencil(_:_:) started.
+​◇ Test case passing 2 arguments heading → "", duration → "02:15" to partialHeadingAndTimeSurviveDoneClearAndPencil(_:_:) started.
+​◇ Test case passing 2 arguments heading → "001", duration → "" to partialHeadingAndTimeSurviveDoneClearAndPencil(_:_:) started.
+​◇ Test case passing 2 arguments heading → "001", duration → "02:15" to partialHeadingAndTimeSurviveDoneClearAndPencil(_:_:) started.
+​◇ Test case passing 2 arguments heading → "087", duration → "" to partialHeadingAndTimeSurviveDoneClearAndPencil(_:_:) started.
+​◇ Test case passing 2 arguments heading → "087", duration → "02:15" to partialHeadingAndTimeSurviveDoneClearAndPencil(_:_:) started.
+​◇ Test case passing 2 arguments heading → "360", duration → "" to partialHeadingAndTimeSurviveDoneClearAndPencil(_:_:) started.
+​◇ Test case passing 2 arguments heading → "360", duration → "02:15" to partialHeadingAndTimeSurviveDoneClearAndPencil(_:_:) started.
+​✔ Test partialHeadingAndTimeSurviveDoneClearAndPencil(_:_:) with 8 test cases passed after 0.007 seconds.
+◇ Test optionalCueWheelsNeverChangeReadinessOrOperationalFlight() started.
+✔ Test optionalCueWheelsNeverChangeReadinessOrOperationalFlight() passed after 0.001 seconds.
+◇ Test invalidEnteredCuesRemainVisibleUntilCorrected(_:) started.
+◇ Test case passing 1 argument field → .frequency to invalidEnteredCuesRemainVisibleUntilCorrected(_:) started.
+​◇ Test case passing 1 argument field → .altitude to invalidEnteredCuesRemainVisibleUntilCorrected(_:) started.
+​✔ Test invalidEnteredCuesRemainVisibleUntilCorrected(_:) with 2 test cases passed after 0.002 seconds.
+◇ Test checkPreservesEveryPilotFieldAndManualAidEligibility(_:) started.
+◇ Test case passing 1 argument available → false to checkPreservesEveryPilotFieldAndManualAidEligibility(_:) started.
+​◇ Test case passing 1 argument available → true to checkPreservesEveryPilotFieldAndManualAidEligibility(_:) started.
+​✔ Test checkPreservesEveryPilotFieldAndManualAidEligibility(_:) with 2 test cases passed after 0.002 seconds.
+◇ Test cancellingDepartureOccurrencesStillRequiresDeparture() started.
+✔ Test cancellingDepartureOccurrencesStillRequiresDeparture() passed after 0.001 seconds.
+◇ Test cancellingAutomaticRejoinResumesFreeDrawingAndLegEditing(_:) started.
+◇ Test case passing 1 argument throughOverlap → false to cancellingAutomaticRejoinResumesFreeDrawingAndLegEditing(_:) started.
+​◇ Test case passing 1 argument throughOverlap → true to cancellingAutomaticRejoinResumesFreeDrawingAndLegEditing(_:) started.
+​✔ Test cancellingAutomaticRejoinResumesFreeDrawingAndLegEditing(_:) with 2 test cases passed after 0.003 seconds.
+◇ Test directDrawingOverlapResolvesEditOrRejoin(_:) started.
+◇ Test case passing 1 argument rejoin → false to directDrawingOverlapResolvesEditOrRejoin(_:) started.
+​◇ Test case passing 1 argument rejoin → true to directDrawingOverlapResolvesEditOrRejoin(_:) started.
+​✔ Test directDrawingOverlapResolvesEditOrRejoin(_:) with 2 test cases passed after 0.001 seconds.
+◇ Test deliberateRejoinValidatesRouteOrder(_:_:_:) started.
+◇ Test case passing 3 arguments index → 0, fraction → 0.8, valid → true to deliberateRejoinValidatesRouteOrder(_:_:_:) started.
+​◇ Test case passing 3 arguments index → 0, fraction → 0.3, valid → false to deliberateRejoinValidatesRouteOrder(_:_:_:) started.
+​◇ Test case passing 3 arguments index → 0, fraction → 0.2, valid → false to deliberateRejoinValidatesRouteOrder(_:_:_:) started.
+​◇ Test case passing 3 arguments index → 1, fraction → 0.5, valid → true to deliberateRejoinValidatesRouteOrder(_:_:_:) started.
+​✔ Test deliberateRejoinValidatesRouteOrder(_:_:_:) with 4 test cases passed after 0.002 seconds.
+◇ Test deliberateRejoinClosesDrawingAndRetainsGeometryAndValues() started.
+✔ Test deliberateRejoinClosesDrawingAndRetainsGeometryAndValues() passed after 0.001 seconds.
+◇ Test deliberateRejoinChoiceRevalidatesProgress() started.
+✔ Test deliberateRejoinChoiceRevalidatesProgress() passed after 0.001 seconds.
+◇ Test changingReturnRetainsIntermediateIdentitiesAndRejectsCompletedTap() started.
+✔ Test changingReturnRetainsIntermediateIdentitiesAndRejectsCompletedTap() passed after 0.001 seconds.
+◇ Test partialAmendmentProjectsAdjacentLegsWithStableIdentities() started.
+✔ Test partialAmendmentProjectsAdjacentLegsWithStableIdentities() passed after 0.001 seconds.
+◇ Test partialAmendmentStopsEditsAndResumesWithoutFlightEffects() started.
+✔ Test partialAmendmentStopsEditsAndResumesWithoutFlightEffects() passed after 0.001 seconds.
+◇ Test amendmentRoutesPlottingAndSelectionInputsSeparately() started.
+✔ Test amendmentRoutesPlottingAndSelectionInputsSeparately() passed after 0.001 seconds.
+◇ Test movedPointKeepsLegIdentityWhileGeometryInvalidatesValues() started.
+✔ Test movedPointKeepsLegIdentityWhileGeometryInvalidatesValues() passed after 0.001 seconds.
+◇ Test stoppingPlottingCancelsOccurrenceOrReturnChoiceWithoutLosingPartialLegs() started.
+✔ Test stoppingPlottingCancelsOccurrenceOrReturnChoiceWithoutLosingPartialLegs() passed after 0.001 seconds.
+◇ Test amendmentWorkspaceUntouchedExitHasNoDraftOrFlightEffects() started.
+✔ Test amendmentWorkspaceUntouchedExitHasNoDraftOrFlightEffects() passed after 0.001 seconds.
+◇ Test amendmentDrawingStartsAtPencilAndStopsOnExit() started.
+✔ Test amendmentDrawingStartsAtPencilAndStopsOnExit() passed after 0.001 seconds.
+◇ Test amendmentWorkspaceRetainsSelectionAndUnfinishedEntriesWithPlottingOffOnReturn() started.
+✔ Test amendmentWorkspaceRetainsSelectionAndUnfinishedEntriesWithPlottingOffOnReturn() passed after 0.001 seconds.
+◇ Test amendmentWorkspaceReusesGeometryUndoFromReviewWithoutAFlightTransition() started.
+✔ Test amendmentWorkspaceReusesGeometryUndoFromReviewWithoutAFlightTransition() passed after 0.001 seconds.
+◇ Test amendmentFailedSaveCanBeHiddenAndReopenedWithoutAFlightCommand() started.
+✔ Test amendmentFailedSaveCanBeHiddenAndReopenedWithoutAFlightCommand() passed after 0.001 seconds.
+◇ Test amendmentLifecycleUsesFlightTimingRatherThanWorkspaceOrLegReadiness() started.
+✔ Test amendmentLifecycleUsesFlightTimingRatherThanWorkspaceOrLegReadiness() passed after 0.001 seconds.
+◇ Test flightsHaveDistinctIdentityAndShareTheirSourceFlightPlanIdentity() started.
+✔ Test flightsHaveDistinctIdentityAndShareTheirSourceFlightPlanIdentity() passed after 0.001 seconds.
+◇ Test headingNormalization(input:expected:) started.
+◇ Test case passing 2 arguments input → -721, expected → 359 to headingNormalization(input:expected:) started.
+​◇ Test case passing 2 arguments input → -360, expected → 360 to headingNormalization(input:expected:) started.
+​◇ Test case passing 2 arguments input → -1, expected → 359 to headingNormalization(input:expected:) started.
+​◇ Test case passing 2 arguments input → 0, expected → 360 to headingNormalization(input:expected:) started.
+​◇ Test case passing 2 arguments input → 360, expected → 360 to headingNormalization(input:expected:) started.
+​◇ Test case passing 2 arguments input → 361, expected → 1 to headingNormalization(input:expected:) started.
+​◇ Test case passing 2 arguments input → 721, expected → 1 to headingNormalization(input:expected:) started.
+​✔ Test headingNormalization(input:expected:) with 7 test cases passed after 0.001 seconds.
+◇ Test pilotHeadingHistoryAndLegLifecycleAreScoped() started.
+✔ Test pilotHeadingHistoryAndLegLifecycleAreScoped() passed after 0.001 seconds.
+◇ Test representativeV5MapsIntoDomain() started.
+✔ Test representativeV5MapsIntoDomain() passed after 0.001 seconds.
+◇ Test documentMetadataIdentifiesV5() started.
+✔ Test documentMetadataIdentifiesV5() passed after 0.001 seconds.
+◇ Test editorOnlyAndUnknownPropertiesAreIgnored() started.
+✔ Test editorOnlyAndUnknownPropertiesAreIgnored() passed after 0.001 seconds.
+◇ Test unsupportedVersionIsTyped() started.
+✔ Test unsupportedVersionIsTyped() passed after 0.002 seconds.
+◇ Test brokenWaypointRelationshipIsTyped() started.
+✔ Test brokenWaypointRelationshipIsTyped() passed after 0.002 seconds.
+◇ Test samePositionEventsRemainIndependentAndRepresentable() started.
+✔ Test samePositionEventsRemainIndependentAndRepresentable() passed after 0.001 seconds.
+◇ Test officialV7MapsSavedExecutionWithoutRecalculation() started.
+✔ Test officialV7MapsSavedExecutionWithoutRecalculation() passed after 0.001 seconds.
+◇ Test suppliedLLHZLLIBV7FixtureProvidesPopulatedFrequencyPlan() started.
+✔ Test suppliedLLHZLLIBV7FixtureProvidesPopulatedFrequencyPlan() passed after 0.001 seconds.
+◇ Test editorV7VectorsDecode(_:) started.
+◇ Test case passing 1 argument name → "editor-wind" to editorV7VectorsDecode(_:) started.
+​◇ Test case passing 1 argument name → "editor-no-wind" to editorV7VectorsDecode(_:) started.
+​◇ Test case passing 1 argument name → "editor-calm" to editorV7VectorsDecode(_:) started.
+​✔ Test editorV7VectorsDecode(_:) with 3 test cases passed after 0.002 seconds.
+◇ Test validEmptyV7IsDecodedButNotFlightEligible() started.
+✔ Test validEmptyV7IsDecodedButNotFlightEligible() passed after 0.001 seconds.
+◇ Test invalidV7ExecutionIsRejected(_:) started.
+◇ Test case passing 1 argument mutation → missingLeg to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → duplicateLeg to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → reorderedLeg to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → missingAnnotation to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → duplicateAnnotation to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → missingReference to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → duplicateReference to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → invalidCourse to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → invalidDuration to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → invalidAnnotationTime to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → absentWind to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → unexpectedWind to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → mismatchedWind to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → missingAutomaticElevation to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → inconsistentManualValues to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → invalidFrequency to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → missingRouteFrequency to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → missingUserFrequency to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → duplicatePhaseFrequency to invalidV7ExecutionIsRejected(_:) started.
+​◇ Test case passing 1 argument mutation → unknownExecutionProperty to invalidV7ExecutionIsRejected(_:) started.
+​✔ Test invalidV7ExecutionIsRejected(_:) with 20 test cases passed after 0.009 seconds.
+◇ Test cockpitPresentationUsesSavedModes(_:) started.
+◇ Test case passing 1 argument name → "editor-wind" to cockpitPresentationUsesSavedModes(_:) started.
+​◇ Test case passing 1 argument name → "editor-no-wind" to cockpitPresentationUsesSavedModes(_:) started.
+​◇ Test case passing 1 argument name → "editor-calm" to cockpitPresentationUsesSavedModes(_:) started.
+​✔ Test cockpitPresentationUsesSavedModes(_:) with 3 test cases passed after 0.004 seconds.
+◇ Test cockpitUsesThreeDigitAviationDegrees(_:_:) started.
+◇ Test case passing 2 arguments value → 2.0, expected → "002°" to cockpitUsesThreeDigitAviationDegrees(_:_:) started.
+​◇ Test case passing 2 arguments value → 5.0, expected → "005°" to cockpitUsesThreeDigitAviationDegrees(_:_:) started.
+​◇ Test case passing 2 arguments value → 348.0, expected → "348°" to cockpitUsesThreeDigitAviationDegrees(_:_:) started.
+​✔ Test cockpitUsesThreeDigitAviationDegrees(_:_:) with 3 test cases passed after 0.001 seconds.
+◇ Test cockpitCollapsesIdenticalFrequenciesAcrossPhasesForDisplayOnly() started.
+✔ Test cockpitCollapsesIdenticalFrequenciesAcrossPhasesForDisplayOnly() passed after 0.001 seconds.
+◇ Test cockpitKeepsMeaningfullyDifferentFrequenciesDistinct() started.
+✔ Test cockpitKeepsMeaningfullyDifferentFrequenciesDistinct() passed after 0.001 seconds.
+◇ Test newFlightSessionIsReadyForExpectedLegAndMode() started.
+✔ Test newFlightSessionIsReadyForExpectedLegAndMode() passed after 0.001 seconds.
+◇ Test startingLegRecordsTimestampAndDerivesElapsedTime() started.
+✔ Test startingLegRecordsTimestampAndDerivesElapsedTime() passed after 0.001 seconds.
+◇ Test startingActiveLegDoesNotReplaceOriginalTimestamp() started.
+✔ Test startingActiveLegDoesNotReplaceOriginalTimestamp() passed after 0.002 seconds.
+◇ Test startingLegDoesNotMutateImportedPlannedNavigation() started.
+✔ Test startingLegDoesNotMutateImportedPlannedNavigation() passed after 0.001 seconds.
+◇ Test featureStartIsAtomicAndPreservesOriginalStartAfterDuplicateCommand() started.
+✔ Test featureStartIsAtomicAndPreservesOriginalStartAfterDuplicateCommand() passed after 0.001 seconds.
+◇ Test positionCheckLifecycleNeverMutatesFlightContracts() started.
+✔ Test positionCheckLifecycleNeverMutatesFlightContracts() passed after 0.001 seconds.
+◇ Test elapsedTimeIncludesIntervalsWithoutUITimerUpdates() started.
+✔ Test elapsedTimeIncludesIntervalsWithoutUITimerUpdates() passed after 0.001 seconds.
+◇ Test automaticWaypointProgressionUsesOneAtomicTimestamp() started.
+✔ Test automaticWaypointProgressionUsesOneAtomicTimestamp() passed after 0.001 seconds.
+◇ Test destinationIdentificationRecordsOnceWithoutChangingActiveTiming() started.
+✔ Test destinationIdentificationRecordsOnceWithoutChangingActiveTiming() passed after 0.001 seconds.
+◇ Test reachingWithoutIdentificationDoesNotFabricateIdentification() started.
+✔ Test reachingWithoutIdentificationDoesNotFabricateIdentification() passed after 0.001 seconds.
+◇ Test identifyThenReachPreservesDistinctObservationsAndActualETA() started.
+✔ Test identifyThenReachPreservesDistinctObservationsAndActualETA() passed after 0.001 seconds.
+◇ Test manualWaypointProgressionWaitsForASecondStartTimestamp() started.
+✔ Test manualWaypointProgressionWaitsForASecondStartTimestamp() passed after 0.001 seconds.
+◇ Test waypointCannotBeReachedWhileReady() started.
+✔ Test waypointCannotBeReachedWhileReady() passed after 0.001 seconds.
+◇ Test duplicateFinalWaypointDoesNotOverwriteRecordedTimestamp() started.
+✔ Test duplicateFinalWaypointDoesNotOverwriteRecordedTimestamp() passed after 0.001 seconds.
+◇ Test progressionDoesNotMutateImportedPlannedNavigation() started.
+✔ Test progressionDoesNotMutateImportedPlannedNavigation() passed after 0.001 seconds.
+◇ Test cockpitFeatureStateAdvancesPresentationInManualMode() started.
+✔ Test cockpitFeatureStateAdvancesPresentationInManualMode() passed after 0.001 seconds.
+◇ Test nextLegPreparationUsesSavedResolvedValuesAndIsAbsentOnFinalLeg() started.
+✔ Test nextLegPreparationUsesSavedResolvedValuesAndIsAbsentOnFinalLeg() passed after 0.001 seconds.
+◇ Test nextLegPreparationLabelsSavedCourseWhenNoHeadingExists() started.
+✔ Test nextLegPreparationLabelsSavedCourseWhenNoHeadingExists() passed after 0.001 seconds.
+◇ Test nextLegPreparationUsesExplicitSavedStartChanges() started.
+✔ Test nextLegPreparationUsesExplicitSavedStartChanges() passed after 0.001 seconds.
+◇ Test previousLegSummaryUsesSavedValuesAndSessionTiming() started.
+✔ Test previousLegSummaryUsesSavedValuesAndSessionTiming() passed after 0.001 seconds.
+◇ Test previousLegHistoryProjectsTargetsETACommitOrderDisclosuresAndHeadingCommits() started.
+✔ Test previousLegHistoryProjectsTargetsETACommitOrderDisclosuresAndHeadingCommits() passed after 0.001 seconds.
+◇ Test previousLegSummaryUsesCompletedLegRevisedDestinationETAAsComparisonBasis() started.
+✔ Test previousLegSummaryUsesCompletedLegRevisedDestinationETAAsComparisonBasis() passed after 0.001 seconds.
+◇ Test previousLegSummaryOnlyExposesMostRecentlyCompletedLeg() started.
+✔ Test previousLegSummaryOnlyExposesMostRecentlyCompletedLeg() passed after 0.001 seconds.
+◇ Test advancingToSecondLegPreservesFirstLegRevisedETAHistoricalComparison() started.
+✔ Test advancingToSecondLegPreservesFirstLegRevisedETAHistoricalComparison() passed after 0.001 seconds.
+◇ Test startingFirstLegCreatesPendingChecklistWithoutChangingTimingOrPlannedNavigation() started.
+✔ Test startingFirstLegCreatesPendingChecklistWithoutChangingTimingOrPlannedNavigation() passed after 0.001 seconds.
+◇ Test builtInLegStartTemplateDefinesTzeKivunAndGamadWithoutFlightValues() started.
+✔ Test builtInLegStartTemplateDefinesTzeKivunAndGamadWithoutFlightValues() passed after 0.001 seconds.
+◇ Test bundledLegStartTemplatesAreValidatedAndEquivalent() started.
+✔ Test bundledLegStartTemplatesAreValidatedAndEquivalent() passed after 0.001 seconds.
+◇ Test waypointIdentificationHidesChecklistWithoutChangingReviewOrTiming(wasNoted:) started.
+◇ Test case passing 1 argument wasNoted → false to waypointIdentificationHidesChecklistWithoutChangingReviewOrTiming(wasNoted:) started.
+​◇ Test case passing 1 argument wasNoted → true to waypointIdentificationHidesChecklistWithoutChangingReviewOrTiming(wasNoted:) started.
+​✔ Test waypointIdentificationHidesChecklistWithoutChangingReviewOrTiming(wasNoted:) with 2 test cases passed after 0.001 seconds.
+◇ Test reachedNowHidesPendingChecklistWithoutFabricatingNoted() started.
+✔ Test reachedNowHidesPendingChecklistWithoutFabricatingNoted() passed after 0.001 seconds.
+◇ Test amendmentLegChooserDistinguishesRepeatedOriginalOccurrences() started.
+✔ Test amendmentLegChooserDistinguishesRepeatedOriginalOccurrences() passed after 0.001 seconds.
+◇ Test amendmentOriginalReferenceUsesFullPlannedValuesInTheFlightMode() started.
+✔ Test amendmentOriginalReferenceUsesFullPlannedValuesInTheFlightMode() passed after 0.001 seconds.
+◇ Test manualAmendmentKeepsCapturedModeAndPilotEntriesThroughCheckAndPause() started.
+✔ Test manualAmendmentKeepsCapturedModeAndPilotEntriesThroughCheckAndPause() passed after 0.001 seconds.
+◇ Test amendmentTimingUsesTheLegStartAndFlagsOnlyAnExceededETA() started.
+✔ Test amendmentTimingUsesTheLegStartAndFlagsOnlyAnExceededETA() passed after 0.001 seconds.
+◇ Test partwayAnchorsRoundTripAndSplitAlongTheProjectedLine() started.
+✔ Test partwayAnchorsRoundTripAndSplitAlongTheProjectedLine() passed after 0.001 seconds.
+◇ Test drawingNearAnAnchorKeepsTheFreeLocationUntilAnExactRouteTap() started.
+✔ Test drawingNearAnAnchorKeepsTheFreeLocationUntilAnExactRouteTap() passed after 0.001 seconds.
+◇ Test anExactWaypointCanonicalizesTheSameLegBeforeAutomaticRejoin() started.
+✔ Test anExactWaypointCanonicalizesTheSameLegBeforeAutomaticRejoin() passed after 0.001 seconds.
+◇ Test waypointPickerRespectsProgressAndTheOppositeAnchor() started.
+✔ Test waypointPickerRespectsProgressAndTheOppositeAnchor() passed after 0.001 seconds.
+◇ Test automaticRejoinRetainsIntermediatePointsAndCanBeUndone() started.
+✔ Test automaticRejoinRetainsIntermediatePointsAndCanBeUndone() passed after 0.001 seconds.
+◇ Test automaticRejoinDisambiguatesOverlappingLegsAndKeepsFreePointCorrection() started.
+✔ Test automaticRejoinDisambiguatesOverlappingLegsAndKeepsFreePointCorrection() passed after 0.001 seconds.
+◇ Test draftPausesAcrossReportedProgressAndRetainsPointsWhenDepartureIsOvertaken() started.
+✔ Test draftPausesAcrossReportedProgressAndRetainsPointsWhenDepartureIsOvertaken() passed after 0.001 seconds.
+◇ Test draftRequiresForwardRejoinAndBypassesExactlyTheChosenInterval() started.
+✔ Test draftRequiresForwardRejoinAndBypassesExactlyTheChosenInterval() passed after 0.001 seconds.
+◇ Test draftCanonicalizesAdjacentWaypointsAndOffersCrossingOccurrences() started.
+✔ Test draftCanonicalizesAdjacentWaypointsAndOffersCrossingOccurrences() passed after 0.001 seconds.
+◇ Test previousDrawerCollapseDoesNotAcknowledgeChecklist() started.
+✔ Test previousDrawerCollapseDoesNotAcknowledgeChecklist() passed after 0.001 seconds.
+◇ Test automaticProgressionCreatesFreshPendingChecklistForNewLeg() started.
+✔ Test automaticProgressionCreatesFreshPendingChecklistForNewLeg() passed after 0.001 seconds.
+◇ Test manualProgressionWaitsUntilStartBeforeCreatingChecklist() started.
+✔ Test manualProgressionWaitsUntilStartBeforeCreatingChecklist() passed after 0.001 seconds.
+◇ Test checklistCollapseReopenAndNotedAreScopedToActiveLeg() started.
+✔ Test checklistCollapseReopenAndNotedAreScopedToActiveLeg() passed after 0.001 seconds.
+◇ Test checklistInteractionsDoNotChangeTimerOrResolvedNavigationValues() started.
+✔ Test checklistInteractionsDoNotChangeTimerOrResolvedNavigationValues() passed after 0.001 seconds.
+◇ Test checklistUsesOnlySavedDirectionAltitudeAndContractSupportedIAS() started.
+✔ Test checklistUsesOnlySavedDirectionAltitudeAndContractSupportedIAS() passed after 0.001 seconds.
+◇ Test cockpitFeatureStateLoadsWindPlanUsingNoWindAndPreservesLegWhileBrowsing() started.
+✔ Test cockpitFeatureStateLoadsWindPlanUsingNoWindAndPreservesLegWhileBrowsing() passed after 0.001 seconds.
+◇ Test fileLoaderOpensAStagedV7Fixture() started.
+✔ Test fileLoaderOpensAStagedV7Fixture() passed after 0.001 seconds.
+◇ Test cockpitAdapterPresentsTheSelectedResolvedLegAndOnlySumsSavedTime() started.
+✔ Test cockpitAdapterPresentsTheSelectedResolvedLegAndOnlySumsSavedTime() passed after 0.001 seconds.
+◇ Test mapPresentationUsesDomainRouteOrderAndSessionActiveLeg() started.
+✔ Test mapPresentationUsesDomainRouteOrderAndSessionActiveLeg() passed after 0.001 seconds.
+◇ Test mapPresentationSelectsBeginningOfFollowingLeg() started.
+✔ Test mapPresentationSelectsBeginningOfFollowingLeg() passed after 0.001 seconds.
+◇ Test destinationIdentificationDoesNotChangeMapPresentation() started.
+✔ Test destinationIdentificationDoesNotChangeMapPresentation() passed after 0.001 seconds.
+◇ Test mapBearingIsStable(from:to:expected:) started.
+◇ Test case passing 3 arguments from → AviationMapCoordinate(latitude: 0.0, longitude: 0.0), to → AviationMapCoordinate(latitude: 1.0, longitude: 0.0), expected → 0.0 to mapBearingIsStable(from:to:expected:) started.
+​◇ Test case passing 3 arguments from → AviationMapCoordinate(latitude: 0.0, longitude: 0.0), to → AviationMapCoordinate(latitude: 0.0, longitude: 1.0), expected → 90.0 to mapBearingIsStable(from:to:expected:) started.
+​◇ Test case passing 3 arguments from → AviationMapCoordinate(latitude: 0.0, longitude: 0.0), to → AviationMapCoordinate(latitude: -1.0, longitude: 0.0), expected → 180.0 to mapBearingIsStable(from:to:expected:) started.
+​◇ Test case passing 3 arguments from → AviationMapCoordinate(latitude: 0.0, longitude: 0.0), to → AviationMapCoordinate(latitude: 0.0, longitude: -1.0), expected → 270.0 to mapBearingIsStable(from:to:expected:) started.
+​✔ Test mapBearingIsStable(from:to:expected:) with 4 test cases passed after 0.001 seconds.
+◇ Test selectedMapCalloutRepresentsOnlyOneOperationalTarget() started.
+✔ Test selectedMapCalloutRepresentsOnlyOneOperationalTarget() passed after 0.001 seconds.
+◇ Test mapMinuteMarkersUseEveryFullMinuteOfSavedPlannedDuration() started.
+✔ Test mapMinuteMarkersUseEveryFullMinuteOfSavedPlannedDuration() passed after 0.001 seconds.
+◇ Test mapVisualStyleMakesEvenMinuteTicksLonger() started.
+✔ Test mapVisualStyleMakesEvenMinuteTicksLonger() passed after 0.001 seconds.
+◇ Test mapVisualStyleUsesTranslucentSurfacesAndOpaqueDetails() started.
+✔ Test mapVisualStyleUsesTranslucentSurfacesAndOpaqueDetails() passed after 0.001 seconds.
+◇ Test movingIdentificationLabelKeepsResolvedEllipseAnchorAndPlanUnchanged() started.
+✔ Test movingIdentificationLabelKeepsResolvedEllipseAnchorAndPlanUnchanged() passed after 0.001 seconds.
+◇ Test committedETAPropagatesToMapPresentationWithoutMutatingFlight() started.
+✔ Test committedETAPropagatesToMapPresentationWithoutMutatingFlight() passed after 0.001 seconds.
+◇ Test movingEtaCalloutOffsetDoesNotMoveDestinationOrPlannedNavigation() started.
+✔ Test movingEtaCalloutOffsetDoesNotMoveDestinationOrPlannedNavigation() passed after 0.001 seconds.
+◇ Test mapMinuteMarkersOmitDurationsShorterThanOneMinute() started.
+✔ Test mapMinuteMarkersOmitDurationsShorterThanOneMinute() passed after 0.001 seconds.
+◇ Test mapMinuteMarkersAtExactMinuteDoNotExtendBeyondArrival() started.
+✔ Test mapMinuteMarkersAtExactMinuteDoNotExtendBeyondArrival() passed after 0.001 seconds.
+◇ Test mapDestinationCalloutFormatsSavedDurationWithoutChangingIt() started.
+✔ Test mapDestinationCalloutFormatsSavedDurationWithoutChangingIt() passed after 0.001 seconds.
+◇ Test importedIdentificationPointOrderingAndResolvedLegETAArePreserved() started.
+✔ Test importedIdentificationPointOrderingAndResolvedLegETAArePreserved() passed after 0.001 seconds.
+◇ Test identificationPointReachRecordsOnceWithoutChangingLeg() started.
+✔ Test identificationPointReachRecordsOnceWithoutChangingLeg() passed after 0.001 seconds.
+◇ Test reportingLaterIdentificationPointPassesEarlierFuturePointsAtomically() started.
+✔ Test reportingLaterIdentificationPointPassesEarlierFuturePointsAtomically() passed after 0.001 seconds.
+◇ Test destinationReachPassesEveryRemainingIdentificationPointAtomically(progressionPolicy:) started.
+◇ Test case passing 1 argument progressionPolicy → .automaticNextLeg to destinationReachPassesEveryRemainingIdentificationPointAtomically(progressionPolicy:) started.
+​◇ Test case passing 1 argument progressionPolicy → .manualNextLeg to destinationReachPassesEveryRemainingIdentificationPointAtomically(progressionPolicy:) started.
+​✔ Test destinationReachPassesEveryRemainingIdentificationPointAtomically(progressionPolicy:) with 2 test cases passed after 0.001 seconds.
+◇ Test finalDestinationReachPassesRemainingPointsWithoutStartingSuccessor() started.
+✔ Test finalDestinationReachPassesRemainingPointsWithoutStartingSuccessor() passed after 0.001 seconds.
+◇ Test invalidDestinationReachContextDoesNotMutateSession() started.
+✔ Test invalidDestinationReachContextDoesNotMutateSession() passed after 0.001 seconds.
+◇ Test rejectedIdentificationPointReportsDoNotMutateState() started.
+✔ Test rejectedIdentificationPointReportsDoNotMutateState() passed after 0.001 seconds.
+◇ Test featureAndMapPresentationProjectPassedReachedAndFutureOutcomes() started.
+✔ Test featureAndMapPresentationProjectPassedReachedAndFutureOutcomes() passed after 0.001 seconds.
+◇ Test identificationPointReachUndoRestoresCompleteAtomicSnapshot() started.
+✔ Test identificationPointReachUndoRestoresCompleteAtomicSnapshot() passed after 0.001 seconds.
+◇ Test reachUndoUsesStrictWallClockDeadlineAndPassiveActionsPreserveIt() started.
+✔ Test reachUndoUsesStrictWallClockDeadlineAndPassiveActionsPreserveIt() passed after 0.001 seconds.
+◇ Test reachUndoExpiresAcrossProcessTermination() started.
+✔ Test reachUndoExpiresAcrossProcessTermination() passed after 0.001 seconds.
+◇ Test rejectedReachPreservesUndoWhileSuccessfulFlightStateCommitInvalidatesIt() started.
+✔ Test rejectedReachPreservesUndoWhileSuccessfulFlightStateCommitInvalidatesIt() passed after 0.001 seconds.
+◇ Test arrivalReachUndoRestoresAtomicSnapshotAcrossProgressionPolicies(progressionPolicy:) started.
+◇ Test case passing 1 argument progressionPolicy → .automaticNextLeg to arrivalReachUndoRestoresAtomicSnapshotAcrossProgressionPolicies(progressionPolicy:) started.
+​◇ Test case passing 1 argument progressionPolicy → .manualNextLeg to arrivalReachUndoRestoresAtomicSnapshotAcrossProgressionPolicies(progressionPolicy:) started.
+​✔ Test arrivalReachUndoRestoresAtomicSnapshotAcrossProgressionPolicies(progressionPolicy:) with 2 test cases passed after 0.001 seconds.
+◇ Test finalNavigationCompletionUndoRestoresActiveFinalLeg() started.
+✔ Test finalNavigationCompletionUndoRestoresActiveFinalLeg() passed after 0.001 seconds.
+◇ Test arrivalUndoExpiresAcrossBackgroundTimeAndLaterSuccessorActivityInvalidatesIt() started.
+✔ Test arrivalUndoExpiresAcrossBackgroundTimeAndLaterSuccessorActivityInvalidatesIt() passed after 0.001 seconds.
+◇ Test driftReferenceGeometryUsesConfiguredAngleAndResolvedEndpoints() started.
+✔ Test driftReferenceGeometryUsesConfiguredAngleAndResolvedEndpoints() passed after 0.001 seconds.
+◇ Test driftVisibilityIsCurrentFlightPresentationState() started.
+✔ Test driftVisibilityIsCurrentFlightPresentationState() passed after 0.001 seconds.
+◇ Test timingAndReachChangesDoNotAlterActiveLegDriftGeometry() started.
+✔ Test timingAndReachChangesDoNotAlterActiveLegDriftGeometry() passed after 0.001 seconds.
+◇ Test identificationPointTimingDeltaAndTargetProgressionAreDeterministic() started.
+✔ Test identificationPointTimingDeltaAndTargetProgressionAreDeterministic() passed after 0.001 seconds.
+◇ Test "Lower-console arrival ETA uses the committed destination revision" started.
+✔ Test "Lower-console arrival ETA uses the committed destination revision" passed after 0.001 seconds.
+◇ Test pilotETARoundsAndAdjustsWithoutMutatingPlan() started.
+✔ Test pilotETARoundsAndAdjustsWithoutMutatingPlan() passed after 0.001 seconds.
+◇ Test pilotETAMinimumUsesExactAndRoundedRunningTimerFloors() started.
+✔ Test pilotETAMinimumUsesExactAndRoundedRunningTimerFloors() passed after 0.001 seconds.
+◇ Test pilotETADecrementStopsAtCurrentRunningTimerFloor() started.
+✔ Test pilotETADecrementStopsAtCurrentRunningTimerFloor() passed after 0.001 seconds.
+◇ Test stalePilotETADraftReturnsTypedErrorAndRemainsOpenWithoutCommit() started.
+✔ Test stalePilotETADraftReturnsTypedErrorAndRemainsOpenWithoutCommit() passed after 0.001 seconds.
+◇ Test repeatedPilotETACommitsRetainOrderedHistoryAndCancelPreservesIt() started.
+✔ Test repeatedPilotETACommitsRetainOrderedHistoryAndCancelPreservesIt() passed after 0.001 seconds.
+◇ Test destinationAndIdentificationTargetsUseTheSameCanonicalETAStateMachine() started.
+✔ Test destinationAndIdentificationTargetsUseTheSameCanonicalETAStateMachine() passed after 0.001 seconds.
+◇ Test unreachedIdentificationPointWithoutAmendmentKeepsReachPrimaryAndETASecondary() started.
+✔ Test unreachedIdentificationPointWithoutAmendmentKeepsReachPrimaryAndETASecondary() passed after 0.001 seconds.
+◇ Test unreachedIdentificationPointWithRevisedETAKeepsReachPrimary() started.
+✔ Test unreachedIdentificationPointWithRevisedETAKeepsReachPrimary() passed after 0.001 seconds.
+◇ Test settingIdentificationPointETADoesNotReachOrProgressTheLeg() started.
+✔ Test settingIdentificationPointETADoesNotReachOrProgressTheLeg() passed after 0.001 seconds.
+◇ Test reachingIdentificationPointAfterETARevisionRecordsReachAndPreservesRevision() started.
+✔ Test reachingIdentificationPointAfterETARevisionRecordsReachAndPreservesRevision() passed after 0.001 seconds.
+◇ Test legTwoIdentificationPointRevisionDoesNotImplyReachAndRemainsLegScoped() started.
+✔ Test legTwoIdentificationPointRevisionDoesNotImplyReachAndRemainsLegScoped() passed after 0.001 seconds.
+◇ Test nextTargetShortcutAndDirectLookupResolveTheSameCanonicalKey() started.
+✔ Test nextTargetShortcutAndDirectLookupResolveTheSameCanonicalKey() passed after 0.001 seconds.
+◇ Test directTargetEditorReusesShortcutStateAndKeepsItsObservationSource() started.
+✔ Test directTargetEditorReusesShortcutStateAndKeepsItsObservationSource() passed after 0.001 seconds.
+◇ Test consecutiveLegIdentificationPointStateIsIsolated() started.
+✔ Test consecutiveLegIdentificationPointStateIsIsolated() passed after 0.001 seconds.
+◇ Test checkDisclosureRoundsOnlyAfterFullPrecisionCalculationAndNeverChangesRevision() started.
+✔ Test checkDisclosureRoundsOnlyAfterFullPrecisionCalculationAndNeverChangesRevision() passed after 0.001 seconds.
+◇ Test checkSelectsLatestReachedPredecessorAtRequestTime() started.
+✔ Test checkSelectsLatestReachedPredecessorAtRequestTime() passed after 0.001 seconds.
+◇ Test hidingCheckPreservesRequestedHistoryAndNeverRequestedCheckHasNone() started.
+✔ Test hidingCheckPreservesRequestedHistoryAndNeverRequestedCheckHasNone() passed after 0.001 seconds.
+◇ Test invalidCheckTimingProducesNoPartialMutation() started.
+✔ Test invalidCheckTimingProducesNoPartialMutation() passed after 0.001 seconds.
+◇ Test proportionalReferenceAndInvalidCases() started.
+✔ Test proportionalReferenceAndInvalidCases() passed after 0.002 seconds.
+✔ Suite NavigationFlightTests passed after 0.285 seconds.
+◇ Suite "Route amendment estimate and value entry" started.
+◇ Test editorTimingAndDirection(mode:wind:heading:seconds:provenance:) started.
+◇ Test case passing 5 arguments mode → .noWind, wind → nil, heading → 355.0, seconds → 40, provenance → .noWind to editorTimingAndDirection(mode:wind:heading:seconds:provenance:) started.
+​◇ Test case passing 5 arguments mode → .wind, wind → Wind(directionFromTrue: NavigationFlight.Degrees(value: 0.0), speed: NavigationFlight.Knots(value: 0.0)), heading → 355.0, seconds → 40, provenance → .plannedWind(NavigationFlight.Wind(directionFromTrue: NavigationFlight.Degrees(value: 0.0), speed: NavigationFlight.Knots(value: 0.0))) to editorTimingAndDirection(mode:wind:heading:seconds:provenance:) started.
+​◇ Test case passing 5 arguments mode → .wind, wind → Wind(directionFromTrue: NavigationFlight.Degrees(value: 90.0), speed: NavigationFlight.Knots(value: 45.0)), heading → 25.0, seconds → 46, provenance → .plannedWind(NavigationFlight.Wind(directionFromTrue: NavigationFlight.Degrees(value: 90.0), speed: NavigationFlight.Knots(value: 45.0))) to editorTimingAndDirection(mode:wind:heading:seconds:provenance:) started.
+​✔ Test editorTimingAndDirection(mode:wind:heading:seconds:provenance:) with 3 test cases passed after 0.001 seconds.
+◇ Test unavailablePlannedWind(_:) started.
+◇ Test case passing 1 argument wind → nil to unavailablePlannedWind(_:) started.
+​◇ Test case passing 1 argument wind → Wind(directionFromTrue: NavigationFlight.Degrees(value: 360.0), speed: NavigationFlight.Knots(value: 0.0)) to unavailablePlannedWind(_:) started.
+​◇ Test case passing 1 argument wind → Wind(directionFromTrue: NavigationFlight.Degrees(value: 90.0), speed: NavigationFlight.Knots(value: 90.0)) to unavailablePlannedWind(_:) started.
+​◇ Test case passing 1 argument wind → Wind(directionFromTrue: NavigationFlight.Degrees(value: 0.0), speed: NavigationFlight.Knots(value: 100.0)) to unavailablePlannedWind(_:) started.
+​✔ Test unavailablePlannedWind(_:) with 4 test cases passed after 0.001 seconds.
+◇ Test unavailableWithoutPositiveDurationOrAirspeed() started.
+✔ Test unavailableWithoutPositiveDurationOrAirspeed() passed after 0.001 seconds.
+◇ Test rejectsInvalidTime(_:) started.
+◇ Test case passing 1 argument value → "" to rejectsInvalidTime(_:) started.
+​◇ Test case passing 1 argument value → "0" to rejectsInvalidTime(_:) started.
+​◇ Test case passing 1 argument value → "00:00" to rejectsInvalidTime(_:) started.
+​◇ Test case passing 1 argument value → "0:60" to rejectsInvalidTime(_:) started.
+​◇ Test case passing 1 argument value → "-1:30" to rejectsInvalidTime(_:) started.
+​◇ Test case passing 1 argument value → "1:-5" to rejectsInvalidTime(_:) started.
+​◇ Test case passing 1 argument value → "999999999999999999999:01" to rejectsInvalidTime(_:) started.
+​✔ Test rejectsInvalidTime(_:) with 7 test cases passed after 0.001 seconds.
+◇ Test acceptsPilotValuesAndUntimedCues() started.
+✔ Test acceptsPilotValuesAndUntimedCues() passed after 0.001 seconds.
+◇ Test legacyCompleteValuesRemainLosslessWhileOtherFieldsChange() started.
+✔ Test legacyCompleteValuesRemainLosslessWhileOtherFieldsChange() passed after 0.001 seconds.
+◇ Test headingEntryRejectsOutOfRangeEditsAndWrapsAtNorth() started.
+✔ Test headingEntryRejectsOutOfRangeEditsAndWrapsAtNorth() passed after 0.001 seconds.
+◇ Test secondsEntryRejectsOutOfRangeEditsAndPadsSingleDigits() started.
+✔ Test secondsEntryRejectsOutOfRangeEditsAndPadsSingleDigits() passed after 0.001 seconds.
+◇ Test timeStepsRetainExactSecondsAndStayPositive() started.
+✔ Test timeStepsRetainExactSecondsAndStayPositive() passed after 0.001 seconds.
+◇ Test altitudeWheelSupportsNegativeAndBoundaryValues(_:) started.
+◇ Test case passing 1 argument altitude → -1500 to altitudeWheelSupportsNegativeAndBoundaryValues(_:) started.
+​◇ Test case passing 1 argument altitude → -1400 to altitudeWheelSupportsNegativeAndBoundaryValues(_:) started.
+​◇ Test case passing 1 argument altitude → 0 to altitudeWheelSupportsNegativeAndBoundaryValues(_:) started.
+​◇ Test case passing 1 argument altitude → 2500 to altitudeWheelSupportsNegativeAndBoundaryValues(_:) started.
+​◇ Test case passing 1 argument altitude → 20000 to altitudeWheelSupportsNegativeAndBoundaryValues(_:) started.
+​✔ Test altitudeWheelSupportsNegativeAndBoundaryValues(_:) with 5 test cases passed after 0.001 seconds.
+◇ Test altitudeWheelRejectsInvalidNewValues(_:) started.
+◇ Test case passing 1 argument altitude → -1600 to altitudeWheelRejectsInvalidNewValues(_:) started.
+​◇ Test case passing 1 argument altitude → 2550 to altitudeWheelRejectsInvalidNewValues(_:) started.
+​◇ Test case passing 1 argument altitude → 20100 to altitudeWheelRejectsInvalidNewValues(_:) started.
+​◇ Test case passing 1 argument altitude → 9223372036854775807 to altitudeWheelRejectsInvalidNewValues(_:) started.
+​✔ Test altitudeWheelRejectsInvalidNewValues(_:) with 4 test cases passed after 0.001 seconds.
+◇ Test inheritedCustomAltitudeRemainsLossless(_:) started.
+◇ Test case passing 1 argument altitude → -1550.0 to inheritedCustomAltitudeRemainsLossless(_:) started.
+​◇ Test case passing 1 argument altitude → 2550.0 to inheritedCustomAltitudeRemainsLossless(_:) started.
+​◇ Test case passing 1 argument altitude → 25000.0 to inheritedCustomAltitudeRemainsLossless(_:) started.
+​◇ Test case passing 1 argument altitude → 2500.123456789 to inheritedCustomAltitudeRemainsLossless(_:) started.
+​✔ Test inheritedCustomAltitudeRemainsLossless(_:) with 4 test cases passed after 0.001 seconds.
+◇ Test radioWheelsOnlyConstructValidChannels() started.
+✔ Test radioWheelsOnlyConstructValidChannels() passed after 0.007 seconds.
+◇ Test customRadioIsNeverRoundedOnPresentation(_:) started.
+◇ Test case passing 1 argument frequency → "122.52500000001" to customRadioIsNeverRoundedOnPresentation(_:) started.
+​◇ Test case passing 1 argument frequency → "117.975" to customRadioIsNeverRoundedOnPresentation(_:) started.
+​◇ Test case passing 1 argument frequency → "137" to customRadioIsNeverRoundedOnPresentation(_:) started.
+​◇ Test case passing 1 argument frequency → "122.50833" to customRadioIsNeverRoundedOnPresentation(_:) started.
+​◇ Test case passing 1 argument frequency → "122.123456789" to customRadioIsNeverRoundedOnPresentation(_:) started.
+​✔ Test customRadioIsNeverRoundedOnPresentation(_:) with 5 test cases passed after 0.001 seconds.
+◇ Test inheritedRadioPresentationDoesNotUseRoundedAdapterText(_:) started.
+◇ Test case passing 1 argument frequency → 122.52500000001 to inheritedRadioPresentationDoesNotUseRoundedAdapterText(_:) started.
+​◇ Test case passing 1 argument frequency → 117.975 to inheritedRadioPresentationDoesNotUseRoundedAdapterText(_:) started.
+​◇ Test case passing 1 argument frequency → 122.123456789 to inheritedRadioPresentationDoesNotUseRoundedAdapterText(_:) started.
+​✔ Test inheritedRadioPresentationDoesNotUseRoundedAdapterText(_:) with 3 test cases passed after 0.004 seconds.
+◇ Test cueClearsAndEditsPreserveOtherFieldsAndAcceptedPrecision() started.
+✔ Test cueClearsAndEditsPreserveOtherFieldsAndAcceptedPrecision() passed after 0.001 seconds.
+◇ Test deliberateCueChoiceReplacesCustomValueEvenWhenAdapterTextIsIdentical() started.
+✔ Test deliberateCueChoiceReplacesCustomValueEvenWhenAdapterTextIsIdentical() passed after 0.001 seconds.
+✔ Suite "Route amendment estimate and value entry" passed after 0.015 seconds.
+✔ Test run with 241 tests in 4 suites passed after 1.350 seconds.
+2026-11-28 22:48:26.565 xcodebuild[86914:1937014] [MT] IDETestOperationsObserverDebug: 4.588 elapsed -- Testing started completed.
+2026-11-28 22:48:26.565 xcodebuild[86914:1937014] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-28 22:48:26.565 xcodebuild[86914:1937014] [MT] IDETestOperationsObserverDebug: 4.588 sec, +4.588 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/ap12-domain-final.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

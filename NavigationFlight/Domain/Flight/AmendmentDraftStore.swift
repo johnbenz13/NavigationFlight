@@ -15,14 +15,16 @@ nonisolated struct AmendmentDraftRecord: Codable, Equatable, Sendable {
     let revision: UInt64
     let recordingSequence: UInt64
     let payload: Data
+    let disarm: AmendmentDisarmRequest?
 
     init(flightID: UUID, revision: UInt64, recordingSequence: UInt64, payload: Data,
-         schemaVersion: Int = currentSchema) {
+         schemaVersion: Int = currentSchema, disarm: AmendmentDisarmRequest? = nil) {
         self.schemaVersion = schemaVersion
         self.flightID = flightID
         self.revision = revision
         self.recordingSequence = recordingSequence
         self.payload = payload
+        self.disarm = disarm
     }
 
     func validate(for flightID: UUID) throws {

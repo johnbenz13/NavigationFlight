@@ -8,6 +8,7 @@ struct PendingAmendmentDialog: View {
         var title: LocalizedStringKey {
             switch self {
             case .confirm(.cancel): "Cancel this amendment?"
+            case .confirm(.disarmAndDiscard): "Disarm and discard?"
             case .confirm(.reportOriginalDestination): "Report original destination reached?"
             case .save(.saving): "Saving amendment"
             case .save(.failed): "Amendment could not be saved"
@@ -17,6 +18,7 @@ struct PendingAmendmentDialog: View {
         var message: LocalizedStringKey {
             switch self {
             case .confirm(.cancel): "The original destination will be restored and the current timer will keep running."
+            case .confirm(.disarmAndDiscard): "Restore the preceding operational route and remove this amendment?"
             case .confirm(.reportOriginalDestination(let destination)):
                 "You’re reporting \(destination.name) reached on the original route. Confirming cancels the pending amendment and records this reach."
             case .save(.saving): "The current route remains operational while the change is saved."
@@ -27,6 +29,7 @@ struct PendingAmendmentDialog: View {
         var primaryAction: LocalizedStringKey {
             switch self {
             case .confirm(.cancel): "Cancel amendment"
+            case .confirm(.disarmAndDiscard): "Discard"
             case .confirm(.reportOriginalDestination): "Cancel and record reach"
             case .save: "Retry save"
             }

@@ -622,7 +622,8 @@ struct RootView: View {
                 let draft = await amendmentDraftPersistence.recover(
                     flight: recovered.flight,
                     route: recovered.flight.routeForAmendment(in: recovered.flightPlan),
-                    lastAmendmentSequence: recovered.lastAmendmentSequence
+                    lastAmendmentSequence: recovered.lastAmendmentSequence,
+                    cancelledOperations: recovered.cancelledAmendmentOperations
                 )
                 appState.restoreRecoveredFlight(
                     recovered,

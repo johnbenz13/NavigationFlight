@@ -12,6 +12,9 @@ enum AviationMapFocusMode: Equatable, Sendable {
     case amendment([AviationMapCoordinate])
     case replacementReview(ReplacementReviewMapFocus)
     case positionCheck(aircraft: AviationMapCoordinate, intercept: AviationMapCoordinate?)
+#if DEBUG
+    case styleReloadFixture
+#endif
 }
 
 struct ReplacementReviewMapFocus: Equatable, Sendable {
@@ -77,6 +80,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
     let onAmendmentPlot: (RouteAmendmentDraft.MapInput) -> Void
     let onAmendmentCorrection: (RouteAmendmentDraft.Intent) -> Void
     let onMapInteraction: () -> Void
+    let styleReloadStatusForUITests: Binding<String>?
 
     init(
         presentation: AviationMapPresentation,
@@ -107,7 +111,8 @@ struct OfflineAviationMapView: UIViewRepresentable {
         amendmentCenterRequest: UUID? = nil,
         onAmendmentPlot: @escaping (RouteAmendmentDraft.MapInput) -> Void = { _ in },
         onAmendmentCorrection: @escaping (RouteAmendmentDraft.Intent) -> Void = { _ in },
-        onMapInteraction: @escaping () -> Void = {}
+        onMapInteraction: @escaping () -> Void = {},
+        styleReloadStatusForUITests: Binding<String>? = nil
     ) {
         self.presentation = presentation
         self.legState = legState
@@ -138,10 +143,11 @@ struct OfflineAviationMapView: UIViewRepresentable {
         self.onAmendmentCorrection = onAmendmentCorrection
         self.onAmendmentPlot = onAmendmentPlot
         self.onMapInteraction = onMapInteraction
+        self.styleReloadStatusForUITests = styleReloadStatusForUITests
     }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(
+        let coordinator = Coordinator(
             presentation: presentation,
             legState: legState,
             showsDriftReferenceArms: showsDriftReferenceArms,
@@ -169,6 +175,12 @@ struct OfflineAviationMapView: UIViewRepresentable {
             onHidePilotETACheck: onHidePilotETACheck,
             onMapInteraction: onMapInteraction
         )
+#if DEBUG
+        if ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_STYLE_RELOAD"] == "1" {
+            coordinator.styleReloadStatusForUITests = styleReloadStatusForUITests
+        }
+#endif
+        return coordinator
     }
 
     func makeUIView(context: Context) -> MLNMapView {
@@ -239,6 +251,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
             static let routeSource = "planned-route-source"
             static let routeLayer = "planned-route-layer"
             static let activeLayer = "active-leg-layer"
+            static let replacementLayer = "replacement-route-layer"
             static let driftReferenceSource = "drift-reference-source"
             static let driftReferenceLayer = "drift-reference-layer"
             static let previewSource = "next-leg-preview-source"
@@ -321,7 +334,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
         private func updateOperationalLayers(in style: MLNStyle) {
             let visible = amendmentOverlay?.presentation == nil
             let layers = [
-                Identifier.routeLayer, Identifier.activeLayer, Identifier.previewLayer, Identifier.waypointLayer,
+                Identifier.routeLayer, Identifier.replacementLayer, Identifier.activeLayer, Identifier.previewLayer, Identifier.waypointLayer,
                 Identifier.minuteMarkCasingLayer, Identifier.minuteMarkLayer,
                 Identifier.gpsAccuracyLayer, Identifier.gpsMarkerLayer, Identifier.gpsNeutralLayer,
                 Identifier.gpsVisualHaloLayer, Identifier.gpsRecoveryLayer, Identifier.gpsInterceptLayer
@@ -330,7 +343,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
                 style.layer(withIdentifier: identifier)?.isVisible = visible
             }
             if let pending = amendmentOverlay?.pending, !pending.isActivated {
-                for layer in [Identifier.routeLayer, Identifier.activeLayer, Identifier.previewLayer] {
+                for layer in [Identifier.routeLayer, Identifier.replacementLayer, Identifier.activeLayer, Identifier.previewLayer] {
                     style.layer(withIdentifier: layer)?.isVisible = false
                 }
             }
@@ -355,6 +368,10 @@ struct OfflineAviationMapView: UIViewRepresentable {
         private var isCameraUserControlled: Binding<Bool>
         private var reducesMotion: Bool
         private var styleIsReady = false
+#if DEBUG
+        var styleReloadStatusForUITests: Binding<String>?
+        private var loadedStyleCount = 0
+#endif
         private var needsInitialFocus = true
         private var endpointAnnotations: [MLNPointAnnotation] = []
         private weak var etaCalloutView: DestinationCalloutAnnotationView?
@@ -453,12 +470,23 @@ struct OfflineAviationMapView: UIViewRepresentable {
 
         func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
             installOperationalStyle(style, on: mapView)
+#if DEBUG
+            loadedStyleCount += 1
+            let layers = [Identifier.routeLayer, Identifier.replacementLayer, Identifier.activeLayer,
+                          Identifier.minuteMarkLayer, Identifier.driftReferenceLayer]
+            let complete = layers.allSatisfy { style.layer(withIdentifier: $0) != nil }
+            let status = "\(complete ? "Ready" : "Missing layers") \(loadedStyleCount)"
+            DispatchQueue.main.async { [weak self] in
+                self?.styleReloadStatusForUITests?.wrappedValue = status
+            }
+#endif
         }
 
         func installOperationalStyle(_ style: MLNStyle, on mapView: MLNMapView) {
-            // A bundled style can finish before the delegate is attached,
-            // particularly when the Cockpit is mounted after disk recovery.
-            guard !styleIsReady else { return }
+            // Sources belong to each loaded style, while this coordinator and
+            // its user camera survive reload. A coordinator-wide flag would
+            // incorrectly skip restoring all operational layers in the new style.
+            guard style.source(withIdentifier: Identifier.routeSource) == nil else { return }
             addChart(to: style)
             addRoute(to: style)
             addDriftReferences(to: style)
@@ -807,6 +835,13 @@ struct OfflineAviationMapView: UIViewRepresentable {
                     break // Fit after MapLibre has laid out the resized review viewport.
                 case .positionCheck(let aircraft, let intercept):
                     focusPositionCheck(aircraft: aircraft, intercept: intercept, on: mapView)
+#if DEBUG
+                case .styleReloadFixture:
+                    DispatchQueue.main.async { [weak self, weak mapView] in
+                        self?.styleReloadStatusForUITests?.wrappedValue = "Loading"
+                        mapView?.reloadStyle(nil)
+                    }
+#endif
                 }
             }
             lastFocusRequest = focusRequest
@@ -868,15 +903,27 @@ struct OfflineAviationMapView: UIViewRepresentable {
             style.addSource(source)
 
             let planned = MLNLineStyleLayer(identifier: Identifier.routeLayer, source: source)
+            planned.predicate = NSPredicate(format: "routeRole != %@ AND legIndex != %d",
+                                            AviationMapLeg.RouteRole.replacement.rawValue, presentation.activeLegIndex)
             planned.lineColor = NSExpression(forConstantValue: UIColor.black.withAlphaComponent(0.45))
             planned.lineWidth = NSExpression(forConstantValue: 3)
             planned.lineJoin = NSExpression(forConstantValue: "round")
             planned.lineCap = NSExpression(forConstantValue: "round")
             style.addLayer(planned)
 
+            let replacement = MLNLineStyleLayer(identifier: Identifier.replacementLayer, source: source)
+            replacement.predicate = NSPredicate(format: "routeRole == %@ AND legIndex != %d",
+                                                AviationMapLeg.RouteRole.replacement.rawValue, presentation.activeLegIndex)
+            let replacementStyle = AviationMapRouteStyle(role: .replacement, isActive: false)
+            replacement.lineColor = NSExpression(forConstantValue: replacementStyle.color)
+            replacement.lineWidth = NSExpression(forConstantValue: replacementStyle.width)
+            replacement.lineJoin = NSExpression(forConstantValue: "round")
+            replacement.lineCap = NSExpression(forConstantValue: "round")
+            style.addLayer(replacement)
+
             let active = MLNLineStyleLayer(identifier: Identifier.activeLayer, source: source)
             active.predicate = NSPredicate(format: "legIndex == %d", presentation.activeLegIndex)
-            active.lineColor = NSExpression(forConstantValue: visualStyle.activeLegColor)
+            active.lineColor = NSExpression(forConstantValue: activeRouteColor)
             active.lineWidth = NSExpression(forConstantValue: visualStyle.activeLegWidth)
             active.lineJoin = NSExpression(forConstantValue: "round")
             active.lineCap = NSExpression(forConstantValue: "round")
@@ -966,6 +1013,14 @@ struct OfflineAviationMapView: UIViewRepresentable {
             (style.source(withIdentifier: Identifier.gpsInterceptSource) as? MLNShapeSource)?.shape = gpsInterceptShape()
             (style.layer(withIdentifier: Identifier.activeLayer) as? MLNLineStyleLayer)?.predicate =
                 NSPredicate(format: "legIndex == %d", presentation.activeLegIndex)
+            (style.layer(withIdentifier: Identifier.activeLayer) as? MLNLineStyleLayer)?.lineColor =
+                NSExpression(forConstantValue: activeRouteColor)
+            (style.layer(withIdentifier: Identifier.routeLayer) as? MLNLineStyleLayer)?.predicate =
+                NSPredicate(format: "routeRole != %@ AND legIndex != %d",
+                            AviationMapLeg.RouteRole.replacement.rawValue, presentation.activeLegIndex)
+            (style.layer(withIdentifier: Identifier.replacementLayer) as? MLNLineStyleLayer)?.predicate =
+                NSPredicate(format: "routeRole == %@ AND legIndex != %d",
+                            AviationMapLeg.RouteRole.replacement.rawValue, presentation.activeLegIndex)
         }
 
         private func addGPSDisclosure(to style: MLNStyle) {
@@ -1084,18 +1139,26 @@ struct OfflineAviationMapView: UIViewRepresentable {
 
         private func routeShape() -> MLNShapeCollectionFeature {
             MLNShapeCollectionFeature(shapes: presentation.legs.map { leg in
-                lineFeature(from: leg.from, to: leg.to, attributes: ["legIndex": leg.index])
+                lineFeature(from: leg.from, to: leg.to,
+                            attributes: ["legIndex": leg.index, "routeRole": leg.routeRole.rawValue])
             })
         }
 
         private func previewShape() -> MLNShapeCollectionFeature {
-            guard let leg = presentation.nextLegPreview else {
+            guard let leg = presentation.nextLegPreview,
+                  AviationMapRouteStyle(role: leg.routeRole == .replacement ? .replacement : .retained,
+                                        isActive: false).allowsPreviewAccent else {
                 return MLNShapeCollectionFeature(shapes: [])
             }
             let end = AviationMapGeometry.interpolate(from: leg.from, to: leg.to, fraction: 0.35)
             return MLNShapeCollectionFeature(
                 shapes: [lineFeature(from: leg.from, to: end, attributes: [:])]
             )
+        }
+
+        private var activeRouteColor: UIColor {
+            presentation.activeLeg?.routeRole == .replacement
+                ? AviationMapRouteStyle(role: .replacement, isActive: true).color : visualStyle.activeLegColor
         }
 
         private func waypointShape() -> MLNShapeCollectionFeature {

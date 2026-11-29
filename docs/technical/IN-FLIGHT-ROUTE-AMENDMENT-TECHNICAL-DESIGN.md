@@ -6,6 +6,55 @@ Approved baseline · John · 2026-11-22. Shared operational Cockpit direction ap
 - Inspected NavigationFlight revision `258a42cd060195a24086908fecee9bb44312ff30`. Navigation Editor comparison revision `7abb0d1c5551af401ef5d403252bc864e3679040`.
 - Scope is a local Flight amendment, including confirmed-route recovery and export/debrief context. No implementation, build, simulator, or test run was performed.
 
+## RA-T08 successor and map roles · implementation candidate · 2026-11-29
+
+This slice follows the [approved flying-amendment technical agreement](https://github.com/johnbenz13/NavigationFlight/blob/e0bd553c9928f11b08722f6eac8af9f46d78087a/docs/reconciliations/2026-11-29-flying-amendments/proposed/technical-agreement.md)
+and [#211](https://github.com/johnbenz13/NavigationFlight/issues/211).
+`Flight` retains progression, timing and accepted-value ownership.
+`OperationalLegSuccessor.project` is a pure Domain/Flight projection of a stable
+source/replacement occurrence reference and operational index. It selects the
+first accepted replacement when the pending departure leg is current, otherwise
+the next original prefix, replacement or retained source occurrence. Completion
+and final destination have no successor. No persisted composed route, preview
+setting, actor, event or schema is added.
+
+`CockpitPresentationAdapter` and `AviationMapPresentationFactory` consume that
+reference. The existing `NextLegPreparationCard` receives accepted values and
+operational endpoints; map focus receives the same ID/index/endpoints. A pending
+first replacement carries accepted heading/duration even before its ID joins the
+activated `Flight.legIDs`. Optional altitude follows the existing cue projection;
+no projection reports departure or changes a timer.
+
+`AviationMapLeg.routeRole` distinguishes original from replacement independently
+of active index and preview. `AviationMapRouteStyle` holds solid teal replacement,
+grey dashed bypass and contextual retained styling. The pending overlay draws
+accepted segments solid; after activation the MapLibre replacement layer draws
+inactive replacement legs and the active layer draws the current leg in teal.
+Layer predicates exclude active legs from contextual strokes, and replacement
+previews never enter the generic orange dashed accent source. Shape/style reloads
+reapply roles and predicates. Installation checks the current style’s route
+source rather than a coordinator-wide readiness flag, so a hot style reload
+rebuilds layers without discarding user camera ownership. Existing minute/drift source visibility remains
+separate; Manual creates neither aid and Assisted uses captured accepted duration.
+Boundary names resolve by stop identity, avoiding duplicate labels at the active
+departure; overlay labels respect the measured header and disclosure clearance.
+
+Existing scheduled transaction, retained-suffix, checklist and replay machinery
+is reused. Disk tests cover committed pending, Manual Ready, active/identified
+replacement, retained and final states with captured modes, values and provenance.
+Position Check consumes the same operational endpoints; synthetic GPS ingestion
+cannot Identify, Reach, activate or rejoin. John assigned boundary Undo-dependent
+FT-09 checks to #210; that separate slice owns schema 5.
+
+See the [single acceptance matrix and verification ledger](../evidence/issue-211/README.md)
+for exact tests, design nodes, screenshots and unresolved acceptance. Candidate
+delivery is separate from human visual approval and merge.
+
+Owner clarification for RA-T08 (2026-11-29): cold Continue retains the established
+current-leg camera framing. Live-session user camera ownership is preserved;
+durable restoration of the pre-restart camera is separate scope. This approval
+does not constitute visual acceptance.
+
 ## D04 direct drawing · approved technical scope · 2026-11-24
 
 John explicitly approved D04 on 2026-11-24, including anchor recovery and accessible

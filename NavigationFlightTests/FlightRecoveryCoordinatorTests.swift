@@ -6,6 +6,196 @@ import Testing
 @MainActor
 @Suite("Flight recovery coordination")
 struct FlightRecoveryCoordinatorTests {
+    @Test("Armed successor, normal flight controls and disk recovery share operational occurrences",
+          arguments: [false, true], [RouteAmendmentMode.manual, .assisted].flatMap { mode in (0..<4).map { (mode, $0) } })
+    func armedOperationalSuccessors(manual: Bool, configuration: (RouteAmendmentMode, Int)) async throws {
+        let (mode, scenario) = configuration
+        let source = try armedSuccessorFixtureData()
+        let plan = try FPLNavDecoder().decode(source)
+        let time = Date(timeIntervalSince1970: 10_000)
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = DiskFlightRecordingStore(rootDirectory: directory)
+        let flight = Flight(flightPlanID: plan.id, legIDs: plan.legs.map(\.id), activeLegIndex: 0,
+                            executionMode: .noWind, progressionPolicy: manual ? .manualNextLeg : .automaticNextLeg)
+        var engine = FlightRecordingEngine(store: store, flight: flight,
+            flightPlanSnapshot: .init(id: plan.id, title: plan.title, legIDs: flight.legIDs, sourceData: source))
+        let started = try await engine.promoteForStartLeg(at: time, recordingID: UUID(), eventIDs: [UUID(), UUID()])
+        let amendment = try makePendingAmendment(flight: started.flight, plan: plan, departureIndex: 1,
+            departureFraction: scenario == 0 ? 1 : 0.4, rejoinIndex: scenario == 2 ? 1 : scenario == 3 ? 3 : 2,
+            rejoinFraction: scenario == 2 ? 0.8 : scenario == 1 ? 0.5 : 1,
+            addVia: true, mode: mode, durations: [200, 250], includesAdvisories: scenario != 2)
+        if mode == .assisted {
+            #expect(amendment.replacementLegs.allSatisfy { $0.estimateProvenance?.source == .noWind })
+            #expect(amendment.replacementLegs.allSatisfy { $0.estimateProvenance?.durationOverridden == true })
+        }
+        var current = try await engine.commit(.confirmPendingAmendment(amendment, plan: plan,
+            at: time.addingTimeInterval(1), elapsed: .seconds(1)))
+        let adapter = CockpitPresentationAdapter()
+        let factory = AviationMapPresentationFactory()
+        func assertSuccessor(_ flight: Flight) throws {
+            let cockpit = try adapter.makeNextLegPreparation(flightPlan: plan, flight: flight)
+            let presentation = try factory.makePresentation(flightPlan: plan, flight: flight)
+            let map = presentation.nextLegPreview
+            #expect(cockpit?.legID == map?.id)
+            #expect(cockpit?.legIndex == map?.index)
+            if let cockpit, let map {
+                #expect(cockpit.originPosition.latitudeDegrees == map.from.latitude)
+                #expect(cockpit.destinationPosition.longitudeDegrees == map.to.longitude)
+                #expect(cockpit.originPosition.longitudeDegrees == map.from.longitude)
+                #expect(cockpit.destinationPosition.latitudeDegrees == map.to.latitude)
+                if let duration = map.acceptedDurationSeconds, let heading = map.acceptedHeadingMagnetic {
+                    #expect(cockpit.plannedDurationSeconds == duration)
+                    #expect(cockpit.direction == .heading(Double(heading)))
+                    #expect(map.routeRole == .replacement)
+                }
+            }
+            let active = try #require(presentation.activeLeg)
+            if let leg = flight.amendmentLeg {
+                #expect(active.from.latitude == leg.from.latitude && active.to.longitude == leg.to.longitude)
+            } else if flight.isFirstRetainedLeg, scenario == 1 || scenario == 2 {
+                #expect(active.from.latitude == amendment.replacementLegs.last?.to.latitude)
+                #expect(active.from.longitude == amendment.replacementLegs.last?.to.longitude)
+            } else if flight.activeLegIndex == 1, flight.pendingRouteAmendment != nil, scenario != 0 {
+                #expect(active.to.latitude == amendment.departureStop?.latitude)
+                #expect(active.to.longitude == amendment.departureStop?.longitude)
+            }
+            let sample = AircraftLocationSample(coordinate: .init(
+                latitudeDegrees: (active.from.latitude + active.to.latitude) / 2,
+                longitudeDegrees: (active.from.longitude + active.to.longitude) / 2 + 0.001),
+                observedAt: time, horizontalAccuracyMeters: 5, trueCourseDegrees: 45,
+                courseAccuracyDegrees: 1, groundSpeedMetersPerSecond: 40, speedAccuracyMetersPerSecond: 1)
+            let check = PositionCheckCoordinator(now: { .zero }, sleepUntil: { _ in throw CancellationError() })
+            check.send(.holdCompleted(availability: .ready(sample), restoration: .empty))
+            let expected = ActiveLegRecoveryCalculator().calculate(sample: sample,
+                legStart: .init(latitudeDegrees: active.from.latitude, longitudeDegrees: active.from.longitude),
+                legEnd: .init(latitudeDegrees: active.to.latitude, longitudeDegrees: active.to.longitude),
+                importedMagneticCourseDegrees: 87)
+            #expect(check.recoveryOutcome(for: .ready(sample), activeLeg: active, importedMagneticCourseDegrees: 87) == expected)
+            check.send(.end)
+        }
+        func reopen(_ expected: CommittedNavigationTransition, at seconds: Int) async throws -> FlightRecordingEngine {
+            let recovery = FlightRecoveryCoordinator(store: DiskFlightRecordingStore(rootDirectory: directory),
+                                                       now: { time.addingTimeInterval(Double(seconds)) })
+            await recovery.bootstrap()
+            let recovered = try await recovery.continueFlight(id: started.recording.id,
+                at: time.addingTimeInterval(Double(seconds)), elapsed: .seconds(seconds), eventID: UUID())
+            #expect(recovered.flight == expected.flight)
+            #expect(recovered.cockpitContext == expected.cockpitContext)
+            #expect((recovered.flight.pendingRouteAmendment ?? recovered.flight.activatedRouteAmendment?.amendment) == amendment)
+            try assertSuccessor(recovered.flight)
+            return FlightRecordingEngine(store: store, recoveredFlight: recovered.flight,
+                recoveredRecording: recovered.recording, recoveredCockpitContext: recovered.cockpitContext)
+        }
+        try assertSuccessor(current.flight)
+        #expect(OperationalLegSuccessor.project(current.flight)?.id == plan.legs[1].id)
+        let beforePreview = try await store.readSnapshot(id: started.recording.id)
+        try assertSuccessor(current.flight)
+        #expect(try await store.readSnapshot(id: started.recording.id) == beforePreview)
+        engine = try await reopen(current, at: 2)
+        _ = await engine.ingest(amendmentTrackEvent(at: time.addingTimeInterval(3)), monotonicTime: .seconds(3))
+        #expect(await engine.snapshot().flight == current.flight)
+        current = try await engine.commit(.reachCurrentWaypoint(orderedActiveLegPointKeys: [],
+            at: time.addingTimeInterval(10), elapsed: .seconds(10), eventIDs: manual ? [UUID()] : [UUID(), UUID()]))
+        if manual {
+            current = try await engine.promoteForStartLeg(at: time.addingTimeInterval(11),
+                recordingID: started.recording.id, eventIDs: [UUID()])
+        }
+        try assertSuccessor(current.flight)
+        #expect(OperationalLegSuccessor.project(current.flight)?.id == amendment.replacementLegs[0].id)
+        var disarmed = current.flight
+        try disarmed.cancelPendingAmendment(id: amendment.id)
+        #expect(OperationalLegSuccessor.project(disarmed)?.id == plan.legs[2].id)
+        try assertSuccessor(disarmed)
+        let departureMap = try factory.makePresentation(flightPlan: plan, flight: current.flight)
+        current = try await engine.commit(.identifyDestination(at: time.addingTimeInterval(15),
+            elapsed: .seconds(15), eventID: UUID(), targetID: departureMap.destinationTarget.id.targetID))
+        #expect(current.flight.pendingRouteAmendment == amendment)
+        current = try await engine.commit(.reachCurrentWaypoint(orderedActiveLegPointKeys: [],
+            at: time.addingTimeInterval(20), elapsed: .seconds(20), eventIDs: [UUID(), UUID(), UUID()],
+            expectedLegID: current.flight.activeLegID, expectedTargetID: departureMap.destinationTarget.id.targetID),
+            checklistSelection: .establishHeading)
+        #expect(current.flight.legState == (manual ? .ready : .active))
+        #expect(current.flight.legStartedAt == (manual ? nil : time.addingTimeInterval(20)))
+        #expect(current.cockpitContext?.checklists[current.flight.activeLegID]?.selection == (manual ? nil : .establishHeading))
+        engine = try await reopen(current, at: 21)
+        var seconds = 25
+        while current.flight.amendmentLeg != nil && current.flight.legState != .completed {
+            if current.flight.legState == .ready {
+                current = try await engine.promoteForStartLeg(at: time.addingTimeInterval(Double(seconds)),
+                    recordingID: started.recording.id, eventIDs: [UUID()], checklistSelection: .tzeKivun)
+            }
+            try assertSuccessor(current.flight)
+            let leg = try #require(current.flight.amendmentLeg)
+            let map = try factory.makePresentation(flightPlan: plan, flight: current.flight)
+            #expect(map.activeLeg?.routeRole == .replacement)
+            #expect(map.plannedDurationSeconds == leg.durationSeconds)
+            let expectedMarks = mode == .manual ? [] : stride(from: 60, through: leg.durationSeconds, by: 60)
+                .map { Double($0) / Double(leg.durationSeconds) }
+            #expect(map.minuteMarkers.map(\.fraction) == expectedMarks)
+            #expect(map.driftReferenceArms.isEmpty == (mode == .manual))
+            _ = await engine.ingest(amendmentTrackEvent(at: time.addingTimeInterval(Double(seconds))), monotonicTime: .seconds(seconds))
+            #expect(await engine.snapshot().flight == current.flight)
+            seconds += 1
+            current = try await engine.commit(.identifyDestination(at: time.addingTimeInterval(Double(seconds)),
+                elapsed: .seconds(seconds), eventID: UUID(), targetID: leg.to.id))
+            #expect(current.flight.activeLegID == leg.id)
+            seconds += 1
+            engine = try await reopen(current, at: seconds)
+            seconds += 1
+            let reachEventCount = current.flight.awaitsAmendmentRejoin
+                ? (manual && current.flight.amendmentRejoin?.retainedLegID != nil ? 2 : 3)
+                : (manual ? 1 : 2)
+            current = try await engine.commit(.reachCurrentWaypoint(orderedActiveLegPointKeys: [],
+                at: time.addingTimeInterval(Double(seconds)), elapsed: .seconds(seconds), eventIDs: (0..<reachEventCount).map { _ in UUID() },
+                expectedLegID: leg.id, expectedTargetID: leg.to.id))
+            seconds += 1
+        }
+        try assertSuccessor(current.flight)
+        #expect(current.flight.identificationPointTimings.allSatisfy { $0.legID != plan.legs[1].id && $0.legID != plan.legs[2].id })
+        engine = try await reopen(current, at: seconds)
+        if scenario == 3 {
+            #expect(current.flight.legState == .completed)
+            #expect(OperationalLegSuccessor.project(current.flight) == nil)
+        } else {
+            #expect(try factory.makePresentation(flightPlan: plan, flight: current.flight).activeLeg?.routeRole == .original)
+        }
+    }
+
+    private func armedSuccessorFixtureData() throws -> Data {
+        var document = try #require(JSONSerialization.jsonObject(with: twoLegFixtureData()) as? [String: Any])
+        var navigation = try #require(document["navigation"] as? [String: Any])
+        var route = try #require(navigation["route"] as? [String: Any])
+        var execution = try #require(document["execution"] as? [String: Any])
+        let waypointTemplate = try #require((route["waypoints"] as? [[String: Any]])?.first)
+        let legTemplate = try #require((route["legs"] as? [[String: Any]])?.first)
+        let timingTemplate = try #require((execution["legs"] as? [[String: Any]])?.first)
+        let stopIDs = (0..<5).map { String(format: "00000000-0000-4000-8000-%012d", 500 + $0) }
+        let legIDs = (0..<4).map { String(format: "00000000-0000-4000-8000-%012d", 600 + $0) }
+        route["waypointOrder"] = stopIDs
+        route["waypoints"] = (0..<5).map { index in
+            var stop = waypointTemplate
+            stop["id"] = stopIDs[index]; stop["name"] = ["A", "B", "C", "D", "E"][index]
+            stop["position"] = ["latitude": 32.0 + Double(index) * 0.02, "longitude": 34.8 + Double(index) * 0.01]
+            return stop
+        }
+        route["legs"] = (0..<4).map { index in
+            var leg = legTemplate
+            leg["id"] = legIDs[index]; leg["departureWaypointId"] = stopIDs[index]; leg["arrivalWaypointId"] = stopIDs[index + 1]
+            return leg
+        }
+        execution["legs"] = legIDs.map { id in var timing = timingTemplate; timing["legId"] = id; return timing }
+        execution["annotations"] = [] as [[String: Any]]
+        execution["vorDmeReferences"] = [] as [[String: Any]]
+        execution["frequenciesByPhase"] = ["departure": [], "en-route": [], "arrival": []] as [String: [[String: Any]]]
+        navigation["identificationPoints"] = [] as [[String: Any]]
+        navigation["altitudeChanges"] = [] as [[String: Any]]
+        navigation["radioFrequencyChanges"] = [] as [[String: Any]]
+        navigation["vorDmeReferences"] = [] as [[String: Any]]
+        navigation["route"] = route; document["navigation"] = navigation; document["execution"] = execution
+        return try JSONSerialization.data(withJSONObject: document)
+    }
+
     @Test("Reporting the scheduled departure starts or readies the saved first replacement leg",
           arguments: [false, true], [0.5, 1.0])
     func scheduledDepartureRespectsProgression(manual: Bool, fraction: Double) async throws {
@@ -1239,22 +1429,26 @@ struct FlightRecoveryCoordinatorTests {
 
     private func makePendingAmendment(
         flight: Flight, plan: FlightPlan, departureIndex: Int = 0,
-        departureFraction: Double = 0.5, rejoinIndex: Int? = nil, rejoinFraction: Double = 1, startNow: Bool = false, addVia: Bool = false
+        departureFraction: Double = 0.5, rejoinIndex: Int? = nil, rejoinFraction: Double = 1, startNow: Bool = false, addVia: Bool = false,
+        mode: RouteAmendmentMode = .manual, durations: [Int]? = nil, includesAdvisories: Bool = true
     ) throws -> PendingRouteAmendment {
         let route = try #require(flight.routeForAmendment(in: plan))
         let departure = route.anchor(at: departureIndex, fraction: departureFraction)
         let end = route.anchor(at: rejoinIndex ?? departureIndex, fraction: rejoinFraction)
-        var draft = RouteAmendmentDraft(flightID: flight.id, mode: .manual)
-        draft.update(.chooseAnchor(departure), route: route)
+        var draft = RouteAmendmentDraft(flightID: flight.id, mode: mode)
+        let inputs: RouteAmendmentEstimator.Inputs? = mode == .assisted
+            ? .init(mode: flight.executionMode, magneticVariationEast: plan.parameters.magneticVariationEast,
+                    planningAirspeed: plan.parameters.planningAirspeed, defaultWind: plan.operationalContext.defaultWind) : nil
+        draft.update(.chooseAnchor(departure), route: route, estimateInputs: inputs)
         if addVia {
             let via = route.coordinate(at: departure)
             draft.update(.plot(.init(position: .init(
                 latitudeDegrees: via.latitudeDegrees + 0.02, longitudeDegrees: via.longitudeDegrees + 0.02
-            ))), route: route)
+            ))), route: route, estimateInputs: inputs)
         }
-        draft.update(.chooseRejoin, route: route)
-        draft.update(.chooseAnchor(end), route: route)
-        draft.update(.confirmRejoin, route: route)
+        draft.update(.chooseRejoin, route: route, estimateInputs: inputs)
+        draft.update(.chooseAnchor(end), route: route, estimateInputs: inputs)
+        draft.update(.confirmRejoin, route: route, estimateInputs: inputs)
         draft.update(.review, route: route)
         let legs = draft.reviewLegs(on: route)
         #expect(legs.count == (addVia ? 2 : 1))
@@ -1263,7 +1457,11 @@ struct FlightRecoveryCoordinatorTests {
             draft.update(.editLegField(.heading, index == 0 ? "087" : "104"), route: route)
             draft.update(.editLegField(.minutes, "3"), route: route)
             draft.update(.editLegField(.seconds, "20"), route: route)
-            if addVia && index == 0 {
+            if let durations {
+                let duration = durations[index]
+                draft.update(.editLegField(.duration, String(format: "%02d:%02d", duration / 60, duration % 60)), route: route)
+            }
+            if addVia && index == 0 && includesAdvisories {
                 draft.update(.editLegField(.altitude, "2500"), route: route)
                 draft.update(.editLegField(.frequency, "123.50"), route: route)
             }

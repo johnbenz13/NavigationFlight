@@ -1,0 +1,260 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "07B79D94-00CC-4141-BF7E-F0A625E494A9.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "App UI hierarchy for com.bensaidj_0_671C6835-F2ED-43DA-9904-2F3E331C1ABF.NavigationFlight",
+        "timestamp" : 1795983316.651
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "201413F7-8442-4C24-ADEF-35EDF5EB091B",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-11-29 at 10.15.16 PM",
+        "timestamp" : 1795983316.651
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "8067F91F-B59C-461B-81E4-2C96EEA0E572.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `\"ui-test-reload-map-style\" Button`_0_189A9801-0805-4FF5-8AB5-AF1C1E86CC63.txt",
+        "timestamp" : 1795983316.502
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "2CF14788-F077-40D5-AD93-9A387D6B8188.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `\"ui-test-reload-map-style\" Button`_0_BB9CC9DA-66B0-4079-8B73-D2850E3EAAE4.txt",
+        "timestamp" : 1795983315.518
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "344F5AC7-08BE-42DD-9C1B-C17A18958D97.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `\"ui-test-reload-map-style\" Button`_0_7C823DEB-48C6-4E98-806F-FFECDDED7D19.txt",
+        "timestamp" : 1795983314.533
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "DC33D96F-1C99-41AA-AE17-0CA761CD405E.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `\"ui-test-reload-map-style\" Button`_0_FE9D52BA-5023-4D36-A1B7-B51F32F32FBB.txt",
+        "timestamp" : 1795983313.516
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "81F605F0-1920-4FDE-9DD7-385037698F4A",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-11-29 at 10.15.10 PM",
+        "timestamp" : 1795983310.278
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "2B406CAA-EECE-4D0A-AA1F-CC8AD6637671.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "211-assisted-drift-off_0_2C213A9C-2396-401B-B7BB-8809E435BC74.png",
+        "timestamp" : 1795983309.213
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "9BD84405-D3C6-4459-AC8C-5AAA352C8BB2",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-11-29 at 10.15.06 PM",
+        "timestamp" : 1795983306.725
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "CEA3E6A2-5DB6-4BEF-8499-AE1C26346336",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-11-29 at 10.15.06 PM",
+        "timestamp" : 1795983306.173
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "46BCC7AE-98A5-4E75-8FA4-15EF7D131C3E",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-11-29 at 10.15.05 PM",
+        "timestamp" : 1795983305.72
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "5B996D8F-3739-44B6-954D-FE04A8DBAFA4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "211-assisted-drift-on_0_F618B3D7-4FFA-4709-B557-E64E94557B1D.png",
+        "timestamp" : 1795983305.317
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "6EF00BCF-B2D5-44EC-86EA-963C866BB2E2",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-11-29 at 10.15.02 PM",
+        "timestamp" : 1795983302.797
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "F792B08F-608C-4E43-9FA6-CCB3863B82E9",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-11-29 at 10.15.01 PM",
+        "timestamp" : 1795983301.157
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "58DDCAD1-9A77-4023-A89E-A8D1D85F3D7D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "211-assisted-active_0_514A1016-9BB3-4997-ABB1-FF4073C70C81.png",
+        "timestamp" : 1795983300.734
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "D1053909-071D-4E72-801E-F24C0B66D4EB",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-11-29 at 10.14.58 PM",
+        "timestamp" : 1795983298.058
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "E033A555-10CC-4B5E-B9A7-CE74E0664822",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-11-29 at 10.14.56 PM",
+        "timestamp" : 1795983296.463
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "8FCF7A0E-552B-4004-8A0E-EB591307CC4E",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-11-29 at 10.14.54 PM",
+        "timestamp" : 1795983294.933
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "A6AEDAE0-BC47-4BF2-8192-2C230F738D0A",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-11-29 at 10.14.53 PM",
+        "timestamp" : 1795983293.334
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "4A6B88E5-AB51-4276-B376-E9B2C2400F71",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-11-29 at 10.14.52 PM",
+        "timestamp" : 1795983292.775
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "570915B9-ED55-41D5-9317-389249C72FEA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "211-assisted-next-open_0_263F4A9E-ABBF-4CF4-8301-244BA560912D.png",
+        "timestamp" : 1795983292.313
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "BE098D77-9F09-4E4A-90A9-3AE03918B219",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-11-29 at 10.14.49 PM",
+        "timestamp" : 1795983289.749
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "279BFD9A-B2D7-4DFF-865A-D9EEDF1DA7AD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "211-assisted-armed_0_2A3F2C66-3328-4ACB-BFB9-4C96D0B3C999.png",
+        "timestamp" : 1795983289.308
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "F8654A6B-6111-4A6C-9B2F-F314AF519F28",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-11-29 at 10.14.46 PM",
+        "timestamp" : 1795983286.679
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "090C3539-0DA4-49D0-B150-67B2410E1D3E",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-11-29 at 10.14.45 PM",
+        "timestamp" : 1795983285.08
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "517DECA4-C19B-4857-A408-668F02AD0295",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-11-29 at 10.14.42 PM",
+        "timestamp" : 1795983282.326
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "408C18AB-FF3B-4F8E-9B07-FC7A33045D4B",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-11-29 at 10.14.39 PM",
+        "timestamp" : 1795983279.278
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "96206745-144D-4E92-B7D7-C1106DCAA68E.mp4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Screen Recording 2026-11-29 at 10.14.31 PM.mp4",
+        "timestamp" : 1795983271.177
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testArmedOperationalRouteSurvivesStyleReload()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testArmedOperationalRouteSurvivesStyleReload"
+  }
+]

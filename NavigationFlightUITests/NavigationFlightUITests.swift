@@ -2673,7 +2673,11 @@ final class NavigationFlightUITests: XCTestCase {
         }
         let timer = app.descendants(matching: .any)["cockpit-time"]
 
-        app.buttons["next-leg-preview"].tap()
+        let next = app.buttons["next-leg-preview"]
+        if !app.windows.firstMatch.frame.contains(next.frame) {
+            app.scrollViews["cockpit-disclosure-strip"].swipeLeft()
+        }
+        next.tap()
 
         XCTAssertTrue(app.descendants(matching: .any)["next-leg-card"].waitForExistence(timeout: 2))
         XCTAssertTrue(app.staticTexts["Next leg"].exists)
@@ -4897,6 +4901,217 @@ final class NavigationFlightUITests: XCTestCase {
         captureAmendmentState("crossing-return", in: app)
         options.element(boundBy: 1).tap()
         XCTAssertFalse(app.buttons["confirm-amendment-rejoin"].exists)
+    }
+
+    private func operationalAmendmentPlanData() throws -> Data {
+        var document = try XCTUnwrap(JSONSerialization.jsonObject(with: crossingAmendmentPlanData()) as? [String: Any])
+        var navigation = try XCTUnwrap(document["navigation"] as? [String: Any])
+        var route = try XCTUnwrap(navigation["route"] as? [String: Any])
+        var waypoints = Array(try XCTUnwrap(route["waypoints"] as? [[String: Any]]).prefix(5))
+        let names = ["A", "B", "C", "D", "E"]
+        for index in waypoints.indices {
+            waypoints[index]["name"] = names[index]
+            waypoints[index]["position"] = ["latitude": 32.11 + Double(index) * 0.02,
+                                           "longitude": 34.81 + Double(index) * 0.01]
+        }
+        route["waypoints"] = waypoints
+        route["waypointOrder"] = waypoints.compactMap { $0["id"] as? String }
+        route["legs"] = Array(try XCTUnwrap(route["legs"] as? [[String: Any]]).prefix(4))
+        navigation["route"] = route
+        for key in ["identificationPoints", "altitudeChanges", "radioFrequencyChanges", "vorDmeReferences"] {
+            navigation[key] = [] as [[String: Any]]
+        }
+        var execution = try XCTUnwrap(document["execution"] as? [String: Any])
+        execution["legs"] = Array(try XCTUnwrap(execution["legs"] as? [[String: Any]]).prefix(4))
+        execution["annotations"] = [] as [[String: Any]]
+        execution["vorDmeReferences"] = [] as [[String: Any]]
+        execution["frequenciesByPhase"] = ["departure": [], "en-route": [], "arrival": []] as [String: [[String: Any]]]
+        document["navigation"] = navigation; document["execution"] = execution
+        return try JSONSerialization.data(withJSONObject: document)
+    }
+
+    @MainActor
+    func testArmedOperationalRouteManual() throws {
+        try verifyArmedOperationalRoute(manual: true)
+    }
+
+    @MainActor
+    func testArmedOperationalRouteAssisted() throws {
+        try verifyArmedOperationalRoute(manual: false, assisted: true)
+    }
+
+    @MainActor
+    func testArmedOperationalRouteLandscape() throws {
+        try verifyArmedOperationalRoute(manual: true, landscape: true)
+    }
+
+    @MainActor
+    func testArmedOperationalRouteSupportedText() throws {
+        try verifyArmedOperationalRoute(manual: false, largerText: true)
+    }
+
+    @MainActor
+    func testArmedOperationalRouteSurvivesStyleReload() throws {
+        try verifyArmedOperationalRoute(manual: false, assisted: true, reloadStyle: true)
+    }
+
+    @MainActor
+    private func verifyArmedOperationalRoute(manual: Bool, assisted: Bool = false, landscape: Bool = false,
+                                             largerText: Bool = false, reloadStyle: Bool = false) throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launchCockpit(planData: try operationalAmendmentPlanData(),
+            progressionPolicy: manual ? "manual" : "automatic",
+            preferredContentSizeCategory: largerText ? "UICTContentSizeCategoryAccessibilityMedium" : nil,
+            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE": "armed",
+                                 "NAVIGATION_FLIGHT_UI_TEST_OPERATIONAL_AMENDMENT": "1",
+                                 "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1",
+                                 "NAVIGATION_FLIGHT_UI_TEST_STYLE_RELOAD": reloadStyle ? "1" : "0",
+                                 "NAVIGATION_FLIGHT_UI_TEST_ASSISTED": assisted ? "1" : "0"])
+        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
+        startAmendmentFixture(in: app)
+        let prefix = "211-" + (assisted ? "assisted" : manual ? "manual" : "automatic")
+        let next = app.buttons["next-leg-preview"]
+        XCTAssertTrue(next.waitForExistence(timeout: 8))
+        XCTAssertTrue(next.label.contains("B–C"), next.label)
+        app.buttons["reached-now"].tap()
+        if manual { app.buttons["start-leg"].tap() }
+        closeStartChecklist(in: app)
+        XCTAssertTrue(next.label.contains("Point 1"), next.label)
+        captureEvidence(prefix + "-armed")
+        next.tap()
+        let card = app.descendants(matching: .any)["next-leg-card"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        XCTAssertTrue(card.label.contains("087°") || app.staticTexts["087°"].exists)
+        captureEvidence(prefix + "-next-open")
+        app.buttons["show-next-leg-on-map"].tap()
+        XCTAssertFalse(app.buttons["start-leg"].exists)
+        app.buttons["Close next leg"].tap()
+        XCTAssertTrue(card.waitForNonExistence(timeout: 4))
+        app.buttons["waypoint-identified"].tap()
+        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 4))
+        app.buttons["waypoint-reached"].tap()
+        if manual {
+            XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 8))
+            captureEvidence(prefix + "-ready")
+            app.buttons["start-leg"].tap()
+        }
+        closeStartChecklist(in: app)
+        let heading = app.buttons["cockpit-heading"]
+        let eta = app.descendants(matching: .any)["cockpit-eta"].firstMatch
+        XCTAssertTrue(heading.label.contains("087°"), heading.label)
+        XCTAssertTrue(eta.label.contains("03:20"), eta.label)
+        captureEvidence(prefix + "-active")
+        if manual && landscape {
+            app.buttons["leg-start-checklist-chip"].tap()
+            XCTAssertTrue(app.buttons["leg-start-checklist-noted"].waitForExistence(timeout: 4))
+            captureEvidence(prefix + "-checklist")
+            app.buttons["leg-start-checklist-noted"].tap()
+            XCTAssertTrue(app.buttons["leg-start-checklist-chip"].label.contains("Noted"))
+            app.buttons["open-frequency-plan"].tap()
+            XCTAssertTrue(app.staticTexts["frequency-plan-title"].waitForExistence(timeout: 4))
+            app.buttons["close-frequency-plan"].tap()
+            heading.tap()
+            XCTAssertTrue(app.buttons["increase-heading"].waitForExistence(timeout: 4))
+            app.buttons["increase-heading"].tap()
+            app.buttons["cancel-heading"].tap()
+            XCTAssertTrue(heading.label.contains("087°"))
+            heading.tap()
+            app.buttons["increase-heading"].tap()
+            app.buttons["commit-heading"].tap()
+            XCTAssertTrue(heading.label.contains("088°"))
+            heading.tap()
+            app.buttons["decrease-heading"].tap()
+            app.buttons["commit-heading"].tap()
+            eta.tap()
+            XCTAssertTrue(app.buttons["+ 5 sec"].waitForExistence(timeout: 4))
+            app.buttons["+ 5 sec"].tap()
+            app.buttons["Cancel keeps the earlier operational value."].tap()
+            XCTAssertTrue(eta.label.contains("03:20"))
+            let pencil = app.buttons["flying-amendment-pencil"]
+            pencil.tap()
+            let console = app.descendants(matching: .any)["route-amendment-console"].firstMatch
+            XCTAssertTrue(console.waitForExistence(timeout: 4))
+            tapAmendmentControl(app.buttons.matching(identifier: "edit-amendment-leg").firstMatch, in: console)
+            let panel = app.descendants(matching: .any)["amendment-chart-panel"].firstMatch
+            XCTAssertTrue(panel.waitForExistence(timeout: 4))
+            captureEvidence(prefix + "-accepted-notes")
+            tapChartPanelControl(app.buttons["close-accepted-amendment-leg"], in: panel)
+            pencil.tap()
+            XCTAssertTrue(console.waitForNonExistence(timeout: 4))
+        }
+        if assisted {
+            app.buttons["Map tools"].firstMatch.tap()
+            let drift = app.buttons["map-tools-toggle-drift-lines"]
+            XCTAssertTrue(drift.waitForExistence(timeout: 4))
+            if drift.label.contains("Off") { drift.tap() }
+            app.buttons["close-map-tools"].tap()
+            XCTAssertTrue(drift.waitForNonExistence(timeout: 4))
+            captureEvidence(prefix + "-drift-on")
+            app.buttons["Map tools"].firstMatch.tap()
+            drift.tap()
+            XCTAssertTrue(drift.label.contains("Off"))
+            app.buttons["close-map-tools"].tap()
+            XCTAssertTrue(drift.waitForNonExistence(timeout: 4))
+            captureEvidence(prefix + "-drift-off")
+        }
+        let map = app.descendants(matching: .any)["aviation-map"].firstMatch
+        if reloadStyle {
+            map.coordinate(withNormalizedOffset: .init(dx: 0.25, dy: 0.5))
+                .press(forDuration: 0.1, thenDragTo: map.coordinate(withNormalizedOffset: .init(dx: 0.4, dy: 0.7)))
+            let preservedCamera = try settledCameraValues(of: map)
+            XCTAssertEqual(preservedCamera.last, 1)
+            let reload = app.buttons["ui-test-reload-map-style"]
+            XCTAssertTrue(reload.waitForExistence(timeout: 4))
+            let previous = reload.value as? String
+            reload.tap()
+            let loaded = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value != %@ AND value != 'Loading'", previous ?? ""), object: reload)
+            XCTAssertEqual(XCTWaiter.wait(for: [loaded], timeout: 10), .completed)
+            captureEvidence("211-style-reloaded")
+            XCTAssertTrue((reload.value as? String)?.hasPrefix("Ready") == true, String(describing: reload.value))
+            assertCamera(preservedCamera, remainsOn: map)
+            XCTAssertTrue(heading.label.contains("087°"))
+            XCTAssertTrue(eta.label.contains("03:20"))
+            return
+        }
+        if landscape {
+            map.coordinate(withNormalizedOffset: .init(dx: 0.25, dy: 0.5))
+                .press(forDuration: 0.1, thenDragTo: map.coordinate(withNormalizedOffset: .init(dx: 0.4, dy: 0.7)))
+            let preservedCamera = try settledCameraValues(of: map)
+            XCTAssertEqual(preservedCamera.last, 1)
+            app.buttons["Map tools"].firstMatch.tap()
+            app.buttons["close-map-tools"].tap()
+            assertCamera(preservedCamera, remainsOn: map)
+        }
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
+        app.launch()
+        XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
+        dismissCockpitSidebar(in: app)
+        app.buttons["Continue Flight"].tap()
+        XCTAssertTrue(heading.waitForExistence(timeout: 8))
+        XCTAssertTrue(heading.label.contains("087°"), heading.label)
+        XCTAssertTrue(eta.label.contains("03:20"), eta.label)
+        XCTAssertTrue(app.buttons["leg-start-checklist-chip"].waitForExistence(timeout: 4))
+        // Cold recovery retains the existing current-leg framing contract.
+        if landscape { XCTAssertEqual(try settledCameraValues(of: map).last, 0) }
+        captureEvidence(prefix + "-recovered")
+        for index in 0..<2 {
+            app.buttons["waypoint-identified"].tap()
+            XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 4))
+            captureEvidence(prefix + "-identified-\(index)")
+            app.buttons["waypoint-reached"].tap()
+            if manual {
+                XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 8))
+                app.buttons["start-leg"].tap()
+            }
+            closeStartChecklist(in: app)
+            XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 5))
+        }
+        captureEvidence(prefix + "-retained")
+        XCTAssertFalse(next.exists)
+        app.buttons["waypoint-identified"].tap()
+        app.buttons["waypoint-reached"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["navigation-complete"].waitForExistence(timeout: 5))
     }
 
     private func crossingAmendmentPlanData() throws -> Data {

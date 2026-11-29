@@ -1,0 +1,81 @@
+{
+  "exportedAt": "2026-11-29T20:21:17.225074+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.29_22-18-46-+0200.xcresult",
+  "resultInfoSHA256": "71ce92042fa3084127f83e9784d2cbe7cd4ef202a177ed8b63b3e862e6da8380",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 1,
+        "passedTests": 0,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 1,
+    "finishTime": 1795983594.761,
+    "passedTests": 0,
+    "result": "Failed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1795983526.633,
+    "statistics": [],
+    "testFailures": [
+      {
+        "failureText": "XCTAssertTrue failed - Optional(Missing layers 2)",
+        "targetName": "NavigationFlightUITests",
+        "testIdentifier": 1,
+        "testIdentifierString": "NavigationFlightUITests/testArmedOperationalRouteSurvivesStyleReload()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testArmedOperationalRouteSurvivesStyleReload",
+        "testName": "testArmedOperationalRouteSurvivesStyleReload()"
+      }
+    ],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "064f3bc1816467d2106aafda7681c2d0c236db2d",
+    "status": "M  .gitattributes\nA  NavigationFlight/Domain/Flight/OperationalLegSuccessor.swift\nM  NavigationFlight/Features/Cockpit/CockpitFeatureState.swift\nM  NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\nM  NavigationFlight/Features/Cockpit/CockpitPresentationAdapter.swift\nMM NavigationFlight/Features/Cockpit/CockpitView.swift\nM  NavigationFlight/Map/AviationMapPresentation.swift\nA  NavigationFlight/Map/AviationMapRouteStyle.swift\nMM NavigationFlight/Map/OfflineAviationMapView.swift\nM  NavigationFlight/Map/RouteAmendmentMapOverlay.swift\nA  NavigationFlightTests/AviationMapRouteStyleTests.swift\nM  NavigationFlightTests/FlightRecoveryCoordinatorTests.swift\nMM NavigationFlightUITests/NavigationFlightUITests.swift\nAM docs/evidence/issue-211/README.md\nA  docs/evidence/issue-211/assisted-map/498D3C75-39B4-4A18-AFBA-7E183A7E75B8.png\nA  docs/evidence/issue-211/assisted-map/99717096-26A2-441E-8E8E-2C703C530CD6.png\nA  docs/evidence/issue-211/assisted-map/D604991D-D347-4ABC-9EFE-B05918311F07.png\nA  docs/evidence/issue-211/assisted-map/manifest.json\nA  docs/evidence/issue-211/assisted-map/provenance.json\nA  docs/evidence/issue-211/assisted-map/source.patch\nA  docs/evidence/issue-211/assisted-portrait/026BF022-6CD0-4106-AF96-A843B7D76F46.png\nA  docs/evidence/issue-211/assisted-portrait/42D67BE1-185A-46C7-8A71-20C07E8F33BB.png\nA  docs/evidence/issue-211/assisted-portrait/52EAC344-B353-4F0D-A6C6-D7F7770BEF66.png\nA  docs/evidence/issue-211/assisted-portrait/760F4618-1BDE-4CEF-AF8B-D3ECB170250E.png\nA  docs/evidence/issue-211/assisted-portrait/B51E3889-F966-4EE9-A9F8-86CB1A149A89.png\nA  docs/evidence/issue-211/assisted-portrait/BD750E0B-3006-4FC6-9AC1-966346AFBC8B.png\nA  docs/evidence/issue-211/assisted-portrait/FB31680C-7123-489E-A2E7-5D18AC7C66D4.png\nA  docs/evidence/issue-211/assisted-portrait/manifest.json\nA  docs/evidence/issue-211/assisted-portrait/provenance.json\nA  docs/evidence/issue-211/assisted-portrait/source.patch\nA  docs/evidence/issue-211/baseline/D2EE064A-DED0-4A47-B80B-7B34F138F351.png\nA  docs/evidence/issue-211/baseline/E5F88293-E587-40BC-9002-7FEEC95A0358.png\nA  docs/evidence/issue-211/baseline/manifest.json\nA  docs/evidence/issue-211/baseline/provenance.json\nA  docs/evidence/issue-211/baseline/source.patch\nA  docs/evidence/issue-211/device-verification/acceptedValues-hierarchy.txt\nA  docs/evidence/issue-211/device-verification/acceptedValues.png\nA  docs/evidence/issue-211/device-verification/active-hierarchy.txt\nA  docs/evidence/issue-211/device-verification/active.png\nA  docs/evidence/issue-211/device-verification/fixture.json\nA  docs/evidence/issue-211/device-verification/interrupted-keyboard-inflight.png\nA  docs/evidence/issue-211/device-verification/interrupted-keyboard-original-console.txt\nA  docs/evidence/issue-211/device-verification/landscape-hierarchy.txt\nA  docs/evidence/issue-211/device-verification/landscape.png\nA  docs/evidence/issue-211/device-verification/longArmed-hierarchy.txt\nA  docs/evidence/issue-211/device-verification/longArmed.png\nA  docs/evidence/issue-211/device-verification/longNext-hierarchy.txt\nA  docs/evidence/issue-211/device-verification/longNext.png\nAM docs/evidence/issue-211/device-verification/manifest.json\nA  docs/evidence/issue-211/device-verification/motionOn-hierarchy.txt\nA  docs/evidence/issue-211/device-verification/motionOn.png\nA  docs/evidence/issue-211/device-verification/panZoom-hierarchy.txt\nA  docs/evidence/issue-211/device-verification/panZoom.png\nA  docs/evidence/issue-211/device-verification/resized-hierarchy.txt\nA  docs/evidence/issue-211/device-verification/resized.png\nAM docs/evidence/issue-211/device-verification/service-fixture.json\nA  docs/evidence/issue-211/ipad-supported-text/28D231B6-CA91-444B-B1A9-DB8265C41E6D.png\nA  docs/evidence/issue-211/ipad-supported-text/9E7F9358-705A-4F91-ABF9-23047094E721.png\nA  docs/evidence/issue-211/ipad-supported-text/manifest.json\nA  docs/evidence/issue-211/ipad-supported-text/provenance.json\nA  docs/evidence/issue-211/ipad-supported-text/source.patch\nA  docs/evidence/issue-211/iphone-assisted/38150281-71E0-4618-835F-E583A82720BC.png\nA  docs/evidence/issue-211/iphone-assisted/68099B85-7737-4A10-A881-9A44E329DA13.png\nA  docs/evidence/issue-211/iphone-assisted/D3CED795-19B9-4D16-BCBE-915A6B64BE67.png\nA  docs/evidence/issue-211/iphone-assisted/EA4B2EE7-3F6D-4575-B00A-E1040F1F3FD0.png\nA  docs/evidence/issue-211/iphone-assisted/manifest.json\nA  docs/evidence/issue-211/iphone-assisted/provenance.json\nA  docs/evidence/issue-211/iphone-assisted/source.patch\nA  docs/evidence/issue-211/iphone-manual-final/33BD2FAD-850E-487E-A67D-C56BC92B7569.png\nA  docs/evidence/issue-211/iphone-manual-final/82AE4C5A-E515-469C-8F84-06421874D3BB.png\nA  docs/evidence/issue-211/iphone-manual-final/939529CC-7A13-4B6C-887A-4E78AEA3335B.png\nA  docs/evidence/issue-211/iphone-manual-final/B653F96F-D1FD-4336-BA70-E6E073B282F9.png\nA  docs/evidence/issue-211/iphone-manual-final/EA7030F7-FA2F-4AAE-A921-F20779F9A090.png\nA  docs/evidence/issue-211/iphone-manual-final/manifest.json\nA  docs/evidence/issue-211/iphone-manual-final/provenance.json\nA  docs/evidence/issue-211/iphone-manual-final/source.patch\nA  docs/evidence/issue-211/manual-landscape/07E40E42-707E-4EFD-8349-8B48B1B29156.png\nA  docs/evidence/issue-211/manual-landscape/4E7EDD0E-5391-41BA-A18B-F94562618492.png\nA  docs/evidence/issue-211/manual-landscape/833E2017-9706-4ACD-A78E-862DFE38D5AB.png\nA  docs/evidence/issue-211/manual-landscape/BD784ACD-F4D9-4600-AD02-14D97CD335D9.png\nA  docs/evidence/issue-211/manual-landscape/manifest.json\nA  docs/evidence/issue-211/manual-landscape/provenance.json\nA  docs/evidence/issue-211/manual-landscape/source.patch\nA  docs/evidence/issue-211/manual-portrait/6B699EDD-2DEB-441C-849C-4CFD0A632C1A.png\nA  docs/evidence/issue-211/manual-portrait/85306821-F451-4ECD-918A-60287F20685E.png\nA  docs/evidence/issue-211/manual-portrait/92AE5393-0219-44AE-9F77-8CB7FF30028F.png\nA  docs/evidence/issue-211/manual-portrait/9A1E726A-0851-4EA3-BAF8-C5574324BD25.png\nA  docs/evidence/issue-211/manual-portrait/AA1DA68C-E012-4232-B416-C2638DD1F24C.png\nA  docs/evidence/issue-211/manual-portrait/EA502EE4-EAC3-4D78-A319-624395A02059.png\nA  docs/evidence/issue-211/manual-portrait/F50745E6-D7A0-489F-A502-F26FB8438502.png\nA  docs/evidence/issue-211/manual-portrait/manifest.json\nA  docs/evidence/issue-211/manual-portrait/provenance.json\nA  docs/evidence/issue-211/manual-portrait/source.patch\nA  docs/evidence/issue-211/unit-summary.json\nM  docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md\nM  docs/technical/IN-FLIGHT-ROUTE-AMENDMENT-TECHNICAL-DESIGN.md\nM  scripts/UI-TEST-HELPERS.md\n?? docs/evidence/issue-211/device-verification/afterInspection-hierarchy.txt\n?? docs/evidence/issue-211/device-verification/afterInspection.png\n?? docs/evidence/issue-211/device-verification/afterTools-hierarchy.txt\n?? docs/evidence/issue-211/device-verification/afterTools.png\n?? docs/evidence/issue-211/device-verification/beforeInspection-hierarchy.txt\n?? docs/evidence/issue-211/device-verification/beforeInspection.png\n?? docs/evidence/issue-211/device-verification/finalPreview-hierarchy.txt\n?? docs/evidence/issue-211/device-verification/finalPreview.png\n?? docs/evidence/issue-211/device-verification/longNoteAccepted-hierarchy.txt\n?? docs/evidence/issue-211/device-verification/longNoteAccepted.png\n?? docs/evidence/issue-211/device-verification/longService-hierarchy.txt\n?? docs/evidence/issue-211/device-verification/longService.png\n?? docs/evidence/issue-211/device-verification/maxKeyboard-hierarchy.txt\n?? docs/evidence/issue-211/device-verification/maxKeyboard.png\n?? docs/evidence/issue-211/device-verification/maxNoteDismissed-hierarchy.txt\n?? docs/evidence/issue-211/device-verification/maxNoteDismissed.png\n?? docs/evidence/issue-211/device-verification/maxNoteDone-hierarchy.txt\n?? docs/evidence/issue-211/device-verification/maxNoteDone.png\n?? docs/evidence/issue-211/device-verification/maxNoteSaved-hierarchy.txt\n?? docs/evidence/issue-211/device-verification/maxNoteSaved.png\n?? docs/evidence/issue-211/device-verification/motionRestored-hierarchy.txt\n?? docs/evidence/issue-211/device-verification/motionRestored.png\n?? docs/evidence/issue-211/device-verification/persistentPreview-hierarchy.txt\n?? docs/evidence/issue-211/device-verification/persistentPreview.png\n?? docs/evidence/issue-211/device-verification/tools-hierarchy.txt\n?? docs/evidence/issue-211/device-verification/tools.png\n?? docs/evidence/issue-211/reload-fixture-diagnosis/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived.",
+    "patchArchive": {
+      "path": "source.patch.gz",
+      "encoding": "gzip",
+      "uncompressedSHA256": "2f154ec3d30dd7bd1a42a94d82bf9da6f0f2cedb902bcf3276b20b4864d8f108",
+      "note": "Lossless archive of original export, including previously staged evidence; compressed for GitHub file-size limit."
+    }
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testArmedOperationalRouteSurvivesStyleReload()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "214106C6-04C3-4D65-B382-29A62F68C9DF.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "211-style-reloaded_0_E458156C-DDC6-470D-906E-2DE4AC66AE52.png",
+        "timestamp": 1795983594.052
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "2330a1c28886a7c37b0ab3410eb9ea5c0a83d47cac5d208091bc8d49c8d7f9e7"
+    }
+  ]
+}

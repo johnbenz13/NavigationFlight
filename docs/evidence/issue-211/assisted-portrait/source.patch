@@ -1,0 +1,999 @@
+diff --git a/NavigationFlight/Domain/Flight/OperationalLegSuccessor.swift b/NavigationFlight/Domain/Flight/OperationalLegSuccessor.swift
+new file mode 100644
+index 0000000..36f0cdb
+--- /dev/null
++++ b/NavigationFlight/Domain/Flight/OperationalLegSuccessor.swift
+@@ -0,0 +1,37 @@
++import Foundation
++
++/// The next route occurrence, including an Armed departure not yet activated.
++/// This is a read-only projection; it never starts timing or composes another Flight.
++struct OperationalLegSuccessor: Equatable, Sendable {
++    enum Reference: Equatable, Sendable {
++        case source(id: UUID, index: Int)
++        case replacement(id: UUID, index: Int)
++    }
++
++    let reference: Reference
++    let operationalIndex: Int
++
++    var id: UUID {
++        switch reference {
++        case .source(let id, _), .replacement(let id, _): id
++        }
++    }
++
++    static func project(_ flight: Flight) -> Self? {
++        guard flight.legState != .completed else { return nil }
++        let next = flight.activeLegIndex + 1
++        if let pending = flight.pendingRouteAmendment,
++           pending.blocksArrival(at: flight.activeLegIndex),
++           let first = pending.replacementLegs.first {
++            return .init(reference: .replacement(id: first.id, index: 0), operationalIndex: next)
++        }
++        if let activation = flight.activatedRouteAmendment,
++           (activation.replacementStartIndex..<activation.retainedStartIndex).contains(next) {
++            let index = next - activation.replacementStartIndex
++            let leg = activation.amendment.replacementLegs[index]
++            return .init(reference: .replacement(id: leg.id, index: index), operationalIndex: next)
++        }
++        guard let source = flight.sourceLegIndex(at: next), flight.legIDs.indices.contains(next) else { return nil }
++        return .init(reference: .source(id: flight.legIDs[next], index: source), operationalIndex: next)
++    }
++}
+diff --git a/NavigationFlight/Features/Cockpit/CockpitFeatureState.swift b/NavigationFlight/Features/Cockpit/CockpitFeatureState.swift
+index 783dc93..56325d4 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitFeatureState.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitFeatureState.swift
+@@ -815,19 +815,22 @@ extension CockpitFeatureState {
+         guard let route = routeForAmendment else { return }
+         let availableIndex = completedFirstLegFixture ? (flight?.activeLegIndex ?? route.firstAvailable.legIndex)
+             : route.firstAvailable.legIndex
+-        let departureIndex = availableIndex + (isFutureDeparture ? 1 : 0)
++        let operationalFixture = ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_OPERATIONAL_AMENDMENT"] == "1"
++        let departureIndex = availableIndex + (isFutureDeparture || operationalFixture ? 1 : 0)
+         guard route.legs.indices.contains(departureIndex + 1) else { return }
+         let assistedFixture = ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_ASSISTED"] == "1"
+         updateRouteAmendment(.open, mode: assistedFixture ? .assisted : .manual)
+         updateRouteAmendment(.togglePlotting)
+-        let departure = route.anchor(at: departureIndex, fraction: workspaceFixture ? 0.46 : rejoinFixture == "partway" ? 0.25 : 0.5)
++        let departure = route.anchor(at: departureIndex, fraction: operationalFixture ? 1 : workspaceFixture ? 0.46 : rejoinFixture == "partway" ? 0.25 : 0.5)
+         let rejoin: RouteAmendmentAnchor = switch rejoinFixture {
+         case "partway": route.anchor(at: departureIndex, fraction: 0.5)
+         case "final": route.anchor(at: route.legs.count - 1, fraction: 1)
+         default: route.anchor(at: departure.legIndex + 1, fraction: 1)
+         }
+         let position = route.coordinate(at: departure)
+-        let via = overlapWorkspaceFixture ? route.coordinate(at: route.anchor(at: departureIndex, fraction: 0.8))
++        let via = operationalFixture ? WGS84Coordinate(latitudeDegrees: position.latitudeDegrees + 0.005,
++                                                       longitudeDegrees: position.longitudeDegrees + 0.04)
++            : overlapWorkspaceFixture ? route.coordinate(at: route.anchor(at: departureIndex, fraction: 0.8))
+             : WGS84Coordinate(latitudeDegrees: position.latitudeDegrees + 0.02,
+                               longitudeDegrees: position.longitudeDegrees + 0.02)
+         updateRouteAmendment(.chooseAnchor(departure))
+@@ -846,7 +849,7 @@ extension CockpitFeatureState {
+             updateRouteAmendment(.pause)
+             return
+         }
+-        if workspaceFixture {
++        if workspaceFixture && !operationalFixture {
+             updateRouteAmendment(.plot(.init(position: .init(
+                 latitudeDegrees: via.latitudeDegrees + 0.02, longitudeDegrees: via.longitudeDegrees - 0.01))))
+         }
+@@ -855,7 +858,7 @@ extension CockpitFeatureState {
+         updateRouteAmendment(.confirmRejoin)
+         updateRouteAmendment(.review)
+         for (index, leg) in (routeAmendmentDraft?.reviewLegs(on: route) ?? []).enumerated() {
+-            if assistedFixture { continue }
++            if assistedFixture && !operationalFixture { continue }
+             updateRouteAmendment(.editLeg(leg.id))
+             let distinctSuccessor = includesAdvisoryValues && index == 1
+             updateRouteAmendment(.editLegField(.heading, distinctSuccessor ? "024" : "087"))
+@@ -878,6 +881,13 @@ extension CockpitFeatureState {
+                     updateRouteAmendment(.editLegField(.visualReference, "Correction cue \(index + 1)"))
+                 }
+             }
++            if operationalFixture {
++                updateRouteAmendment(.editLegField(.heading, index == 0 ? "087" : "104"))
++                updateRouteAmendment(.editLegField(.duration, index == 0 ? "03:20" : "04:10"))
++                updateRouteAmendment(.editLegField(.altitude, "2500"))
++                updateRouteAmendment(.editLegField(.frequency, "123.50"))
++                updateRouteAmendment(.editLegField(.visualReference, "Bridge then junction · accepted reference"))
++            }
+             updateRouteAmendment(.saveLegValues)
+         }
+         let legacyDuration = ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_LEGACY_DURATION"] == "1"
+diff --git a/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift b/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
+index 4f87f86..fc9557c 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
+@@ -390,7 +390,7 @@ struct CockpitFeatureView: View {
+ #if DEBUG
+                 let workspaceFixture = ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE"]
+                 if ["C", "A", "A-progress", "A-progress-cues", "A-progress-heading", "A-progress-partial", "A-partial", "B-open-overlap", "B-overlap-choice", "B-multiple-choice", "B-overlap-occurrences", "armed"].contains(workspaceFixture ?? ""), state.routeAmendmentDraft == nil,
+-                   state.flight?.activatedRouteAmendment == nil {
++                   state.flight?.activatedRouteAmendment == nil, state.flight?.pendingRouteAmendment == nil {
+                     state.prepareAmendmentConfirmationFixture(workspaceFixture: true,
+                                                               partialWorkspaceFixture: ["A-partial", "A-progress-partial", "B-open-overlap", "B-overlap-choice", "B-multiple-choice", "B-overlap-occurrences"].contains(workspaceFixture ?? ""),
+                                                               overlapWorkspaceFixture: ["B-open-overlap", "B-overlap-choice", "B-multiple-choice", "B-overlap-occurrences"].contains(workspaceFixture ?? ""),
+diff --git a/NavigationFlight/Features/Cockpit/CockpitPresentationAdapter.swift b/NavigationFlight/Features/Cockpit/CockpitPresentationAdapter.swift
+index dcd9c6a..95e8a99 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitPresentationAdapter.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitPresentationAdapter.swift
+@@ -115,7 +115,10 @@ struct NextLegPreparation: Equatable, Sendable {
+         let frequencyMHz: Double
+     }
+ 
++    let legID: UUID
+     let legIndex: Int
++    let originPosition: WGS84Coordinate
++    let destinationPosition: WGS84Coordinate
+     let origin: String
+     let destination: String
+     let direction: Direction
+@@ -689,24 +692,36 @@ struct CockpitPresentationAdapter: Sendable {
+         flightPlan sourcePlan: FlightPlan,
+         flight: Flight
+     ) throws -> NextLegPreparation? {
+-        if let amendment = flight.activatedRouteAmendment?.amendment, let index = flight.amendmentLegIndex,
+-           amendment.replacementLegs.indices.contains(index + 1) {
+-            let next = index + 1
+-            let leg = amendment.replacementLegs[next]
+-            let current = try CockpitOperationalCueProjector().projectAmendment(flightPlan: sourcePlan, flight: flight)
++        guard let successor = OperationalLegSuccessor.project(flight) else { return nil }
++        if case .replacement(let id, let index) = successor.reference,
++           let amendment = flight.pendingRouteAmendment ?? flight.activatedRouteAmendment?.amendment,
++           amendment.replacementLegs.indices.contains(index), amendment.replacementLegs[index].id == id {
++            let leg = amendment.replacementLegs[index]
++            let inheritedAltitude: Double
++            if flight.amendmentLeg != nil {
++                inheritedAltitude = try CockpitOperationalCueProjector()
++                    .projectAmendment(flightPlan: sourcePlan, flight: flight).currentAltitude.value
++            } else {
++                // Project the scheduled boundary without reporting it or changing Flight.
++                let boundary = (flight.legStartedAt ?? .distantPast)
++                    .addingTimeInterval(Double(amendment.departurePlannedElapsedSeconds ?? 0))
++                inheritedAltitude = try CockpitOperationalCueProjector()
++                    .project(flightPlan: sourcePlan, flight: flight, at: boundary).currentAltitude.value
++            }
+             return NextLegPreparation(
+-                legIndex: flight.activeLegIndex + 1, origin: leg.from.name, destination: leg.to.name,
++                legID: leg.id, legIndex: successor.operationalIndex,
++                originPosition: leg.from.position, destinationPosition: leg.to.position,
++                origin: leg.from.name, destination: leg.to.name,
+                 direction: .heading(Double(leg.headingMagnetic)),
+-                initialAltitudeFeetMsl: leg.altitudeFeet ?? current.currentAltitude.value,
++                initialAltitudeFeetMsl: leg.altitudeFeet ?? inheritedAltitude,
+                 plannedDurationSeconds: leg.durationSeconds, immediateAltitudeFeetMsl: leg.altitudeFeet,
+                 immediateFrequencyChange: leg.frequencyMHz.map {
+                     .init(service: String(localized: "Amendment advisory"), frequencyMHz: $0)
+                 }
+             )
+         }
+-        guard flight.pendingRouteAmendment?.blocksArrival(at: flight.activeLegIndex) != true else { return nil }
+-        let nextIndex = flight.activeLegIndex + 1
+-        guard let sourceIndex = flight.sourceLegIndex(at: nextIndex) else { return nil }
++        guard case .source(_, let sourceIndex) = successor.reference else { return nil }
++        let nextIndex = successor.operationalIndex
+         let flightPlan = flight.retainedSourcePlan(sourcePlan)
+         guard flightPlan.legs.indices.contains(sourceIndex) else { return nil }
+         guard case .eligible(let plannedNavigation) = flightPlan.plannedNavigation,
+@@ -756,7 +771,10 @@ struct CockpitPresentationAdapter: Sendable {
+             $0.departure.legID == sourceLeg.id ? $0 : nil
+         }
+         return NextLegPreparation(
++            legID: sourceLeg.id,
+             legIndex: nextIndex,
++            originPosition: sourceLeg.departure.position,
++            destinationPosition: flight.operationalArrival(for: sourceLeg).position,
+             origin: sourceLeg.departure.name,
+             destination: flight.operationalArrival(for: sourceLeg).name,
+             direction: direction,
+diff --git a/NavigationFlight/Features/Cockpit/CockpitView.swift b/NavigationFlight/Features/Cockpit/CockpitView.swift
+index 68ad174..1b915f1 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitView.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitView.swift
+@@ -278,7 +278,6 @@ struct CockpitView: View {
+         if let pendingManagementSave { return .save(pendingManagementSave.status) }
+         return pendingAmendmentConfirmation.map(PendingAmendmentDialog.Content.confirm)
+     }
+-    @State private var compactDepartureHeaderHeight: CGFloat = 0
+     @State private var mapHeaderHeight: CGFloat = 0
+ 
+     private var amendmentMapPresentation: RouteAmendmentMapOverlay.Presentation? {
+@@ -295,9 +294,10 @@ struct CockpitView: View {
+             amendment: amendment,
+             route: route,
+             activePartwayDeparture: flight.legState == .active ? flight.activePartwayDeparture?.departureStop : nil,
+-            departureHeaderInset: horizontalSizeClass == .compact ? compactDepartureHeaderHeight + 12 : 0,
++            departureHeaderInset: mapHeaderHeight,
+             isActivated: flight.activatedRouteAmendment != nil,
+-            activeReplacementLegID: flight.amendmentLeg?.id
++            activeReplacementLegID: flight.amendmentLeg?.id,
++            activeLeg: mapPresentation.activeLeg
+         )
+     }
+ 
+@@ -1215,7 +1215,6 @@ struct CockpitView: View {
+             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+             .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(.primary.opacity(0.08)) }
+             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+-                compactDepartureHeaderHeight = height
+                 mapHeaderHeight = height + 12
+             }
+             .frame(maxHeight: .infinity, alignment: .top)
+diff --git a/NavigationFlight/Map/AviationMapPresentation.swift b/NavigationFlight/Map/AviationMapPresentation.swift
+index 5d2fc55..439e6c5 100644
+--- a/NavigationFlight/Map/AviationMapPresentation.swift
++++ b/NavigationFlight/Map/AviationMapPresentation.swift
+@@ -104,10 +104,18 @@ struct AviationMapWaypoint: Identifiable, Equatable, Sendable {
+ }
+ 
+ struct AviationMapLeg: Identifiable, Equatable, Sendable {
++    enum RouteRole: String, Equatable, Sendable {
++        case original
++        case replacement
++    }
++
+     let id: UUID
+     let index: Int
+     let from: AviationMapCoordinate
+     let to: AviationMapCoordinate
++    var routeRole: RouteRole = .original
++    var acceptedHeadingMagnetic: Int? = nil
++    var acceptedDurationSeconds: Int? = nil
+ }
+ 
+ struct AviationMapDriftReferenceArm: Equatable, Sendable {
+@@ -422,7 +430,7 @@ struct AviationMapPresentationFactory {
+         }.map { waypoint in
+             AviationMapWaypoint(
+                 id: waypoint.id,
+-                name: waypoint.name,
++                name: boundaryName(id: waypoint.id, fallback: waypoint.name, flight: flight),
+                 coordinate: coordinate(waypoint.position),
+                 role: role(
+                     for: waypoint.id,
+@@ -517,8 +525,7 @@ struct AviationMapPresentationFactory {
+             waypoints: waypoints,
+             legs: legs,
+             activeLegIndex: flight.activeLegIndex,
+-            nextLegPreview: flight.pendingRouteAmendment?.blocksArrival(at: flight.activeLegIndex) == true
+-                ? nil : legs.first { $0.index == flight.activeLegIndex + 1 },
++            nextLegPreview: successorLeg(flight: flight, legs: legs),
+             endpointReferences: endpointReferences,
+             plannedDurationSeconds: plannedDurationSeconds,
+             minuteMarkers: AviationMapSymbology.minuteMarkers(
+@@ -561,7 +568,7 @@ struct AviationMapPresentationFactory {
+         let legs = replacementLegs(activation) + retained
+         let waypoints = [current.from, current.to].map { stop in
+             AviationMapWaypoint(
+-                id: stop.id, name: stop.name, coordinate: coordinate(stop.position),
++                id: stop.id, name: boundaryName(id: stop.id, fallback: stop.name, flight: flight), coordinate: coordinate(stop.position),
+                 role: role(for: stop.id, departureID: current.from.id, arrivalID: current.to.id)
+             )
+         }
+@@ -570,7 +577,7 @@ struct AviationMapPresentationFactory {
+         let to = coordinate(current.to.position)
+         return AviationMapPresentation(
+             waypoints: waypoints, legs: legs, activeLegIndex: flight.activeLegIndex,
+-            nextLegPreview: legs.first { $0.index == flight.activeLegIndex + 1 },
++            nextLegPreview: successorLeg(flight: flight, legs: legs),
+             endpointReferences: [], plannedDurationSeconds: current.durationSeconds,
+             minuteMarkers: amendment.mode == .assisted
+                 ? AviationMapSymbology.minuteMarkers(from: from, to: to, plannedDurationSeconds: current.durationSeconds) : [],
+@@ -588,11 +595,39 @@ struct AviationMapPresentationFactory {
+         activation.amendment.replacementLegs.enumerated().map { offset, leg in
+             AviationMapLeg(
+                 id: leg.id, index: activation.replacementStartIndex + offset,
+-                from: coordinate(leg.from.position), to: coordinate(leg.to.position)
++                from: coordinate(leg.from.position), to: coordinate(leg.to.position),
++                routeRole: .replacement, acceptedHeadingMagnetic: leg.headingMagnetic,
++                acceptedDurationSeconds: leg.durationSeconds
+             )
+         }
+     }
+ 
++    private func successorLeg(flight: Flight, legs: [AviationMapLeg]) -> AviationMapLeg? {
++        guard let successor = OperationalLegSuccessor.project(flight) else { return nil }
++        switch successor.reference {
++        case .source(let id, _):
++            return legs.first { $0.id == id && $0.index == successor.operationalIndex }
++        case .replacement(let id, let index):
++            guard let amendment = flight.pendingRouteAmendment ?? flight.activatedRouteAmendment?.amendment,
++                  amendment.replacementLegs.indices.contains(index) else { return nil }
++            let leg = amendment.replacementLegs[index]
++            guard leg.id == id else { return nil }
++            return .init(id: id, index: successor.operationalIndex,
++                         from: coordinate(leg.from.position), to: coordinate(leg.to.position),
++                         routeRole: .replacement, acceptedHeadingMagnetic: leg.headingMagnetic,
++                         acceptedDurationSeconds: leg.durationSeconds)
++        }
++    }
++
++    private func boundaryName(id: UUID, fallback: String, flight: Flight) -> String {
++        guard let amendment = flight.pendingRouteAmendment ?? flight.activatedRouteAmendment?.amendment else {
++            return fallback
++        }
++        if id == amendment.departureStop?.id { return String(localized: "Departure point") }
++        if id == amendment.replacementLegs.last?.to.id { return String(localized: "Rejoin point") }
++        return fallback
++    }
++
+     private func role(
+         for waypointID: UUID,
+         departureID: UUID,
+diff --git a/NavigationFlight/Map/OfflineAviationMapView.swift b/NavigationFlight/Map/OfflineAviationMapView.swift
+index 3893069..646b188 100644
+--- a/NavigationFlight/Map/OfflineAviationMapView.swift
++++ b/NavigationFlight/Map/OfflineAviationMapView.swift
+@@ -239,6 +239,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
+             static let routeSource = "planned-route-source"
+             static let routeLayer = "planned-route-layer"
+             static let activeLayer = "active-leg-layer"
++            static let replacementLayer = "replacement-route-layer"
+             static let driftReferenceSource = "drift-reference-source"
+             static let driftReferenceLayer = "drift-reference-layer"
+             static let previewSource = "next-leg-preview-source"
+@@ -321,7 +322,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
+         private func updateOperationalLayers(in style: MLNStyle) {
+             let visible = amendmentOverlay?.presentation == nil
+             let layers = [
+-                Identifier.routeLayer, Identifier.activeLayer, Identifier.previewLayer, Identifier.waypointLayer,
++                Identifier.routeLayer, Identifier.replacementLayer, Identifier.activeLayer, Identifier.previewLayer, Identifier.waypointLayer,
+                 Identifier.minuteMarkCasingLayer, Identifier.minuteMarkLayer,
+                 Identifier.gpsAccuracyLayer, Identifier.gpsMarkerLayer, Identifier.gpsNeutralLayer,
+                 Identifier.gpsVisualHaloLayer, Identifier.gpsRecoveryLayer, Identifier.gpsInterceptLayer
+@@ -330,7 +331,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
+                 style.layer(withIdentifier: identifier)?.isVisible = visible
+             }
+             if let pending = amendmentOverlay?.pending, !pending.isActivated {
+-                for layer in [Identifier.routeLayer, Identifier.activeLayer, Identifier.previewLayer] {
++                for layer in [Identifier.routeLayer, Identifier.replacementLayer, Identifier.activeLayer, Identifier.previewLayer] {
+                     style.layer(withIdentifier: layer)?.isVisible = false
+                 }
+             }
+@@ -868,15 +869,26 @@ struct OfflineAviationMapView: UIViewRepresentable {
+             style.addSource(source)
+ 
+             let planned = MLNLineStyleLayer(identifier: Identifier.routeLayer, source: source)
++            planned.predicate = NSPredicate(format: "routeRole != %@ AND legIndex != %d",
++                                            AviationMapLeg.RouteRole.replacement.rawValue, presentation.activeLegIndex)
+             planned.lineColor = NSExpression(forConstantValue: UIColor.black.withAlphaComponent(0.45))
+             planned.lineWidth = NSExpression(forConstantValue: 3)
+             planned.lineJoin = NSExpression(forConstantValue: "round")
+             planned.lineCap = NSExpression(forConstantValue: "round")
+             style.addLayer(planned)
+ 
++            let replacement = MLNLineStyleLayer(identifier: Identifier.replacementLayer, source: source)
++            replacement.predicate = NSPredicate(format: "routeRole == %@ AND legIndex != %d",
++                                                AviationMapLeg.RouteRole.replacement.rawValue, presentation.activeLegIndex)
++            replacement.lineColor = NSExpression(forConstantValue: RouteAmendmentMapOverlay.proposedColor)
++            replacement.lineWidth = NSExpression(forConstantValue: 3.5)
++            replacement.lineJoin = NSExpression(forConstantValue: "round")
++            replacement.lineCap = NSExpression(forConstantValue: "round")
++            style.addLayer(replacement)
++
+             let active = MLNLineStyleLayer(identifier: Identifier.activeLayer, source: source)
+             active.predicate = NSPredicate(format: "legIndex == %d", presentation.activeLegIndex)
+-            active.lineColor = NSExpression(forConstantValue: visualStyle.activeLegColor)
++            active.lineColor = NSExpression(forConstantValue: activeRouteColor)
+             active.lineWidth = NSExpression(forConstantValue: visualStyle.activeLegWidth)
+             active.lineJoin = NSExpression(forConstantValue: "round")
+             active.lineCap = NSExpression(forConstantValue: "round")
+@@ -966,6 +978,14 @@ struct OfflineAviationMapView: UIViewRepresentable {
+             (style.source(withIdentifier: Identifier.gpsInterceptSource) as? MLNShapeSource)?.shape = gpsInterceptShape()
+             (style.layer(withIdentifier: Identifier.activeLayer) as? MLNLineStyleLayer)?.predicate =
+                 NSPredicate(format: "legIndex == %d", presentation.activeLegIndex)
++            (style.layer(withIdentifier: Identifier.activeLayer) as? MLNLineStyleLayer)?.lineColor =
++                NSExpression(forConstantValue: activeRouteColor)
++            (style.layer(withIdentifier: Identifier.routeLayer) as? MLNLineStyleLayer)?.predicate =
++                NSPredicate(format: "routeRole != %@ AND legIndex != %d",
++                            AviationMapLeg.RouteRole.replacement.rawValue, presentation.activeLegIndex)
++            (style.layer(withIdentifier: Identifier.replacementLayer) as? MLNLineStyleLayer)?.predicate =
++                NSPredicate(format: "routeRole == %@ AND legIndex != %d",
++                            AviationMapLeg.RouteRole.replacement.rawValue, presentation.activeLegIndex)
+         }
+ 
+         private func addGPSDisclosure(to style: MLNStyle) {
+@@ -1084,12 +1104,13 @@ struct OfflineAviationMapView: UIViewRepresentable {
+ 
+         private func routeShape() -> MLNShapeCollectionFeature {
+             MLNShapeCollectionFeature(shapes: presentation.legs.map { leg in
+-                lineFeature(from: leg.from, to: leg.to, attributes: ["legIndex": leg.index])
++                lineFeature(from: leg.from, to: leg.to,
++                            attributes: ["legIndex": leg.index, "routeRole": leg.routeRole.rawValue])
+             })
+         }
+ 
+         private func previewShape() -> MLNShapeCollectionFeature {
+-            guard let leg = presentation.nextLegPreview else {
++            guard let leg = presentation.nextLegPreview, leg.routeRole != .replacement else {
+                 return MLNShapeCollectionFeature(shapes: [])
+             }
+             let end = AviationMapGeometry.interpolate(from: leg.from, to: leg.to, fraction: 0.35)
+@@ -1098,6 +1119,11 @@ struct OfflineAviationMapView: UIViewRepresentable {
+             )
+         }
+ 
++        private var activeRouteColor: UIColor {
++            presentation.activeLeg?.routeRole == .replacement
++                ? RouteAmendmentMapOverlay.proposedColor : visualStyle.activeLegColor
++        }
++
+         private func waypointShape() -> MLNShapeCollectionFeature {
+             MLNShapeCollectionFeature(shapes: presentation.waypoints.map { waypoint in
+                 let feature = MLNPointFeature()
+diff --git a/NavigationFlight/Map/RouteAmendmentMapOverlay.swift b/NavigationFlight/Map/RouteAmendmentMapOverlay.swift
+index 4bbec57..67301c7 100644
+--- a/NavigationFlight/Map/RouteAmendmentMapOverlay.swift
++++ b/NavigationFlight/Map/RouteAmendmentMapOverlay.swift
+@@ -20,6 +20,7 @@ final class RouteAmendmentMapOverlay: UIView {
+         let departureHeaderInset: CGFloat
+         var isActivated = false
+         var activeReplacementLegID: UUID? = nil
++        var activeLeg: AviationMapLeg? = nil
+     }
+ 
+     struct DepartureMarker {
+@@ -277,14 +278,18 @@ final class RouteAmendmentMapOverlay: UIView {
+             }
+             if let activeReplacementLegID = pending.activeReplacementLegID, let rejoin = amendment.replacementLegs.last?.to,
+                rejoin.id != amendment.replacementLegs.first(where: { $0.id == activeReplacementLegID })?.to.id {
+-                marker(project(rejoin.position, on: map), label: rejoin.name, color: Self.bypassedColor, in: context)
++                marker(project(rejoin.position, on: map), label: String(localized: "Rejoin point"), color: Self.proposedColor, in: context)
++            }
++            if let departure = amendment.departureStop, pending.activeLeg?.from != mapCoordinate(departure.position) {
++                marker(project(departure.position, on: map), label: String(localized: "Departure point"),
++                       color: Self.proposedColor, in: context)
+             }
+             return
+         }
+         let proposal = amendment.replacementLegs.map {
+             RouteAmendmentDraft.Segment(from: $0.from.position, to: $0.to.position, role: .proposed)
+         }
+-        drawSegments(original + proposal, proposedDashed: true, on: map, in: context)
++        drawSegments(original + proposal, proposedDashed: false, activeLeg: pending.activeLeg, on: map, in: context)
+ 
+         let departure = pending.activePartwayDeparture.map {
+             (marker: DepartureMarker(name: $0.name, traits: traitCollection), point: project($0.position, on: map))
+@@ -292,7 +297,7 @@ final class RouteAmendmentMapOverlay: UIView {
+         let departureBadge = showsPartwayDepartureLabel ? departure.map { $0.marker.badgeRect(at: $0.point) } : nil
+         var proposedMarkers = amendment.replacementLegs.dropLast().map { (project($0.to.position, on: map), $0.to.name) }
+         if let rejoin = amendment.replacementLegs.last?.to {
+-            proposedMarkers.append((project(rejoin.position, on: map), "Rejoin · \(rejoin.name)"))
++            proposedMarkers.append((project(rejoin.position, on: map), String(localized: "Rejoin point")))
+         }
+         let labelViewport = bounds.inset(
+             by: UIEdgeInsets(top: pending.departureHeaderInset + 4, left: 4, bottom: 4, right: 4)
+@@ -319,10 +324,16 @@ final class RouteAmendmentMapOverlay: UIView {
+             departure.marker.draw(at: departure.point, color: Self.retainedColor,
+                                   showsLabel: showsPartwayDepartureLabel, in: context)
+         }
++        if pending.activePartwayDeparture == nil, let departure = amendment.departureStop,
++           pending.activeLeg?.from != mapCoordinate(departure.position),
++           pending.activeLeg?.to != mapCoordinate(departure.position) {
++            marker(project(departure.position, on: map), label: String(localized: "Departure point"),
++                   color: Self.proposedColor, in: context)
++        }
+     }
+ 
+     private func drawSegments(
+-        _ segments: [RouteAmendmentDraft.Segment], proposedDashed: Bool,
++        _ segments: [RouteAmendmentDraft.Segment], proposedDashed: Bool, activeLeg: AviationMapLeg? = nil,
+         on map: MLNMapView, in context: CGContext
+     ) {
+         for role: RouteAmendmentDraft.Segment.Role in [.retained, .bypassed, .proposed] {
+@@ -335,12 +346,19 @@ final class RouteAmendmentMapOverlay: UIView {
+                 case .bypassed: color = Self.bypassedColor
+                 case .proposed: color = Self.proposedColor
+                 }
+-                stroke(from, to, color: .white, width: 7, dashed: role == .bypassed || (proposedDashed && role == .proposed), in: context)
+-                stroke(from, to, color: color, width: 3.5, dashed: role == .bypassed || (proposedDashed && role == .proposed), in: context)
++                let isActive = role == .retained && activeLeg?.from == mapCoordinate(segment.from)
++                    && activeLeg?.to == mapCoordinate(segment.to)
++                let width = isActive ? AviationMapVisualStyle.default.activeLegWidth : 3.5
++                stroke(from, to, color: .white, width: width + 3.5, dashed: role == .bypassed || (proposedDashed && role == .proposed), in: context)
++                stroke(from, to, color: color, width: width, dashed: role == .bypassed || (proposedDashed && role == .proposed), in: context)
+             }
+         }
+     }
+ 
++    private func mapCoordinate(_ position: WGS84Coordinate) -> AviationMapCoordinate {
++        .init(latitude: position.latitudeDegrees, longitude: position.longitudeDegrees)
++    }
++
+     private func legHits(
+         at point: CGPoint, on map: MLNMapView, presentation: Presentation
+     ) -> [RouteAmendmentDraft.LegChoice] {
+@@ -479,8 +497,10 @@ final class RouteAmendmentMapOverlay: UIView {
+     private func clearLabelFrame(near frame: CGRect, in viewport: CGRect, avoiding obstacles: [CGRect]) -> CGRect {
+         // Test the closest clear edges in both axes while keeping the plotted marker fixed.
+         let gap: CGFloat = 0.5
+-        let xs = [frame.minX] + obstacles.flatMap { [$0.minX - frame.width - gap, $0.maxX + gap] }
+-        let ys = [frame.minY] + obstacles.flatMap { [$0.minY - frame.height - gap, $0.maxY + gap] }
++        let xs = [frame.minX, viewport.minX, viewport.maxX - frame.width]
++            + obstacles.flatMap { [$0.minX - frame.width - gap, $0.maxX + gap] }
++        let ys = [frame.minY, viewport.minY, viewport.maxY - frame.height]
++            + obstacles.flatMap { [$0.minY - frame.height - gap, $0.maxY + gap] }
+         var closest = frame
+         var closestDistance = CGFloat.infinity
+         for x in xs {
+@@ -499,7 +519,12 @@ final class RouteAmendmentMapOverlay: UIView {
+ 
+     private func marker(_ point: CGPoint, label: String, color: UIColor, selected: Bool = false, in context: CGContext) {
+         guard bounds.insetBy(dx: -20, dy: -20).contains(point) else { return }
+-        let layout = markerLabel(at: point, title: label, radius: selected ? 9 : 5)
++        var layout = markerLabel(at: point, title: label, radius: selected ? 9 : 5)
++        if let pending {
++            let viewport = bounds.inset(by: .init(top: pending.departureHeaderInset + 4,
++                                                  left: 4, bottom: 56, right: 4))
++            layout.frame = clearLabelFrame(near: layout.frame, in: viewport, avoiding: [])
++        }
+         drawMarker(at: point, label: layout, color: color, selected: selected, in: context)
+     }
+ 
+diff --git a/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift b/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+index 89da31c..addfc87 100644
+--- a/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
++++ b/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+@@ -6,6 +6,196 @@ import Testing
+ @MainActor
+ @Suite("Flight recovery coordination")
+ struct FlightRecoveryCoordinatorTests {
++    @Test("Armed successor, normal flight controls and disk recovery share operational occurrences",
++          arguments: [false, true], [RouteAmendmentMode.manual, .assisted].flatMap { mode in (0..<4).map { (mode, $0) } })
++    func armedOperationalSuccessors(manual: Bool, configuration: (RouteAmendmentMode, Int)) async throws {
++        let (mode, scenario) = configuration
++        let source = try armedSuccessorFixtureData()
++        let plan = try FPLNavDecoder().decode(source)
++        let time = Date(timeIntervalSince1970: 10_000)
++        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let store = DiskFlightRecordingStore(rootDirectory: directory)
++        let flight = Flight(flightPlanID: plan.id, legIDs: plan.legs.map(\.id), activeLegIndex: 0,
++                            executionMode: .noWind, progressionPolicy: manual ? .manualNextLeg : .automaticNextLeg)
++        var engine = FlightRecordingEngine(store: store, flight: flight,
++            flightPlanSnapshot: .init(id: plan.id, title: plan.title, legIDs: flight.legIDs, sourceData: source))
++        let started = try await engine.promoteForStartLeg(at: time, recordingID: UUID(), eventIDs: [UUID(), UUID()])
++        let amendment = try makePendingAmendment(flight: started.flight, plan: plan, departureIndex: 1,
++            departureFraction: scenario == 0 ? 1 : 0.4, rejoinIndex: scenario == 2 ? 1 : scenario == 3 ? 3 : 2,
++            rejoinFraction: scenario == 2 ? 0.8 : scenario == 1 ? 0.5 : 1,
++            addVia: true, mode: mode, durations: [200, 250], includesAdvisories: scenario != 2)
++        if mode == .assisted {
++            #expect(amendment.replacementLegs.allSatisfy { $0.estimateProvenance?.source == .noWind })
++            #expect(amendment.replacementLegs.allSatisfy { $0.estimateProvenance?.durationOverridden == true })
++        }
++        var current = try await engine.commit(.confirmPendingAmendment(amendment, plan: plan,
++            at: time.addingTimeInterval(1), elapsed: .seconds(1)))
++        let adapter = CockpitPresentationAdapter()
++        let factory = AviationMapPresentationFactory()
++        func assertSuccessor(_ flight: Flight) throws {
++            let cockpit = try adapter.makeNextLegPreparation(flightPlan: plan, flight: flight)
++            let presentation = try factory.makePresentation(flightPlan: plan, flight: flight)
++            let map = presentation.nextLegPreview
++            #expect(cockpit?.legID == map?.id)
++            #expect(cockpit?.legIndex == map?.index)
++            if let cockpit, let map {
++                #expect(cockpit.originPosition.latitudeDegrees == map.from.latitude)
++                #expect(cockpit.destinationPosition.longitudeDegrees == map.to.longitude)
++                #expect(cockpit.originPosition.longitudeDegrees == map.from.longitude)
++                #expect(cockpit.destinationPosition.latitudeDegrees == map.to.latitude)
++                if let duration = map.acceptedDurationSeconds, let heading = map.acceptedHeadingMagnetic {
++                    #expect(cockpit.plannedDurationSeconds == duration)
++                    #expect(cockpit.direction == .heading(Double(heading)))
++                    #expect(map.routeRole == .replacement)
++                }
++            }
++            let active = try #require(presentation.activeLeg)
++            if let leg = flight.amendmentLeg {
++                #expect(active.from.latitude == leg.from.latitude && active.to.longitude == leg.to.longitude)
++            } else if flight.isFirstRetainedLeg, scenario == 1 || scenario == 2 {
++                #expect(active.from.latitude == amendment.replacementLegs.last?.to.latitude)
++                #expect(active.from.longitude == amendment.replacementLegs.last?.to.longitude)
++            } else if flight.activeLegIndex == 1, flight.pendingRouteAmendment != nil, scenario != 0 {
++                #expect(active.to.latitude == amendment.departureStop?.latitude)
++                #expect(active.to.longitude == amendment.departureStop?.longitude)
++            }
++            let sample = AircraftLocationSample(coordinate: .init(
++                latitudeDegrees: (active.from.latitude + active.to.latitude) / 2,
++                longitudeDegrees: (active.from.longitude + active.to.longitude) / 2 + 0.001),
++                observedAt: time, horizontalAccuracyMeters: 5, trueCourseDegrees: 45,
++                courseAccuracyDegrees: 1, groundSpeedMetersPerSecond: 40, speedAccuracyMetersPerSecond: 1)
++            let check = PositionCheckCoordinator(now: { .zero }, sleepUntil: { _ in throw CancellationError() })
++            check.send(.holdCompleted(availability: .ready(sample), restoration: .empty))
++            let expected = ActiveLegRecoveryCalculator().calculate(sample: sample,
++                legStart: .init(latitudeDegrees: active.from.latitude, longitudeDegrees: active.from.longitude),
++                legEnd: .init(latitudeDegrees: active.to.latitude, longitudeDegrees: active.to.longitude),
++                importedMagneticCourseDegrees: 87)
++            #expect(check.recoveryOutcome(for: .ready(sample), activeLeg: active, importedMagneticCourseDegrees: 87) == expected)
++            check.send(.end)
++        }
++        func reopen(_ expected: CommittedNavigationTransition, at seconds: Int) async throws -> FlightRecordingEngine {
++            let recovery = FlightRecoveryCoordinator(store: DiskFlightRecordingStore(rootDirectory: directory),
++                                                       now: { time.addingTimeInterval(Double(seconds)) })
++            await recovery.bootstrap()
++            let recovered = try await recovery.continueFlight(id: started.recording.id,
++                at: time.addingTimeInterval(Double(seconds)), elapsed: .seconds(seconds), eventID: UUID())
++            #expect(recovered.flight == expected.flight)
++            #expect(recovered.cockpitContext == expected.cockpitContext)
++            #expect((recovered.flight.pendingRouteAmendment ?? recovered.flight.activatedRouteAmendment?.amendment) == amendment)
++            try assertSuccessor(recovered.flight)
++            return FlightRecordingEngine(store: store, recoveredFlight: recovered.flight,
++                recoveredRecording: recovered.recording, recoveredCockpitContext: recovered.cockpitContext)
++        }
++        try assertSuccessor(current.flight)
++        #expect(OperationalLegSuccessor.project(current.flight)?.id == plan.legs[1].id)
++        let beforePreview = try await store.readSnapshot(id: started.recording.id)
++        try assertSuccessor(current.flight)
++        #expect(try await store.readSnapshot(id: started.recording.id) == beforePreview)
++        engine = try await reopen(current, at: 2)
++        _ = await engine.ingest(amendmentTrackEvent(at: time.addingTimeInterval(3)), monotonicTime: .seconds(3))
++        #expect(await engine.snapshot().flight == current.flight)
++        current = try await engine.commit(.reachCurrentWaypoint(orderedActiveLegPointKeys: [],
++            at: time.addingTimeInterval(10), elapsed: .seconds(10), eventIDs: manual ? [UUID()] : [UUID(), UUID()]))
++        if manual {
++            current = try await engine.promoteForStartLeg(at: time.addingTimeInterval(11),
++                recordingID: started.recording.id, eventIDs: [UUID()])
++        }
++        try assertSuccessor(current.flight)
++        #expect(OperationalLegSuccessor.project(current.flight)?.id == amendment.replacementLegs[0].id)
++        var disarmed = current.flight
++        try disarmed.cancelPendingAmendment(id: amendment.id)
++        #expect(OperationalLegSuccessor.project(disarmed)?.id == plan.legs[2].id)
++        try assertSuccessor(disarmed)
++        let departureMap = try factory.makePresentation(flightPlan: plan, flight: current.flight)
++        current = try await engine.commit(.identifyDestination(at: time.addingTimeInterval(15),
++            elapsed: .seconds(15), eventID: UUID(), targetID: departureMap.destinationTarget.id.targetID))
++        #expect(current.flight.pendingRouteAmendment == amendment)
++        current = try await engine.commit(.reachCurrentWaypoint(orderedActiveLegPointKeys: [],
++            at: time.addingTimeInterval(20), elapsed: .seconds(20), eventIDs: [UUID(), UUID(), UUID()],
++            expectedLegID: current.flight.activeLegID, expectedTargetID: departureMap.destinationTarget.id.targetID),
++            checklistSelection: .establishHeading)
++        #expect(current.flight.legState == (manual ? .ready : .active))
++        #expect(current.flight.legStartedAt == (manual ? nil : time.addingTimeInterval(20)))
++        #expect(current.cockpitContext?.checklists[current.flight.activeLegID]?.selection == (manual ? nil : .establishHeading))
++        engine = try await reopen(current, at: 21)
++        var seconds = 25
++        while current.flight.amendmentLeg != nil && current.flight.legState != .completed {
++            if current.flight.legState == .ready {
++                current = try await engine.promoteForStartLeg(at: time.addingTimeInterval(Double(seconds)),
++                    recordingID: started.recording.id, eventIDs: [UUID()], checklistSelection: .tzeKivun)
++            }
++            try assertSuccessor(current.flight)
++            let leg = try #require(current.flight.amendmentLeg)
++            let map = try factory.makePresentation(flightPlan: plan, flight: current.flight)
++            #expect(map.activeLeg?.routeRole == .replacement)
++            #expect(map.plannedDurationSeconds == leg.durationSeconds)
++            let expectedMarks = mode == .manual ? [] : stride(from: 60, through: leg.durationSeconds, by: 60)
++                .map { Double($0) / Double(leg.durationSeconds) }
++            #expect(map.minuteMarkers.map(\.fraction) == expectedMarks)
++            #expect(map.driftReferenceArms.isEmpty == (mode == .manual))
++            _ = await engine.ingest(amendmentTrackEvent(at: time.addingTimeInterval(Double(seconds))), monotonicTime: .seconds(seconds))
++            #expect(await engine.snapshot().flight == current.flight)
++            seconds += 1
++            current = try await engine.commit(.identifyDestination(at: time.addingTimeInterval(Double(seconds)),
++                elapsed: .seconds(seconds), eventID: UUID(), targetID: leg.to.id))
++            #expect(current.flight.activeLegID == leg.id)
++            seconds += 1
++            engine = try await reopen(current, at: seconds)
++            seconds += 1
++            let reachEventCount = current.flight.awaitsAmendmentRejoin
++                ? (manual && current.flight.amendmentRejoin?.retainedLegID != nil ? 2 : 3)
++                : (manual ? 1 : 2)
++            current = try await engine.commit(.reachCurrentWaypoint(orderedActiveLegPointKeys: [],
++                at: time.addingTimeInterval(Double(seconds)), elapsed: .seconds(seconds), eventIDs: (0..<reachEventCount).map { _ in UUID() },
++                expectedLegID: leg.id, expectedTargetID: leg.to.id))
++            seconds += 1
++        }
++        try assertSuccessor(current.flight)
++        #expect(current.flight.identificationPointTimings.allSatisfy { $0.legID != plan.legs[1].id && $0.legID != plan.legs[2].id })
++        engine = try await reopen(current, at: seconds)
++        if scenario == 3 {
++            #expect(current.flight.legState == .completed)
++            #expect(OperationalLegSuccessor.project(current.flight) == nil)
++        } else {
++            #expect(try factory.makePresentation(flightPlan: plan, flight: current.flight).activeLeg?.routeRole == .original)
++        }
++    }
++
++    private func armedSuccessorFixtureData() throws -> Data {
++        var document = try #require(JSONSerialization.jsonObject(with: twoLegFixtureData()) as? [String: Any])
++        var navigation = try #require(document["navigation"] as? [String: Any])
++        var route = try #require(navigation["route"] as? [String: Any])
++        var execution = try #require(document["execution"] as? [String: Any])
++        let waypointTemplate = try #require((route["waypoints"] as? [[String: Any]])?.first)
++        let legTemplate = try #require((route["legs"] as? [[String: Any]])?.first)
++        let timingTemplate = try #require((execution["legs"] as? [[String: Any]])?.first)
++        let stopIDs = (0..<5).map { String(format: "00000000-0000-4000-8000-%012d", 500 + $0) }
++        let legIDs = (0..<4).map { String(format: "00000000-0000-4000-8000-%012d", 600 + $0) }
++        route["waypointOrder"] = stopIDs
++        route["waypoints"] = (0..<5).map { index in
++            var stop = waypointTemplate
++            stop["id"] = stopIDs[index]; stop["name"] = ["A", "B", "C", "D", "E"][index]
++            stop["position"] = ["latitude": 32.0 + Double(index) * 0.02, "longitude": 34.8 + Double(index) * 0.01]
++            return stop
++        }
++        route["legs"] = (0..<4).map { index in
++            var leg = legTemplate
++            leg["id"] = legIDs[index]; leg["departureWaypointId"] = stopIDs[index]; leg["arrivalWaypointId"] = stopIDs[index + 1]
++            return leg
++        }
++        execution["legs"] = legIDs.map { id in var timing = timingTemplate; timing["legId"] = id; return timing }
++        execution["annotations"] = [] as [[String: Any]]
++        execution["vorDmeReferences"] = [] as [[String: Any]]
++        execution["frequenciesByPhase"] = ["departure": [], "en-route": [], "arrival": []] as [String: [[String: Any]]]
++        navigation["identificationPoints"] = [] as [[String: Any]]
++        navigation["altitudeChanges"] = [] as [[String: Any]]
++        navigation["radioFrequencyChanges"] = [] as [[String: Any]]
++        navigation["vorDmeReferences"] = [] as [[String: Any]]
++        navigation["route"] = route; document["navigation"] = navigation; document["execution"] = execution
++        return try JSONSerialization.data(withJSONObject: document)
++    }
++
+     @Test("Reporting the scheduled departure starts or readies the saved first replacement leg",
+           arguments: [false, true], [0.5, 1.0])
+     func scheduledDepartureRespectsProgression(manual: Bool, fraction: Double) async throws {
+@@ -1239,22 +1429,26 @@ struct FlightRecoveryCoordinatorTests {
+ 
+     private func makePendingAmendment(
+         flight: Flight, plan: FlightPlan, departureIndex: Int = 0,
+-        departureFraction: Double = 0.5, rejoinIndex: Int? = nil, rejoinFraction: Double = 1, startNow: Bool = false, addVia: Bool = false
++        departureFraction: Double = 0.5, rejoinIndex: Int? = nil, rejoinFraction: Double = 1, startNow: Bool = false, addVia: Bool = false,
++        mode: RouteAmendmentMode = .manual, durations: [Int]? = nil, includesAdvisories: Bool = true
+     ) throws -> PendingRouteAmendment {
+         let route = try #require(flight.routeForAmendment(in: plan))
+         let departure = route.anchor(at: departureIndex, fraction: departureFraction)
+         let end = route.anchor(at: rejoinIndex ?? departureIndex, fraction: rejoinFraction)
+-        var draft = RouteAmendmentDraft(flightID: flight.id, mode: .manual)
+-        draft.update(.chooseAnchor(departure), route: route)
++        var draft = RouteAmendmentDraft(flightID: flight.id, mode: mode)
++        let inputs: RouteAmendmentEstimator.Inputs? = mode == .assisted
++            ? .init(mode: flight.executionMode, magneticVariationEast: plan.parameters.magneticVariationEast,
++                    planningAirspeed: plan.parameters.planningAirspeed, defaultWind: plan.operationalContext.defaultWind) : nil
++        draft.update(.chooseAnchor(departure), route: route, estimateInputs: inputs)
+         if addVia {
+             let via = route.coordinate(at: departure)
+             draft.update(.plot(.init(position: .init(
+                 latitudeDegrees: via.latitudeDegrees + 0.02, longitudeDegrees: via.longitudeDegrees + 0.02
+-            ))), route: route)
++            ))), route: route, estimateInputs: inputs)
+         }
+-        draft.update(.chooseRejoin, route: route)
+-        draft.update(.chooseAnchor(end), route: route)
+-        draft.update(.confirmRejoin, route: route)
++        draft.update(.chooseRejoin, route: route, estimateInputs: inputs)
++        draft.update(.chooseAnchor(end), route: route, estimateInputs: inputs)
++        draft.update(.confirmRejoin, route: route, estimateInputs: inputs)
+         draft.update(.review, route: route)
+         let legs = draft.reviewLegs(on: route)
+         #expect(legs.count == (addVia ? 2 : 1))
+@@ -1263,7 +1457,11 @@ struct FlightRecoveryCoordinatorTests {
+             draft.update(.editLegField(.heading, index == 0 ? "087" : "104"), route: route)
+             draft.update(.editLegField(.minutes, "3"), route: route)
+             draft.update(.editLegField(.seconds, "20"), route: route)
+-            if addVia && index == 0 {
++            if let durations {
++                let duration = durations[index]
++                draft.update(.editLegField(.duration, String(format: "%02d:%02d", duration / 60, duration % 60)), route: route)
++            }
++            if addVia && index == 0 && includesAdvisories {
+                 draft.update(.editLegField(.altitude, "2500"), route: route)
+                 draft.update(.editLegField(.frequency, "123.50"), route: route)
+             }
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index cd23a04..aa9dc71 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -4899,6 +4899,140 @@ final class NavigationFlightUITests: XCTestCase {
+         XCTAssertFalse(app.buttons["confirm-amendment-rejoin"].exists)
+     }
+ 
++    private func operationalAmendmentPlanData() throws -> Data {
++        var document = try XCTUnwrap(JSONSerialization.jsonObject(with: crossingAmendmentPlanData()) as? [String: Any])
++        var navigation = try XCTUnwrap(document["navigation"] as? [String: Any])
++        var route = try XCTUnwrap(navigation["route"] as? [String: Any])
++        var waypoints = Array(try XCTUnwrap(route["waypoints"] as? [[String: Any]]).prefix(5))
++        let names = ["A", "B", "C", "D", "E"]
++        for index in waypoints.indices {
++            waypoints[index]["name"] = names[index]
++            waypoints[index]["position"] = ["latitude": 32.11 + Double(index) * 0.02,
++                                           "longitude": 34.81 + Double(index) * 0.01]
++        }
++        route["waypoints"] = waypoints
++        route["waypointOrder"] = waypoints.compactMap { $0["id"] as? String }
++        route["legs"] = Array(try XCTUnwrap(route["legs"] as? [[String: Any]]).prefix(4))
++        navigation["route"] = route
++        for key in ["identificationPoints", "altitudeChanges", "radioFrequencyChanges", "vorDmeReferences"] {
++            navigation[key] = [] as [[String: Any]]
++        }
++        var execution = try XCTUnwrap(document["execution"] as? [String: Any])
++        execution["legs"] = Array(try XCTUnwrap(execution["legs"] as? [[String: Any]]).prefix(4))
++        execution["annotations"] = [] as [[String: Any]]
++        execution["vorDmeReferences"] = [] as [[String: Any]]
++        execution["frequenciesByPhase"] = ["departure": [], "en-route": [], "arrival": []] as [String: [[String: Any]]]
++        document["navigation"] = navigation; document["execution"] = execution
++        return try JSONSerialization.data(withJSONObject: document)
++    }
++
++    @MainActor
++    func testArmedOperationalRouteManual() throws {
++        try verifyArmedOperationalRoute(manual: true)
++    }
++
++    @MainActor
++    func testArmedOperationalRouteAssisted() throws {
++        try verifyArmedOperationalRoute(manual: false, assisted: true)
++    }
++
++    @MainActor
++    func testArmedOperationalRouteLandscape() throws {
++        try verifyArmedOperationalRoute(manual: true, landscape: true)
++    }
++
++    @MainActor
++    func testArmedOperationalRouteSupportedText() throws {
++        try verifyArmedOperationalRoute(manual: false, largerText: true)
++    }
++
++    @MainActor
++    private func verifyArmedOperationalRoute(manual: Bool, assisted: Bool = false, landscape: Bool = false,
++                                             largerText: Bool = false) throws {
++        defer { XCUIDevice.shared.orientation = .portrait }
++        let app = launchCockpit(planData: try operationalAmendmentPlanData(),
++            progressionPolicy: manual ? "manual" : "automatic",
++            preferredContentSizeCategory: largerText ? "UICTContentSizeCategoryAccessibilityMedium" : nil,
++            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE": "armed",
++                                 "NAVIGATION_FLIGHT_UI_TEST_OPERATIONAL_AMENDMENT": "1",
++                                 "NAVIGATION_FLIGHT_UI_TEST_ASSISTED": assisted ? "1" : "0"])
++        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
++        startAmendmentFixture(in: app)
++        let prefix = "211-" + (assisted ? "assisted" : manual ? "manual" : "automatic")
++        let next = app.buttons["next-leg-preview"]
++        XCTAssertTrue(next.waitForExistence(timeout: 8))
++        XCTAssertTrue(next.label.contains("B–C"), next.label)
++        app.buttons["reached-now"].tap()
++        if manual { app.buttons["start-leg"].tap() }
++        closeStartChecklist(in: app)
++        XCTAssertTrue(next.label.contains("Point 1"), next.label)
++        captureEvidence(prefix + "-armed")
++        next.tap()
++        let card = app.descendants(matching: .any)["next-leg-card"].firstMatch
++        XCTAssertTrue(card.waitForExistence(timeout: 5))
++        XCTAssertTrue(card.label.contains("087°") || app.staticTexts["087°"].exists)
++        captureEvidence(prefix + "-next-open")
++        app.buttons["show-next-leg-on-map"].tap()
++        XCTAssertFalse(app.buttons["start-leg"].exists)
++        app.buttons["Close next leg"].tap()
++        XCTAssertTrue(card.waitForNonExistence(timeout: 4))
++        app.buttons["waypoint-identified"].tap()
++        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 4))
++        app.buttons["waypoint-reached"].tap()
++        if manual {
++            XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 8))
++            captureEvidence(prefix + "-ready")
++            app.buttons["start-leg"].tap()
++        }
++        closeStartChecklist(in: app)
++        let heading = app.buttons["cockpit-heading"]
++        let eta = app.descendants(matching: .any)["cockpit-eta"].firstMatch
++        XCTAssertTrue(heading.label.contains("087°"), heading.label)
++        XCTAssertTrue(eta.label.contains("03:20"), eta.label)
++        captureEvidence(prefix + "-active")
++        if assisted {
++            app.buttons["Map tools"].firstMatch.tap()
++            let drift = app.buttons["map-tools-toggle-drift-lines"]
++            XCTAssertTrue(drift.waitForExistence(timeout: 4))
++            if drift.label.contains("Off") { drift.tap() }
++            app.buttons["Map tools"].firstMatch.tap()
++            captureEvidence(prefix + "-drift-on")
++            app.buttons["Map tools"].firstMatch.tap()
++            drift.tap()
++            XCTAssertTrue(drift.label.contains("Off"))
++            app.buttons["Map tools"].firstMatch.tap()
++            captureEvidence(prefix + "-drift-off")
++        }
++        app.terminate()
++        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
++        app.launch()
++        XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
++        dismissCockpitSidebar(in: app)
++        app.buttons["Continue Flight"].tap()
++        XCTAssertTrue(heading.waitForExistence(timeout: 8))
++        XCTAssertTrue(heading.label.contains("087°"), heading.label)
++        XCTAssertTrue(eta.label.contains("03:20"), eta.label)
++        XCTAssertTrue(app.buttons["leg-start-checklist-chip"].waitForExistence(timeout: 4))
++        captureEvidence(prefix + "-recovered")
++        for index in 0..<2 {
++            app.buttons["waypoint-identified"].tap()
++            XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 4))
++            captureEvidence(prefix + "-identified-\(index)")
++            app.buttons["waypoint-reached"].tap()
++            if manual {
++                XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 8))
++                app.buttons["start-leg"].tap()
++            }
++            closeStartChecklist(in: app)
++            XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 5))
++        }
++        captureEvidence(prefix + "-retained")
++        XCTAssertFalse(next.exists)
++        app.buttons["waypoint-identified"].tap()
++        app.buttons["waypoint-reached"].tap()
++        XCTAssertTrue(app.descendants(matching: .any)["navigation-complete"].waitForExistence(timeout: 5))
++    }
++
+     private func crossingAmendmentPlanData() throws -> Data {
+         let data = try realFlightPlanData(named: "llhz-llib-via-jerusalem")
+         var document = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+diff --git a/docs/evidence/issue-211/README.md b/docs/evidence/issue-211/README.md
+new file mode 100644
+index 0000000..08f9bf4
+--- /dev/null
++++ b/docs/evidence/issue-211/README.md
+@@ -0,0 +1,65 @@
++# Issue #211 · Fly an Armed amendment
++
++Working acceptance matrix and verification ledger. Human visual acceptance and
++merge remain John's decisions. Branch: `feature/fly-an-armed-amendment`, base
++`064f3bc` (synchronized with origin/main).
++
++## Authority and scope
++
++- [Issue #211](https://github.com/johnbenz13/NavigationFlight/issues/211).
++- [Approved product, FA-01–05/07/10–11](https://github.com/johnbenz13/NavigationFlight/blob/46de2ac82d85a04efababed1f82253546667eac5/docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md).
++- [Approved technical agreement](https://github.com/johnbenz13/NavigationFlight/blob/e0bd553c9928f11b08722f6eac8af9f46d78087a/docs/reconciliations/2026-11-29-flying-amendments/proposed/technical-agreement.md).
++- [Approved design/reuse contract](https://www.figma.com/design/xWhkbk6rNMsqXG8oSLUoLQ?node-id=23-24).
++
++John clarified during implementation: AC3 verifies committed-state recovery here;
++FT-09's boundary Undo/restart/re-report cases belong to #210. No boundary Undo,
++schema 5, successive amendments, preparation redesign or Debrief/export changes.
++Prerequisites #207/PR #219 and #232/PR #250 are merged into main; ancestry checked.
++
++## Acceptance matrix
++
++| Criterion | Observable result / fixture | Verification | Status |
++| --- | --- | --- | --- |
++| AC1 | Shared successor through prefix, scheduled departure, replacements, retained suffix, final completion; stable occurrence IDs and accepted values | Both adapter projections, deterministic route variants | Pending |
++| AC2 | Unarmed/preview/focus/disarm preserve Flight, timer and journal; disarm restores original successor | Domain/feature assertions and normal disclosure interactions | Pending |
++| AC3 | Automatic/manual scheduled handoff; normal controls, start checklist, revisions/cues, rejoin and disk recovery | Existing scheduled/rejoin disk fixtures plus replacement control tests | Pending; Undo cases excluded by owner |
++| AC4 | Captured Manual has no aids after Check; recovered Assisted accepted duration drives marks, drift off hides only drift | Symbology, adapter, disk recovery and rendered states | Pending |
++| AC5 | Solid teal replacements, ordinary retained, grey dashed bypass, active emphasis, legible boundaries; no duplicate preview overpaint/camera takeover | Pure role/style checks and exact-node screenshots | Pending human visual approval |
++| AC6 | Position Check uses shortened/replacement/retained geometry; GPS never reports boundaries; supported resizing/Reduce Motion | Existing injected source, operational geometry and supported UI checks | Pending |
++| AC7 | Ordinary flight/preparation regressions and canonical delivery contracts | Affected suites, build, documentation links and diff check | Pending |
++
++## Visual state trace and pre-edit contract
++
++All nodes below are in `xWhkbk6rNMsqXG8oSLUoLQ`, retrieved during this implementation.
++The 23:24 explicit reuse contract governs unchanged controls; chart artwork and
++route coordinates are illustrative, not assets to replace the runtime chart.
++
++| State / criteria | Authority | Reproduction | Visual contract |
++| --- | --- | --- | --- |
++| Armed closed / AC1–2/5 | FA-02/03, D02 8:24 | Scheduled accepted route, before departure report | Solid teal accepted segments, grey dashed bypass; existing grey pencil, no status card; shared horizontal disclosures |
++| Next open / AC1–2/5 | FA-03, C01 14:25 | Open Next at departure; focus then close | Existing NextLegPreparationCard geometry/copy/controls; accepted 087°/03:20, no added explanation |
++| Manual Ready / AC3/5 | FA-02/04, C02 14:115 | Reach departure under Manual | Untimed regular Ready, Start leg, no premature checklist capture |
++| Active / AC3–5 | FA-04/07, C03 17:24 | Start replacement | Solid teal with existing 6-point active emphasis; Manual has no aids; existing instruments/actions |
++| Identified / AC3/5 | FA-04/05, C04 17:114 | Identify last replacement | Normal Reach, Next resolves retained suffix, teal stays solid |
++| Rejoined / AC3/5 | FA-05, C05 19:24 map only | Reach rejoin | Retained route uses ordinary styling; Undo notice excluded (#210) |
++| Assisted drift on/off / AC4–5 | FA-07, C08 22:24 / C09 22:137 | Captured Assisted with edited duration, toggle drift | Existing minute-mark geometry uses accepted duration; only thin reference arms disappear |
++| Recovery / AC3–5 | FA-10, 23:24 reuse | Cold Continue at saved pending/Ready/active/retained states | Same regular shell, captured values/provenance; no recomputation from Settings |
++| Adaptive / AC5–6 | FA-04, 23:24; phone 207:876 / landscape 207:961 in yvLXb8bUFBiZHqsag4hq6I | iPad portrait/landscape and iPhone Pro portrait | Preserve native fonts, touch controls, horizontal disclosure scrolling, long-content wrapping, keyboard avoidance and Reduce Motion |
++
++Palette and geometry come from existing map style/overlay components: replacement
++teal RGB (0, .42, .41), bypass grey (.39, .41, .43), ordinary retained blue;
++3.5-point contextual lines, existing 6-point active emphasis, white casing.
++Boundary label text uses the existing scaled 13-point caption badge. Camera and
++map coordinates remain adaptive; there is no screen-coordinate route layout.
++
++## Verification ledger
++
++| Revision | Check / settings | Result | Retained evidence |
++| --- | --- | --- | --- |
++| 064f3bc | Baseline `testAmendmentLifecycleBadgeStaysArmedUntilManualStart`, AP01-iPad-11-Reference, portrait, default text | 1 passed; Armed/Manual Ready/Flying captures inspected. Discrepant: pending teal dashed; active replacement blue; generic preview overpaint | Original `Test-NavigationFlight-2026.11.29_20-09-05-+0200.xcresult` under ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/RunSomeTests; export `/private/tmp/issue211-baseline` |
++| 064f3bc | `git diff --check` | Passed | Clean branch |
++
++The first screenshot export hit the documented TestReport cache permission error;
++the authorized retry recovered both images from the original bundle. No test
++rerun. A guessed image filename failed to open; manifest filenames were then used.
++Owner-wait time is excluded from active effort.

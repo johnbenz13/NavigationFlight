@@ -104,10 +104,18 @@ struct AviationMapWaypoint: Identifiable, Equatable, Sendable {
 }
 
 struct AviationMapLeg: Identifiable, Equatable, Sendable {
+    enum RouteRole: String, Equatable, Sendable {
+        case original
+        case replacement
+    }
+
     let id: UUID
     let index: Int
     let from: AviationMapCoordinate
     let to: AviationMapCoordinate
+    var routeRole: RouteRole = .original
+    var acceptedHeadingMagnetic: Int? = nil
+    var acceptedDurationSeconds: Int? = nil
 }
 
 struct AviationMapDriftReferenceArm: Equatable, Sendable {
@@ -422,7 +430,7 @@ struct AviationMapPresentationFactory {
         }.map { waypoint in
             AviationMapWaypoint(
                 id: waypoint.id,
-                name: waypoint.name,
+                name: boundaryName(id: waypoint.id, fallback: waypoint.name, flight: flight),
                 coordinate: coordinate(waypoint.position),
                 role: role(
                     for: waypoint.id,
@@ -517,8 +525,7 @@ struct AviationMapPresentationFactory {
             waypoints: waypoints,
             legs: legs,
             activeLegIndex: flight.activeLegIndex,
-            nextLegPreview: flight.pendingRouteAmendment?.blocksArrival(at: flight.activeLegIndex) == true
-                ? nil : legs.first { $0.index == flight.activeLegIndex + 1 },
+            nextLegPreview: successorLeg(flight: flight, legs: legs),
             endpointReferences: endpointReferences,
             plannedDurationSeconds: plannedDurationSeconds,
             minuteMarkers: AviationMapSymbology.minuteMarkers(
@@ -561,7 +568,7 @@ struct AviationMapPresentationFactory {
         let legs = replacementLegs(activation) + retained
         let waypoints = [current.from, current.to].map { stop in
             AviationMapWaypoint(
-                id: stop.id, name: stop.name, coordinate: coordinate(stop.position),
+                id: stop.id, name: boundaryName(id: stop.id, fallback: stop.name, flight: flight), coordinate: coordinate(stop.position),
                 role: role(for: stop.id, departureID: current.from.id, arrivalID: current.to.id)
             )
         }
@@ -570,7 +577,7 @@ struct AviationMapPresentationFactory {
         let to = coordinate(current.to.position)
         return AviationMapPresentation(
             waypoints: waypoints, legs: legs, activeLegIndex: flight.activeLegIndex,
-            nextLegPreview: legs.first { $0.index == flight.activeLegIndex + 1 },
+            nextLegPreview: successorLeg(flight: flight, legs: legs),
             endpointReferences: [], plannedDurationSeconds: current.durationSeconds,
             minuteMarkers: amendment.mode == .assisted
                 ? AviationMapSymbology.minuteMarkers(from: from, to: to, plannedDurationSeconds: current.durationSeconds) : [],
@@ -588,9 +595,37 @@ struct AviationMapPresentationFactory {
         activation.amendment.replacementLegs.enumerated().map { offset, leg in
             AviationMapLeg(
                 id: leg.id, index: activation.replacementStartIndex + offset,
-                from: coordinate(leg.from.position), to: coordinate(leg.to.position)
+                from: coordinate(leg.from.position), to: coordinate(leg.to.position),
+                routeRole: .replacement, acceptedHeadingMagnetic: leg.headingMagnetic,
+                acceptedDurationSeconds: leg.durationSeconds
             )
         }
+    }
+
+    private func successorLeg(flight: Flight, legs: [AviationMapLeg]) -> AviationMapLeg? {
+        guard let successor = OperationalLegSuccessor.project(flight) else { return nil }
+        switch successor.reference {
+        case .source(let id, _):
+            return legs.first { $0.id == id && $0.index == successor.operationalIndex }
+        case .replacement(let id, let index):
+            guard let amendment = flight.pendingRouteAmendment ?? flight.activatedRouteAmendment?.amendment,
+                  amendment.replacementLegs.indices.contains(index) else { return nil }
+            let leg = amendment.replacementLegs[index]
+            guard leg.id == id else { return nil }
+            return .init(id: id, index: successor.operationalIndex,
+                         from: coordinate(leg.from.position), to: coordinate(leg.to.position),
+                         routeRole: .replacement, acceptedHeadingMagnetic: leg.headingMagnetic,
+                         acceptedDurationSeconds: leg.durationSeconds)
+        }
+    }
+
+    private func boundaryName(id: UUID, fallback: String, flight: Flight) -> String {
+        guard let amendment = flight.pendingRouteAmendment ?? flight.activatedRouteAmendment?.amendment else {
+            return fallback
+        }
+        if id == amendment.departureStop?.id { return String(localized: "Departure point") }
+        if id == amendment.replacementLegs.last?.to.id { return String(localized: "Rejoin point") }
+        return fallback
     }
 
     private func role(

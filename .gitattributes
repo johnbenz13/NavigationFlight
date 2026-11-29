@@ -5,3 +5,8 @@ docs/reconciliations/2026-11-23-route-amendment-preparation/evidence/ap-06/**/so
 docs/reconciliations/2026-11-23-route-amendment-preparation/assets/ap-07/**/source.patch whitespace=-blank-at-eol
 docs/reconciliations/2026-11-23-route-amendment-preparation/assets/ap-08/**/source.patch whitespace=-blank-at-eol
 docs/reconciliations/2026-11-23-route-amendment-preparation/assets/ap-09/**/source.patch whitespace=-blank-at-eol
+
+# Keep exact unified-diff context in RA-T08 acceptance provenance.
+docs/evidence/issue-211/**/source.patch whitespace=-blank-at-eol
+# Preserve the original XCTest diagnostic output byte for byte.
+docs/evidence/issue-211/device-verification/interrupted-keyboard-original-console.txt whitespace=-blank-at-eol

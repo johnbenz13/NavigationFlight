@@ -4,6 +4,36 @@ Product approved by John · 2026-11-22. Shared operational Cockpit revision appr
 
 Planning baseline: NavigationFlight `258a42cd060195a24086908fecee9bb44312ff30` (local `origin/main` at checkout creation).
 
+## RA-T08 implementation candidate · 2026-11-29
+
+Issue [#211](https://github.com/johnbenz13/NavigationFlight/issues/211) implements
+the [approved flying-amendment product continuation](https://github.com/johnbenz13/NavigationFlight/blob/46de2ac82d85a04efababed1f82253546667eac5/docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md)
+and [approved map/reuse contract](https://www.figma.com/design/xWhkbk6rNMsqXG8oSLUoLQ?node-id=23-24).
+Those scoped supersessions govern this candidate over the historical statements
+below: accepted replacement legs are solid teal while Armed and flying; only the
+bypassed original route is grey dashed. Active replacement legs retain teal and
+use ordinary active emphasis. The regular Cockpit controls remain in use.
+
+Next leg now selects the actual operational successor automatically: intervening
+original prefix, first accepted replacement at departure, subsequent replacement,
+then retained suffix. Preview/focus does not activate, advance or start timing;
+disarm restores the original successor. Accepted heading/duration and optional
+advisory values feed the existing card without a new preview mode or explanation.
+
+Committed pending/Ready/active/retained recovery is in this slice. John explicitly
+assigned FT-09's boundary Undo/restart/re-report cases to #210 during implementation;
+this candidate does not add boundary Undo or recording schema 5. Existing
+preparation fulfillment remains #224/#232; successive amendments remain #255.
+
+The [acceptance matrix, visual trace and verification ledger](../evidence/issue-211/README.md)
+record the candidate's evidence and remaining human visual acceptance. This
+delivery record does not approve the PR, merge, issue closure or screenshots.
+
+Owner clarification for RA-T08 (2026-11-29): cold Continue retains the established
+current-leg camera framing. Live-session user camera ownership is preserved;
+durable restoration of the pre-restart camera is separate scope. This approval
+does not constitute visual acceptance.
+
 ## D04 direct drawing revision · approved · 2026-11-24
 
 John explicitly approved D04 on 2026-11-24, including anchor recovery and accessible

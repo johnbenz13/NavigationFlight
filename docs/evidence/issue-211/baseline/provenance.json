@@ -1,0 +1,82 @@
+{
+  "exportedAt": "2026-11-29T18:10:36.129792+00:00",
+  "originalResultBundle": "/private/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/RunSomeTests/Test-NavigationFlight-2026.11.29_20-09-05-+0200.xcresult",
+  "resultInfoSHA256": "a5adbef80877b2c2ecbbdf9e5e174c54e718b54a8bcba4c98bccf64540a62ddc",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1795975807.575,
+    "passedTests": 1,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1795975745.919,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "064f3bc1816467d2106aafda7681c2d0c236db2d",
+    "status": "",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testAmendmentLifecycleBadgeStaysArmedUntilManualStart()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "D2EE064A-DED0-4A47-B80B-7B34F138F351.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ap12-armed_0_6E252319-288C-447E-8F3F-3F4692892072.png",
+        "timestamp": 1795975779.994
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "20d9f8b2daac6d3daba77c6a6e01e83f14ace31eed26210f64aef96885ffdb19"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testAmendmentLifecycleBadgeStaysArmedUntilManualStart()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "E5F88293-E587-40BC-9002-7FEEC95A0358.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "ap12-flying-cockpit_0_305DB51A-67D6-4779-9CBA-73DDAF232F02.png",
+        "timestamp": 1795975797.96
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "c052507dd89f3be4ce58322ed60c83ff20223f0127841d22376e88b6033443f6"
+    }
+  ]
+}

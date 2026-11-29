@@ -1,0 +1,66 @@
+{
+  "exportedAt": "2026-11-29T20:38:48.634410+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.29_22-37-56-+0200.xcresult",
+  "resultInfoSHA256": "fad784b854a376f952539fed51c2b30fc71e0865e56eaf7b7e547cd6a515b7fc",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1795984715.833,
+    "passedTests": 1,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1795984676.254,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "e2914c1334fb09ee04b9548eb2b891702dc846ee",
+    "status": " M NavigationFlight/Map/OfflineAviationMapView.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testFirstReplacementUsesTrackUp()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "5C1D8D84-8157-4CEC-AAF9-31883E43475E.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "211-manual-active_0_39D64D02-493B-47A2-A22C-2801FFC9A3A6.png",
+        "timestamp": 1795984715.427
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "86c2be33b08712ec7509e673c13301c602ac1d3e47ff27e2637ae2e3392d3782"
+    }
+  ]
+}

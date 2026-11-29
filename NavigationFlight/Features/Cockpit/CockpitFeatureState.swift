@@ -815,19 +815,22 @@ extension CockpitFeatureState {
         guard let route = routeForAmendment else { return }
         let availableIndex = completedFirstLegFixture ? (flight?.activeLegIndex ?? route.firstAvailable.legIndex)
             : route.firstAvailable.legIndex
-        let departureIndex = availableIndex + (isFutureDeparture ? 1 : 0)
+        let operationalFixture = ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_OPERATIONAL_AMENDMENT"] == "1"
+        let departureIndex = availableIndex + (isFutureDeparture || operationalFixture ? 1 : 0)
         guard route.legs.indices.contains(departureIndex + 1) else { return }
         let assistedFixture = ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_ASSISTED"] == "1"
         updateRouteAmendment(.open, mode: assistedFixture ? .assisted : .manual)
         updateRouteAmendment(.togglePlotting)
-        let departure = route.anchor(at: departureIndex, fraction: workspaceFixture ? 0.46 : rejoinFixture == "partway" ? 0.25 : 0.5)
+        let departure = route.anchor(at: departureIndex, fraction: operationalFixture ? 1 : workspaceFixture ? 0.46 : rejoinFixture == "partway" ? 0.25 : 0.5)
         let rejoin: RouteAmendmentAnchor = switch rejoinFixture {
         case "partway": route.anchor(at: departureIndex, fraction: 0.5)
         case "final": route.anchor(at: route.legs.count - 1, fraction: 1)
         default: route.anchor(at: departure.legIndex + 1, fraction: 1)
         }
         let position = route.coordinate(at: departure)
-        let via = overlapWorkspaceFixture ? route.coordinate(at: route.anchor(at: departureIndex, fraction: 0.8))
+        let via = operationalFixture ? WGS84Coordinate(latitudeDegrees: position.latitudeDegrees + 0.005,
+                                                       longitudeDegrees: position.longitudeDegrees + 0.04)
+            : overlapWorkspaceFixture ? route.coordinate(at: route.anchor(at: departureIndex, fraction: 0.8))
             : WGS84Coordinate(latitudeDegrees: position.latitudeDegrees + 0.02,
                               longitudeDegrees: position.longitudeDegrees + 0.02)
         updateRouteAmendment(.chooseAnchor(departure))
@@ -846,7 +849,7 @@ extension CockpitFeatureState {
             updateRouteAmendment(.pause)
             return
         }
-        if workspaceFixture {
+        if workspaceFixture && !operationalFixture {
             updateRouteAmendment(.plot(.init(position: .init(
                 latitudeDegrees: via.latitudeDegrees + 0.02, longitudeDegrees: via.longitudeDegrees - 0.01))))
         }
@@ -855,7 +858,7 @@ extension CockpitFeatureState {
         updateRouteAmendment(.confirmRejoin)
         updateRouteAmendment(.review)
         for (index, leg) in (routeAmendmentDraft?.reviewLegs(on: route) ?? []).enumerated() {
-            if assistedFixture { continue }
+            if assistedFixture && !operationalFixture { continue }
             updateRouteAmendment(.editLeg(leg.id))
             let distinctSuccessor = includesAdvisoryValues && index == 1
             updateRouteAmendment(.editLegField(.heading, distinctSuccessor ? "024" : "087"))
@@ -877,6 +880,13 @@ extension CockpitFeatureState {
                     updateRouteAmendment(.editLegField(.frequency, "123.50"))
                     updateRouteAmendment(.editLegField(.visualReference, "Correction cue \(index + 1)"))
                 }
+            }
+            if operationalFixture {
+                updateRouteAmendment(.editLegField(.heading, index == 0 ? "087" : "104"))
+                updateRouteAmendment(.editLegField(.duration, index == 0 ? "03:20" : "04:10"))
+                updateRouteAmendment(.editLegField(.altitude, "2500"))
+                updateRouteAmendment(.editLegField(.frequency, "123.50"))
+                updateRouteAmendment(.editLegField(.visualReference, "Bridge then junction · accepted reference"))
             }
             updateRouteAmendment(.saveLegValues)
         }

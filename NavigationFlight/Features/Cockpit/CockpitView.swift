@@ -278,8 +278,8 @@ struct CockpitView: View {
         if let pendingManagementSave { return .save(pendingManagementSave.status) }
         return pendingAmendmentConfirmation.map(PendingAmendmentDialog.Content.confirm)
     }
-    @State private var compactDepartureHeaderHeight: CGFloat = 0
     @State private var mapHeaderHeight: CGFloat = 0
+    @State private var mapStyleReloadStatusForUITests = "Not reloaded"
 
     private var amendmentMapPresentation: RouteAmendmentMapOverlay.Presentation? {
         guard isAmendmentWorkspaceVisible, let routeForAmendment, let routeAmendmentDraft else { return nil }
@@ -295,9 +295,10 @@ struct CockpitView: View {
             amendment: amendment,
             route: route,
             activePartwayDeparture: flight.legState == .active ? flight.activePartwayDeparture?.departureStop : nil,
-            departureHeaderInset: horizontalSizeClass == .compact ? compactDepartureHeaderHeight + 12 : 0,
+            departureHeaderInset: mapHeaderHeight,
             isActivated: flight.activatedRouteAmendment != nil,
-            activeReplacementLegID: flight.amendmentLeg?.id
+            activeReplacementLegID: flight.amendmentLeg?.id,
+            activeLeg: mapPresentation.activeLeg
         )
     }
 
@@ -865,13 +866,30 @@ struct CockpitView: View {
                 amendmentCenterRequest: amendmentCenterRequest,
                 onAmendmentPlot: { onRouteAmendment(.plot($0)) },
                 onAmendmentCorrection: onRouteAmendment,
-                onMapInteraction: mapInteractionOccurred
+                onMapInteraction: mapInteractionOccurred,
+                styleReloadStatusForUITests: $mapStyleReloadStatusForUITests
                 )
                 .id(mapIdentity)
                 .accessibilityIdentifier("aviation-map")
                 .cameraObservationForUITests(preservedMapCamera, isUserControlled: isMapCameraUserControlled)
                 .accessibilitySortPriority(90)
             }
+#if DEBUG
+            if ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_STYLE_RELOAD"] == "1" {
+                Button {
+                    mapFocusRequest = .init(mode: .styleReloadFixture)
+                } label: {
+                    Image(systemName: "arrow.clockwise").frame(width: 44, height: 44)
+                }
+                .background(.background)
+                .accessibilityIdentifier("ui-test-reload-map-style")
+                .accessibilityLabel("Reload map style test fixture")
+                .accessibilityValue(mapStyleReloadStatusForUITests)
+                .padding(.top, 150)
+                .padding(.leading, 8)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }
+#endif
             if shouldShowMapChrome, !isPilotETAEditing {
                 legHeader
                     .accessibilitySortPriority(100)
@@ -1215,7 +1233,6 @@ struct CockpitView: View {
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
             .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(.primary.opacity(0.08)) }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-                compactDepartureHeaderHeight = height
                 mapHeaderHeight = height + 12
             }
             .frame(maxHeight: .infinity, alignment: .top)

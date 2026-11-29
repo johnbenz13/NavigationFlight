@@ -1,0 +1,123 @@
+{
+  "exportedAt": "2026-11-29T19:42:59.041027+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.29_21-38-27-+0200.xcresult",
+  "resultInfoSHA256": "fafeaf6f6be5d794f86e4306ce328b0b5811ddbac282deec0d5d38b638d77cbd",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+          "deviceName": "AP01-iPhone-16-Pro",
+          "modelName": "iPhone 16 Pro",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 1,
+        "passedTests": 2,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 1,
+    "finishTime": 1795981272.386,
+    "passedTests": 2,
+    "result": "Failed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1795981107.47,
+    "statistics": [],
+    "testFailures": [
+      {
+        "failureText": "Failed to failed to compute hit point for Button, {{559.2, 408.5}, {319.7, 41.0}}, identifier: 'next-leg-preview', label: 'Next \u00b7 Third waypoint\u2013Fourth waypoint': Activation point invalid and no suggested hit points based on element frame. (Underlying Error: Activation point invalid and no suggested hit points based on element frame)",
+        "targetName": "NavigationFlightUITests",
+        "testIdentifier": 3,
+        "testIdentifierString": "NavigationFlightUITests/testNextLegPreviewShowsPlannedInformationWithoutProgression()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testNextLegPreviewShowsPlannedInformationWithoutProgression",
+        "testName": "testNextLegPreviewShowsPlannedInformationWithoutProgression()"
+      }
+    ],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 3
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "064f3bc1816467d2106aafda7681c2d0c236db2d",
+    "status": "A  NavigationFlight/Domain/Flight/OperationalLegSuccessor.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureState.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitPresentationAdapter.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Map/AviationMapPresentation.swift\nA  NavigationFlight/Map/AviationMapRouteStyle.swift\n M NavigationFlight/Map/OfflineAviationMapView.swift\n M NavigationFlight/Map/RouteAmendmentMapOverlay.swift\nA  NavigationFlightTests/AviationMapRouteStyleTests.swift\n M NavigationFlightTests/FlightRecoveryCoordinatorTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\nAM docs/evidence/issue-211/README.md\n M docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md\n M docs/technical/IN-FLIGHT-ROUTE-AMENDMENT-TECHNICAL-DESIGN.md\n?? docs/evidence/issue-211/assisted-map/\n?? docs/evidence/issue-211/assisted-portrait/\n?? docs/evidence/issue-211/baseline/\n?? docs/evidence/issue-211/ipad-supported-text/\n?? docs/evidence/issue-211/iphone-manual-final/\n?? docs/evidence/issue-211/manual-landscape/\n?? docs/evidence/issue-211/manual-portrait/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testArmedOperationalRouteAssisted()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "D3CED795-19B9-4D16-BCBE-915A6B64BE67.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "211-assisted-active_0_33120F0A-A91C-45EE-9A3E-B2F13ABBCD9F.png",
+        "timestamp": 1795981150.59
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "d3ebffbf6310a258d48eca60e5fb9d485c358d9c575d55c273172cc93478df5a"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testArmedOperationalRouteAssisted()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "EA4B2EE7-3F6D-4575-B00A-E1040F1F3FD0.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "211-assisted-drift-on_0_FC794CCC-E21F-4999-9742-148130A82099.png",
+        "timestamp": 1795981155.66
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "ed9e2cabb490da5c33497266df6d94505748da40ad8ac6012c7e90d4afaad117"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testArmedOperationalRouteAssisted()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "68099B85-7737-4A10-A881-9A44E329DA13.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "211-assisted-drift-off_0_EA0018E0-2D41-445A-80C0-F566F065853A.png",
+        "timestamp": 1795981160.033
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "9756deade8c25895438f8c352939ee34a144e146d07595ad1fd85da1b9adec54"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testArmedOperationalRouteAssisted()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "38150281-71E0-4618-835F-E583A82720BC.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "211-assisted-recovered_0_8508580E-E144-4051-9E46-B0E43EC0D0A8.png",
+        "timestamp": 1795981169.784
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "90b4308989823cb53bd81792ec7e95efad9381c0a75794feaad8c33ad6bb9757"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "5C1D8D84-8157-4CEC-AAF9-31883E43475E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "211-manual-active_0_39D64D02-493B-47A2-A22C-2801FFC9A3A6.png",
+        "timestamp" : 1795984715.427
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "DEDB8F97-696D-48EC-96B2-594D77C918A2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "211-manual-ready_0_C85EFB43-648C-41F5-9DCB-95144D9856F3.png",
+        "timestamp" : 1795984709.444
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "CCDD2C05-DF11-41D8-A823-565C7F3E4207.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "211-manual-next-open_0_7A9D98D0-6060-436C-9C05-03C08BCF51A3.png",
+        "timestamp" : 1795984702.771
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "613C00E8-E942-4875-9BEC-3E948A6C8473.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "211-manual-armed_0_509A442A-E5DC-4FE7-A864-E236EF9F8FE6.png",
+        "timestamp" : 1795984699.758
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testFirstReplacementUsesTrackUp()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testFirstReplacementUsesTrackUp"
+  }
+]

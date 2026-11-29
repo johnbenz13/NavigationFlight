@@ -20,6 +20,7 @@ final class RouteAmendmentMapOverlay: UIView {
         let departureHeaderInset: CGFloat
         var isActivated = false
         var activeReplacementLegID: UUID? = nil
+        var activeLeg: AviationMapLeg? = nil
     }
 
     struct DepartureMarker {
@@ -205,7 +206,7 @@ final class RouteAmendmentMapOverlay: UIView {
         let draft = presentation.draft
         let route = presentation.route
         let segments = draft.segments(on: route)
-        drawSegments(segments, proposedDashed: false, on: map, in: context)
+        drawSegments(segments, on: map, in: context)
         drawOriginalMinuteMarks(presentation, on: map, in: context)
         drawPreparationAids(presentation, on: map, in: context)
         drawSelectedLeg(presentation, on: map, in: context)
@@ -269,7 +270,7 @@ final class RouteAmendmentMapOverlay: UIView {
         let route = pending.route
         let original = route.originalSegments(departure: amendment.departure, rejoin: amendment.rejoin)
         if pending.isActivated {
-            drawSegments(original.filter { $0.role == .bypassed }, proposedDashed: false, on: map, in: context)
+            drawSegments(original.filter { $0.role == .bypassed }, on: map, in: context)
             for stop in route.stops where route.precedes(amendment.departure, stop.id) && route.precedes(stop.id, amendment.rejoin) {
                 let point = project(stop.position, on: map)
                 guard bounds.insetBy(dx: -20, dy: -20).contains(point) else { continue }
@@ -277,14 +278,18 @@ final class RouteAmendmentMapOverlay: UIView {
             }
             if let activeReplacementLegID = pending.activeReplacementLegID, let rejoin = amendment.replacementLegs.last?.to,
                rejoin.id != amendment.replacementLegs.first(where: { $0.id == activeReplacementLegID })?.to.id {
-                marker(project(rejoin.position, on: map), label: rejoin.name, color: Self.bypassedColor, in: context)
+                marker(project(rejoin.position, on: map), label: String(localized: "Rejoin point"), color: Self.proposedColor, in: context)
+            }
+            if let departure = amendment.departureStop, pending.activeLeg?.from != mapCoordinate(departure.position) {
+                marker(project(departure.position, on: map), label: String(localized: "Departure point"),
+                       color: Self.proposedColor, in: context)
             }
             return
         }
         let proposal = amendment.replacementLegs.map {
             RouteAmendmentDraft.Segment(from: $0.from.position, to: $0.to.position, role: .proposed)
         }
-        drawSegments(original + proposal, proposedDashed: true, on: map, in: context)
+        drawSegments(original + proposal, activeLeg: pending.activeLeg, on: map, in: context)
 
         let departure = pending.activePartwayDeparture.map {
             (marker: DepartureMarker(name: $0.name, traits: traitCollection), point: project($0.position, on: map))
@@ -292,7 +297,7 @@ final class RouteAmendmentMapOverlay: UIView {
         let departureBadge = showsPartwayDepartureLabel ? departure.map { $0.marker.badgeRect(at: $0.point) } : nil
         var proposedMarkers = amendment.replacementLegs.dropLast().map { (project($0.to.position, on: map), $0.to.name) }
         if let rejoin = amendment.replacementLegs.last?.to {
-            proposedMarkers.append((project(rejoin.position, on: map), "Rejoin · \(rejoin.name)"))
+            proposedMarkers.append((project(rejoin.position, on: map), String(localized: "Rejoin point")))
         }
         let labelViewport = bounds.inset(
             by: UIEdgeInsets(top: pending.departureHeaderInset + 4, left: 4, bottom: 4, right: 4)
@@ -319,26 +324,38 @@ final class RouteAmendmentMapOverlay: UIView {
             departure.marker.draw(at: departure.point, color: Self.retainedColor,
                                   showsLabel: showsPartwayDepartureLabel, in: context)
         }
+        if pending.activePartwayDeparture == nil, let departure = amendment.departureStop,
+           pending.activeLeg?.from != mapCoordinate(departure.position),
+           pending.activeLeg?.to != mapCoordinate(departure.position) {
+            marker(project(departure.position, on: map), label: String(localized: "Departure point"),
+                   color: Self.proposedColor, in: context)
+        }
     }
 
     private func drawSegments(
-        _ segments: [RouteAmendmentDraft.Segment], proposedDashed: Bool,
+        _ segments: [RouteAmendmentDraft.Segment], activeLeg: AviationMapLeg? = nil,
         on map: MLNMapView, in context: CGContext
     ) {
         for role: RouteAmendmentDraft.Segment.Role in [.retained, .bypassed, .proposed] {
             for segment in segments where segment.role == role {
                 let from = project(segment.from, on: map)
                 let to = project(segment.to, on: map)
-                let color: UIColor
-                switch role {
-                case .retained: color = Self.retainedColor
-                case .bypassed: color = Self.bypassedColor
-                case .proposed: color = Self.proposedColor
+                let isActive = role == .retained && activeLeg?.from == mapCoordinate(segment.from)
+                    && activeLeg?.to == mapCoordinate(segment.to)
+                let routeRole: AviationMapRouteStyle.Role = switch role {
+                case .retained: .retained
+                case .bypassed: .bypassed
+                case .proposed: .replacement
                 }
-                stroke(from, to, color: .white, width: 7, dashed: role == .bypassed || (proposedDashed && role == .proposed), in: context)
-                stroke(from, to, color: color, width: 3.5, dashed: role == .bypassed || (proposedDashed && role == .proposed), in: context)
+                let style = AviationMapRouteStyle(role: routeRole, isActive: isActive)
+                stroke(from, to, color: .white, width: style.width + 3.5, dashed: style.isDashed, in: context)
+                stroke(from, to, color: style.color, width: style.width, dashed: style.isDashed, in: context)
             }
         }
+    }
+
+    private func mapCoordinate(_ position: WGS84Coordinate) -> AviationMapCoordinate {
+        .init(latitude: position.latitudeDegrees, longitude: position.longitudeDegrees)
     }
 
     private func legHits(
@@ -479,8 +496,10 @@ final class RouteAmendmentMapOverlay: UIView {
     private func clearLabelFrame(near frame: CGRect, in viewport: CGRect, avoiding obstacles: [CGRect]) -> CGRect {
         // Test the closest clear edges in both axes while keeping the plotted marker fixed.
         let gap: CGFloat = 0.5
-        let xs = [frame.minX] + obstacles.flatMap { [$0.minX - frame.width - gap, $0.maxX + gap] }
-        let ys = [frame.minY] + obstacles.flatMap { [$0.minY - frame.height - gap, $0.maxY + gap] }
+        let xs = [frame.minX, viewport.minX, viewport.maxX - frame.width]
+            + obstacles.flatMap { [$0.minX - frame.width - gap, $0.maxX + gap] }
+        let ys = [frame.minY, viewport.minY, viewport.maxY - frame.height]
+            + obstacles.flatMap { [$0.minY - frame.height - gap, $0.maxY + gap] }
         var closest = frame
         var closestDistance = CGFloat.infinity
         for x in xs {
@@ -499,7 +518,12 @@ final class RouteAmendmentMapOverlay: UIView {
 
     private func marker(_ point: CGPoint, label: String, color: UIColor, selected: Bool = false, in context: CGContext) {
         guard bounds.insetBy(dx: -20, dy: -20).contains(point) else { return }
-        let layout = markerLabel(at: point, title: label, radius: selected ? 9 : 5)
+        var layout = markerLabel(at: point, title: label, radius: selected ? 9 : 5)
+        if let pending {
+            let viewport = bounds.inset(by: .init(top: pending.departureHeaderInset + 4,
+                                                  left: 4, bottom: 56, right: 4))
+            layout.frame = clearLabelFrame(near: layout.frame, in: viewport, avoiding: [])
+        }
         drawMarker(at: point, label: layout, color: color, selected: selected, in: context)
     }
 

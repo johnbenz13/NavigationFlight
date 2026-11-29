@@ -1,0 +1,129 @@
+{
+  "sourceHead": "e2914c1334fb09ee04b9548eb2b891702dc846ee",
+  "candidate": "Working tree with special whole-amendment instant-fit branch removed; BuildProject22:37:56 and focused track-up test22:37:56 pass reported by parent.",
+  "device": "AP01-iPad-11-Reference",
+  "udid": "07C2B017-8241-45BD-B859-E82C930C634F",
+  "orientation": "portrait",
+  "text": "default",
+  "fixture": "Mirrored operational4leg long-name plan; scheduled first replacement via ordinary Automatic progression; disposable IDs211-animation-off-20261129-2240 and211-animation-on-20261129-2242; owner real libraries untouched.",
+  "observations": "Actual Settings OFF verified. OFF original20.29\u219220.48s shows intermediate progressively rotated chart/teal geometry; final settledOff vertical track-up. OFF recording stopped before animation fully settled, final still retained separately. Actual Settings ON verified. ON transition reaches same final vertical orientation immediately; compare pre and post frames. Banner unchanged.",
+  "tooling": "Initial sandbox video decode failed AVFoundationCannotDecode -11821/VideoToolbox -12911; authorized decode of same original succeeded, no app rerun. First simctl handoff launch raced workspace shutdown and returned NoSuchProcess; explicit terminate-running-process retry launched correct disposable library successfully.",
+  "clips": [
+    {
+      "mode": "off",
+      "original": "/private/tmp/issue211-first-replacement-motion-off.mp4",
+      "originalSHA256": "9362cb31a8dcf5ff32451255d6efad66237197bdd8ad543f0fe352109067ed3d",
+      "originalDurationSeconds": 20.585,
+      "retained": "docs/evidence/issue-211/follow-up-camera/reduce-motion-off.mp4",
+      "retainedSHA256": "2cbc671be25f15aa651764759f64d5ebb35bc2f6e733a7075a6b1df5ba058fe7",
+      "requestedTrimStart": 19.7,
+      "requestedTrimDuration": 0.85,
+      "trim": "AVAssetExportSession passthrough; original remains retained in tmp; decoder inspected original frames at0.1s."
+    },
+    {
+      "mode": "on",
+      "original": "/private/tmp/issue211-first-replacement-motion-on.mp4",
+      "originalSHA256": "ff88ad5110a9dfea14a7f7c21c70a14ea9506fbb0ff0d224fc85f2a4beef10c5",
+      "originalDurationSeconds": 17.6883333333,
+      "retained": "docs/evidence/issue-211/follow-up-camera/reduce-motion-on.mp4",
+      "retainedSHA256": "b2e0fc945a3aed18dc3afad591dba436dd721c58b2e851a34c8fb48ec8b25184",
+      "requestedTrimStart": 14.5,
+      "requestedTrimDuration": 2.5,
+      "trim": "AVAssetExportSession passthrough; original remains retained in tmp; decoder inspected original frames at0.1s."
+    }
+  ],
+  "captures": [
+    {
+      "name": "animationMotionOff",
+      "applicationState": "RunningInBackground",
+      "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_39_09_165-hierarchy.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_39_09_165-logs.txt",
+      "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_39_09_165-screenshot.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_39_09_165-thumbnailScreenshot.png",
+      "screenshotPathRetained": "docs/evidence/issue-211/follow-up-camera/animationMotionOff.png",
+      "screenshotPathSHA256": "7368c231a5726efa0549dfdd3b25d729e27f7b127d3cf56939650cb595eaee0f",
+      "hierarchyPathRetained": "docs/evidence/issue-211/follow-up-camera/animationMotionOff-hierarchy.txt",
+      "hierarchyPathSHA256": "97e3a7ee8d9021b29051aa55e98e0ea1f8f1e87107c31113d7200089098fac56"
+    },
+    {
+      "name": "beforeTurn",
+      "applicationState": "Running",
+      "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_39_14_161-hierarchy.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_39_14_161-logs.txt",
+      "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_39_14_161-screenshot.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_39_14_161-thumbnailScreenshot.png",
+      "screenshotPathRetained": "docs/evidence/issue-211/follow-up-camera/beforeTurn.png",
+      "screenshotPathSHA256": "87d4117949b6d6373b42012f5e50867ff0e3246a19688905ee6ea89f40ab453a",
+      "hierarchyPathRetained": "docs/evidence/issue-211/follow-up-camera/beforeTurn-hierarchy.txt",
+      "hierarchyPathSHA256": "36e629f935ecf2ca554f55f1040952ef055c7d12d2b39b8319b8ef89216bce3f"
+    },
+    {
+      "name": "identifiedTurn",
+      "applicationState": "Running",
+      "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_39_34_371-hierarchy.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_39_34_371-logs.txt",
+      "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_39_34_371-screenshot.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_39_34_371-thumbnailScreenshot.png"
+    },
+    {
+      "name": "afterTurn",
+      "applicationState": "Running",
+      "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_39_35_119-hierarchy.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_39_35_119-logs.txt",
+      "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_39_35_119-screenshot.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_39_35_119-thumbnailScreenshot.png"
+    },
+    {
+      "name": "settledOff",
+      "applicationState": "Running",
+      "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_40_00_337-hierarchy.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_40_00_337-logs.txt",
+      "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_40_00_337-screenshot.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_40_00_337-thumbnailScreenshot.png",
+      "screenshotPathRetained": "docs/evidence/issue-211/follow-up-camera/settledOff.png",
+      "screenshotPathSHA256": "9ae81a032de734dc0c4c470dfe7b5b6e715afe083a3aeadf9ad1d1d16cfeb25b",
+      "hierarchyPathRetained": "docs/evidence/issue-211/follow-up-camera/settledOff-hierarchy.txt",
+      "hierarchyPathSHA256": "884d876ba467e4ceb37976e6db85839989427cb981bbe02ab7c420a925a7f0fd"
+    },
+    {
+      "name": "animationMotionOn",
+      "applicationState": "RunningInBackground",
+      "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_40_31_705-hierarchy.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_40_31_705-logs.txt",
+      "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_40_31_705-screenshot.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_40_31_705-thumbnailScreenshot.png",
+      "screenshotPathRetained": "docs/evidence/issue-211/follow-up-camera/animationMotionOn.png",
+      "screenshotPathSHA256": "f63908092480e10da48f1da8f5ff51505caade5cadec77d7a147f477dce48a87",
+      "hierarchyPathRetained": "docs/evidence/issue-211/follow-up-camera/animationMotionOn-hierarchy.txt",
+      "hierarchyPathSHA256": "43e6caeaa48be63ec4b7ac048ae9cba61d5ee2ad4da9de9265f8be2e9cc6084c"
+    },
+    {
+      "name": "beforeTurnOn",
+      "applicationState": "Running",
+      "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_40_40_536-hierarchy.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_40_40_536-logs.txt",
+      "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_40_40_536-screenshot.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_40_40_536-thumbnailScreenshot.png"
+    },
+    {
+      "name": "afterTurnOn",
+      "applicationState": "Running",
+      "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_40_58_361-hierarchy.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_40_58_361-logs.txt",
+      "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_40_58_361-screenshot.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/0FD27E2C-F9D0-43C2-91A1-EB4D51179497/DeviceInteractionSynthesize/Issue 211 Animated Replacement Verification-22_40_58_361-thumbnailScreenshot.png"
+    }
+  ],
+  "restoration": "Actual Settings ReduceMotion OFF confirmed in motionRestored hierarchy. Original owner disposable2212 exceeded normal continuation window while backgrounded; safely closed at last saved activity. No real owner library touched. Current live review uses disposable animation-on library, under restored OFF setting.",
+  "ownerPreview": {
+    "libraryID": "211-animation-on-20261129-2242",
+    "pid": 25150,
+    "appPath": "/Users/john/Library/Developer/CoreSimulator/Devices/07C2B017-8241-45BD-B859-E82C930C634F/data/Containers/Bundle/Application/2E2C2F20-EFB0-4A8F-ABDD-A7D2719F59D7/NavigationFlight.app",
+    "orientation": "portrait",
+    "text": "default",
+    "reduceMotion": "OFF",
+    "environment": "libraryID only; no plan/workspace/reload controls",
+    "process": "PID25150 alive after nonworkspace EndSession; DeviceHub opened",
+    "screenshotSHA256": "ee001aa1f6610421f754f86867fb0c321258ba20f8ba762642fcb7af033c9b8c"
+  }
+}

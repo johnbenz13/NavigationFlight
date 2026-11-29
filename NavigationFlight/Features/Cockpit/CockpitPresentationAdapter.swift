@@ -115,7 +115,10 @@ struct NextLegPreparation: Equatable, Sendable {
         let frequencyMHz: Double
     }
 
+    let legID: UUID
     let legIndex: Int
+    let originPosition: WGS84Coordinate
+    let destinationPosition: WGS84Coordinate
     let origin: String
     let destination: String
     let direction: Direction
@@ -689,24 +692,36 @@ struct CockpitPresentationAdapter: Sendable {
         flightPlan sourcePlan: FlightPlan,
         flight: Flight
     ) throws -> NextLegPreparation? {
-        if let amendment = flight.activatedRouteAmendment?.amendment, let index = flight.amendmentLegIndex,
-           amendment.replacementLegs.indices.contains(index + 1) {
-            let next = index + 1
-            let leg = amendment.replacementLegs[next]
-            let current = try CockpitOperationalCueProjector().projectAmendment(flightPlan: sourcePlan, flight: flight)
+        guard let successor = OperationalLegSuccessor.project(flight) else { return nil }
+        if case .replacement(let id, let index) = successor.reference,
+           let amendment = flight.pendingRouteAmendment ?? flight.activatedRouteAmendment?.amendment,
+           amendment.replacementLegs.indices.contains(index), amendment.replacementLegs[index].id == id {
+            let leg = amendment.replacementLegs[index]
+            let inheritedAltitude: Double
+            if flight.amendmentLeg != nil {
+                inheritedAltitude = try CockpitOperationalCueProjector()
+                    .projectAmendment(flightPlan: sourcePlan, flight: flight).currentAltitude.value
+            } else {
+                // Project the scheduled boundary without reporting it or changing Flight.
+                let boundary = (flight.legStartedAt ?? .distantPast)
+                    .addingTimeInterval(Double(amendment.departurePlannedElapsedSeconds ?? 0))
+                inheritedAltitude = try CockpitOperationalCueProjector()
+                    .project(flightPlan: sourcePlan, flight: flight, at: boundary).currentAltitude.value
+            }
             return NextLegPreparation(
-                legIndex: flight.activeLegIndex + 1, origin: leg.from.name, destination: leg.to.name,
+                legID: leg.id, legIndex: successor.operationalIndex,
+                originPosition: leg.from.position, destinationPosition: leg.to.position,
+                origin: leg.from.name, destination: leg.to.name,
                 direction: .heading(Double(leg.headingMagnetic)),
-                initialAltitudeFeetMsl: leg.altitudeFeet ?? current.currentAltitude.value,
+                initialAltitudeFeetMsl: leg.altitudeFeet ?? inheritedAltitude,
                 plannedDurationSeconds: leg.durationSeconds, immediateAltitudeFeetMsl: leg.altitudeFeet,
                 immediateFrequencyChange: leg.frequencyMHz.map {
                     .init(service: String(localized: "Amendment advisory"), frequencyMHz: $0)
                 }
             )
         }
-        guard flight.pendingRouteAmendment?.blocksArrival(at: flight.activeLegIndex) != true else { return nil }
-        let nextIndex = flight.activeLegIndex + 1
-        guard let sourceIndex = flight.sourceLegIndex(at: nextIndex) else { return nil }
+        guard case .source(_, let sourceIndex) = successor.reference else { return nil }
+        let nextIndex = successor.operationalIndex
         let flightPlan = flight.retainedSourcePlan(sourcePlan)
         guard flightPlan.legs.indices.contains(sourceIndex) else { return nil }
         guard case .eligible(let plannedNavigation) = flightPlan.plannedNavigation,
@@ -756,7 +771,10 @@ struct CockpitPresentationAdapter: Sendable {
             $0.departure.legID == sourceLeg.id ? $0 : nil
         }
         return NextLegPreparation(
+            legID: sourceLeg.id,
             legIndex: nextIndex,
+            originPosition: sourceLeg.departure.position,
+            destinationPosition: flight.operationalArrival(for: sourceLeg).position,
             origin: sourceLeg.departure.name,
             destination: flight.operationalArrival(for: sourceLeg).name,
             direction: direction,

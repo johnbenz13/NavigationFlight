@@ -1,0 +1,71 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "D91A9BA5-8F90-4D70-AAC2-90768FE306BB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-flying-values_0_1F1ACB76-FF18-4973-8321-2E5AE06ADC79.png",
+        "timestamp" : 1795975804.303
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "E9799B8E-FC47-421C-B451-5C9666A95C4E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-flying-inspection_0_ED980FCD-6E63-4997-901D-414405831AB6.png",
+        "timestamp" : 1795975801.088
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "E5F88293-E587-40BC-9002-7FEEC95A0358.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-flying-cockpit_0_305DB51A-67D6-4779-9CBA-73DDAF232F02.png",
+        "timestamp" : 1795975797.96
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "7094F5F5-EAA5-4528-962B-34D762B1FB3F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-awaiting-values_0_9A40A796-15D7-4360-878F-6902CF5B00D3.png",
+        "timestamp" : 1795975790.326
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "E43679FC-EBE1-4F3D-B4D4-11A6488E00A1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-awaiting-inspection_0_AE423322-9051-421F-B76C-698A51244B0C.png",
+        "timestamp" : 1795975787.164
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "EB346898-14FD-46A2-929C-35C6154E2685.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-awaiting-cockpit_0_67D806D6-9E3E-4727-8CC4-63442889F404.png",
+        "timestamp" : 1795975784.037
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "D2EE064A-DED0-4A47-B80B-7B34F138F351.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ap12-armed_0_6E252319-288C-447E-8F3F-3F4692892072.png",
+        "timestamp" : 1795975779.994
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testAmendmentLifecycleBadgeStaysArmedUntilManualStart()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testAmendmentLifecycleBadgeStaysArmedUntilManualStart"
+  }
+]

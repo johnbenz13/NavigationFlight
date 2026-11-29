@@ -65,6 +65,16 @@ action (including actual keyboard dismissal), rather than relying only on
   retains the panel hierarchy and a full-screen screenshot for diagnosis.
 
 Fixtures establish a starting state; they do not replace interaction coverage.
+`verifyArmedOperationalRoute` reuses the same launch/checklist/adaptive controls
+for RA-T08. Its opt-in `NAVIGATION_FLIGHT_UI_TEST_OPERATIONAL_AMENDMENT=1`
+fixture schedules departure after the original prefix and accepts two replacement
+legs (087°/03:20 and 104°/04:10), retaining captured Assisted override provenance.
+An opt-in `NAVIGATION_FLIGHT_UI_TEST_STYLE_RELOAD=1` fixture invokes the public
+MapLibre reload action and reports real completion/layer presence; it keeps the
+normal camera telemetry and a separate SwiftUI test control.
+The flow uses normal reports and Manual Start, then cold Continue, rejoin and
+completion. Long ordinary Next labels can require revealing the existing
+`cockpit-disclosure-strip` horizontally before tapping.
 Use observable UI outcomes and bounded predicate/existence waits rather than
 sleeps. Keep disposable library IDs for every new test launch.
 

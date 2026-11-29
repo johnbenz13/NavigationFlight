@@ -6,6 +6,23 @@ Approved baseline · John · 2026-11-22. Shared operational Cockpit direction ap
 - Inspected NavigationFlight revision `258a42cd060195a24086908fecee9bb44312ff30`. Navigation Editor comparison revision `7abb0d1c5551af401ef5d403252bc864e3679040`.
 - Scope is a local Flight amendment, including confirmed-route recovery and export/debrief context. No implementation, build, simulator, or test run was performed.
 
+## Flying amendments · approved technical agreement · 2026-11-29
+
+The [product and C01–C09 paired baseline](https://github.com/johnbenz13/NavigationFlight/blob/46de2ac82d85a04efababed1f82253546667eac5/docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md)
+was approved by John on 2026-11-29. Its focused
+[technical agreement](../reconciliations/2026-11-29-flying-amendments/proposed/technical-agreement.md)
+was **explicitly approved by John** on 2026-11-29. It covers operational successor selection,
+boundary Undo/recovery, approved map roles/Assisted verification and normalized
+Debrief/diagnostic evidence. Recording schema 5 and portable diagnostic version 2
+are approved compatibility choices for future implementation, not delivered formats.
+
+The agreement preserves existing Flight/feature/recording ownership and names
+its inspected interfaces, scoped changes, alternatives and test contract. Earlier
+technical approvals remain historical authority except for the agreement's scoped
+supersessions. The approved product continuation supersedes conflicting Start Now UI,
+repeated-amendment scope and obsolete visual patterns. No implementation, tests,
+build or simulator launch is authorized by this planning stage.
+
 ## D04 direct drawing · approved technical scope · 2026-11-24
 
 John explicitly approved D04 on 2026-11-24, including anchor recovery and accessible

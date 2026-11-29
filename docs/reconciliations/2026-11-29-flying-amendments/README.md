@@ -203,8 +203,9 @@ and new runtime verification are not claimed.
 - Design direction: D02 explicitly approved by John on 2026-11-29; exact frame
   and reviewed PNG hash retained. C01–C09 full state coverage and reuse/device
   rules were subsequently explicitly approved by John on 2026-11-29.
-- Technical agreement: next stage; retain existing owners
-  and stable event/route identities unless a reviewed change requires otherwise.
+- Technical agreement: [explicitly approved by John](proposed/technical-agreement.md)
+  on 2026-11-29, including schema 5 for boundary Undo and diagnostic v2.
+  Preserve existing ownership and stable event/route identities.
 - Ticket breakdown/publication: pending approved contracts; use existing issues
   where their scope remains valid.
 
@@ -217,3 +218,11 @@ John explicitly approved the coverage and authorized a planning-only commit/push
 on 2026-11-29. The resulting commit establishes the immutable current product-spec
 permalink recorded in Figma. Older source links remain historical provenance.
 This authorization does not include application implementation, a PR or merge.
+
+Published paired checkpoint: `46de2ac82d85a04efababed1f82253546667eac5`, verified
+on remote branch `reconcile/2026-11-29-flying-amendments`. Figma index `3:4` and
+coverage document `23:24` both record John’s approval and the immutable spec link.
+Local upstream/tracking metadata could not be written by the sandbox during
+push; remote publication itself succeeded and was independently verified.
+John subsequently approved the technical agreement and requested continuation
+to ticket preparation. Implementation remains a separate authorization.

@@ -794,19 +794,9 @@ struct OfflineAviationMapView: UIViewRepresentable {
                 updateEndpointAnnotations(on: mapView)
             }
 
-            if activeLegChanged || becameActive, let pending = amendmentOverlay?.pending, let replacementID = pending.activeReplacementLegID,
-               replacementID == pending.amendment.replacementLegs.first?.id,
-               let active = presentation.activeLeg {
-                let bypassed = pending.route.originalSegments(
-                    departure: pending.amendment.departure, rejoin: pending.amendment.rejoin
-                ).filter { $0.role == .bypassed }
-                let coordinates = [active.from, active.to] + bypassed.map {
-                    AviationMapCoordinate(latitude: $0.to.latitudeDegrees, longitude: $0.to.longitudeDegrees)
-                } + pending.amendment.replacementLegs.map {
-                    AviationMapCoordinate(latitude: $0.to.latitude, longitude: $0.to.longitude)
-                }
-                focusAmendment(coordinates, on: mapView)
-            } else if becameActive || (activeLegChanged && legState == .active) {
+            // Replacement legs use the same animated track-up transition as source legs.
+            // Amendment overview fitting belongs to explicit preparation/review requests.
+            if becameActive || (activeLegChanged && legState == .active) {
                 focusLeg(
                     on: mapView,
                     animated: !reducesMotion,

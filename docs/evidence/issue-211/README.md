@@ -72,6 +72,12 @@ map coordinates remain adaptive; there is no screen-coordinate route layout.
 | Candidate final app source | Xcode BuildProject + focused reload/ordinary preview/map styles | Build passed (4.283 s); 5/5 tests passed: real hot reload + exact camera, ordinary Next preview, three map-style cases | `BuildProject-Log-20261129-222040.txt`; `Test-NavigationFlight-2026.11.29_22-20-40-+0200.xcresult`; [reload image](reload-passing/24B2B08B-BEA5-48C3-9FFB-308355B8B099.png) |
 | Candidate final app source | Xcode live diagnostics: successor, Cockpit adapter/view, native map | 0 issues in all four files | XcodeRefreshCodeIssuesInFile responses during final validation |
 
+
+| e2914c1 follow-up baseline | Existing Manual end-to-end, 22:35:42 | 1 passed; demonstrated original coverage omitted map bearing | Original `Test-NavigationFlight-2026.11.29_22-35-42-+0200.xcresult` |
+| e2914c1 + regression assertion | First replacement track-up, 22:36:58 | Failed: actual bearing 22.9439425°, expected geometric track 81.59069° ±0.01 | Original `Test-NavigationFlight-2026.11.29_22-36-58-+0200.xcresult` |
+| Follow-up camera fix | BuildProject + focused first replacement test, 22:37:56 | Build passed (4.335 s), 1/1 test passed; actual native camera track asserted | Original `Test-NavigationFlight-2026.11.29_22-37-56-+0200.xcresult`; [track-up screenshot](track-up-fix/5C1D8D84-8157-4CEC-AAF9-31883E43475E.png), [provenance](track-up-fix/provenance.json) |
+| Follow-up camera fix | Independent Automatic progression, primary iPad portrait/default text, actual Settings Reduce Motion OFF/ON | OFF intermediate video frames visibly rotate; settled active leg vertical. ON reaches same vertical framing immediately. Root directly inspected selected frames. | [OFF clip](follow-up-camera/reduce-motion-off.mp4), [ON clip](follow-up-camera/reduce-motion-on.mp4), [manifest](follow-up-camera/manifest.json) |
+
 ## Approved camera recovery scope
 
 The landscape test deliberately pans the active replacement, terminates, and
@@ -253,3 +259,24 @@ gap. No interrupted check is counted as passed.
 The final verified build is running on the primary iPad in portrait with default text and Reduce Motion OFF. [Settled final screenshot](device-verification/finalVerifiedPreview.png) and its hierarchy show the restored active replacement, accepted 087°/03:20, solid teal route, dashed bypass, marks/drift and both boundary labels. The preview uses the preserved disposable library without fixture controls. Device Hub is open; human visual acceptance remains pending.
 
 The three reload exports retain their exact original source snapshots as lossless `source.patch.gz` archives. Their provenance records the uncompressed SHA-256. Earlier staged screenshot evidence made these snapshots exceed GitHub’s individual file limit; compression changes no captured source or screenshot bytes.
+
+## Owner-reported follow-up: first replacement camera and banner
+
+The existing [Flying a Leg camera contract](../../features/FLYING-A-LEG_SPEC.md)
+requirements 109, 117–118 and the amendment 23:24 reuse rule require the
+ordinary track-up/turn behavior. The first replacement incorrectly used a special instantaneous whole-amendment
+fit which retained the departing bearing. Removing that branch restores the
+same animated track-up behavior used for source legs, with the existing Reduce
+Motion behavior. The regression test now asserts actual MapLibre geometric
+bearing independently of the accepted magnetic heading; prior value/progression
+assertions could not catch this defect. The fix screenshot was directly inspected:
+active teal leg is vertical with destination above departure. Animation requires
+separate runtime observation, not inference from a still image.
+
+The normal-text banner's `ViewThatFits` switches to its multirow fallback when
+“Active · Destination identified” increases ideal width. The owner has been
+asked whether to preserve one row with bounded route-name truncation at normal
+iPad text sizes. No banner layout change or approval is inferred while awaiting
+that decision. Accessibility-sized text keeps its existing expanded layout.
+
+Follow-up effort: diagnosis/regression 5m, implementation 1m, verification/evidence 8m, delivery 2m (approximate active time). The unchanged original test rerun passed but lacked the relevant assertion; the added focused red/green runs were necessary. A sandbox video-decoder failure was recovered from the same original recording with authorized decoding, without an app rerun. Earlier checks are retained for unchanged domain, values, rendering roles and persistence; old first-replacement camera evidence is superseded by this follow-up.

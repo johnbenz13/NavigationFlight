@@ -4931,6 +4931,11 @@ final class NavigationFlightUITests: XCTestCase {
     }
 
     @MainActor
+    func testFirstReplacementUsesTrackUp() throws {
+        try verifyArmedOperationalRoute(manual: true, stopAtFirstReplacement: true)
+    }
+
+    @MainActor
     func testArmedOperationalRouteManual() throws {
         try verifyArmedOperationalRoute(manual: true)
     }
@@ -4957,7 +4962,7 @@ final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
     private func verifyArmedOperationalRoute(manual: Bool, assisted: Bool = false, landscape: Bool = false,
-                                             largerText: Bool = false, reloadStyle: Bool = false) throws {
+                                             largerText: Bool = false, reloadStyle: Bool = false, stopAtFirstReplacement: Bool = false) throws {
         defer { XCUIDevice.shared.orientation = .portrait }
         let app = launchCockpit(planData: try operationalAmendmentPlanData(),
             progressionPolicy: manual ? "manual" : "automatic",
@@ -5000,7 +5005,13 @@ final class NavigationFlightUITests: XCTestCase {
         let eta = app.descendants(matching: .any)["cockpit-eta"].firstMatch
         XCTAssertTrue(heading.label.contains("087°"), heading.label)
         XCTAssertTrue(eta.label.contains("03:20"), eta.label)
+        let activeMap = app.descendants(matching: .any)["aviation-map"].firstMatch
+        // C (32.15, 34.83) to the accepted via point (32.155, 34.87).
+        // Track-up follows geometric track, independently of the accepted magnetic heading.
+        XCTAssertEqual(try settledCameraValues(of: activeMap)[3], 81.59069, accuracy: 0.01,
+                       "First replacement must use the normal active-leg track-up transition")
         captureEvidence(prefix + "-active")
+        if stopAtFirstReplacement { return }
         if manual && landscape {
             app.buttons["leg-start-checklist-chip"].tap()
             XCTAssertTrue(app.buttons["leg-start-checklist-noted"].waitForExistence(timeout: 4))

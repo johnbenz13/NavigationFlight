@@ -1,0 +1,98 @@
+diff --git a/NavigationFlight/Map/OfflineAviationMapView.swift b/NavigationFlight/Map/OfflineAviationMapView.swift
+index 54c9a0c..5d89eb3 100644
+--- a/NavigationFlight/Map/OfflineAviationMapView.swift
++++ b/NavigationFlight/Map/OfflineAviationMapView.swift
+@@ -507,7 +507,12 @@ struct OfflineAviationMapView: UIViewRepresentable {
+                 restore(initialCamera, on: mapView)
+             } else if case .replacementReview = lastFocusRequest.mode {
+                 scheduleReplacementReviewFit(on: mapView)
+-            } else if amendmentOverlay?.isHidden == false, case .amendment(let coordinates) = lastFocusRequest.mode {
++            } else if amendmentOverlay?.isHidden == false,
++                      amendmentOverlay?.pending?.isActivated != true,
++                      case .amendment(let coordinates) = lastFocusRequest.mode {
++                // A partway departure leaves its preparation focus request behind.
++                // Recreating the map for Undo must frame the restored operational
++                // leg once activated, rather than replay that stale overview.
+                 focusAmendment(coordinates, on: mapView)
+             } else {
+                 focusLeg(on: mapView, animated: false)
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index a2e5a96..ce856c5 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -4930,6 +4930,66 @@ final class NavigationFlightUITests: XCTestCase {
+         return try JSONSerialization.data(withJSONObject: document)
+     }
+ 
++    @MainActor
++    func testPartwayDepartureRejoinUndoRestoresLegFocus() throws {
++        try verifyPartwayRejoinUndoCamera()
++    }
++
++    @MainActor
++    func testPartwayRejoinUndoPreservesManualCamera() throws {
++        try verifyPartwayRejoinUndoCamera(panCamera: true)
++    }
++
++    @MainActor
++    func testAutomaticPartwayRejoinUndoRestoresLegFocus() throws {
++        try verifyPartwayRejoinUndoCamera(manual: false)
++    }
++
++    @MainActor
++    func testPartwayRejoinUndoRestoresLegFocusInLandscape() throws {
++        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape only")
++        try verifyPartwayRejoinUndoCamera(landscape: true)
++    }
++
++    @MainActor
++    private func verifyPartwayRejoinUndoCamera(manual: Bool = true, panCamera: Bool = false,
++                                              landscape: Bool = false) throws {
++        defer { XCUIDevice.shared.orientation = .portrait }
++        let app = launchCockpit(planData: try operationalAmendmentPlanData(), progressionPolicy: manual ? "manual" : "automatic",
++            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE": "armed",
++                                 "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1"])
++        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
++        startAmendmentFixture(in: app)
++        app.buttons["waypoint-identified"].tap()
++        app.buttons["waypoint-reached"].tap()
++        if manual { app.buttons["start-leg"].tap() }
++        closeStartChecklist(in: app)
++        // The shared Armed fixture has three replacement legs after a partway departure.
++        for _ in 0..<2 {
++            app.buttons["waypoint-identified"].tap()
++            app.buttons["waypoint-reached"].tap()
++            if manual { app.buttons["start-leg"].tap() }
++            closeStartChecklist(in: app)
++        }
++        app.buttons["waypoint-identified"].tap()
++        let map = app.descendants(matching: .any)["aviation-map"].firstMatch
++        if panCamera {
++            map.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.7))
++                .press(forDuration: 0.1, thenDragTo: map.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)))
++        }
++        let before = try settledCameraValues(of: map)
++        XCTAssertEqual(before[5], panCamera ? 1 : 0)
++        captureEvidence("210-partway-rejoin-before")
++        app.buttons["waypoint-reached"].tap()
++        if !manual { closeStartChecklist(in: app) }
++        let undo = app.buttons["undo-reach"]
++        XCTAssertTrue(undo.waitForExistence(timeout: 4))
++        undo.tap()
++        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 5))
++        assertCamera(before, remainsOn: map)
++        captureEvidence("210-partway-rejoin-restored")
++    }
++
+     @MainActor
+     func testBoundaryUndoManual() throws { try verifyBoundaryUndo(manual: true) }
+ 
+@@ -5008,6 +5068,8 @@ final class NavigationFlightUITests: XCTestCase {
+         undo.tap()
+         XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 5))
+         assertCamera(replacementCamera, remainsOn: map)
++        XCTAssertEqual(try settledCameraValues(of: map)[3], 300.57571, accuracy: 0.01,
++                       "Rejoin Undo must restore active replacement leg track-up focus")
+         captureEvidence(prefix + "-rejoin-restored")
+         app.terminate()
+         app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")

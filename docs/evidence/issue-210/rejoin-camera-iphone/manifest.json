@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "0E01A4B9-7240-4318-AA70-F0CEF457CBF1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "210-partway-rejoin-restored_0_89100F41-869A-446B-9065-67FA2A665FAA.png",
+        "timestamp" : 1795990707.438
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B0CBADEB-D1DE-4146-951D-CF0A5BB74F67.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_A5A10363-E84E-47B0-8851-EB8A09F29485.txt",
+        "timestamp" : 1795990706.128
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "C4978882-9203-4AA9-A314-4769518FB770.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "210-partway-rejoin-before_0_7D134A26-BBE7-416B-95F7-CE6B271A6550.png",
+        "timestamp" : 1795990701.781
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPartwayDepartureRejoinUndoRestoresLegFocus()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPartwayDepartureRejoinUndoRestoresLegFocus"
+  }
+]

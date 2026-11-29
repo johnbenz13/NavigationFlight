@@ -1,0 +1,91 @@
+{
+  "exportedAt": "2026-11-29T22:13:55.904959+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.30_00-13-06-+0200.xcresult",
+  "resultInfoSHA256": "bb420c33456eaf6736166ad9aaf71608fd5f9936b372b745376fb3d6ba2c1252",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 1,
+        "passedTests": 0,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 1,
+    "finishTime": 1795990424.475,
+    "passedTests": 0,
+    "result": "Failed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1795990386.945,
+    "statistics": [],
+    "testFailures": [
+      {
+        "failureText": "XCTAssertEqualWithAccuracy failed: (\"32.134603589470004\") is not equal to (\"32.15526043389521\") +/- (\"1e-06\")",
+        "targetName": "NavigationFlightUITests",
+        "testIdentifier": 1,
+        "testIdentifierString": "NavigationFlightUITests/testPartwayDepartureRejoinUndoRestoresLegFocus()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPartwayDepartureRejoinUndoRestoresLegFocus",
+        "testName": "testPartwayDepartureRejoinUndoRestoresLegFocus()"
+      }
+    ],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "05ce7ffbec68276f6ff72103706312837a0be573",
+    "status": " M NavigationFlightUITests/NavigationFlightUITests.swift\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testPartwayDepartureRejoinUndoRestoresLegFocus()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "95C55A2F-9111-48E6-9071-63EDA97FE204.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "210-partway-rejoin-before_0_8189A7FD-B567-46E8-8D8F-7CB53072E8F2.png",
+        "timestamp": 1795990418.295
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "bfc799c04b22d6c25c761e0408d04e403c7a1ee47b236ad7c1b26bb26f995f80"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPartwayDepartureRejoinUndoRestoresLegFocus()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "BB8C6F58-E894-4845-A177-886656820402.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "210-partway-rejoin-restored_0_BB2DDBEB-69E3-4A78-9027-D1F134379493.png",
+        "timestamp": 1795990422.782
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "476a922ad6ae74fda21ea64b2f92dc720fad12595f9b2afd7666b3b356d175d7"
+    }
+  ]
+}

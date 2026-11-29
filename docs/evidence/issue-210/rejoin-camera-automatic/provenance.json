@@ -1,0 +1,66 @@
+{
+  "exportedAt": "2026-11-29T22:17:47.801898+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.30_00-15-43-+0200.xcresult",
+  "resultInfoSHA256": "6beba6b699cb67f988ddd3ea8b9018c9838a23beac03e1d6f947be891abfa8fe",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 3,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1795990654.376,
+    "passedTests": 3,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1795990543.175,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 3
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "05ce7ffbec68276f6ff72103706312837a0be573",
+    "status": " M NavigationFlight/Map/OfflineAviationMapView.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M docs/evidence/issue-210/README.md\n?? docs/evidence/issue-210/rejoin-camera-before-fix/\n?? docs/evidence/issue-210/rejoin-camera-fixed/\n?? docs/evidence/issue-210/rejoin-camera-panned/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testAutomaticPartwayRejoinUndoRestoresLegFocus()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "88AB032B-F7FA-4297-AE3B-881E4A427528.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "210-partway-rejoin-restored_0_75D60D55-7BF4-4168-A7D1-ACE4C3CA0ED6.png",
+        "timestamp": 1795990581.306
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "ea683db784a77355feaeb47317e5b873149cf5df713674ffc6e610a406261ddb"
+    }
+  ]
+}

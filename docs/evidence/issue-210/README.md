@@ -138,3 +138,61 @@ those phases, rather than extra product scope. Live resizing is still required a
 not silently deferred; this candidate is not declared issue-complete.
 
 [Final unit summary](unit-summary.json) · [retained pre-change baseline](baseline/provenance.json).
+
+## Rejoin camera correction · owner report · 2026-11-30
+
+The owner’s screenshot exposed a missing partway-departure UI case in the initial
+verification: rejoin Undo restored the whole amendment overview instead of the
+active replacement leg. The waypoint-departure UI fixture passed a strengthened
+track-up assertion, so it did not reproduce this case. A minimal real-UI regression
+using the existing Armed fixture with a partway departure and three replacement
+legs reproduced the reported defect (00:13:06 original result): the center changed
+from latitude 32.15526043389521 to 32.134603589470004 and track-up was lost.
+[Before report](rejoin-camera-before-fix/95C55A2F-9111-48E6-9071-63EDA97FE204.png) ·
+[incorrect Undo overview](rejoin-camera-before-fix/BB8C6F58-E894-4845-A177-886656820402.png) ·
+[provenance](rejoin-camera-before-fix/provenance.json).
+
+Cause: the map is recreated to restore Undo context. A partway departure retains
+its earlier `.amendment` preparation focus request even after operational leg
+transitions have applied track-up. Initial map rendering replayed that stale
+request. `OfflineAviationMapView` now permits that initial preparation overview
+only before activation; activated routes use ordinary current-leg focus. The
+existing manual-camera restoration branch remains first. No journal/domain or
+recording schema change is involved.
+
+The same regression passed after the focused change (00:14:22): all six real camera
+values match the pre-report state through the subsequent render pass.
+[Corrected restored leg](rejoin-camera-fixed/A533C627-8BAB-4F5D-97FE-CF3B183AA3D9.png) ·
+[provenance](rejoin-camera-fixed/provenance.json).
+The rendered comparison is the C04 17:114 restored-leg rule and the actual pre-report
+camera, not whole-map palette/shell parity. This corrects the prior broad statement
+that camera restoration was verified for all boundary shapes: initial rendered
+coverage verified only waypoint departure. The new fixture locks down partway
+rejoin as well. Owner visual acceptance and live resizing remain pending.
+
+| Follow-up check | Result | Retained evidence |
+| --- | --- | --- |
+| Xcode BuildProject including tests, 00:15:43 | Pass | BuildProject-Log-20261130-001543.txt. |
+| Partway Manual rejoin Undo, primary iPad portrait | Red before fix, green after fix (1/1) | Before/fixed screenshots and provenance linked above. |
+| Automatic partway rejoin, manual pan ownership, Manual iPad landscape | 3/3 passed, no skips | Original 00:15:43 result; exports below. |
+| rejoin-camera-panned | Screenshot directly inspected; camera comparison passes | [Restored state](rejoin-camera-panned/994F5C51-CAA4-44A0-8BDA-F7E98719D1D4.png) · [provenance](rejoin-camera-panned/provenance.json) |
+| rejoin-camera-automatic | Screenshot directly inspected; camera comparison passes | [Restored state](rejoin-camera-automatic/88AB032B-F7FA-4297-AE3B-881E4A427528.png) · [provenance](rejoin-camera-automatic/provenance.json) |
+| rejoin-camera-landscape | Screenshot directly inspected; camera comparison passes | [Restored state](rejoin-camera-landscape/731B3C26-7D7A-4802-85A9-EC61FBCB26EA.png) · [provenance](rejoin-camera-landscape/provenance.json) |
+
+Earlier full unit results remain applicable to unchanged journal/domain code. The
+fix is isolated to initial MapLibre focus selection; the relevant real-rendering
+UI tests are the regression seam. No test failure or assertion was bypassed. The
+red run is retained deliberately and is not an avoidable rerun. Approximate follow-up
+effort: diagnosis/reproduction 5 min, implementation 1 min, verification/evidence 5 min,
+delivery 2 min.
+
+The corrected Debug app is running on the separate **UIEvidence-iPad**
+(`0F915431-D1D4-4A72-A07C-19BF5914ABD6`) with a fresh disposable partway Armed fixture.
+The owner's active primary simulator/data were not replaced. Select UIEvidence-iPad
+in Device Hub. Start leg → close checklist → identify/report departure → Start leg;
+then identify/reach/start through the first two replacements, identify/report the
+third replacement's rejoin, and Undo. Automatic and manually panned variants were
+also tested. Existing AC7 acceptance/resizing limits remain unchanged.
+
+Final follow-up iPhone Pro portrait: **1/1 passed**, no skips, original 00:17:48 result. [Inspected restored state](rejoin-camera-iphone/0E01A4B9-7240-4318-AA70-F0CEF457CBF1.png) · [provenance](rejoin-camera-iphone/provenance.json). Total post-fix focused UI runs: **5 passed**. Final `git diff --check` and local link audit passed.
+[Corrected live candidate handoff](rejoin-camera-handoff.png) was inspected after launch.

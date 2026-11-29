@@ -507,7 +507,12 @@ struct OfflineAviationMapView: UIViewRepresentable {
                 restore(initialCamera, on: mapView)
             } else if case .replacementReview = lastFocusRequest.mode {
                 scheduleReplacementReviewFit(on: mapView)
-            } else if amendmentOverlay?.isHidden == false, case .amendment(let coordinates) = lastFocusRequest.mode {
+            } else if amendmentOverlay?.isHidden == false,
+                      amendmentOverlay?.pending?.isActivated != true,
+                      case .amendment(let coordinates) = lastFocusRequest.mode {
+                // A partway departure leaves its preparation focus request behind.
+                // Recreating the map for Undo must frame the restored operational
+                // leg once activated, rather than replay that stale overview.
                 focusAmendment(coordinates, on: mapView)
             } else {
                 focusLeg(on: mapView, animated: false)

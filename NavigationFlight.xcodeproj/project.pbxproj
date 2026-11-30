@@ -453,8 +453,9 @@
 				DEVELOPMENT_TEAM = R7F8KZ4774;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Navigation Flight";
 				INFOPLIST_FILE = NavigationFlight/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Navigation Flight";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "NavigationFlight records the aircraft track for a loaded Flight, including while the app is in the background. Recordings stay on this device and are exported only when you choose. Position remains hidden unless you request Position Check.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -465,7 +466,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bensaidj.NavigationFlight;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -488,8 +489,9 @@
 				DEVELOPMENT_TEAM = R7F8KZ4774;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Navigation Flight";
 				INFOPLIST_FILE = NavigationFlight/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Navigation Flight";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "NavigationFlight records the aircraft track for a loaded Flight, including while the app is in the background. Recordings stay on this device and are exported only when you choose. Position remains hidden unless you request Position Check.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -500,7 +502,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bensaidj.NavigationFlight;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;

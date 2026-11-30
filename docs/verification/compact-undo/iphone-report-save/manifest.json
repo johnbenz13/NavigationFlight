@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "FD6BA9AF-5624-4014-A75C-52EF12063D9F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 delayed report restored_0_2A27C0C9-F549-46B7-823B-A244BF201D9B.png",
+        "timestamp" : 1796072535.431
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "0D2461A1-17E1-418D-B12C-03877BF1AC9A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 delayed acknowledgement full offer_0_1AAEFEA5-D3E5-4E7D-AF6B-0695C8E89B9C.png",
+        "timestamp" : 1796072532.652
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "CB0E0AED-8C84-46ED-8409-BB0BAF19E975.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 report save failure no offer_0_ED44A415-CEE9-4839-953C-D22BE0B8A728.png",
+        "timestamp" : 1796072525.969
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "4F12C478-EE49-451E-9D41-AD7463ECD718.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 report saving no offer_0_E7180FD3-DD9B-4B7A-8734-B84B6E248E3E.png",
+        "timestamp" : 1796072522.538
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCompactUndoReportSaveFailureAndDelayedAcknowledgement()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompactUndoReportSaveFailureAndDelayedAcknowledgement"
+  }
+]

@@ -47,7 +47,8 @@ nonisolated enum RecordedNavigationCommand: Sendable {
         at: Date,
         elapsed: Duration,
         eventID: UUID,
-        retryAt: Date? = nil
+        retryAt: Date? = nil,
+        window: ReachUndoWindow? = nil
     )
     case requestPositionCheck(at: Date, elapsed: Duration, eventID: UUID)
     case endPositionCheck(outcome: PositionCheckRecordedOutcome, at: Date, elapsed: Duration, eventID: UUID)
@@ -739,10 +740,13 @@ actor FlightRecordingEngine {
                     committedDegrees: Flight.normalizedHeading(committedDegrees)
                 ))], nil)
             }
-        case .undoReach(let originalEventID, let restoredFlight, let timestamp, let elapsed, let eventID, let retryAt):
+        case .undoReach(let originalEventID, let restoredFlight, let timestamp, let elapsed, let eventID, let retryAt, let window):
+            if boundaryUndoAuthority?.eventID != originalEventID, let window, !window.contains(timestamp) {
+                throw Flight.TransitionError.legNotActive
+            }
             if boundaryUndoAuthority?.eventID == originalEventID {
                 return try await undoRouteBoundary(originalEventID: originalEventID,
-                                                   at: timestamp, elapsed: elapsed, eventID: eventID, retryAt: retryAt)
+                                                   at: timestamp, elapsed: elapsed, eventID: eventID, retryAt: retryAt, window: window)
             }
             if let recording {
                 let journal = try await store.readSnapshot(id: recording.id)
@@ -1067,7 +1071,7 @@ actor FlightRecordingEngine {
     }
 
     private func undoRouteBoundary(originalEventID: UUID, at timestamp: Date,
-                                   elapsed: Duration, eventID: UUID, retryAt: Date?) async throws -> CommittedNavigationTransition {
+                                   elapsed: Duration, eventID: UUID, retryAt: Date?, window: ReachUndoWindow?) async throws -> CommittedNavigationTransition {
         if let lastRouteTransition, lastRouteTransition.eventIDs == [eventID],
            lastRouteTransition.recording.nextEventSequence == recording?.nextEventSequence {
             return lastRouteTransition
@@ -1097,7 +1101,8 @@ actor FlightRecordingEngine {
             schemaVersion: snapshot.recording.sourceSchemaVersion, originalLegIDs: flight.sourceLegIDs
         )
         guard let group = projection.groups[originalEventID], group.isScheduled,
-              (retryAt ?? timestamp) < group.root.occurredAt.addingTimeInterval(20) else {
+              (window.map { $0.availableAt >= group.root.occurredAt && $0.contains(retryAt ?? timestamp) }
+                ?? ((retryAt ?? timestamp) < group.root.occurredAt.addingTimeInterval(20))) else {
             throw PendingRouteAmendment.Validation.unavailableDeparture
         }
         let expectedSequence = candidate.nextEventSequence
@@ -1108,11 +1113,13 @@ actor FlightRecordingEngine {
             eventIDs: [eventID], navigationState: .active
         )
         events[0].cockpitContext = context
+        events[0].reachUndoWindow = window
+        let schemaVersion = max(candidate.sourceSchemaVersion, window == nil ? 5 : 6)
         // Validate expiry, intervening actions and the complete original group before
         // promoting the recording or attempting any durable write.
         _ = try RouteBoundaryJournalProjection(recordingID: candidate.id, events: snapshot.events + events,
-                                               schemaVersion: 5, originalLegIDs: flight.sourceLegIDs)
-        candidate.sourceSchemaVersion = max(5, candidate.sourceSchemaVersion)
+                                               schemaVersion: schemaVersion, originalLegIDs: flight.sourceLegIDs)
+        candidate.sourceSchemaVersion = max(schemaVersion, candidate.sourceSchemaVersion)
         let transaction = FlightRouteTransaction(recordingID: candidate.id, expectedSequence: expectedSequence, events: events)
         let transition = CommittedNavigationTransition(flight: authority.flight, recording: candidate,
                                                        eventIDs: [eventID], cockpitContext: context)

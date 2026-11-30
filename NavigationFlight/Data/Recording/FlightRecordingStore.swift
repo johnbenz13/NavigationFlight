@@ -161,8 +161,8 @@ nonisolated struct FlightRouteTransaction: Sendable {
         return true
     }
 
-    func validatePendingIdentity(in journal: [RecordedFlightEvent]) throws {
-        let projection = try RouteBoundaryJournalProjection(recordingID: recordingID, events: journal, schemaVersion: 5)
+    func validatePendingIdentity(in journal: [RecordedFlightEvent], schemaVersion: Int) throws {
+        let projection = try RouteBoundaryJournalProjection(recordingID: recordingID, events: journal, schemaVersion: schemaVersion)
         let currentID = projection.pendingAmendmentID
         let awaitingRejoinID = projection.awaitingRejoinID
 
@@ -170,7 +170,7 @@ nonisolated struct FlightRouteTransaction: Sendable {
             guard projection.groups[target]?.isScheduled == true else {
                 throw FlightRecordingStoreError.invalidEventSequence(id: recordingID)
             }
-            _ = try RouteBoundaryJournalProjection(recordingID: recordingID, events: journal + events, schemaVersion: 5)
+            _ = try RouteBoundaryJournalProjection(recordingID: recordingID, events: journal + events, schemaVersion: max(schemaVersion, requiredSchemaVersion))
             return
         }
 
@@ -194,7 +194,7 @@ nonisolated struct FlightRouteTransaction: Sendable {
     }
 
     var requiredSchemaVersion: Int {
-        if case .reachUndone = events.first?.payload { return 5 }
+        if case .reachUndone = events.first?.payload { return events.first?.reachUndoWindow == nil ? 5 : 6 }
         return 4
     }
 }

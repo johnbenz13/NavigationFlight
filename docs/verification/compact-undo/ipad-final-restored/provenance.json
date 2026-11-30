@@ -1,0 +1,82 @@
+{
+  "exportedAt": "2026-11-30T20:44:23.793225+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.30_22-36-08-+0200.xcresult",
+  "resultInfoSHA256": "54cd5e89e06c722e1666a3184c2a6a9317e7f4cefcee0bce6eaa473843a73472",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 6,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796071387.188,
+    "passedTests": 6,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796070968.185,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 6
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "2acf4c314c201eec8d597cf3ba529aa539d878f9",
+    "status": "M  NavigationFlight/App/RootView.swift\nM  NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift\nM  NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift\nM  NavigationFlight/Data/Recording/FlightRecordingStore.swift\nM  NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift\nM  NavigationFlight/Data/Settings/DiskSettingsStore.swift\nM  NavigationFlight/Domain/Recording/FlightRecordingEngine.swift\nM  NavigationFlight/Domain/Recording/FlightRecordingEvent.swift\nA  NavigationFlight/Domain/Recording/ReachUndoWindow.swift\nM  NavigationFlight/Domain/Recording/RouteBoundaryJournalProjection.swift\nM  NavigationFlight/Domain/Settings/AppPreferences.swift\nM  NavigationFlight/Domain/Settings/PreferenceChange.swift\nA  NavigationFlight/Domain/Settings/UndoDuration.swift\nM  NavigationFlight/Features/Cockpit/CockpitFeatureState.swift\nM  NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\nM  NavigationFlight/Features/Cockpit/CockpitView.swift\nA  NavigationFlight/Features/Cockpit/CompactReachUndoButton.swift\nA  NavigationFlight/Features/Cockpit/ReachUndoHeaderStatus.swift\nM  NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\nM  NavigationFlight/Features/Settings/SettingsFeatureView.swift\nA  NavigationFlight/Features/Settings/UndoDurationSaveFailureView.swift\nA  NavigationFlight/Features/Settings/UndoDurationSelectionView.swift\nM  NavigationFlightTests/FlightRecordingEngineTests.swift\nM  NavigationFlightTests/FlightRecoveryCoordinatorTests.swift\nM  NavigationFlightTests/NavigationFlightTests.swift\nA  NavigationFlightTests/ReachUndoWindowTests.swift\nM  NavigationFlightTests/SettingsTests.swift\nM  NavigationFlightUITests/NavigationFlightUITests.swift\nM  docs/design/compact-undo/README.md\nM  docs/features/COMPACT-UNDO_SPEC.md\nM  docs/technical/AUTOMATIC-FLIGHT-RECORDING-AND-RECOVERY-TECHNICAL-DESIGN.md\nM  docs/technical/FLYING-A-LEG-TECHNICAL-DESIGN.md\nAM docs/verification/compact-undo/README.md\n?? docs/verification/compact-undo/ipad-landscape/\n?? docs/verification/compact-undo/ipad-manual-final/\n?? docs/verification/compact-undo/ipad-portrait/\n?? docs/verification/compact-undo/ipad-real-chart/\n?? docs/verification/compact-undo/ipad-settings/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testWaypointReachUndoRestoresActiveLeg()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "4D4C7D58-D650-4A36-9193-B3725B185045.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "160 final arrival Undo_0_06462C2F-CB91-4472-AD55-9AF7CD69E23B.png",
+        "timestamp": 1796071384.886
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "a8c6b9cb894ce8c943958693e96b220ea2213ee6ec5cdd5b9792d7a040be73eb"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testWaypointReachUndoRestoresActiveLeg()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "465EAE30-99DD-456C-8CB7-BECB1FA7CE66.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "160 final arrival restored_0_F939E86E-987A-46D2-AD72-FD6AF10B1769.png",
+        "timestamp": 1796071386.816
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "02e664e70a7360294659afa552cdd2445e14251d4cc065cbc8a7da32ef882c11"
+    }
+  ]
+}

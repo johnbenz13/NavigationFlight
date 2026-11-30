@@ -20,6 +20,9 @@ struct SettingsFeatureView: View {
                        case .startChecklist(let attempted) = failure.change {
                         SettingsSaveFailureView(controller: controller, attempted: attempted)
                     }
+                    if let failure = controller.failedAttempt, case .undoDuration(let attempted) = failure.change {
+                        UndoDurationSaveFailureView(controller: controller, attempted: attempted)
+                    }
                     VStack(alignment: .leading, spacing: 10) {
                         SettingsSectionHeading(title: "Cockpit")
                         NavigationLink(value: "startChecklist") {
@@ -84,8 +87,23 @@ struct SettingsFeatureView: View {
                         .accessibilityLabel("Destination reporting")
                         .accessibilityValue(controller.preferences.destinationReporting.title)
                         .accessibilityIdentifier("settings-destination-reporting")
+                        NavigationLink(value: "undoDuration") {
+                            HStack(spacing: 12) {
+                                SettingsActionLabel(title: "Undo duration", subtitle: "\(controller.preferences.undoDuration.title) · Next eligible action")
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.right").accessibilityHidden(true)
+                            }
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: widePortrait ? 82 : 76)
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 14))
+                        .accessibilityLabel("Undo duration")
+                        .accessibilityValue(controller.preferences.undoDuration.title)
+                        .accessibilityIdentifier("settings-undo-duration")
                     }
-                    Text("Changes save automatically. Destination reporting updates the current Cockpit immediately; Flight timing and reports stay unchanged.")
+                    Text("Changes save automatically. An available Undo keeps its original deadline.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -108,6 +126,10 @@ struct SettingsFeatureView: View {
                     RouteAmendmentModeSelectionView(controller: controller)
                 } else if destination == "destinationReporting" {
                     DestinationReportingSelectionView(controller: controller)
+                } else if destination == "undoDuration" {
+                    UndoDurationSelectionView(selection: controller.preferences.undoDuration) { choice in
+                        requestID = controller.change(.undoDuration(choice))
+                    }
                 } else {
                     StartChecklistSelectionView(selection: controller.preferences.startChecklist) { selection in
                         requestID = controller.change(.startChecklist(selection))

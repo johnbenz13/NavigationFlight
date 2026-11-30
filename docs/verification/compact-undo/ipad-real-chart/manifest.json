@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "59492930-9F3E-4956-8031-45BCB3D749C1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 real chart restored_0_84495BA6-220B-4BF0-A31E-8D4A69428573.png",
+        "timestamp" : 1796071368.839
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "691C76A8-0058-4C13-BDDA-5626E780D774.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 real chart successor Undo_0_41F8CE99-73C7-43D1-9FBC-7B0E3E8DBD99.png",
+        "timestamp" : 1796071365.593
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCompactUndoRealChart()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompactUndoRealChart"
+  }
+]

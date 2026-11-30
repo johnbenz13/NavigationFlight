@@ -3200,6 +3200,212 @@ final class NavigationFlightUITests: XCTestCase {
     }
 
     @MainActor
+    private func selectUndoDuration(_ seconds: Int, in app: XCUIApplication) {
+        tab(named: "More", in: app).tap()
+        if app.buttons["more-settings"].exists { app.buttons["more-settings"].tap() }
+        let row = app.buttons["settings-undo-duration"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        if !row.isHittable { app.scrollViews.firstMatch.swipeUp() }
+        row.tap()
+        let choice = app.buttons["undo-duration-choice-\(seconds)"]
+        XCTAssertTrue(choice.waitForExistence(timeout: 5))
+        choice.tap()
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertEqual(row.value as? String, seconds == 0 ? "None" : "\(seconds) seconds")
+        tab(named: "Cockpit", in: app).tap()
+    }
+
+    @MainActor
+    func testCompactUndoPortrait() throws { try verifyCompactUndo(landscape: false) }
+
+    @MainActor
+    func testCompactUndoLandscape() throws { try verifyCompactUndo(landscape: true) }
+
+    @MainActor
+    private func verifyCompactUndo(landscape: Bool) throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launchCockpit(planData: try fixtureData(named: "representative-v7", directory: "V7/Official"))
+        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
+        selectUndoDuration(20, in: app)
+        startAmendmentFixture(in: app)
+        let heading = app.descendants(matching: .any)["cockpit-heading"].firstMatch
+        let originalHeadingFrame = heading.frame
+        let future = app.buttons.matching(NSPredicate(format: "label CONTAINS ', future target, planned ETA'")).firstMatch
+        XCTAssertTrue(future.waitForExistence(timeout: 5), "Fixture must expose a real map IP marker")
+        // MapLibre reports annotation bounds in map-local coordinates, omitting
+        // the map's screen origin. Use the visible 44pt ellipse inside its 100pt
+        // symbol/label annotation and convert through the actual map element.
+        let map = app.descendants(matching: .any)["aviation-map"].firstMatch
+        let symbol = CGVector(dx: future.frame.minX + 22, dy: future.frame.midY)
+        XCTAssertTrue(CGRect(origin: .zero, size: map.frame.size).contains(CGPoint(x: symbol.dx, y: symbol.dy)))
+        map.coordinate(withNormalizedOffset: .zero).withOffset(symbol).tap()
+        let reach = app.buttons["identification-point-reached"]
+        XCTAssertTrue(reach.waitForExistence(timeout: 5))
+        reach.tap()
+        let undo = app.buttons["undo-reach"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 3))
+        XCTAssertGreaterThanOrEqual(undo.frame.height, 44)
+        XCTAssertEqual(undo.frame.width, 140, accuracy: 1)
+        XCTAssertFalse(app.staticTexts["progression-notice-title"].exists)
+        captureEvidence("160 IP Undo available")
+        map.swipeLeft(velocity: .slow)
+        XCTAssertTrue(undo.exists, "Dismissing the IP callout and panning must preserve Undo")
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Actual ETA '")).firstMatch.exists)
+        captureEvidence("160 IP callout dismissed")
+        undo.tap()
+        XCTAssertTrue(reach.waitForExistence(timeout: 4), "Undo restores the future IP and its selected callout")
+        XCTAssertEqual(heading.frame.minY, originalHeadingFrame.minY, accuracy: 1)
+        captureEvidence("160 IP restored")
+        reach.tap()
+        XCTAssertTrue(undo.waitForExistence(timeout: 3))
+        selectUndoDuration(5, in: app)
+        XCTAssertTrue(undo.exists, "A changed setting must retain the existing twenty-second offer")
+        undo.tap()
+        XCTAssertTrue(reach.waitForExistence(timeout: 4))
+        reach.tap()
+        XCTAssertTrue(undo.waitForExistence(timeout: 3))
+        XCTAssertTrue(["5 seconds remaining", "4 seconds remaining"].contains(undo.value as? String ?? ""))
+        captureEvidence("160 five second offer")
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 7))
+        XCTAssertEqual(heading.frame.minY, originalHeadingFrame.minY, accuracy: 1)
+        XCTAssertFalse(app.staticTexts["progression-notice-title"].exists)
+        captureEvidence("160 expired stable instruments")
+        selectUndoDuration(0, in: app)
+        reportDestinationReached(in: app)
+        XCTAssertTrue(app.descendants(matching: .any)["navigation-complete"].waitForExistence(timeout: 5))
+        XCTAssertFalse(undo.exists)
+        captureEvidence("160 None final immediate")
+    }
+
+    @MainActor
+    func testUndoDurationSettingsPersistenceAndFailure() throws {
+        let app = launchCockpit(planData: try oneLegPlanData())
+        dismissCockpitSidebar(in: app)
+        openSettings(in: app)
+        let row = app.buttons["settings-undo-duration"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertEqual(row.value as? String, "5 seconds")
+        captureEvidence("160 Settings default")
+        for seconds in [5, 0, 10, 20] {
+            if !row.isHittable { app.scrollViews.firstMatch.swipeUp() }
+            row.tap()
+            let choice = app.buttons["undo-duration-choice-\(seconds)"]
+            XCTAssertTrue(choice.waitForExistence(timeout: 5))
+            if seconds == 5 { captureEvidence("160 selector default") }
+            choice.tap()
+            XCTAssertTrue(row.waitForExistence(timeout: 5))
+            row.tap()
+            XCTAssertTrue(choice.waitForExistence(timeout: 5))
+            XCTAssertTrue(choice.isSelected)
+            captureEvidence("160 selector selected \(seconds)")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+        }
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
+        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_SETTINGS_FAILURE_ONCE"] = "1"
+        app.launch()
+        openSettings(in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertEqual(row.value as? String, "20 seconds")
+        row.tap()
+        app.buttons["undo-duration-choice-10"].tap()
+        let failure = app.staticTexts["settings-save-error"]
+        XCTAssertTrue(failure.waitForExistence(timeout: 5))
+        XCTAssertEqual(row.value as? String, "20 seconds")
+        captureEvidence("160 Settings save failure")
+        app.buttons["settings-dismiss-error"].tap()
+        XCTAssertFalse(failure.exists)
+        XCTAssertEqual(row.value as? String, "20 seconds")
+        app.terminate()
+        app.launch()
+        openSettings(in: app)
+        row.tap()
+        app.buttons["undo-duration-choice-5"].tap()
+        XCTAssertTrue(failure.waitForExistence(timeout: 5))
+        app.buttons["settings-retry"].tap()
+        XCTAssertTrue(failure.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(row.value as? String, "5 seconds")
+        captureEvidence("160 Settings retry saved")
+    }
+
+    @MainActor
+    func testCompactUndoManualAndFinalStates() throws {
+        let app = launchCockpit(planData: try twoLegPlanData(), progressionPolicy: "manual")
+        startAmendmentFixture(in: app)
+        reportDestinationReached(in: app)
+        let undo = app.buttons["undo-reach"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 3))
+        captureEvidence("160 manual Ready Undo")
+        undo.tap()
+        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 4))
+        captureEvidence("160 manual restored")
+        reportDestinationReached(in: app)
+        XCTAssertTrue(undo.waitForExistence(timeout: 3))
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 7))
+        XCTAssertTrue(app.buttons["start-leg"].exists)
+        captureEvidence("160 manual Ready expired")
+        app.buttons["start-leg"].tap()
+        closeStartChecklist(in: app)
+        reportDestinationReached(in: app)
+        XCTAssertTrue(undo.waitForExistence(timeout: 3))
+        captureEvidence("160 final Complete Undo")
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 7))
+        XCTAssertTrue(app.descendants(matching: .any)["navigation-complete"].exists)
+        captureEvidence("160 final Complete expired")
+    }
+
+    @MainActor
+    func testCompactUndoReportSaveFailureAndDelayedAcknowledgement() throws {
+        let app = launchCockpit(planData: try twoLegPlanData(), fixtureEnvironment: [
+            "NAVIGATION_FLIGHT_UI_TEST_REACH_SAVE_FAILURE_ONCE": "1"
+        ])
+        openSettings(in: app)
+        let checklistRow = app.buttons["settings-start-checklist"]
+        checklistRow.tap()
+        app.buttons["checklist-choice-none"].tap()
+        XCTAssertTrue(checklistRow.waitForExistence(timeout: 3))
+        tab(named: "Cockpit", in: app).tap()
+        startAmendmentFixture(in: app)
+        reportDestinationReached(in: app)
+        let undo = app.buttons["undo-reach"]
+        XCTAssertFalse(undo.exists)
+        captureEvidence("160 report saving no offer")
+        let alert = app.alerts["Couldn’t Reach Waypoint"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.staticTexts["The recording couldn’t be saved. Navigation remains unchanged."].exists)
+        XCTAssertFalse(undo.exists)
+        captureEvidence("160 report save failure no offer")
+        alert.buttons["OK"].tap()
+        let reached = app.buttons["waypoint-reached"]
+        XCTAssertTrue(reached.waitForExistence(timeout: 3))
+        reached.tap()
+        XCTAssertFalse(undo.exists)
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        XCTAssertTrue(["5 seconds remaining", "4 seconds remaining"].contains(undo.value as? String ?? ""))
+        captureEvidence("160 delayed acknowledgement full offer")
+        undo.tap()
+        XCTAssertTrue(reached.waitForExistence(timeout: 4))
+        captureEvidence("160 delayed report restored")
+    }
+
+    @MainActor
+    func testCompactUndoRealChart() throws {
+        let app = launchCockpit(planData: try realFlightPlanData(named: "llhz-llmz"))
+        selectUndoDuration(20, in: app)
+        startAmendmentFixture(in: app)
+        reportDestinationReached(in: app)
+        closeStartChecklist(in: app)
+        XCTAssertTrue(app.buttons["undo-reach"].exists)
+        XCTAssertFalse(app.staticTexts["progression-notice-title"].exists)
+        captureEvidence("160 real chart successor Undo")
+        app.buttons["undo-reach"].tap()
+        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 5))
+        captureEvidence("160 real chart restored")
+    }
+
+    @MainActor
     func testDirectReachAutomaticallyStartsSuccessor() throws {
         let app = launchCockpit(planData: try twoLegPlanData())
         selectDestinationReporting("reachedOnly", in: app)
@@ -3210,10 +3416,8 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertFalse(app.buttons["waypoint-identified"].exists)
         reportDestinationReached(in: app)
 
-        let noticeTitle = app.staticTexts["progression-notice-title"]
-        XCTAssertTrue(noticeTitle.waitForExistence(timeout: 2))
-        XCTAssertTrue(noticeTitle.label.contains("successor started"))
-        XCTAssertTrue(app.staticTexts["progression-notice-detail"].label.contains("Automatic progression"))
+        XCTAssertTrue(app.buttons["undo-reach"].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.staticTexts["progression-notice-title"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["cockpit-time"].label.contains("Started at"))
         XCTAssertFalse(app.descendants(matching: .any)["navigation-complete"].exists)
     }
@@ -3226,23 +3430,25 @@ final class NavigationFlightUITests: XCTestCase {
         reportDestinationReached(in: app)
 
         let banner = app.staticTexts["progression-notice-title"]
-        XCTAssertTrue(banner.waitForExistence(timeout: 2))
-        XCTAssertEqual(banner.label, "Navigation complete")
+        XCTAssertFalse(banner.exists)
         let undo = app.buttons["undo-reach"]
-        XCTAssertTrue(undo.exists)
+        XCTAssertTrue(undo.waitForExistence(timeout: 2))
         XCTAssertEqual(undo.label, "Undo reach report")
         let undoValue = undo.value as? String
-        XCTAssertTrue(undoValue == "20 seconds remaining" || undoValue == "19 seconds remaining")
+        XCTAssertTrue(undoValue == "5 seconds remaining" || undoValue == "4 seconds remaining")
+        captureEvidence("160 final arrival Undo")
         undo.tap()
 
         XCTAssertTrue(app.descendants(matching: .any)["cockpit-time"].label.contains("Elapsed from leg start"))
         XCTAssertFalse(app.descendants(matching: .any)["navigation-complete"].exists)
         XCTAssertFalse(banner.exists)
+        captureEvidence("160 final arrival restored")
     }
 
     @MainActor
     func testPreviousLegHistoryExpandsWithoutChangingSuccessorOrTimer() throws {
         let app = launchCockpit(planData: try twoLegPlanData())
+        selectUndoDuration(20, in: app)
         XCTAssertFalse(app.buttons["previous-leg-tab"].exists)
 
         app.buttons["start-leg"].tap()
@@ -3342,7 +3548,8 @@ final class NavigationFlightUITests: XCTestCase {
         app.buttons["waypoint-reached"].tap()
 
         XCTAssertTrue(app.descendants(matching: .any)["navigation-complete"].waitForExistence(timeout: 2))
-        XCTAssertTrue(app.staticTexts["progression-notice-detail"].label.contains("No successor timer was started"))
+        XCTAssertTrue(app.buttons["undo-reach"].exists)
+        XCTAssertFalse(app.staticTexts["progression-notice-detail"].exists)
     }
 
     @MainActor
@@ -3369,12 +3576,11 @@ final class NavigationFlightUITests: XCTestCase {
         closeStartChecklist(in: app)
         reportDestinationReached(in: app)
 
-        let noticeTitle = app.staticTexts["progression-notice-title"]
-        XCTAssertTrue(noticeTitle.waitForExistence(timeout: 2))
-        XCTAssertTrue(noticeTitle.label.contains("next leg ready"))
+        XCTAssertTrue(app.buttons["undo-reach"].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.staticTexts["progression-notice-title"].exists)
         XCTAssertFalse(app.buttons["choose-starting-leg"].exists)
         captureEvidence("262 manual successor ready")
-        XCTAssertTrue(app.staticTexts["progression-notice-detail"].label.contains("no successor timing until Start next leg"))
+        XCTAssertFalse(app.staticTexts["progression-notice-detail"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["leg-status"].label.contains("READY · SUCCESSOR TRACK-UP"))
         XCTAssertTrue(app.buttons["start-leg"].isEnabled)
         XCTAssertTrue(app.descendants(matching: .any)["cockpit-time"].label.contains("Not started"))
@@ -5656,6 +5862,7 @@ final class NavigationFlightUITests: XCTestCase {
                                  "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1",
                                  "NAVIGATION_FLIGHT_UI_TEST_BOUNDARY_UNDO_FAILURE": failUndo ? "1" : "0"])
         if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
+        selectUndoDuration(20, in: app)
         startAmendmentFixture(in: app)
         reportDestinationReached(in: app)
         if manual { app.buttons["start-leg"].tap() }

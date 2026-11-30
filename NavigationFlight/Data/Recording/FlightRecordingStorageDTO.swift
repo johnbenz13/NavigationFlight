@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 nonisolated struct FlightRecordingManifestDTO: Codable {
-    static let currentSchemaVersion = 5
+    static let currentSchemaVersion = 6
 
     var schemaVersion: Int
     let id: UUID
@@ -280,6 +280,7 @@ nonisolated struct RecordedFlightEventDTO: Codable {
     let outcome: String?
     let closureCause: String?
     var cockpitContext: RecordingCockpitContext? = nil
+    var reachUndoWindow: RecordedReachUndoWindowDTO? = nil
     var pendingAmendment: PendingRouteAmendment? = nil
     var amendmentID: UUID? = nil
     var originalDestination: PendingAmendmentOriginalDestination? = nil
@@ -307,6 +308,7 @@ nonisolated struct RecordedFlightEventDTO: Codable {
         elapsedAttoseconds = components.attoseconds
         origin = event.origin
         cockpitContext = event.cockpitContext
+        reachUndoWindow = event.reachUndoWindow.map { RecordedReachUndoWindowDTO(window: $0, admittedAt: event.occurredAt) }
         switch event.payload {
         case .amendmentDepartureIdentified(let value, let target):
             kind = "amendmentDepartureIdentified"
@@ -694,17 +696,25 @@ nonisolated struct RecordedFlightEventDTO: Codable {
         default:
             throw FlightRecordingStoreError.corruptPackage(id: nil)
         }
+        let preciseUndo: (window: ReachUndoWindow, occurredAt: Date)?
+        if let reachUndoWindow {
+            guard case .reachUndone = payload else { throw FlightRecordingStoreError.corruptPackage(id: nil) }
+            preciseUndo = try reachUndoWindow.validated(roundedOccurrence: occurredAt)
+        } else {
+            preciseUndo = nil
+        }
         return RecordedFlightEvent(
             id: id,
             sequence: sequence,
-            occurredAt: occurredAt,
+            occurredAt: preciseUndo?.occurredAt ?? occurredAt,
             elapsed: Duration(
                 secondsComponent: elapsedSeconds,
                 attosecondsComponent: elapsedAttoseconds
             ),
             origin: origin,
             payload: payload,
-            cockpitContext: cockpitContext
+            cockpitContext: cockpitContext,
+            reachUndoWindow: preciseUndo?.window
         )
     }
 }

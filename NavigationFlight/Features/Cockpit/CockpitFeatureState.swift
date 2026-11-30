@@ -42,7 +42,8 @@ struct CockpitFeatureState: Equatable, Sendable {
         }
 
         let kind: Kind
-        let expiresAt: Date
+        var window: ReachUndoWindow
+        var expiresAt: Date { window.expiresAt }
         let flight: Flight
         let legStartChecklists: [UUID: LegStartChecklistState]
         let selectedLegIndex: Int
@@ -80,6 +81,7 @@ struct CockpitFeatureState: Equatable, Sendable {
         let destinationName: String?
         var status: RouteAmendmentSave.Status
         var disarm: AmendmentDisarmRequest? = nil
+        var undoDuration: UndoDuration = .fiveSeconds
     }
 
     struct RouteAmendmentSave: Equatable {
@@ -411,10 +413,10 @@ struct CockpitFeatureState: Equatable, Sendable {
     }
 
     func routeBoundaryUndo(isRejoin: Bool, restoration: CockpitRestoration,
-                           eventID: UUID, at timestamp: Date) -> PendingReachUndo? {
+                           eventID: UUID, at timestamp: Date, duration: UndoDuration = .fiveSeconds) -> PendingReachUndo? {
         guard let flight else { return nil }
         return PendingReachUndo(kind: .routeBoundary(isRejoin: isRejoin),
-                                expiresAt: timestamp.addingTimeInterval(20), flight: flight,
+                                window: ReachUndoWindow(availableAt: timestamp, duration: duration), flight: flight,
                                 legStartChecklists: legStartChecklists, selectedLegIndex: selectedLegIndex,
                                 cockpitRestoration: restoration, originalEventID: eventID)
     }
@@ -423,7 +425,9 @@ struct CockpitFeatureState: Equatable, Sendable {
                                            undo: PendingReachUndo, acknowledgedAt: Date) {
         guard flight?.id == undo.flight.id else { return }
         installPendingAmendment(transition)
-        pendingReachUndo = acknowledgedAt < undo.expiresAt ? undo : nil
+        var offered = undo
+        offered.window = ReachUndoWindow(availableAt: acknowledgedAt, duration: undo.window.duration)
+        pendingReachUndo = offered.window.duration == .none ? nil : offered
     }
 
     mutating func installCommittedReachUndo(_ transition: CommittedNavigationTransition,
@@ -442,7 +446,8 @@ struct CockpitFeatureState: Equatable, Sendable {
         _ committedFlight: Flight,
         originalEventID: UUID,
         cockpitRestoration: CockpitRestoration,
-        at timestamp: Date
+        at timestamp: Date,
+        duration: UndoDuration = .fiveSeconds
     ) {
         guard let restorationFlight = flight else { return }
         let restorationChecklists = legStartChecklists
@@ -452,12 +457,12 @@ struct CockpitFeatureState: Equatable, Sendable {
         if let departingLegID { hideLegStartChecklist(for: departingLegID) }
         selectedLegIndex = committedFlight.activeLegIndex
         if committedFlight.legState == .active { createPendingLegStartChecklistForActiveLeg() }
-        pendingReachUndo = PendingReachUndo(
+        pendingReachUndo = duration == .none ? nil : PendingReachUndo(
             kind: .destination(
                 legNumber: restorationLegIndex + 1,
                 isFinalLeg: restorationLegIndex == committedFlight.legIDs.count - 1
             ),
-            expiresAt: timestamp.addingTimeInterval(20),
+            window: ReachUndoWindow(availableAt: timestamp, duration: duration),
             flight: restorationFlight,
             legStartChecklists: restorationChecklists,
             selectedLegIndex: restorationLegIndex,
@@ -472,7 +477,8 @@ struct CockpitFeatureState: Equatable, Sendable {
         key: IdentificationPointKey,
         mapPresentation: AviationMapPresentation,
         cockpitRestoration: CockpitRestoration,
-        at timestamp: Date
+        at timestamp: Date,
+        duration: UndoDuration = .fiveSeconds
     ) throws {
         guard let restorationFlight = flight,
               let point = mapPresentation.identificationPoints.first(where: { $0.id == key }) else {
@@ -481,9 +487,9 @@ struct CockpitFeatureState: Equatable, Sendable {
         let restorationChecklists = legStartChecklists
         let restorationLegIndex = selectedLegIndex
         installCommittedFlight(committedFlight)
-        pendingReachUndo = PendingReachUndo(
+        pendingReachUndo = duration == .none ? nil : PendingReachUndo(
             kind: .identificationPoint(point.name),
-            expiresAt: timestamp.addingTimeInterval(20),
+            window: ReachUndoWindow(availableAt: timestamp, duration: duration),
             flight: restorationFlight,
             legStartChecklists: restorationChecklists,
             selectedLegIndex: restorationLegIndex,
@@ -494,7 +500,8 @@ struct CockpitFeatureState: Equatable, Sendable {
 
     mutating func reachCurrentWaypoint(
         cockpitRestoration: CockpitRestoration,
-        at timestamp: Date = .now
+        at timestamp: Date = .now,
+        duration: UndoDuration = .fiveSeconds
     ) throws {
         guard let flightPlan, var nextFlight = flight else {
             throw Flight.TransitionError.legNotActive
@@ -521,12 +528,12 @@ struct CockpitFeatureState: Equatable, Sendable {
         if flight?.legState == .active {
             createPendingLegStartChecklistForActiveLeg()
         }
-        pendingReachUndo = PendingReachUndo(
+        pendingReachUndo = duration == .none ? nil : PendingReachUndo(
             kind: .destination(
                 legNumber: restorationLegIndex + 1,
                 isFinalLeg: restorationLegIndex == nextFlight.legIDs.count - 1
             ),
-            expiresAt: timestamp.addingTimeInterval(20),
+            window: ReachUndoWindow(availableAt: timestamp, duration: duration),
             flight: restorationFlight,
             legStartChecklists: restorationChecklists,
             selectedLegIndex: restorationLegIndex,
@@ -534,8 +541,8 @@ struct CockpitFeatureState: Equatable, Sendable {
         )
     }
 
-    mutating func reachCurrentWaypoint(at timestamp: Date = .now) throws {
-        try reachCurrentWaypoint(cockpitRestoration: .empty, at: timestamp)
+    mutating func reachCurrentWaypoint(at timestamp: Date = .now, duration: UndoDuration = .fiveSeconds) throws {
+        try reachCurrentWaypoint(cockpitRestoration: .empty, at: timestamp, duration: duration)
     }
 
     mutating func identifyDestination(at timestamp: Date = .now) throws {
@@ -550,7 +557,8 @@ struct CockpitFeatureState: Equatable, Sendable {
         key: IdentificationPointKey,
         mapPresentation: AviationMapPresentation,
         cockpitRestoration: CockpitRestoration = .empty,
-        at timestamp: Date = .now
+        at timestamp: Date = .now,
+        duration: UndoDuration = .fiveSeconds
     ) throws {
         guard var nextFlight = flight else {
             throw Flight.TransitionError.legNotActive
@@ -587,9 +595,9 @@ struct CockpitFeatureState: Equatable, Sendable {
         )
         flight = nextFlight
         let name = orderedPoints[selectedIndex].name
-        pendingReachUndo = PendingReachUndo(
+        pendingReachUndo = duration == .none ? nil : PendingReachUndo(
             kind: .identificationPoint(name),
-            expiresAt: timestamp.addingTimeInterval(20),
+            window: ReachUndoWindow(availableAt: timestamp, duration: duration),
             flight: restorationFlight,
             legStartChecklists: restorationChecklists,
             selectedLegIndex: restorationLegIndex,
@@ -598,7 +606,7 @@ struct CockpitFeatureState: Equatable, Sendable {
     }
 
     func availableReachUndo(at now: Date) -> PendingReachUndo? {
-        guard let pendingReachUndo, now < pendingReachUndo.expiresAt else { return nil }
+        guard let pendingReachUndo, pendingReachUndo.window.contains(now) else { return nil }
         return pendingReachUndo
     }
 

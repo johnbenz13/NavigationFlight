@@ -141,7 +141,7 @@ actor InMemoryFlightRecordingStore: FlightRecordingStore {
               current.recording.nextEventSequence == transaction.expectedSequence else {
             throw FlightRecordingStoreError.operationFailed(id: id)
         }
-        try transaction.validatePendingIdentity(in: current.events)
+        try transaction.validatePendingIdentity(in: current.events, schemaVersion: current.recording.sourceSchemaVersion)
         let events = current.events + transaction.events
         var navigationState: RecordedNavigationState = switch transaction.events.last?.payload {
         case .finalWaypointReached: .reachedFinalWaypoint

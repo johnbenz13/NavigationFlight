@@ -15,6 +15,7 @@ nonisolated struct RecordedFlightEvent: Equatable, Sendable, Identifiable {
     let origin: Origin
     let payload: RecordedFlightEventPayload
     var cockpitContext: RecordingCockpitContext? = nil
+    var reachUndoWindow: ReachUndoWindow? = nil
 }
 
 nonisolated enum RecordedFlightEventPayload: Equatable, Sendable {

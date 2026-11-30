@@ -29,6 +29,7 @@ struct CockpitFeatureView: View {
         nonmutating set { recordingCoordinator.isRouteBoundaryOutcomeUncertain = newValue }
     }
     private let amendmentMode: () -> RouteAmendmentMode
+    private let undoDuration: () -> UndoDuration
     private let destinationReporting: () -> DestinationReportingMode
     private let checklistSelection: () -> StartChecklistSelection
     private let adapter = CockpitPresentationAdapter()
@@ -51,6 +52,7 @@ struct CockpitFeatureView: View {
         checklistSelection: @escaping () -> StartChecklistSelection = { .tzeKivun },
         amendmentMode: @escaping () -> RouteAmendmentMode,
         destinationReporting: @escaping () -> DestinationReportingMode = { .identifyThenReached },
+        undoDuration: @escaping () -> UndoDuration = { .fiveSeconds },
         chartCatalog: ChartCatalog? = nil,
         chartResources: ChartResources = .bundled,
         shouldSimulateRecordingDegradation: Bool = false,
@@ -59,6 +61,7 @@ struct CockpitFeatureView: View {
         self.checklistSelection = checklistSelection
         self.amendmentMode = amendmentMode
         self.destinationReporting = destinationReporting
+        self.undoDuration = undoDuration
         _state = state
         self.locationService = locationService
         _positionCheckCoordinator = State(initialValue: PositionCheckCoordinator(timing: positionCheckTiming))
@@ -658,7 +661,7 @@ struct CockpitFeatureView: View {
             }
             commitPendingAmendmentManagement(.init(
                 change: change, eventID: UUID(), timestamp: timing.now, elapsed: timing.elapsed,
-                restoration: restoration, destinationName: destinationName, status: .saving
+                restoration: restoration, destinationName: destinationName, status: .saving, undoDuration: undoDuration()
             ))
         }
     }
@@ -685,7 +688,7 @@ struct CockpitFeatureView: View {
                 switch operation.change {
                 case .reportOriginalDestination(_, let reachID, _):
                     state.installCommittedWaypointReach(
-                        transition.flight, originalEventID: reachID, cockpitRestoration: operation.restoration, at: operation.timestamp
+                        transition.flight, originalEventID: reachID, cockpitRestoration: operation.restoration, at: .now, duration: operation.undoDuration
                     )
                     state.installCockpitContext(transition.cockpitContext)
                     state.clearAmendmentDraft()
@@ -814,7 +817,7 @@ struct CockpitFeatureView: View {
             }
             let eventIDs = [UUID(), UUID(), UUID()]
             guard let undo = state.routeBoundaryUndo(isRejoin: isRejoin, restoration: restoration,
-                                                     eventID: eventIDs[0], at: timing.now) else { return }
+                                                     eventID: eventIDs[0], at: timing.now, duration: undoDuration()) else { return }
             let report = RouteBoundaryReport(command: .reachCurrentWaypoint(
                 orderedActiveLegPointKeys: mapPresentation.identificationPoints.map(\.id),
                 at: timing.now, elapsed: timing.elapsed, eventIDs: eventIDs,
@@ -827,6 +830,7 @@ struct CockpitFeatureView: View {
         let hasSuccessor = state.flight.map { $0.activeLegIndex + 1 < $0.legIDs.count } ?? false
         let eventIDs = hasSuccessor && state.flight?.progressionPolicy == .manualNextLeg ? [UUID()] : [UUID(), UUID()]
         let selection = checklistSelection()
+        let duration = undoDuration()
         let context = state.recordingCockpitContext
         Task {
             do {
@@ -840,7 +844,7 @@ struct CockpitFeatureView: View {
                     transition.flight,
                     originalEventID: transition.eventIDs[0],
                     cockpitRestoration: restoration,
-                    at: timing.now
+                    at: .now, duration: duration
                 )
                 state.installCockpitContext(transition.cockpitContext)
                 progressionNotice = .arrivalReached(
@@ -912,6 +916,7 @@ struct CockpitFeatureView: View {
                 targetID: point.id.identificationPointID
             ), point.plannedElapsedSeconds)
         } ?? (mapPresentation.destinationTarget.id, mapPresentation.destinationTarget.plannedElapsedSeconds)
+        let duration = undoDuration()
         let context = state.recordingCockpitContext
         Task {
             do {
@@ -930,7 +935,7 @@ struct CockpitFeatureView: View {
                     key: key,
                     mapPresentation: mapPresentation,
                     cockpitRestoration: restoration,
-                    at: timing.now
+                    at: .now, duration: duration
                 )
                 state.installNavigationGeneration(transition.cockpitContext)
             } catch {
@@ -1006,7 +1011,7 @@ struct CockpitFeatureView: View {
                 restoredFlight: undo.flight,
                 at: timing.now,
                 elapsed: timing.elapsed,
-                eventID: UUID()
+                eventID: UUID(), window: undo.window
                 ), context: RecordingCockpitContext(flightID: undo.flight.id, checklists: undo.legStartChecklists, areDriftLinesVisible: state.areDriftLinesVisible))
             }
             guard state.flight?.id == undo.flight.id,

@@ -3538,6 +3538,53 @@ struct NavigationFlightTests {
         ) == 150)
     }
 
+    @Test(arguments: UndoDuration.allCases)
+    func configuredIdentificationPointOffer(duration: UndoDuration) throws {
+        let plan = try flightWithThreeIdentificationPoints()
+        var state = CockpitFeatureState()
+        try state.accept(plan)
+        let start = Date(timeIntervalSince1970: 100_000)
+        try state.startLeg(at: start)
+        var committed = try #require(state.flight)
+        let map = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: committed)
+        let point = try #require(map.identificationPoints.first)
+        try committed.reachIdentificationPoint(key: point.id, orderedActiveLegPointKeys: map.identificationPoints.map(\.id),
+            at: start.addingTimeInterval(10))
+        let acknowledgement = start.addingTimeInterval(45)
+        try state.installCommittedIdentificationPointReach(committed, originalEventID: UUID(), key: point.id,
+            mapPresentation: map, cockpitRestoration: .empty, at: acknowledgement, duration: duration)
+        #expect(state.flight == committed)
+        #expect(state.pendingReachUndo?.window.duration == (duration == .none ? nil : duration))
+        #expect((state.availableReachUndo(at: acknowledgement) != nil) == (duration != .none))
+    }
+
+    @Test(arguments: UndoDuration.allCases)
+    func configuredReachOfferStartsAtAcknowledgement(duration: UndoDuration) throws {
+        let plan = try twoLegFlight()
+        var state = CockpitFeatureState()
+        try state.accept(plan)
+        let start = Date(timeIntervalSince1970: 100_000)
+        try state.startLeg(at: start)
+        let prior = try #require(state.flight)
+        var committed = prior
+        try committed.reachCurrentWaypoint(orderedActiveLegPointKeys: [], at: start.addingTimeInterval(10))
+        let acknowledgedAt = start.addingTimeInterval(45)
+        state.installCommittedWaypointReach(committed, originalEventID: UUID(), cockpitRestoration: .empty,
+            at: acknowledgedAt, duration: duration)
+        #expect(state.flight == committed)
+        if duration == .none {
+            #expect(state.pendingReachUndo == nil)
+        } else {
+            let offer = try #require(state.availableReachUndo(at: acknowledgedAt))
+            #expect(offer.window.duration == duration)
+            #expect(offer.expiresAt == acknowledgedAt.addingTimeInterval(Double(duration.rawValue)))
+            #expect(state.availableReachUndo(at: offer.expiresAt.addingTimeInterval(-0.001)) != nil)
+            #expect(state.availableReachUndo(at: offer.expiresAt) == nil)
+            #expect(state.undoMostRecentReach(at: acknowledgedAt.addingTimeInterval(1)) == .empty)
+            #expect(state.flight == prior)
+        }
+    }
+
     @Test func identificationPointReachUndoRestoresCompleteAtomicSnapshot() throws {
         let flightPlan = try flightWithThreeIdentificationPoints()
         var state = CockpitFeatureState()
@@ -3571,7 +3618,7 @@ struct NavigationFlightTests {
             key: map.identificationPoints[1].id,
             mapPresentation: map,
             cockpitRestoration: restoration,
-            at: start.addingTimeInterval(150)
+            at: start.addingTimeInterval(150), duration: .twentySeconds
         )
         #expect(state.flight?.identificationPointState(for: map.identificationPoints[0].id) == .passedWithoutReport)
 
@@ -3596,7 +3643,7 @@ struct NavigationFlightTests {
         try state.reachIdentificationPoint(
             key: map.identificationPoints[0].id,
             mapPresentation: map,
-            at: start.addingTimeInterval(10)
+            at: start.addingTimeInterval(10), duration: .twentySeconds
         )
         let pending = try #require(state.pendingReachUndo)
 
@@ -3694,7 +3741,7 @@ struct NavigationFlightTests {
             focusRequest: AviationMapFocusRequest(mode: .waypoint)
         )
 
-        try state.reachCurrentWaypoint(cockpitRestoration: restoration, at: arrival)
+        try state.reachCurrentWaypoint(cockpitRestoration: restoration, at: arrival, duration: .twentySeconds)
 
         let progressed = try #require(state.flight)
         #expect(state.pendingReachUndo?.kind.label == "Leg 1 arrival reached")
@@ -3753,7 +3800,7 @@ struct NavigationFlightTests {
         )
         let finalArrival = finalStart.addingTimeInterval(240)
 
-        try state.reachCurrentWaypoint(cockpitRestoration: restoration, at: finalArrival)
+        try state.reachCurrentWaypoint(cockpitRestoration: restoration, at: finalArrival, duration: .twentySeconds)
         #expect(state.pendingReachUndo?.kind.label == "Final arrival reached")
         #expect(state.flight?.legState == .completed)
         #expect(state.flight?.activeLegIndex == 1)
@@ -3774,7 +3821,7 @@ struct NavigationFlightTests {
         var automatic = CockpitFeatureState()
         try automatic.accept(flightPlan)
         try automatic.startLeg(at: start)
-        try automatic.reachCurrentWaypoint(at: arrival)
+        try automatic.reachCurrentWaypoint(at: arrival, duration: .twentySeconds)
         #expect(automatic.availableReachUndo(at: arrival.addingTimeInterval(19.999)) != nil)
         #expect(automatic.availableReachUndo(at: arrival.addingTimeInterval(20)) == nil)
         #expect(automatic.undoMostRecentReach(at: arrival.addingTimeInterval(45)) == nil)

@@ -13,3 +13,7 @@ docs/evidence/issue-211/device-verification/interrupted-keyboard-original-consol
 
 # Retain exact unified-diff context in FA-09 acceptance provenance.
 docs/evidence/issue-256/**/source.patch whitespace=-blank-at-eol
+
+# Retain exact source provenance and original Xcode logs for compact Undo.
+docs/verification/compact-undo/**/source.patch whitespace=-blank-at-eol
+docs/verification/compact-undo/logs/*.txt whitespace=-blank-at-eol

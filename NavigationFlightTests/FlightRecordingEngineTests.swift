@@ -535,6 +535,45 @@ struct FlightRecordingEngineTests {
         #expect(event.payload == .headingRevised(legID: fixture.snapshot.legIDs[0], priorDegrees: 74, committedDegrees: 82))
     }
 
+    @MainActor
+    @Test("IP Undo uses the captured offer, preserves recording history and restores continuous timing",
+          arguments: UndoDuration.allCases)
+    func identificationPointUndoHistory(duration: UndoDuration) async throws {
+        let fixture = makeFixture()
+        let point = IdentificationPointKey(legID: fixture.snapshot.legIDs[0], identificationPointID: UUID())
+        let store = InMemoryFlightRecordingStore()
+        let engine = FlightRecordingEngine(store: store, flight: fixture.flight, flightPlanSnapshot: fixture.snapshot)
+        let started = try await engine.promoteForStartLeg(at: fixture.startedAt, recordingID: UUID(), eventIDs: [UUID(), UUID()])
+        let reachID = UUID()
+        let reached = try await engine.commit(.reachIdentificationPoint(key: point, orderedActiveLegPointKeys: [point],
+            at: fixture.startedAt.addingTimeInterval(40), elapsed: .seconds(40), eventID: reachID,
+            nextETATarget: nil, nextETAPlannedElapsedSeconds: nil))
+        let window = ReachUndoWindow(availableAt: fixture.startedAt.addingTimeInterval(100), duration: duration)
+        let journalBefore = try await store.readSnapshot(id: started.recording.id)
+        await #expect(throws: Flight.TransitionError.self) {
+            try await engine.commit(.undoReach(originalEventID: reachID, restoredFlight: started.flight,
+                at: window.expiresAt, elapsed: .seconds(100 + duration.rawValue), eventID: UUID(), window: window))
+        }
+        #expect(try await store.readSnapshot(id: started.recording.id).events == journalBefore.events)
+        #expect(await engine.snapshot().flight == reached.flight)
+        guard duration != .none else { return }
+        let undoID = UUID()
+        let restored = try await engine.commit(.undoReach(originalEventID: reachID, restoredFlight: started.flight,
+            at: window.expiresAt.addingTimeInterval(-0.001), elapsed: .milliseconds((100 + duration.rawValue) * 1000 - 1),
+            eventID: undoID, window: window))
+        #expect(restored.flight == started.flight)
+        #expect(restored.recording.navigationState == .active)
+        let events = try await store.readSnapshot(id: started.recording.id).events
+        #expect(events.dropLast() == journalBefore.events[...])
+        #expect(events.last?.id == undoID)
+        #expect(events.last?.payload == .reachUndone(originalEventID: reachID))
+        let retried = try await engine.commit(.reachIdentificationPoint(key: point, orderedActiveLegPointKeys: [point],
+            at: fixture.startedAt.addingTimeInterval(130), elapsed: .seconds(130), eventID: UUID(),
+            nextETATarget: nil, nextETAPlannedElapsedSeconds: nil))
+        #expect(retried.flight.identificationPointState(for: point) == .reached(fixture.startedAt.addingTimeInterval(130)))
+        #expect(retried.flight.legStartedAt == started.flight.legStartedAt)
+    }
+
     @Test("Undo appends a linked event and preserves the original reach event")
     func undoLinksWithoutRewritingOriginal() async throws {
         let fixture = makeFixture()

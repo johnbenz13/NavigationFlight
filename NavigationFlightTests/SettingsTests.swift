@@ -8,6 +8,7 @@ struct SettingsTests {
     @Test("Foundation preferences round-trip without resetting the checklist", arguments: [
         PreferenceChange.showDriftLines(false), .progression(.manual),
         .destinationReporting(.identifyThenReached), .destinationReporting(.reachedOnly),
+        .undoDuration(.none), .undoDuration(.fiveSeconds), .undoDuration(.tenSeconds), .undoDuration(.twentySeconds),
         .recoveryWindow(.oneMinute), .recoveryWindow(.twoMinutes),
         .recoveryWindow(.fiveMinutes), .recoveryWindow(.tenMinutes)
     ])
@@ -20,6 +21,39 @@ struct SettingsTests {
         var expected = AppPreferences(startChecklist: .establishHeading)
         expected.apply(change)
         #expect(await DiskSettingsStore(directory: directory).load().preferences == expected)
+    }
+
+    @Test("Undo missing and invalid values default independently to five seconds", arguments: [
+        "{}", "invalid", "{\"version\":1,\"value\":7}", "{\"version\":99,\"value\":20}"
+    ])
+    func undoFallback(_ invalid: String) async throws {
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = DiskSettingsStore(directory: directory)
+        #expect(await store.load().preferences.undoDuration == .fiveSeconds)
+        try await store.save(.showDriftLines(false))
+        try Data(invalid.utf8).write(to: directory.appending(path: "cockpit.undoDurationSeconds.json"))
+        let result = await store.load().preferences
+        #expect(result.undoDuration == .fiveSeconds)
+        #expect(!result.showDriftLines)
+    }
+
+    @Test("Undo save failure preserves choice and retry/dismiss semantics", arguments: [false, true])
+    func undoSaveFailure(retry: Bool) async throws {
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let controller = SettingsController(store: DiskSettingsStore(directory: directory, failNextSaves: 1))
+        await controller.bootstrap()
+        controller.change(.undoDuration(.twentySeconds))
+        await controller.waitForPendingChanges()
+        #expect(controller.preferences.undoDuration == .fiveSeconds)
+        #expect(controller.failedAttempt?.change == .undoDuration(.twentySeconds))
+        #expect(await DiskSettingsStore(directory: directory).load().preferences.undoDuration == .fiveSeconds)
+        if retry { controller.retry() } else { controller.dismissFailure() }
+        await controller.waitForPendingChanges()
+        #expect(controller.failedAttempt == nil)
+        #expect(controller.preferences.undoDuration == (retry ? .twentySeconds : .fiveSeconds))
+        #expect(await DiskSettingsStore(directory: directory).load().preferences.undoDuration == controller.preferences.undoDuration)
     }
 
     @Test("Every checklist choice survives independent store reload", arguments: StartChecklistSelection.allCases)

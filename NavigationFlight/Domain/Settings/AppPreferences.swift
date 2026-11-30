@@ -8,6 +8,8 @@ nonisolated struct AppPreferences: Equatable, Sendable {
     var routeAmendmentMode: RouteAmendmentMode = .manual
     var destinationReporting: DestinationReportingMode = .identifyThenReached
 
+    var undoDuration: UndoDuration = .fiveSeconds
+
     enum Progression: String, Codable, Sendable {
         case automatic
         case manual
@@ -28,6 +30,7 @@ nonisolated struct AppPreferences: Equatable, Sendable {
         case .recoveryWindow(let value): recoveryWindow = value
         case .routeAmendmentMode(let value): routeAmendmentMode = value
         case .destinationReporting(let value): destinationReporting = value
+        case .undoDuration(let value): undoDuration = value
         }
     }
 }

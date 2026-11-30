@@ -267,6 +267,7 @@ struct RootView: View {
             let boundaryUndoFailure = OSAllocatedUnfairLock(initialState:
                 environment["NAVIGATION_FLIGHT_UI_TEST_BOUNDARY_UNDO_FAILURE"] == "1"
             )
+            let reachSaveAttempts = OSAllocatedUnfairLock(initialState: 0)
             recordingStore = DiskFlightRecordingStore(rootDirectory: recordingDirectory, beforeInstall: { _ in
                 // Hold the real background store commit long enough to inspect the
                 // existing disabled Start action; ordinary launches never delay.
@@ -274,6 +275,17 @@ struct RootView: View {
                     Thread.sleep(forTimeInterval: 5)
                 }
             }, beforeAppend: { event in
+                if environment["NAVIGATION_FLIGHT_UI_TEST_REACH_SAVE_FAILURE_ONCE"] == "1",
+                   case .waypointReached = event.payload {
+                    let first = reachSaveAttempts.withLock { count in
+                        count += 1
+                        return count == 1
+                    }
+                    // Exercise the existing serialized disk-save seam, including
+                    // a visible pre-acknowledgement interval on the retry.
+                    Thread.sleep(forTimeInterval: 3)
+                    if first { throw FlightRecordingStoreError.operationFailed(id: nil) }
+                }
                 if case .reachUndone = event.payload, boundaryUndoFailure.withLock({ fail in
                     defer { fail = false }
                     return fail
@@ -454,6 +466,7 @@ struct RootView: View {
                     checklistSelection: { settingsController.preferences.startChecklist },
                     amendmentMode: { settingsController.preferences.routeAmendmentMode },
                     destinationReporting: { settingsController.preferences.destinationReporting },
+                    undoDuration: { settingsController.preferences.undoDuration },
                     chartCatalog: chartCatalog,
                     chartResources: chartResources,
                     shouldSimulateRecordingDegradation: shouldSimulateRecordingDegradation,

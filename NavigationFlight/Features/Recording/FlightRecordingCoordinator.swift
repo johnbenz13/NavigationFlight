@@ -445,7 +445,7 @@ final class FlightRecordingCoordinator {
         do {
             let result = try await commitNavigation(.undoReach(
                 originalEventID: originalID, restoredFlight: operation.undo.flight,
-                at: operation.timestamp, elapsed: operation.elapsed, eventID: operation.eventID, retryAt: now
+                at: operation.timestamp, elapsed: operation.elapsed, eventID: operation.eventID, retryAt: now, window: operation.undo.window
             ))
             pendingBoundaryUndo = nil
             return result

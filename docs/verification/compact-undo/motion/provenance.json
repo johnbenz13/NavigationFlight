@@ -1,0 +1,68 @@
+{
+  "device": "AP01-iPhone-16-Pro",
+  "udid": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+  "fixture": "fixtures/FlightRecords/llhz-llmz/flight-plan.fplnav",
+  "libraryID": "fa67b5f6-8fba-46f9-9a0f-ea3142cf162e",
+  "installedBuildTimestamp": "2026-11-30 22:36:30 +0200",
+  "buildApp": "DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Build/Products/Debug-iphonesimulator/NavigationFlight.app",
+  "source": "2acf4c3 plus implementation patch retained at ../ipad-landscape/source.patch; UI unchanged after this build; later recording precision change does not affect motion",
+  "recording": "simctl io recordVideo; frames decoded by AVFoundation at 10 Hz, full original pixels",
+  "observations": "Normal background amber\u2192lighter\u2192amber once, steady black text. Reduced Motion first visible Undo frame84 through114 stays amber (3 seconds). Checklist=None for unobscured onset. Original system Reduce Motion Off restored. Root directly inspected five frames. Human visual acceptance pending.",
+  "files": [
+    {
+      "file": "normal-visible.mov",
+      "original": "/private/tmp/compact-undo-motion-normal-visible.mov",
+      "sha256": "bdb32dbd6ed653f15bfcfda02c2aedd585d07718be2bf6172708587c91df6dcc"
+    },
+    {
+      "file": "reduced-visible.mov",
+      "original": "/private/tmp/compact-undo-motion-reduced-visible.mov",
+      "sha256": "3832ef1fbf9573823546a1ac1a10551c7c80da203bebfee69c3e2ea165e7704b"
+    },
+    {
+      "file": "normal-6.5s.png",
+      "original": "/private/tmp/undo-normal-visible-frames/f65.png",
+      "sha256": "3de7e1ecab0afeadf1020531b54301a1799f5d0a43802224f3d238dfaed14c2a"
+    },
+    {
+      "file": "normal-6.8s.png",
+      "original": "/private/tmp/undo-normal-visible-frames/f68.png",
+      "sha256": "555fb4b02704207a0cbd11219183702f466e43bedffcfc38e752f5413f8e0bb2"
+    },
+    {
+      "file": "normal-7.1s.png",
+      "original": "/private/tmp/undo-normal-visible-frames/f71.png",
+      "sha256": "7348b5630179d36045c5b74e26fa348599699a2c520b4bbe8f3ba5f527c2f050"
+    },
+    {
+      "file": "reduced-onset-8.4s.png",
+      "original": "/private/tmp/undo-reduced-visible-frames/f84.png",
+      "sha256": "f9c7ad4a347acf0b1517817dbe2ec0de9df6fedb4e2967c55f53bb71bc7cf799"
+    },
+    {
+      "file": "reduced-11.4s.png",
+      "original": "/private/tmp/undo-reduced-visible-frames/f114.png",
+      "sha256": "d5ce5a7b1f95f50301660205161012fd9f9cbac6cd337b85aea730469a03c8b9"
+    },
+    {
+      "file": "system-on-screenshot.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3C25715E-0287-40E8-A141-FA38715D7954/DeviceInteractionSynthesize/Reduced Undo Onset-22_43_36_421-screenshot.png",
+      "sha256": "b7e62a90658ebea9aac25f630dea4858c7bb29727ba7de82ce997c5771e85d89"
+    },
+    {
+      "file": "system-on-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3C25715E-0287-40E8-A141-FA38715D7954/DeviceInteractionSynthesize/Reduced Undo Onset-22_43_36_421-hierarchy.txt",
+      "sha256": "77365995e4dbf311f403ddf71026b8a456e6736430a19685564d6f1b0009340e"
+    },
+    {
+      "file": "system-restored-off-screenshot.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3C25715E-0287-40E8-A141-FA38715D7954/DeviceInteractionSynthesize/Reduced Undo Onset-22_44_04_835-screenshot.png",
+      "sha256": "e902fa678292d8ac022e044499cef39ff3c581392cdef2349cbe00d636aa3ddf"
+    },
+    {
+      "file": "system-restored-off-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3C25715E-0287-40E8-A141-FA38715D7954/DeviceInteractionSynthesize/Reduced Undo Onset-22_44_04_835-hierarchy.txt",
+      "sha256": "c92d34a2a9ba054fdb63f912902eb63ad94e994d3247be6e4fdec673b52e7904"
+    }
+  ]
+}

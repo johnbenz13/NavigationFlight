@@ -102,18 +102,26 @@ are nonblocking for delivery; preserve existing support during unrelated changes
 For PR #248, the owner explicitly accepts deferring the repeated time-wheel row-count
 announcement reported in the design review.
 
-Continue validating legibility, contrast, supported text sizes, touch targets and
+Continue validating legibility, contrast, touch targets and
 Reduce Motion where relevant to the changed cockpit controls. These remain part of
 pilot usability and existing contracts.
+
+### Text-size support
+
+Owner decision (2026-11-30): the entire app supports the default system text size
+only. Larger Text and other Dynamic Type size variants are outside product scope.
+Design, implement and validate at the default size; do not add larger-text layouts,
+audits, simulator runs or acceptance gates unless the owner explicitly requests
+that scope in a later task. This decision supersedes earlier text-size requirements
+in specifications, tickets and design checklists, including supported iPad sizes.
+Preserve existing scaling behavior during unrelated work; this scope decision does
+not authorize disabling Dynamic Type or refactoring typography across the app.
 
 ## Supported cockpit use
 
 Owner decision (2026-11-26, issue #231): prioritize iPad and iPhone Pro cockpit
-use. Maximum accessibility text sizes on small iPhone screens are outside the
-supported cockpit layout contract; do not require direct map gestures there or
-expand excluded Cockpit header/legend layout work to accommodate them. Preserve
-text scaling and validate normal iPhone Pro use and supported iPad text sizes.
-This does not remove other ticket-specific accessibility requirements.
+use. Validate both at the default system text size under the app-wide text-size
+scope above. Preserve the established map interaction and header/legend scope.
 
 ## Validation
 

@@ -137,7 +137,8 @@ entire spec. At minimum cover:
 - every user-visible state and transition;
 - drafts, committed values, history, undo, cancellation, errors, and empty states;
 - concurrent or time-sensitive states;
-- accessibility, Dynamic Type, the primary device and orientation, and every
+- accessibility within the current [project scope](../../AGENTS.md#accessibility-scope),
+  default system text size only, the primary device and orientation, and every
   secondary device-orientation target established in the baseline;
 - safety-sensitive distinctions and actions requiring explicit user intent; and
 - interactions with adjacent features named by the spec.

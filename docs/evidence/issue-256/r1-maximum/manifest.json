@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "4E7238E1-FC5F-4DA3-BAA2-C1B273D9D1DF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue256-zero-analysis_0_99994A32-2B0B-4D87-A4A2-0F3B6D602E1B.png",
+        "timestamp" : 1796038781.539
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "9DD73302-B0B6-4B8F-AC1D-D871AFD300E2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue256-long-boundaries-panned_0_0F221821-2B0C-48D7-B0DD-C0CF104A49EF.png",
+        "timestamp" : 1796038774.796
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "90BB62EF-CC0B-4830-94C8-2D72E790ACD4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue256-zero-selected-rejoin_0_6CBE4171-220D-472F-A6C4-A4BD6BCE08DE.png",
+        "timestamp" : 1796038771.532
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "F21D80F2-9066-4DC6-A5CB-689D5EBC2F4B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue256-text-actions_0_A850F9BD-25BA-4D5D-81D9-F7C1116B3298.png",
+        "timestamp" : 1796038749.666
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testAmendmentDebriefMaximumSupportedText()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testAmendmentDebriefMaximumSupportedText"
+  }
+]

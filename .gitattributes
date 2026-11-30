@@ -10,3 +10,6 @@ docs/reconciliations/2026-11-23-route-amendment-preparation/assets/ap-09/**/sour
 docs/evidence/issue-211/**/source.patch whitespace=-blank-at-eol
 # Preserve the original XCTest diagnostic output byte for byte.
 docs/evidence/issue-211/device-verification/interrupted-keyboard-original-console.txt whitespace=-blank-at-eol
+
+# Retain exact unified-diff context in FA-09 acceptance provenance.
+docs/evidence/issue-256/**/source.patch whitespace=-blank-at-eol

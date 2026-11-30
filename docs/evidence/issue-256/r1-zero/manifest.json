@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "658F51DD-4716-4D12-AA55-5AC6656D7A45.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue261-zero-landscape-analysis-before-fit_0_F570AE50-064A-49C7-A8D5-661A6C5FC897.png",
+        "timestamp" : 1796038132.355
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "88BB246C-B092-4CF2-9282-F7EC0B500166.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue261-zero-landscape-compact-before-fit_0_BA4C0E95-8F0B-4820-BCB1-11983633A0A4.png",
+        "timestamp" : 1796038124.457
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "E7F9BF80-2688-4FA9-8EA3-EB3458BDB6F6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue261-zero-rejoin-compact-before-fit_0_74C46EF7-165A-4792-BB78-5A1E018F89B2.png",
+        "timestamp" : 1796038116.759
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "0DF8CF3E-C397-4155-BA2E-8E2449578291.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue261-zero-rejoin-analysis-before-fit_0_2F46C29A-BB11-4627-90F4-8F7D90B3CB1A.png",
+        "timestamp" : 1796038108.575
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "486F2969-51C9-4D77-ADD2-5DFA6CEF34EA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue261-zero-fresh-before-fit_0_B5615B1E-6D32-42DA-91D7-939253911BAD.png",
+        "timestamp" : 1796038090.212
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testAmendmentDebriefFreshNoTrackEntry()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testAmendmentDebriefFreshNoTrackEntry"
+  }
+]

@@ -159,6 +159,18 @@ Correlation policy is explicit and versioned independently from detector policy.
 
 Large sample arrays remain value data but projections should build indexed segment views once per snapshot. Selection changes query those indexes rather than re-projecting the entire flight.
 
+#### Amendment route-history continuation · issue #256
+
+`FlightDebriefRouteHistory` decodes accepted facts from the immutable source plan and ordered journal. It consumes `RouteBoundaryJournalProjection` for validated transaction groups and Undo suppression; it does not implement another group/Undo parser. Immutable states carry original, bypassed, replacement and retained segments, source intervals, stable leg/stop identities and accepted boundary positions. Atomic companions belong to their root's selection; a later Undo is applied only at its own sequence. Re-report keeps accepted amendment/leg identities and new report IDs. Timeline events retain links to original/Undo actions.
+
+Elapsed-time seeking resolves route state from the last journal sequence at or before the selected time. Explicit event selection resolves the exact sequence even for co-timed companions. No estimator, current Settings or GPS is used to reconstruct geometry. Malformed accepted geometry fails closed to unavailable planned evidence while action/track evidence remains available. No-amendment legacy projections keep ordinary planned geometry.
+
+The historical map updates route sources independently of track sources. Native annotation labels represent planned stops only; they never populate `FlightDebriefEvent.Position`. Planned evidence can initialize/fit the map without a selected aircraft sample; recenter requires measured position. Track sampling/interpolation, correlation policy/version/thresholds and gap semantics remain unchanged. Untrustworthy-only track does not gain an aircraft marker or a rendered synthetic track. The ordinary replay console, adaptive layouts, export entry and selection transport remain shared.
+
+Initial historical-camera fitting waits for an attached, rendered MapLibre viewport with positive drawable space after fit padding. A style callback alone does not consume the initial camera request. Viewport-size changes retry planned-route fitting while automatic/full-route framing owns the camera; user free look is preserved. Before-Fit zero/poor-GPS UI checks inspect rendered route extent and chart pixels through compact/analysis and rotation transitions, rather than treating a map frame or Fit invocation as proof of visible evidence.
+
+At accessibility text sizes, native vertical layouts give identity/status and telemetry their full width, and selected-action prose moves below the chart instead of covering planned boundaries. Text keeps its existing styles and scaling. Symbol-only map controls cap glyph scaling within their existing touch targets. Boundary-label widths scale with their caption metrics within the map width; action chips measure the tallest title rather than inheriting the first visible chip's height.
+
 ### 5. Debrief presentation
 
 Use the repository's existing SwiftUI MV style, not a new app-wide framework.

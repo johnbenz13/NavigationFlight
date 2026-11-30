@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "DA43F190-B849-4CEB-BF19-3086CC74D6F5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue256-zero-analysis_0_41DC5936-3883-48B7-8311-0BCEED7B7E5B.png",
+        "timestamp" : 1796026514.431
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "1BD57534-6274-485D-BC0E-BFE99A42AF8B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue256-zero-selected-rejoin_0_3E881D51-3C4F-4A6F-8EF9-28B853BC190D.png",
+        "timestamp" : 1796026511.285
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testAmendmentDebriefNoTrack()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testAmendmentDebriefNoTrack"
+  }
+]

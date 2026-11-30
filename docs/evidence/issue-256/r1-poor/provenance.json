@@ -1,0 +1,107 @@
+{
+  "exportedAt": "2026-11-30T11:37:13.817766+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.30_13-29-28-+0200.xcresult",
+  "resultInfoSHA256": "4194a8b8611c85ee3240e2f59944a126def30efceed06618a6d6995d41228460",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+          "deviceName": "UIEvidence-iPad",
+          "modelName": "iPad Pro 11-inch (M5)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 1,
+        "passedTests": 5,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 1,
+    "finishTime": 1796038558.565,
+    "passedTests": 5,
+    "result": "Failed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796038168.019,
+    "statistics": [],
+    "testFailures": [
+      {
+        "failureText": "Failed to swipe left \"flight-debrief.events\" ScrollView: No matches found for first query match sequence: `Descendants matching type ScrollView` -> `Elements matching predicate '\"flight-debrief.events\" IN identifiers'`, given input App element pid: 9515",
+        "targetName": "NavigationFlightUITests",
+        "testIdentifier": 4,
+        "testIdentifierString": "NavigationFlightUITests/testAmendmentDebriefMaximumSupportedText()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testAmendmentDebriefMaximumSupportedText",
+        "testName": "testAmendmentDebriefMaximumSupportedText()"
+      }
+    ],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 6
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "9bb3ba10591787d838234b8852b1f40acc6e92d5",
+    "status": " M NavigationFlight/Features/Flights/FlightDebriefView.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M docs/evidence/issue-256/README.md\n M docs/technical/FLIGHT-EVIDENCE-EXPORT-AND-DEBRIEF_TECHNICAL.md\n?? docs/evidence/issue-256/r1-before/\n?? docs/evidence/issue-256/r1-zero/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testAmendmentDebriefFreshPoorTrackEntry()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName": "UIEvidence-iPad",
+        "exportedFileName": "9D9F3DB1-B4FF-4D56-9D43-835749F0181E.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "issue261-poor-fresh-before-fit_0_4CD01D3E-C7CA-4E1D-9B79-D35C20131389.png",
+        "timestamp": 1796038184.18
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "fefd191d224faad2f48e3322deb74cf0119d8315f1fb92139b356526611ed808"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testAmendmentDebriefFreshPoorTrackEntry()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName": "UIEvidence-iPad",
+        "exportedFileName": "326A1B0F-7DB6-402E-A220-D07F5710F5EC.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "issue261-poor-rejoin-analysis-before-fit_0_6F518199-8763-4309-A663-E9F2C2D5A741.png",
+        "timestamp": 1796038202.817
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "805646e80ade3b04d8ccd16d0f23041262e8fd7efc87943a9a7e748f47e3fde3"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testAmendmentDebriefFreshPoorTrackEntry()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName": "UIEvidence-iPad",
+        "exportedFileName": "115AD463-372C-4F1D-9F1E-F0A5A390898D.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "issue261-poor-landscape-analysis-before-fit_0_6FA59497-E495-4DA2-9207-CC4E97071D65.png",
+        "timestamp": 1796038226.653
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2420,
+      "pixelHeight": 1668,
+      "sha256": "596ac2cf289eafe0c9d6ff9eef032fa3db450c13981d28a5fff506799f4bbf82"
+    }
+  ]
+}

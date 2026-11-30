@@ -1,0 +1,1684 @@
+diff --git a/.gitattributes b/.gitattributes
+index 2138abf..0cbb6f0 100644
+--- a/.gitattributes
++++ b/.gitattributes
+@@ -10,3 +10,6 @@ docs/reconciliations/2026-11-23-route-amendment-preparation/assets/ap-09/**/sour
+ docs/evidence/issue-211/**/source.patch whitespace=-blank-at-eol
+ # Preserve the original XCTest diagnostic output byte for byte.
+ docs/evidence/issue-211/device-verification/interrupted-keyboard-original-console.txt whitespace=-blank-at-eol
++
++# Retain exact unified-diff context in FA-09 acceptance provenance.
++docs/evidence/issue-256/**/source.patch whitespace=-blank-at-eol
+diff --git a/NavigationFlight/App/DebriefAmendmentFixture.swift b/NavigationFlight/App/DebriefAmendmentFixture.swift
+new file mode 100644
+index 0000000..255843f
+--- /dev/null
++++ b/NavigationFlight/App/DebriefAmendmentFixture.swift
+@@ -0,0 +1,162 @@
++import Foundation
++
++#if DEBUG
++/// Shared synthetic engine bootstrap for Debrief unit and UI evidence.
++@MainActor
++enum DebriefAmendmentFixture {
++    enum Failure: Error { case invalidTemplate, missingRoute }
++
++    static func id(_ value: UInt8) -> UUID {
++        UUID(uuid: (0x25, 0x60, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, value))
++    }
++
++    static func sourceData(from template: Data, longLabels: Bool = false) throws -> Data {
++        guard var object = try JSONSerialization.jsonObject(with: template) as? [String: Any],
++              var project = object["project"] as? [String: Any],
++              var navigation = object["navigation"] as? [String: Any],
++              var route = navigation["route"] as? [String: Any],
++              let waypointTemplate = (route["waypoints"] as? [[String: Any]])?.first,
++              let legTemplate = (route["legs"] as? [[String: Any]])?.first,
++              var execution = object["execution"] as? [String: Any],
++              let timingTemplate = (execution["legs"] as? [[String: Any]])?.first else { throw Failure.invalidTemplate }
++        let coordinates = [(32.10, 34.80), (32.16, 34.84), (32.22, 34.88), (32.30, 35.04), (32.38, 35.08)]
++        let waypoints = coordinates.enumerated().map { index, coordinate in
++            var waypoint = waypointTemplate
++            waypoint["id"] = id(UInt8(index + 1)).uuidString
++            let name = String(UnicodeScalar(65 + index) ?? "A")
++            waypoint["name"] = longLabels ? name + " · Extended synthetic checkpoint name for route history review" : name
++            waypoint["position"] = ["latitude": coordinate.0, "longitude": coordinate.1]
++            return waypoint
++        }
++        let legs = (0..<4).map { index in
++            var leg = legTemplate
++            leg["id"] = id(UInt8(index + 10)).uuidString
++            leg["departureWaypointId"] = id(UInt8(index + 1)).uuidString
++            leg["arrivalWaypointId"] = id(UInt8(index + 2)).uuidString
++            return leg
++        }
++        let timings = (0..<4).map { index in
++            var timing = timingTemplate
++            timing["legId"] = id(UInt8(index + 10)).uuidString
++            return timing
++        }
++        project["title"] = "Training flight · amended route history"
++        route["waypoints"] = waypoints
++        route["waypointOrder"] = (1...5).map { id(UInt8($0)).uuidString }
++        route["legs"] = legs
++        navigation["route"] = route
++        for key in ["identificationPoints", "altitudeChanges", "radioFrequencyChanges", "vorDmeReferences"] {
++            navigation[key] = []
++        }
++        execution["legs"] = timings
++        execution["annotations"] = []
++        execution["vorDmeReferences"] = []
++        object["project"] = project
++        object["navigation"] = navigation
++        object["execution"] = execution
++        return try JSONSerialization.data(withJSONObject: object, options: .sortedKeys)
++    }
++
++    @discardableResult
++    static func populate(store: any FlightRecordingStore, template: Data, track: String = "full",
++                         departureFraction: Double = 1, rejoinIndex: Int = 3,
++                         rejoinFraction: Double = 0, sameLeg: Bool = false,
++                         includesReplacement: Bool = false, undoDeparture: Bool = false, longLabels: Bool = false) async throws -> FlightRecordingReadSnapshot {
++        let source = try sourceData(from: template, longLabels: longLabels)
++        let plan = try FPLNavDecoder().decode(source)
++        let start = Date(timeIntervalSince1970: 1_795_000_000)
++        let flight = Flight(flightPlanID: plan.id, legIDs: plan.legs.map(\.id), activeLegIndex: 0,
++                            executionMode: .noWind, progressionPolicy: .automaticNextLeg)
++        let engine = FlightRecordingEngine(store: store, flight: flight,
++            flightPlanSnapshot: .init(id: plan.id, title: plan.title, legIDs: flight.legIDs, sourceData: source))
++        var state = try await engine.promoteForStartLeg(at: start, recordingID: id(100), eventIDs: [id(101), id(102)])
++
++        func amendment(for flight: Flight) throws -> PendingRouteAmendment {
++            guard let route = flight.routeForAmendment(in: plan) else { throw Failure.missingRoute }
++            var draft = RouteAmendmentDraft(flightID: flight.id, mode: .manual)
++            draft.update(.chooseAnchor(route.anchor(at: 1, fraction: departureFraction)), route: route)
++            draft.update(.plot(.init(position: .init(latitudeDegrees: 32.24, longitudeDegrees: 35.03))), route: route)
++            draft.update(.chooseRejoin, route: route)
++            draft.update(.chooseAnchor(route.anchor(at: sameLeg ? 1 : rejoinIndex, fraction: rejoinFraction)), route: route)
++            draft.update(.confirmRejoin, route: route)
++            draft.update(.review, route: route)
++            for (index, leg) in draft.reviewLegs(on: route).enumerated() {
++                draft.update(.editLeg(leg.id), route: route)
++                draft.update(.editLegField(.heading, "087"), route: route)
++                draft.update(.editLegField(.duration, index == 0 ? "03:20" : "04:10"), route: route)
++                draft.update(.saveLegValues, route: route)
++            }
++            return try PendingRouteAmendment(id: UUID(), draft: draft, flight: flight, route: route,
++                                             replacing: flight.pendingRouteAmendment?.id)
++        }
++
++        let first = try amendment(for: state.flight)
++        state = try await engine.commit(.confirmPendingAmendment(first, plan: plan,
++            at: start.addingTimeInterval(5), elapsed: .seconds(5)))
++        if includesReplacement {
++            let replacement = try amendment(for: state.flight)
++            state = try await engine.commit(.managePendingAmendment(.replace(expectedPendingID: first.id, amendment: replacement),
++                plan: plan, at: start.addingTimeInterval(7), elapsed: .seconds(7), eventID: replacement.id))
++        }
++        guard let pendingID = state.flight.pendingRouteAmendment?.id else { throw Failure.missingRoute }
++        state = try await engine.commit(.managePendingAmendment(.cancel(expectedPendingID: pendingID), plan: plan,
++            at: start.addingTimeInterval(10), elapsed: .seconds(10), eventID: id(110)))
++        let accepted = try amendment(for: state.flight)
++        state = try await engine.commit(.confirmPendingAmendment(accepted, plan: plan,
++            at: start.addingTimeInterval(15), elapsed: .seconds(15)))
++
++        func report(_ prior: CommittedNavigationTransition, at seconds: Int, event: UInt8) async throws -> CommittedNavigationTransition {
++            let map = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: prior.flight)
++            let isBoundary = prior.flight.awaitsAmendmentRejoin
++                || prior.flight.pendingRouteAmendment?.blocksArrival(at: prior.flight.activeLegIndex) == true
++            let identifiers = isBoundary ? [id(event), id(event + 1), id(event + 2)] : [id(event), id(event + 1)]
++            return try await engine.commit(.reachCurrentWaypoint(
++                orderedActiveLegPointKeys: map.identificationPoints.map(\.id),
++                at: start.addingTimeInterval(Double(seconds)), elapsed: .seconds(seconds),
++                eventIDs: identifiers,
++                expectedLegID: map.destinationTarget.id.legID, expectedTargetID: map.destinationTarget.id.targetID))
++        }
++        state = try await report(state, at: 60, event: 120)
++        let beforeDeparture = state
++        state = try await report(state, at: 120, event: 125)
++        if undoDeparture {
++            state = try await engine.commit(.undoReach(originalEventID: id(125), restoredFlight: beforeDeparture.flight,
++                at: start.addingTimeInterval(123), elapsed: .seconds(123), eventID: id(200)))
++            state = try await report(state, at: 126, event: 201)
++        }
++        state = try await report(state, at: 320, event: 130)
++        let beforeRejoin = state
++        state = try await report(state, at: 570, event: 135)
++        state = try await engine.commit(.undoReach(originalEventID: id(135), restoredFlight: beforeRejoin.flight,
++            at: start.addingTimeInterval(573), elapsed: .seconds(573), eventID: id(140)))
++        state = try await report(state, at: 576, event: 145)
++        var seconds = 700
++        var event: UInt8 = 150
++        while state.flight.legState != .completed {
++            state = try await report(state, at: seconds, event: event)
++            seconds += 100
++            event += 3
++        }
++        _ = try await engine.commit(.completeNavigation(at: start.addingTimeInterval(Double(seconds)),
++            elapsed: .seconds(seconds), eventID: id(170)))
++        if track != "zero" {
++            let samples = stride(from: 0, through: seconds, by: 10).map { elapsed in
++                let fraction = Double(elapsed) / Double(seconds)
++                return RecordedTrackSample(coordinate: .init(latitudeDegrees: 32.10 + 0.28 * fraction,
++                    longitudeDegrees: 34.80 + 0.28 * fraction), observedAt: start.addingTimeInterval(Double(elapsed)),
++                    horizontalAccuracyMeters: track == "poor" ? 500 : 8,
++                    altitudeMeters: 1_200, verticalAccuracyMeters: 4,
++                    groundSpeedMetersPerSecond: 45, speedAccuracyMetersPerSecond: 1,
++                    courseDegrees: 87, courseAccuracyDegrees: 3)
++            }
++            let batches = track == "gapped" ? [Array(samples.prefix(20)), Array(samples.suffix(20))] : [samples]
++            for (index, batch) in batches.enumerated() {
++                try await store.appendTrackBatch(.init(recordingID: id(100), segmentID: id(UInt8(180 + index)), samples: batch))
++            }
++        }
++        _ = try await engine.endManually(at: start.addingTimeInterval(Double(seconds + 10)),
++            elapsed: .seconds(seconds + 10), eventIDs: [id(175), id(176)], forcedOutcome: .complete)
++        return try await store.readSnapshot(id: id(100))
++    }
++}
++#endif
+diff --git a/NavigationFlight/App/RootView.swift b/NavigationFlight/App/RootView.swift
+index 67eabe7..ce4326d 100644
+--- a/NavigationFlight/App/RootView.swift
++++ b/NavigationFlight/App/RootView.swift
+@@ -36,6 +36,10 @@ struct RootView: View {
+     private let shouldSimulateRecordingDegradation: Bool
+     private let debugRecordingStatus: RecordingStatus?
+     private let debugFlightsActiveRecordingID: UUID?
++    @State private var hasLoadedDebugDebrief = true
++#if DEBUG
++    private let debugDebriefStore: (any FlightRecordingStore)?
++#endif
+ 
+     init(settingsController: SettingsController, chartSnapshotStore: ChartSnapshotStore, chartUpdates: AIPChartUpdates) {
+         self.settingsController = settingsController
+@@ -187,7 +191,11 @@ struct RootView: View {
+         )
+         let recordingStore: any FlightRecordingStore
+ #if DEBUG
+-        if let flightsState = environment["NAVIGATION_FLIGHT_UI_TEST_FLIGHTS_STATE"] {
++        if environment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_DEBRIEF"] != nil {
++            recordingStore = InMemoryFlightRecordingStore()
++            debugFlightsActiveRecordingID = nil
++            _hasLoadedDebugDebrief = State(initialValue: false)
++        } else if let flightsState = environment["NAVIGATION_FLIGHT_UI_TEST_FLIGHTS_STATE"] {
+             let fixture = Self.makeFlightsFixture(
+                 state: flightsState,
+                 sourceData: environment["NAVIGATION_FLIGHT_UI_TEST_PLAN"].flatMap {
+@@ -292,6 +300,9 @@ struct RootView: View {
+ #else
+         recordingStore = DiskFlightRecordingStore(rootDirectory: recordingDirectory)
+         debugFlightsActiveRecordingID = nil
++#endif
++#if DEBUG
++        debugDebriefStore = environment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_DEBRIEF"] != nil ? recordingStore : nil
+ #endif
+         let draftDirectory = libraryDirectory.deletingLastPathComponent()
+             .appending(path: libraryDirectory.lastPathComponent + "-amendment-drafts", directoryHint: .isDirectory)
+@@ -338,7 +349,7 @@ struct RootView: View {
+ 
+     var body: some View {
+         Group {
+-            if !settingsController.isReady || !hasLoadedChartSnapshot {
++            if !settingsController.isReady || !hasLoadedChartSnapshot || !hasLoadedDebugDebrief {
+                 ProgressView("Loading…")
+             } else if flightRecoveryCoordinator.state == .none {
+                 appShell
+@@ -401,6 +412,19 @@ struct RootView: View {
+         }
+ #endif
+         .task {
++#if DEBUG
++            if let debugDebriefStore, !hasLoadedDebugDebrief {
++                do {
++                    let environment = ProcessInfo.processInfo.environment
++                    guard let encoded = environment["NAVIGATION_FLIGHT_UI_TEST_PLAN"],
++                          let template = Data(base64Encoded: encoded) else { throw DebriefAmendmentFixture.Failure.invalidTemplate }
++                    try await DebriefAmendmentFixture.populate(store: debugDebriefStore, template: template,
++                        track: environment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_DEBRIEF"] ?? "full",
++                        longLabels: environment["NAVIGATION_FLIGHT_UI_TEST_DEBRIEF_LONG_CONTENT"] == "1")
++                    hasLoadedDebugDebrief = true
++                } catch { preconditionFailure("Debrief amendment fixture failed: \(error)") }
++            }
++#endif
+             await settingsController.bootstrap()
+             if flightRecoveryCoordinator.state == .loading {
+                 await flightRecoveryCoordinator.bootstrap()
+diff --git a/NavigationFlight/Domain/Recording/RouteBoundaryJournalProjection.swift b/NavigationFlight/Domain/Recording/RouteBoundaryJournalProjection.swift
+index 39581b7..6b0a8be 100644
+--- a/NavigationFlight/Domain/Recording/RouteBoundaryJournalProjection.swift
++++ b/NavigationFlight/Domain/Recording/RouteBoundaryJournalProjection.swift
+@@ -11,6 +11,8 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
+     }
+ 
+     let groups: [UUID: Group]
++    /// Atomic transaction boundary for every root and companion (including legacy confirmation and bundled cancellation).
++    let transactionEndSequences: [UUID: UInt64]
+     let suppressedEventIDs: Set<UUID>
+     let pendingAmendmentID: UUID?
+     let awaitingRejoinID: UUID?
+@@ -29,6 +31,7 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
+         }
+         if !hasAmendment {
+             groups = [:]
++            transactionEndSequences = [:]
+             suppressedEventIDs = Set(events.compactMap {
+                 if case .reachUndone(let target) = $0.payload { return target }
+                 return nil
+@@ -43,6 +46,7 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
+             return
+         }
+         var groups: [UUID: Group] = [:]
++        var transactionEnds: [UUID: UInt64] = [:]
+         var companions = Set<UUID>()
+         var knownLegIDs = Set(originalLegIDs)
+         var identities: [UInt64: Set<UUID>] = [:]
+@@ -76,6 +80,9 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
+                     try FlightRouteTransaction(recordingID: recordingID, expectedSequence: event.sequence, events: entries).validate()
+                     guard entries.count >= 2, entries[1].id == reachID,
+                           expectedCompanion == nil || entries.last?.payload == expectedCompanion else { throw invalid }
++                    if let end = entries.last?.sequence {
++                        for entry in entries { transactionEnds[entry.id] = end }
++                    }
+                 } else if case .pendingRouteAmendmentCancelled(_, nil, nil) = event.payload {
+                     break
+                 } else { throw invalid }
+@@ -94,6 +101,9 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
+                                            events: entries).validate()
+                 groups[event.id] = Group(root: event, events: entries, amendmentID: departure.amendmentID,
+                                          isScheduled: !immediate)
++                if let end = entries.last?.sequence {
++                    for entry in entries { transactionEnds[entry.id] = end }
++                }
+                 companions.formUnion(events.dropFirst(index + 1).prefix(count).map(\.id))
+                 amendmentSequence = event.sequence
+             case .routeAmendmentRejoined(let rejoin):
+@@ -105,6 +115,9 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
+                                            events: entries).validate()
+                 groups[event.id] = Group(root: event, events: entries, amendmentID: rejoin.amendmentID,
+                                          isScheduled: true)
++                if let end = entries.last?.sequence {
++                    for entry in entries { transactionEnds[entry.id] = end }
++                }
+                 companions.formUnion(entries.dropFirst().map(\.id))
+                 amendmentSequence = event.sequence
+             default: break
+@@ -177,6 +190,7 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
+             }
+         }
+         self.groups = groups
++        transactionEndSequences = transactionEnds
+         suppressedEventIDs = suppressed
+         pendingAmendmentID = pending
+         awaitingRejoinID = awaiting
+@@ -186,7 +200,8 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
+             switch $0.payload {
+             case .pendingRouteAmendmentConfirmed, .pendingRouteAmendmentReplaced,
+                  .pendingRouteAmendmentCancelled, .routeAmendmentActivated, .routeAmendmentRejoined: true
+-            case .reachUndone(let target): groups[target] != nil
++            case .waypointReached: linkedCancellations[$0.id] != nil
++            case .reachUndone(let target): groups[target] != nil || linkedCancellations[target] != nil
+             default: false
+             }
+         }
+diff --git a/NavigationFlight/Features/Flights/FlightDebrief.swift b/NavigationFlight/Features/Flights/FlightDebrief.swift
+index 80a4a0a..3c0d8ea 100644
+--- a/NavigationFlight/Features/Flights/FlightDebrief.swift
++++ b/NavigationFlight/Features/Flights/FlightDebrief.swift
+@@ -19,6 +19,7 @@ nonisolated struct FlightDebrief: Equatable, Sendable {
+     let recordingState: RecordingState
+     let gpsCoverage: GPSCoverageState
+     let plannedRoute: [WGS84Coordinate]
++    let routeHistory: FlightDebriefRouteHistory
+     let plannedDurationSeconds: Int?
+     let plannedDriftAngleDegrees: Double?
+     let trackSegments: [FlightDebriefTrackSegment]
+@@ -62,7 +63,8 @@ nonisolated struct FlightDebrief: Equatable, Sendable {
+             .filter { $0.horizontalAccuracyMeters <= 50 }
+             .min { abs($0.observedAt.timeIntervalSince(date)) < abs($1.observedAt.timeIntervalSince(date)) }
+         let event = events.min { abs($0.elapsed.timeInterval - clamped.timeInterval) < abs($1.elapsed.timeInterval - clamped.timeInterval) }
+-        return FlightDebriefSelection(elapsed: clamped, sample: sample, event: event)
++        return FlightDebriefSelection(elapsed: clamped, sample: sample, event: event,
++                                      routeSequence: events.last { $0.elapsed <= clamped }?.sequence)
+     }
+ }
+ 
+@@ -145,12 +147,14 @@ nonisolated struct FlightDebriefEvent: Equatable, Sendable, Identifiable {
+     let origin: RecordedFlightEvent.Origin
+     let title: String
+     let position: Position
++    var routeAction: FlightDebriefRouteHistory.Action? = nil
+ }
+ 
+ nonisolated struct FlightDebriefSelection: Equatable, Sendable {
+     let elapsed: Duration
+     let sample: RecordedTrackSample?
+     let event: FlightDebriefEvent?
++    let routeSequence: UInt64?
+ }
+ 
+ nonisolated struct FlightDebriefCorrelationPolicy: Equatable, Sendable {
+@@ -176,16 +180,29 @@ nonisolated struct FlightDebriefProjector: Sendable {
+         let segments = snapshot.trackSegments.map {
+             FlightDebriefTrackSegment(id: $0.id, samples: $0.samples.sorted { $0.observedAt < $1.observedAt })
+         }
++        let routeHistory = (try? FlightDebriefRouteHistory(recording: snapshot, plan: plan))
++            ?? FlightDebriefRouteHistory(unavailable: true)
+         let events = snapshot.events.filter { $0.payload != .cockpitPresentationChanged }
+-            .sorted { $0.sequence < $1.sequence }.map {
++            .sorted { $0.sequence < $1.sequence }.map { event in
+             FlightDebriefEvent(
+-                id: $0.id,
+-                sequence: $0.sequence,
+-                elapsed: $0.elapsed,
+-                occurredAt: $0.occurredAt,
+-                origin: $0.origin,
+-                title: title(for: $0.payload, plan: plan),
+-                position: position(for: $0, in: segments)
++                id: event.id,
++                sequence: event.sequence,
++                elapsed: event.elapsed,
++                occurredAt: event.occurredAt,
++                origin: event.origin,
++                title: {
++                    if case .reachUndone(let target) = event.payload,
++                       let original = snapshot.events.first(where: { $0.id == target }) {
++                        switch original.payload {
++                        case .routeAmendmentActivated: return "Undo departure"
++                        case .routeAmendmentRejoined: return "Undo rejoin"
++                        default: break
++                        }
++                    }
++                    return title(for: event.payload, plan: plan)
++                }(),
++                position: position(for: event, in: segments),
++                routeAction: routeHistory.actions.first { action in action.id == event.id }
+             )
+         }
+         let plannedDurationSeconds: Int? = switch plan?.plannedNavigation {
+@@ -203,6 +220,7 @@ nonisolated struct FlightDebriefProjector: Sendable {
+             recordingState: recordingState(for: evidence),
+             gpsCoverage: recording.gpsCoverage,
+             plannedRoute: plan?.waypoints.map(\.position) ?? [],
++            routeHistory: routeHistory,
+             plannedDurationSeconds: plannedDurationSeconds,
+             plannedDriftAngleDegrees: plan?.parameters.driftAngle.value,
+             trackSegments: segments,
+@@ -406,7 +424,8 @@ final class FlightDebriefModel {
+         selection = FlightDebriefSelection(
+             elapsed: replaySelection.elapsed,
+             sample: replaySelection.sample,
+-            event: event
++            event: event,
++            routeSequence: event.sequence
+         )
+         refocusAircraft()
+     }
+diff --git a/NavigationFlight/Features/Flights/FlightDebriefRouteHistory.swift b/NavigationFlight/Features/Flights/FlightDebriefRouteHistory.swift
+new file mode 100644
+index 0000000..7aa5be2
+--- /dev/null
++++ b/NavigationFlight/Features/Flights/FlightDebriefRouteHistory.swift
+@@ -0,0 +1,185 @@
++import Foundation
++
++/// Planned evidence is independent of measured track and event correlation.
++nonisolated struct FlightDebriefRouteHistory: Equatable, Sendable {
++    enum Role: String, CaseIterable, Sendable {
++        case original, bypassed, replacement, retained
++    }
++
++    struct Segment: Equatable, Sendable, Identifiable {
++        let id: String
++        let legID: UUID
++        let role: Role
++        let coordinates: [WGS84Coordinate]
++        let sourceInterval: ClosedRange<Double>?
++    }
++
++    struct State: Equatable, Sendable {
++        enum Phase: Equatable, Sendable { case original, armed, flying, rejoined, unavailable }
++        let sequence: UInt64?
++        let amendmentID: UUID?
++        let phase: Phase
++        let segments: [Segment]
++        let stops: [PendingRouteAmendment.Stop]
++    }
++
++    struct Action: Equatable, Sendable, Identifiable {
++        let id: UUID
++        let sequence: UInt64
++        let originalActionID: UUID?
++        let undoActionIDs: [UUID]
++    }
++
++    let initial: State
++    let states: [State]
++    let actions: [Action]
++
++    init(unavailable: Bool) {
++        initial = State(sequence: nil, amendmentID: nil, phase: .unavailable, segments: [], stops: [])
++        states = []
++        actions = []
++    }
++
++    func state(at sequence: UInt64?) -> State {
++        guard let sequence else { return initial }
++        return states.last { ($0.sequence ?? 0) <= sequence } ?? initial
++    }
++
++    /// Uses the shared journal interpreter at accepted transaction boundaries.
++    /// A selected root includes its atomic companions, but never a later Undo.
++    init(recording: FlightRecordingReadSnapshot, plan: FlightPlan?) throws {
++        let events = recording.events.sorted { $0.sequence < $1.sequence }
++        // Legacy action-only fixtures may have sparse sequences. The shared
++        // boundary validator is required only when amendment facts exist.
++        let hasAmendment = events.contains {
++            if case .pendingRouteAmendmentConfirmed = $0.payload { return true }
++            return false
++        }
++        let journal = try hasAmendment ? RouteBoundaryJournalProjection(
++            recordingID: recording.recording.id, events: events,
++            schemaVersion: recording.recording.sourceSchemaVersion,
++            originalLegIDs: recording.recording.flightPlanSnapshot.legIDs
++        ) : nil
++        actions = (journal?.routeHistory ?? []).map { event in
++            let target: UUID? = if case .reachUndone(let id) = event.payload { id } else { nil }
++            let undos = (journal?.routeHistory ?? []).compactMap { other -> UUID? in
++                if case .reachUndone(let id) = other.payload, id == event.id { return other.id }
++                return nil
++            }
++            return Action(id: event.id, sequence: event.sequence, originalActionID: target, undoActionIDs: undos)
++        }
++        guard let plan, plan.legs.map(\.id) == recording.recording.flightPlanSnapshot.legIDs else {
++            initial = State(sequence: nil, amendmentID: nil, phase: .unavailable, segments: [], stops: [])
++            states = []
++            return
++        }
++        let original = plan.legs.map {
++            Segment(id: $0.id.uuidString, legID: $0.id, role: .original,
++                    coordinates: [$0.departure.position, $0.arrival.position], sourceInterval: 0...1)
++        }
++        initial = State(sequence: nil, amendmentID: nil, phase: .original, segments: original, stops: [])
++        guard let journal else {
++            states = []
++            return
++        }
++        var projected: [State] = []
++        for event in journal.routeHistory {
++            let groupEnd = journal.transactionEndSequences[event.id] ?? event.sequence
++            let prefix = events.filter { $0.sequence <= groupEnd }
++            let selected = try RouteBoundaryJournalProjection(
++                recordingID: recording.recording.id, events: prefix,
++                schemaVersion: recording.recording.sourceSchemaVersion, originalLegIDs: plan.legs.map(\.id)
++            )
++            let accepted = prefix.last { fact in
++                guard !selected.suppressedEventIDs.contains(fact.id) else { return false }
++                return switch fact.payload {
++                case .pendingRouteAmendmentConfirmed, .pendingRouteAmendmentReplaced: true
++                default: false
++                }
++            }
++            let amendment: PendingRouteAmendment? = switch accepted?.payload {
++            case .pendingRouteAmendmentConfirmed(let value), .pendingRouteAmendmentReplaced(_, let value): value
++            default: nil
++            }
++            guard let amendment,
++                  selected.pendingAmendmentID == amendment.id
++                    || selected.groups.values.contains(where: {
++                        $0.amendmentID == amendment.id && !selected.suppressedEventIDs.contains($0.root.id)
++                    }) else {
++                projected.append(State(sequence: event.sequence, amendmentID: nil, phase: .original,
++                                       segments: original, stops: []))
++                continue
++            }
++            let phase: State.Phase = selected.pendingAmendmentID != nil ? .armed
++                : selected.awaitingRejoinID != nil ? .flying : .rejoined
++            projected.append(try Self.makeState(amendment, sequence: event.sequence, phase: phase, plan: plan))
++        }
++        states = projected
++    }
++
++    private static func makeState(_ amendment: PendingRouteAmendment, sequence: UInt64,
++                                  phase: State.Phase, plan: FlightPlan) throws -> State {
++        let departure = amendment.departure
++        let rejoin = amendment.rejoin
++        let invalid = PendingRouteAmendment.Validation.invalidGeometry
++        guard plan.legs.indices.contains(departure.legIndex), plan.legs.indices.contains(rejoin.legIndex),
++              plan.legs[departure.legIndex].id == departure.legID,
++              plan.legs[rejoin.legIndex].id == rejoin.legID,
++              (0...1).contains(departure.fraction), (0...1).contains(rejoin.fraction),
++              (departure.legIndex, departure.fraction) < (rejoin.legIndex, rejoin.fraction),
++              !amendment.replacementLegs.isEmpty,
++              amendment.replacementLegs.allSatisfy(\.isValid),
++              Set(amendment.replacementLegs.map(\.id)).count == amendment.replacementLegs.count,
++              Set(amendment.replacementLegs.map(\.id)).isDisjoint(with: plan.legs.map(\.id)),
++              amendment.replacementLegs.allSatisfy({ !near(position($0.from), position($0.to)) }),
++              zip(amendment.replacementLegs, amendment.replacementLegs.dropFirst()).allSatisfy({ $0.to == $1.from })
++        else { throw invalid }
++        var segments: [Segment] = []
++        for (index, leg) in plan.legs.enumerated() {
++            let start = index < departure.legIndex ? 1 : index == departure.legIndex ? departure.fraction : 0
++            let end = index > rejoin.legIndex ? 0 : index == rejoin.legIndex ? rejoin.fraction : 1
++            func append(_ role: Role, _ lower: Double, _ upper: Double) {
++                guard upper > lower else { return }
++                let legID = role == .retained && index == rejoin.legIndex && rejoin.fraction > 0 && rejoin.fraction < 1
++                    ? amendment.id : leg.id
++                segments.append(Segment(id: "\(legID)-\(role.rawValue)", legID: legID, role: role,
++                    coordinates: [coordinate(on: leg, fraction: lower), coordinate(on: leg, fraction: upper)],
++                    sourceInterval: lower...upper))
++            }
++            append(.original, 0, start)
++            append(.bypassed, start, end)
++            append(.retained, end, 1)
++        }
++        for leg in amendment.replacementLegs {
++            segments.append(Segment(id: leg.id.uuidString, legID: leg.id, role: .replacement,
++                                    coordinates: [position(leg.from), position(leg.to)], sourceInterval: nil))
++        }
++        guard let first = amendment.replacementLegs.first?.from, let last = amendment.replacementLegs.last?.to,
++              near(position(first), coordinate(on: plan.legs[departure.legIndex], fraction: departure.fraction)),
++              near(position(last), coordinate(on: plan.legs[rejoin.legIndex], fraction: rejoin.fraction))
++        else { throw invalid }
++        return State(sequence: sequence, amendmentID: amendment.id, phase: phase, segments: segments,
++                     stops: [first] + amendment.replacementLegs.map(\.to))
++    }
++
++    private static func position(_ stop: PendingRouteAmendment.Stop) -> WGS84Coordinate {
++        .init(latitudeDegrees: stop.latitude, longitudeDegrees: stop.longitude)
++    }
++
++    private static func near(_ lhs: WGS84Coordinate, _ rhs: WGS84Coordinate) -> Bool {
++        abs(lhs.latitudeDegrees - rhs.latitudeDegrees) < 0.000_001
++            && abs(RouteAmendmentRoute.longitudeDelta(lhs.longitudeDegrees, rhs.longitudeDegrees)) < 0.000_001
++    }
++
++    private static func coordinate(on leg: NavigationLeg, fraction: Double) -> WGS84Coordinate {
++        if fraction == 0 { return leg.departure.position }
++        if fraction == 1 { return leg.arrival.position }
++        let from = leg.departure.position
++        let to = leg.arrival.position
++        let y = RouteAmendmentRoute.mercatorY(from.latitudeDegrees)
++            + (RouteAmendmentRoute.mercatorY(to.latitudeDegrees) - RouteAmendmentRoute.mercatorY(from.latitudeDegrees)) * fraction
++        return .init(latitudeDegrees: atan(sinh(y)) * 180 / .pi,
++                     longitudeDegrees: RouteAmendmentRoute.longitudeDelta(0, from.longitudeDegrees
++                        + RouteAmendmentRoute.longitudeDelta(from.longitudeDegrees, to.longitudeDegrees) * fraction))
++    }
++}
+diff --git a/NavigationFlight/Features/Flights/FlightDebriefView.swift b/NavigationFlight/Features/Flights/FlightDebriefView.swift
+index fe59052..11fd7aa 100644
+--- a/NavigationFlight/Features/Flights/FlightDebriefView.swift
++++ b/NavigationFlight/Features/Flights/FlightDebriefView.swift
+@@ -73,6 +73,7 @@ struct FlightDebriefView: View {
+                 }
+             }
+             .background(Color(.systemBackground))
++            .accessibilityIdentifier("flight-debrief.page")
+         }
+     }
+ }
+@@ -211,17 +212,21 @@ private struct FlightDebriefMapSummary: View {
+ }
+ 
+ private struct FlightDebriefIdentityView: View {
++    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+     let debrief: FlightDebrief
+ 
+     var body: some View {
+-        HStack(alignment: .bottom) {
++        let layout = dynamicTypeSize.isAccessibilitySize
++            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
++            : AnyLayout(HStackLayout(alignment: .bottom))
++        layout {
+             VStack(alignment: .leading, spacing: 2) {
+                 Text(debrief.routeName).font(.largeTitle)
+                 Text("\(debrief.startedAt, format: .dateTime.day().month().year()) · \(debrief.duration.formatted(.time(pattern: .hourMinuteSecond))) · GPS coverage \(coverageText)")
+                     .font(.caption)
+                     .foregroundStyle(.secondary)
+             }
+-            Spacer()
++            if !dynamicTypeSize.isAccessibilitySize { Spacer() }
+             Text(statusText)
+                 .font(.caption)
+                 .padding(.horizontal, 12)
+@@ -249,20 +254,34 @@ private struct FlightDebriefIdentityView: View {
+ 
+ private struct FlightDebriefMapSection: View {
+     @Environment(\.accessibilityReduceMotion) private var reducesMotion
++    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+     let model: FlightDebriefModel
+     let debrief: FlightDebrief
+     let height: CGFloat
+ 
+     var body: some View {
++        VStack(spacing: 0) {
++            mapContent
++            if dynamicTypeSize.isAccessibilitySize,
++               debrief.hasTrustworthyPosition || !debrief.routeHistory.initial.segments.isEmpty {
++                selectionDetails
++                    .frame(maxWidth: .infinity, alignment: .leading)
++                    .padding(16)
++            }
++        }
++    }
++
++    private var mapContent: some View {
+         ZStack {
+             Color.clear
+                 .accessibilityIdentifier("flight-debrief.map-section")
+-            if debrief.hasTrustworthyPosition {
++            if debrief.hasTrustworthyPosition || !debrief.routeHistory.initial.segments.isEmpty {
+                 HistoricalFlightMapView(
+                 debrief: debrief,
+                 selectedSample: model.selection?.sample,
+                 selectedEventID: model.selection?.event?.id,
+                 selectedElapsed: model.selection?.elapsed ?? .zero,
++                routeSequence: model.selection?.routeSequence,
+                 orientation: model.mapOrientation,
+                 cameraMode: model.cameraMode,
+                 cameraRequest: model.cameraRequest,
+@@ -277,7 +296,7 @@ private struct FlightDebriefMapSection: View {
+             } else {
+                 Color(.secondarySystemBackground).frame(height: height)
+             }
+-            if model.selection?.sample == nil {
++            if model.selection?.sample == nil && debrief.routeHistory.initial.segments.isEmpty {
+                 ContentUnavailableView(
+                     "No usable GPS track",
+                     systemImage: "location.slash",
+@@ -289,14 +308,19 @@ private struct FlightDebriefMapSection: View {
+             } else {
+                 VStack {
+                     HStack(alignment: .top) {
+-                        FlightDebriefMapLegend()
++                        FlightDebriefMapLegend(
++                            hasAmendment: debrief.routeHistory.state(at: model.selection?.routeSequence).amendmentID != nil,
++                            hasTrack: debrief.hasTrustworthyPosition
++                        )
+                         Spacer()
+-                        FlightDebriefMapControls(model: model)
++                        FlightDebriefMapControls(model: model, hasPosition: model.selection?.sample != nil)
+                     }
+                     Spacer()
+-                    HStack(alignment: .bottom) {
+-                        FlightDebriefSelectionCard(selection: model.selection)
+-                        Spacer()
++                    if !dynamicTypeSize.isAccessibilitySize {
++                        HStack(alignment: .bottom) {
++                            selectionDetails
++                            Spacer()
++                        }
+                     }
+                 }
+                 .padding(16)
+@@ -335,37 +359,74 @@ private struct FlightDebriefMapSection: View {
+         }
+     }
+ 
++    private var selectionDetails: some View {
++        VStack(alignment: .leading, spacing: 8) {
++            FlightDebriefSelectionCard(selection: model.selection)
++            if !debrief.hasTrustworthyPosition {
++                Text("No usable GPS track · planned routes shown")
++                    .font(.caption)
++                    .padding(12)
++                    .background(.regularMaterial, in: .rect(cornerRadius: 12))
++            }
++            if debrief.routeHistory.initial.phase == .unavailable {
++                Text("Planned route evidence unavailable")
++                    .font(.caption)
++                    .padding(12)
++                    .background(.regularMaterial, in: .rect(cornerRadius: 12))
++            }
++        }
++    }
+ }
+ 
+ private struct FlightDebriefMapLegend: View {
++    let hasAmendment: Bool
++    let hasTrack: Bool
++
+     var body: some View {
+-        HStack(spacing: 12) {
+-            legend("Leg", color: Color(uiColor: AviationMapVisualStyle.default.activeLegColor), dashed: false)
+-            legend("Track", color: .cyan, dashed: false)
+-            Label("Action", systemImage: "circle.fill").foregroundStyle(.orange)
++        ViewThatFits(in: .horizontal) {
++            HStack(spacing: 14) { entries }
++            VStack(alignment: .leading, spacing: 8) { entries }
+         }
+-        .font(.caption.weight(.semibold))
+-        .padding(.horizontal, 12)
+-        .frame(minHeight: 44)
+-        .background(.regularMaterial, in: .capsule)
++        .font(.caption)
++        .padding(.horizontal, 14)
++        .padding(.vertical, 12)
++        .background(.regularMaterial, in: .rect(cornerRadius: 12))
++        .accessibilityIdentifier("flight-debrief.route-legend")
++    }
++
++    @ViewBuilder private var entries: some View {
++        legend(hasAmendment ? "Original" : "Leg", color: Color(uiColor: AviationMapVisualStyle.default.activeLegColor), dashed: false)
++        if hasAmendment {
++            legend("Bypassed", color: Color(uiColor: RouteAmendmentMapOverlay.bypassedColor), dashed: true)
++            legend("Amended", color: Color(uiColor: RouteAmendmentMapOverlay.proposedColor), dashed: false)
++        }
++        if hasTrack { legend("Track", color: .cyan, dashed: false) }
++        if !hasAmendment { Label("Action", systemImage: "circle.fill").foregroundStyle(.orange) }
+     }
+ 
+     private func legend(_ title: LocalizedStringKey, color: Color, dashed: Bool) -> some View {
+-        HStack(spacing: 5) {
+-            Capsule().fill(color).frame(width: 22, height: dashed ? 2 : 4)
+-            Text(title)
++        HStack(spacing: 6) {
++            Path { path in
++                path.move(to: .init(x: 0, y: 2))
++                path.addLine(to: .init(x: 26, y: 2))
++            }
++            .stroke(color, style: .init(lineWidth: 3, dash: dashed ? [4, 3] : []))
++            .frame(width: 26, height: 4)
++            Text(title).fixedSize(horizontal: false, vertical: true)
+         }
+     }
+ }
+ 
+ private struct FlightDebriefMapControls: View {
+     let model: FlightDebriefModel
++    let hasPosition: Bool
+ 
+     var body: some View {
+         VStack(spacing: 0) {
+             control(model.mapOrientation == .northUp ? "location.north.line.fill" : "location.north.fill", label: model.mapOrientation == .northUp ? "Switch to Track-up" : "Switch to North-up", value: model.mapOrientation == .northUp ? "North-up" : "Track-up", identifier: "flight-debrief.orientation", selected: model.mapOrientation == .trackUp, action: model.toggleOrientation)
+             Divider().padding(.horizontal, 8)
+             control("scope", label: "Recenter aircraft", value: model.cameraMode == .followAircraft ? "Following aircraft" : "Available", identifier: "flight-debrief.recenter", selected: model.cameraMode == .followAircraft, action: model.recenter)
++                .disabled(!hasPosition)
+             Divider().padding(.horizontal, 8)
+             control("hand.draw.fill", label: "Free Look", value: model.cameraMode == .freeLook ? "On" : "Off", identifier: "flight-debrief.free-look", selected: model.cameraMode == .freeLook, action: model.enterFreeLook)
+             Divider().padding(.horizontal, 8)
+@@ -378,7 +439,11 @@ private struct FlightDebriefMapControls: View {
+ 
+     private func control(_ symbol: String, label: LocalizedStringKey, value: LocalizedStringKey, identifier: String, selected: Bool, action: @escaping () -> Void) -> some View {
+         Button(action: action) {
+-            Image(systemName: symbol).font(.body.weight(.semibold)).frame(width: 50, height: 48).contentShape(.rect)
++            Image(systemName: symbol)
++                .font(.body.weight(.semibold))
++                .dynamicTypeSize(.xSmall ... .xxxLarge)
++                .frame(width: 50, height: 48)
++                .contentShape(.rect)
+         }
+         .buttonStyle(.plain)
+         .foregroundStyle(selected ? Color.white : Color.primary)
+@@ -417,12 +482,21 @@ private struct FlightDebriefSelectionCard: View {
+ 
+ private struct FlightDebriefTelemetrySection: View {
+     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
++    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+     let model: FlightDebriefModel
+     let debrief: FlightDebrief
+ 
+     var body: some View {
+         VStack(alignment: .leading, spacing: 8) {
+-            if horizontalSizeClass == .compact {
++            if dynamicTypeSize.isAccessibilitySize {
++                VStack(alignment: .leading, spacing: 8) {
++                    Text("Flight parameters").font(.title3)
++                    Text(model.selection?.elapsed.formatted(.time(pattern: .hourMinuteSecond)) ?? "00:00:00")
++                        .font(.caption).foregroundStyle(.tint)
++                    Text(courseText).font(.caption.weight(.medium)).foregroundStyle(.tint)
++                    FlightDebriefConsoleModeButton(model: model)
++                }
++            } else if horizontalSizeClass == .compact {
+                 HStack {
+                     Text("Flight parameters").font(.title3)
+                     Spacer()
+@@ -467,6 +541,7 @@ private struct FlightDebriefTelemetrySection: View {
+ }
+ 
+ private struct FlightDebriefPlot: View {
++    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+     let title: LocalizedStringKey
+     let value: String
+     let rangeLabel: String
+@@ -474,14 +549,17 @@ private struct FlightDebriefPlot: View {
+     let selectedTime: Duration
+ 
+     var body: some View {
+-        HStack(spacing: 12) {
++        let layout = dynamicTypeSize.isAccessibilitySize
++            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
++            : AnyLayout(HStackLayout(spacing: 12))
++        layout {
+             VStack(alignment: .leading) {
+                 Text(title).font(.body)
+                 Text(value).font(.caption).foregroundStyle(.tint)
+-                Spacer()
++                if !dynamicTypeSize.isAccessibilitySize { Spacer() }
+                 Text(rangeLabel).font(.caption).foregroundStyle(.secondary)
+             }
+-            .frame(width: 116, alignment: .leading)
++            .frame(width: dynamicTypeSize.isAccessibilitySize ? nil : 116, alignment: .leading)
+             Canvas { context, size in
+                 guard observations.count > 1, let maximum = observations.map(\.value).max(), maximum > 0,
+                       let total = observations.last?.elapsed.timeInterval, total > 0 else { return }
+@@ -502,19 +580,27 @@ private struct FlightDebriefPlot: View {
+ }
+ 
+ private struct FlightDebriefCompactTelemetrySection: View {
++    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+     let model: FlightDebriefModel
+ 
+     var body: some View {
++        let isLarge = dynamicTypeSize.isAccessibilitySize
++        let headerLayout = isLarge
++            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
++            : AnyLayout(HStackLayout(spacing: 4))
++        let valuesLayout = isLarge
++            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
++            : AnyLayout(HStackLayout(spacing: 8))
+         VStack(alignment: .leading, spacing: 14) {
+-            HStack(spacing: 4) {
++            headerLayout {
+                 Text("Replay console").font(.title3.weight(.semibold))
+                 Text(model.selection?.elapsed.formatted(.time(pattern: .hourMinuteSecond)) ?? "00:00:00")
+                     .font(.subheadline.weight(.medium))
+                     .foregroundStyle(.tint)
+-                Spacer()
++                if !isLarge { Spacer() }
+                 FlightDebriefConsoleModeButton(model: model)
+             }
+-            HStack(spacing: 8) {
++            valuesLayout {
+                 instrument("Altitude", value: altitudeValue, unit: "ft", symbol: "arrow.up.and.down")
+                 instrument("Ground speed", value: speedValue, unit: "kt", symbol: "gauge.with.dots.needle.67percent")
+                 instrument("Course", value: courseValue, unit: "°", symbol: "location.north.line")
+@@ -589,6 +675,7 @@ private struct FlightTelemetryValues: View {
+ }
+ 
+ private struct FlightDebriefTimelineSection: View {
++    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+     let model: FlightDebriefModel
+     let debrief: FlightDebrief
+@@ -604,18 +691,21 @@ private struct FlightDebriefTimelineSection: View {
+                 playbackControls
+             }
+             ScrollView(.horizontal) {
+-                LazyHStack(spacing: 10) {
++                // Measure every title so long/scaled actions do not inherit
++                // the first visible chip's shorter height and become clipped.
++                HStack(alignment: .top, spacing: 10) {
+                     ForEach(debrief.events) { event in
+                         Button { model.select(eventID: event.id) } label: {
+                             VStack(alignment: .leading, spacing: 4) {
+                                 Circle().fill(event.id == model.selection?.event?.id ? Color.orange : Color.teal).frame(width: 8, height: 8)
+-                                Text(event.title).font(.caption).lineLimit(3)
++                                Text(event.title).font(.caption).fixedSize(horizontal: false, vertical: true)
+                                 Text(event.elapsed.formatted(.time(pattern: .minuteSecond))).font(.caption2).foregroundStyle(.secondary)
+                                 if !isCompact {
+                                     Text(event.origin.rawValue.capitalized).font(.caption2).foregroundStyle(.tertiary)
+                                 }
+                             }
+-                            .frame(width: 104, height: isCompact ? 62 : 118, alignment: .topLeading)
++                            .frame(width: 104, alignment: .topLeading)
++                            .frame(minHeight: isCompact ? 62 : 118, alignment: .topLeading)
+                             .padding(10)
+                             .background(Color(.systemBackground), in: .rect(cornerRadius: 12))
+                             .overlay { RoundedRectangle(cornerRadius: 12).stroke(Color(.separator), lineWidth: 0.5) }
+@@ -626,6 +716,7 @@ private struct FlightDebriefTimelineSection: View {
+                     }
+                 }
+             }
++            .accessibilityIdentifier("flight-debrief.events")
+         }
+         .padding(.horizontal, 24)
+         .padding(.vertical, 14)
+@@ -633,9 +724,12 @@ private struct FlightDebriefTimelineSection: View {
+     }
+ 
+     private var timelineHeader: some View {
+-        HStack {
++        let layout = dynamicTypeSize.isAccessibilitySize
++            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
++            : AnyLayout(HStackLayout())
++        return layout {
+             Text("Actions & phases").font(.title3)
+-            Spacer()
++            if !dynamicTypeSize.isAccessibilitySize { Spacer() }
+             Text("\(Int((model.selection?.elapsed ?? .zero).timeInterval / 60)) of \(Int(debrief.duration.timeInterval / 60)) minutes")
+                 .font(.caption).foregroundStyle(.secondary)
+         }
+@@ -696,7 +790,7 @@ private struct FlightDebriefTimelineSection: View {
+     }
+ 
+     @ViewBuilder private var fitFullFlightButton: some View {
+-        if model.selection?.sample != nil {
++        if model.selection?.sample != nil || !debrief.routeHistory.initial.segments.isEmpty {
+             Button(
+                 horizontalSizeClass == .compact ? "Fit" : "Fit full flight",
+                 systemImage: "arrow.up.left.and.arrow.down.right",
+@@ -719,6 +813,7 @@ private struct HistoricalFlightMapView: UIViewRepresentable {
+     let selectedSample: RecordedTrackSample?
+     let selectedEventID: UUID?
+     let selectedElapsed: Duration
++    let routeSequence: UInt64?
+     let orientation: FlightDebriefModel.MapOrientation
+     let cameraMode: FlightDebriefModel.CameraMode
+     let cameraRequest: Int
+@@ -757,6 +852,7 @@ private struct HistoricalFlightMapView: UIViewRepresentable {
+         context.coordinator.onMapInteraction = onMapInteraction
+         context.coordinator.onSelectEvent = onSelectEvent
+         context.coordinator.selectedEventID = selectedEventID
++        context.coordinator.routeSequence = routeSequence
+         context.coordinator.update(
+             selectedSample: selectedSample,
+             selectedElapsed: selectedElapsed,
+@@ -775,7 +871,11 @@ private struct HistoricalFlightMapView: UIViewRepresentable {
+         var onMapInteraction: () -> Void
+         var onSelectEvent: (UUID) -> Void
+         var selectedEventID: UUID?
++        var routeSequence: UInt64?
++        private var renderedRouteState: FlightDebriefRouteHistory.State?
+         private var aircraftAnnotation: HistoricalAircraftAnnotation?
++        private var routeStopAnnotations: [HistoricalRouteStopAnnotation] = []
++        private var routeStopViews: [ObjectIdentifier: HistoricalRouteStopAnnotationView] = [:]
+         private var lastCameraRequest = -1
+         private var hasAppliedInitialCamera = false
+         private var pendingUpdate: (() -> Void)?
+@@ -820,7 +920,18 @@ private struct HistoricalFlightMapView: UIViewRepresentable {
+             if isGesture { DispatchQueue.main.async { [onMapInteraction] in onMapInteraction() } }
+         }
+ 
++        func mapView(_ mapView: MLNMapView, regionDidChangeAnimated animated: Bool) {
++            layoutRouteLabels(on: mapView)
++        }
++
+         func mapView(_ mapView: MLNMapView, viewFor annotation: MLNAnnotation) -> MLNAnnotationView? {
++            if let stop = annotation as? HistoricalRouteStopAnnotation {
++                let scaledWidth = UIFontMetrics(forTextStyle: .caption1).scaledValue(for: 220, compatibleWith: mapView.traitCollection)
++                let view = HistoricalRouteStopAnnotationView(annotation: stop, maximumWidth: min(scaledWidth, mapView.bounds.width * 0.45))
++                routeStopViews[ObjectIdentifier(stop)] = view
++                layoutRouteLabels(on: mapView)
++                return view
++            }
+             if let aircraft = annotation as? HistoricalAircraftAnnotation {
+                 return HistoricalAircraftAnnotationView(annotation: aircraft, reuseIdentifier: "historical-aircraft")
+             }
+@@ -835,22 +946,12 @@ private struct HistoricalFlightMapView: UIViewRepresentable {
+                 style.addSource(source)
+                 style.addLayer(MLNRasterStyleLayer(identifier: "debrief-chart-layer", source: source))
+             }
+-            addLine(
+-                renderCoordinates(debrief.plannedRoute, maximumCount: 24),
+-                id: "debrief-planned-route",
+-                color: AviationMapVisualStyle.default.activeLegColor,
+-                width: 7,
+-                to: style
+-            )
+-            addMultiLine(
+-                debrief.trackSegments.map {
+-                    renderCoordinates($0.samples.map(\.coordinate), maximumCount: 24)
+-                },
+-                id: "debrief-recorded-track",
+-                color: .systemCyan,
+-                width: 4,
+-                to: style
+-            )
++            if debrief.hasTrustworthyPosition {
++                addMultiLine(
++                    debrief.trackSegments.map { renderCoordinates($0.samples.map(\.coordinate), maximumCount: 24) },
++                    id: "debrief-recorded-track", color: .systemCyan, width: 4, to: style
++                )
++            }
+             addDriftLines(to: style)
+             addMinuteMarks(to: style)
+             addActionDots(to: style)
+@@ -867,11 +968,19 @@ private struct HistoricalFlightMapView: UIViewRepresentable {
+         }
+ 
+         private func applyUpdate(selectedSample: RecordedTrackSample?, selectedElapsed: Duration, orientation: FlightDebriefModel.MapOrientation, cameraMode: FlightDebriefModel.CameraMode, cameraRequest: Int, fitsFullFlight: Bool, showsDriftLines: Bool, reducesMotion: Bool, on mapView: MLNMapView) {
+-            updateProgress(selectedElapsed: selectedElapsed, on: mapView)
+-            (mapView.style?.layer(withIdentifier: "debrief-drift") as? MLNLineStyleLayer)?.isVisible = showsDriftLines
++            updateRoute(on: mapView)
++            if debrief.hasTrustworthyPosition { updateProgress(selectedElapsed: selectedElapsed, on: mapView) }
++            (mapView.style?.layer(withIdentifier: "debrief-drift") as? MLNLineStyleLayer)?.isVisible = showsDriftLines && debrief.routeHistory.state(at: routeSequence).phase == .original
++            mapView.style?.layer(withIdentifier: "debrief-minute-marks")?.isVisible = debrief.routeHistory.state(at: routeSequence).phase == .original
++            mapView.style?.layer(withIdentifier: "debrief-minute-marks-casing")?.isVisible = debrief.routeHistory.state(at: routeSequence).phase == .original
+             guard let sample = selectedSample else {
+                 if let aircraftAnnotation { mapView.removeAnnotation(aircraftAnnotation) }
+                 aircraftAnnotation = nil
++                if !hasAppliedInitialCamera || cameraRequest != lastCameraRequest {
++                    lastCameraRequest = cameraRequest
++                    hasAppliedInitialCamera = true
++                    showFullFlight(on: mapView, animated: !reducesMotion && cameraRequest > 0)
++                }
+                 return
+             }
+             let coordinate = CLLocationCoordinate2D(latitude: sample.coordinate.latitudeDegrees, longitude: sample.coordinate.longitudeDegrees)
+@@ -899,6 +1008,76 @@ private struct HistoricalFlightMapView: UIViewRepresentable {
+             mapView.setCenter(coordinate, zoomLevel: zoom, direction: direction, animated: !reducesMotion && cameraRequest > 0)
+         }
+ 
++        private func updateRoute(on mapView: MLNMapView) {
++            let state = debrief.routeHistory.state(at: routeSequence)
++            guard state != renderedRouteState, let style = mapView.style else { return }
++            renderedRouteState = state
++            for role in FlightDebriefRouteHistory.Role.allCases {
++                let id = "debrief-route-\(role.rawValue)"
++                let coordinates = state.segments.filter { $0.role == role }.map(\.coordinates)
++                let shape = coordinates.isEmpty ? nil : multiLineShape(coordinates)
++                if let source = style.source(withIdentifier: "\(id)-source") as? MLNShapeSource {
++                    source.shape = shape
++                } else {
++                    let source = MLNShapeSource(identifier: "\(id)-source", shape: shape, options: nil)
++                    style.addSource(source)
++                    let layer = MLNLineStyleLayer(identifier: id, source: source)
++                    let color: UIColor = switch role {
++                    case .original, .retained: AviationMapVisualStyle.default.activeLegColor
++                    case .replacement: RouteAmendmentMapOverlay.proposedColor
++                    case .bypassed: RouteAmendmentMapOverlay.bypassedColor
++                    }
++                    layer.lineColor = NSExpression(forConstantValue: color)
++                    layer.lineWidth = NSExpression(forConstantValue: role == .bypassed ? 3 : state.phase == .original ? 7 : 5)
++                    if role == .bypassed { layer.lineDashPattern = NSExpression(forConstantValue: [2, 2]) }
++                    if let track = style.layer(withIdentifier: "debrief-recorded-track") {
++                        style.insertLayer(layer, below: track)
++                    } else if let actions = style.layer(withIdentifier: "debrief-actions") {
++                        style.insertLayer(layer, below: actions)
++                    } else { style.addLayer(layer) }
++                }
++            }
++            mapView.removeAnnotations(routeStopAnnotations)
++            routeStopViews.removeAll()
++            routeStopAnnotations = state.stops.map { HistoricalRouteStopAnnotation(stop: $0) }
++            mapView.addAnnotations(routeStopAnnotations)
++        }
++
++        /// At accessibility sizes, give the two boundary names separate columns.
++        /// Intermediate names use free space below them; fonts retain full scaling.
++        private func layoutRouteLabels(on mapView: MLNMapView) {
++            guard mapView.traitCollection.preferredContentSizeCategory.isAccessibilityCategory,
++                  routeStopAnnotations.count >= 2 else { return }
++            let bounds = mapView.bounds
++            let rightEdge = bounds.maxX - 84 // Preserve the existing map-control column.
++            let width = max(80, (rightEdge - 16 - 12) / 2)
++            let top = UIFont.preferredFont(forTextStyle: .caption1).lineHeight + 40
++            let order = [0, routeStopAnnotations.count - 1] + Array(1..<(routeStopAnnotations.count - 1))
++            var occupied: [CGRect] = []
++            for index in order {
++                let stop = routeStopAnnotations[index]
++                guard let view = routeStopViews[ObjectIdentifier(stop)] else { continue }
++                view.fit(maximumWidth: width)
++                let point = mapView.convert(stop.coordinate, toPointTo: mapView)
++                guard bounds.contains(point) else { continue }
++                let size = view.bounds.size
++                let x: CGFloat
++                if index == 0 { x = 16 }
++                else if index == routeStopAnnotations.count - 1 { x = rightEdge - size.width }
++                else { x = min(max(16, point.x - size.width / 2), rightEdge - size.width) }
++                let maximumY = max(top, bounds.maxY - size.height - 8)
++                var y = min(max(top, point.y + 8), maximumY)
++                if index != 0 && index != routeStopAnnotations.count - 1 {
++                    for rect in occupied where rect.intersects(CGRect(origin: CGPoint(x: x, y: y), size: size)) {
++                        y = min(rect.maxY + 8, maximumY)
++                    }
++                }
++                let rect = CGRect(origin: CGPoint(x: x, y: y), size: size)
++                occupied.append(rect)
++                view.centerOffset = CGVector(dx: rect.midX - point.x, dy: rect.midY - point.y)
++            }
++        }
++
+         private func updateProgress(selectedElapsed: Duration, on mapView: MLNMapView) {
+             let date = debrief.startedAt.addingTimeInterval(selectedElapsed.timeInterval)
+             let progressed = debrief.trackSegments.compactMap { segment -> [WGS84Coordinate]? in
+@@ -923,7 +1102,8 @@ private struct HistoricalFlightMapView: UIViewRepresentable {
+         }
+ 
+         private func showFullFlight(on mapView: MLNMapView, animated: Bool) {
+-            let all = renderCoordinates(debrief.plannedRoute + debrief.trackSegments.flatMap { $0.samples.map(\.coordinate) }, maximumCount: 48)
++            let all = renderCoordinates(debrief.routeHistory.state(at: routeSequence).segments.flatMap(\.coordinates)
++                + (debrief.hasTrustworthyPosition ? debrief.trackSegments.flatMap { $0.samples.map(\.coordinate) } : []), maximumCount: 48)
+             guard !all.isEmpty else { return }
+             let coordinates = all.map { CLLocationCoordinate2D(latitude: $0.latitudeDegrees, longitude: $0.longitudeDegrees) }
+             mapView.contentInset = .zero
+@@ -1124,3 +1304,45 @@ private extension FlightDebriefEvent {
+         }
+     }
+ }
++
++private final class HistoricalRouteStopAnnotation: MLNPointAnnotation {
++    let stopID: UUID
++
++    init(stop: PendingRouteAmendment.Stop) {
++        stopID = stop.id
++        super.init()
++        coordinate = .init(latitude: stop.latitude, longitude: stop.longitude)
++        title = stop.name
++    }
++
++    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
++}
++
++private final class HistoricalRouteStopAnnotationView: MLNAnnotationView {
++    private let label = UILabel()
++
++    init(annotation: HistoricalRouteStopAnnotation, maximumWidth: CGFloat) {
++        super.init(reuseIdentifier: "debrief-route-stop")
++        self.annotation = annotation
++        label.text = annotation.title
++        label.font = UIFontMetrics(forTextStyle: .caption1).scaledFont(for: .systemFont(ofSize: 13, weight: .semibold))
++        label.adjustsFontForContentSizeCategory = true
++        label.textColor = .label
++        label.numberOfLines = 0
++        fit(maximumWidth: maximumWidth)
++        addSubview(label)
++        backgroundColor = .systemBackground
++        layer.cornerRadius = 8
++        layer.borderWidth = 0.5
++        layer.borderColor = UIColor.separator.cgColor
++        centerOffset = CGVector(dx: 0, dy: bounds.height / 2 + 8)
++    }
++
++    func fit(maximumWidth: CGFloat) {
++        label.frame.size = label.sizeThatFits(CGSize(width: max(80, maximumWidth - 16), height: .greatestFiniteMagnitude))
++        bounds.size = CGSize(width: label.bounds.width + 16, height: label.bounds.height + 10)
++        label.frame.origin = CGPoint(x: 8, y: 5)
++    }
++
++    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
++}
+diff --git a/NavigationFlightTests/FlightDebriefRouteHistoryTests.swift b/NavigationFlightTests/FlightDebriefRouteHistoryTests.swift
+new file mode 100644
+index 0000000..d38d688
+--- /dev/null
++++ b/NavigationFlightTests/FlightDebriefRouteHistoryTests.swift
+@@ -0,0 +1,181 @@
++import Foundation
++import Testing
++@testable import NavigationFlight
++
++@Suite("Debrief amendment route history")
++@MainActor
++struct FlightDebriefRouteHistoryTests {
++    @Test("Accepted sequence, cancellation and Undo survive disk reopen",
++          arguments: ["full", "gapped", "zero", "poor"], [0, 1, 2, 3])
++    func selectedHistory(track: String, geometry: Int) async throws {
++        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let store = DiskFlightRecordingStore(rootDirectory: directory)
++        let snapshot = try await DebriefAmendmentFixture.populate(
++            store: store, template: template(), track: track,
++            departureFraction: geometry == 0 ? 1 : 0.3,
++            rejoinIndex: geometry == 2 ? 3 : 2,
++            rejoinFraction: geometry == 1 || geometry == 3 ? 0.7 : 1,
++            sameLeg: geometry == 3
++        )
++        let reopened = try await DiskFlightRecordingStore(rootDirectory: directory).readSnapshot(id: snapshot.recording.id)
++        let evidence = FlightEvidenceSnapshot(capturedAt: snapshot.recording.closure?.closedAt ?? Date(),
++            recording: reopened, context: .current)
++        let debrief = try FlightDebriefProjector().project(evidence)
++        let history = debrief.routeHistory
++        func state(_ event: UInt8) throws -> FlightDebriefRouteHistory.State {
++            let sequence = try #require(debrief.events.first { $0.id == DebriefAmendmentFixture.id(event) }?.sequence)
++            return history.state(at: sequence)
++        }
++        #expect(history.initial.phase == .original)
++        #expect(try state(110).phase == .original)
++        #expect(try state(125).phase == .flying)
++        #expect(try state(135).phase == .rejoined)
++        #expect(try state(140).phase == .flying)
++        #expect(try state(145).phase == .rejoined)
++        let originalRejoin = try #require(history.actions.first { $0.id == DebriefAmendmentFixture.id(135) })
++        #expect(originalRejoin.undoActionIDs == [DebriefAmendmentFixture.id(140)])
++        #expect(history.actions.first { $0.id == DebriefAmendmentFixture.id(140) }?.originalActionID == originalRejoin.id)
++        #expect(history.actions.contains { $0.id == DebriefAmendmentFixture.id(145) })
++        let flying = try state(125)
++        let rejoined = try state(145)
++        #expect(flying.amendmentID == rejoined.amendmentID)
++        #expect(flying.segments == rejoined.segments)
++        #expect(Set(flying.segments.map(\.id)).count == flying.segments.count)
++        let replacement = flying.segments.filter { $0.role == .replacement }
++        #expect(replacement.count == 2)
++        #expect(replacement[0].coordinates.last == replacement[1].coordinates.first)
++        #expect(flying.stops.count == 3)
++        #expect(replacement.first?.coordinates.first?.latitudeDegrees == flying.stops.first?.latitude)
++        #expect(replacement.last?.coordinates.last?.longitudeDegrees == flying.stops.last?.longitude)
++        let bypassed = flying.segments.filter { $0.role == .bypassed }
++        #expect(!bypassed.isEmpty)
++        #expect(bypassed.first?.sourceInterval?.lowerBound == (geometry == 0 ? 0 : 0.3))
++        if geometry == 1 || geometry == 3 {
++            #expect(flying.segments.first { $0.role == .retained }?.legID == flying.amendmentID)
++        }
++        #expect(bypassed.allSatisfy { ($0.sourceInterval?.lowerBound ?? 1) < ($0.sourceInterval?.upperBound ?? 0) })
++        #expect(debrief.selection(at: .seconds(119)).routeSequence
++            == debrief.events.last { $0.elapsed <= .seconds(119) }?.sequence)
++        #expect(history.state(at: debrief.selection(at: .seconds(119)).routeSequence).phase == .armed)
++        #expect(debrief.hasTrustworthyPosition == (track == "full" || track == "gapped"))
++        if track == "zero" || track == "poor" {
++            #expect(debrief.selection(at: .seconds(576)).sample == nil)
++            #expect(debrief.events.allSatisfy { $0.position == .unavailable })
++        }
++        if track == "gapped" { #expect(debrief.hasTrackGaps) }
++        #expect(debrief.trackSegments == snapshot.trackSegments.map { .init(id: $0.id, samples: $0.samples) })
++        #expect(debrief.events.map(\.id) == reopened.events.filter { $0.payload != .cockpitPresentationChanged }.map(\.id))
++        #expect(try FlightDebriefRouteHistory(recording: snapshot, plan: FPLNavDecoder().decode(
++            #require(snapshot.recording.flightPlanSnapshot.sourceData))) == history)
++    }
++
++    @Test("Unavailable source retains action and observed evidence without an imported-route fallback")
++    func unavailableSource() async throws {
++        let store = InMemoryFlightRecordingStore()
++        let snapshot = try await DebriefAmendmentFixture.populate(store: store, template: template())
++        let history = try FlightDebriefRouteHistory(recording: snapshot, plan: nil)
++        #expect(history.initial.phase == .unavailable)
++        #expect(history.initial.segments.isEmpty)
++        #expect(history.states.isEmpty)
++        #expect(history.actions.contains { $0.id == DebriefAmendmentFixture.id(140) })
++        #expect(!snapshot.events.isEmpty)
++        #expect(!snapshot.trackSegments.isEmpty)
++    }
++
++    @Test("Pending replacement, departure Undo and re-report preserve distinct accepted history")
++    func replacementAndDepartureUndo() async throws {
++        let store = InMemoryFlightRecordingStore()
++        let snapshot = try await DebriefAmendmentFixture.populate(store: store, template: template(), track: "zero",
++            includesReplacement: true, undoDeparture: true)
++        let debrief = try FlightDebriefProjector().project(.init(capturedAt: Date(), recording: snapshot, context: .current))
++        let history = debrief.routeHistory
++        let undo = try #require(debrief.events.first { $0.id == DebriefAmendmentFixture.id(200) })
++        #expect(undo.title == "Undo departure")
++        #expect(history.state(at: undo.sequence).phase == .armed)
++        let departure = try #require(debrief.events.first { $0.id == DebriefAmendmentFixture.id(125) })
++        #expect(departure.routeAction?.undoActionIDs == [undo.id])
++        #expect(undo.routeAction?.originalActionID == departure.id)
++        let repeated = try #require(debrief.events.first { $0.id == DebriefAmendmentFixture.id(201) })
++        #expect(history.state(at: repeated.sequence).phase == .flying)
++        #expect(history.state(at: repeated.sequence).amendmentID == history.state(at: departure.sequence).amendmentID)
++        let replacements = snapshot.events.filter {
++            if case .pendingRouteAmendmentReplaced = $0.payload { return true }
++            return false
++        }
++        #expect(replacements.count == 1)
++        #expect(history.actions.contains { $0.id == replacements.first?.id })
++        let cancel = try #require(debrief.events.first { $0.id == DebriefAmendmentFixture.id(110) })
++        #expect(history.state(at: cancel.sequence).phase == .original)
++    }
++
++    @Test("Invalid accepted geometry preserves actions and GPS while refusing route fallback")
++    func invalidAcceptedGeometry() async throws {
++        let snapshot = try await DebriefAmendmentFixture.populate(store: InMemoryFlightRecordingStore(), template: template())
++        let malformed = try snapshot.events.map { event -> RecordedFlightEvent in
++            guard case .pendingRouteAmendmentConfirmed(let amendment) = event.payload else { return event }
++            var object = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(amendment)) as? [String: Any])
++            var legs = try #require(object["replacementLegs"] as? [[String: Any]])
++            legs[0]["headingMagnetic"] = 0
++            object["replacementLegs"] = legs
++            let invalid = try JSONDecoder().decode(PendingRouteAmendment.self, from: JSONSerialization.data(withJSONObject: object))
++            return .init(id: event.id, sequence: event.sequence, occurredAt: event.occurredAt, elapsed: event.elapsed,
++                         origin: event.origin, payload: .pendingRouteAmendmentConfirmed(invalid), cockpitContext: event.cockpitContext)
++        }
++        let evidence = FlightEvidenceSnapshot(capturedAt: Date(), recording: .init(recording: snapshot.recording,
++            events: malformed, trackSegments: snapshot.trackSegments), context: .current)
++        let debrief = try FlightDebriefProjector().project(evidence)
++        #expect(debrief.routeHistory.initial.phase == .unavailable)
++        #expect(debrief.routeHistory.initial.segments.isEmpty)
++        #expect(debrief.hasTrustworthyPosition)
++        #expect(debrief.events.map(\.id) == malformed.filter { $0.payload != .cockpitPresentationChanged }.map(\.id))
++    }
++
++    @Test("Bundled original-destination cancellation and ordinary Undo select whole transactions")
++    func bundledCancellationSelection() async throws {
++        let snapshot = try await DebriefAmendmentFixture.populate(store: InMemoryFlightRecordingStore(),
++            template: template(), track: "zero", departureFraction: 0.3)
++        let plan = try FPLNavDecoder().decode(#require(snapshot.recording.flightPlanSnapshot.sourceData))
++        let confirmed = try #require(snapshot.events.first {
++            if case .pendingRouteAmendmentConfirmed = $0.payload { return true }
++            return false
++        })
++        guard case .pendingRouteAmendmentConfirmed(let amendment) = confirmed.payload else { return }
++        var events = Array(snapshot.events.prefix(through: Int(confirmed.sequence)))
++        let context = try #require(confirmed.cockpitContext)
++            .starting(legID: plan.legs[1].id, selection: .none)
++        func append(_ id: UInt8, at seconds: Int, _ origin: RecordedFlightEvent.Origin,
++                    _ payload: RecordedFlightEventPayload) {
++            events.append(.init(id: DebriefAmendmentFixture.id(id), sequence: UInt64(events.count),
++                occurredAt: snapshot.recording.startedAt.addingTimeInterval(Double(seconds)),
++                elapsed: .seconds(seconds), origin: origin, payload: payload, cockpitContext: context))
++        }
++        append(210, at: 8, .pilot, .waypointReached(legID: plan.legs[0].id))
++        append(211, at: 8, .automatic, .automaticNextLegTransition(fromLegID: plan.legs[0].id, toLegID: plan.legs[1].id))
++        append(212, at: 10, .pilot, .pendingRouteAmendmentCancelled(amendmentID: amendment.id,
++            originalDestination: .init(amendmentID: amendment.id, legID: plan.legs[1].id,
++                                       targetID: plan.legs[1].arrival.id), linkedReachEventID: DebriefAmendmentFixture.id(213)))
++        append(213, at: 10, .pilot, .waypointReached(legID: plan.legs[1].id))
++        append(214, at: 10, .automatic, .automaticNextLegTransition(fromLegID: plan.legs[1].id, toLegID: plan.legs[2].id))
++        append(215, at: 12, .pilot, .reachUndone(originalEventID: DebriefAmendmentFixture.id(213)))
++        let projected = try FlightDebriefRouteHistory(recording: .init(recording: snapshot.recording, events: events), plan: plan)
++        let cancellation = try #require(events.first { $0.id == DebriefAmendmentFixture.id(212) })
++        #expect(projected.state(at: cancellation.sequence).phase == .original)
++        #expect(projected.state(at: events.last?.sequence).phase == .armed)
++        #expect(projected.actions.contains { $0.id == DebriefAmendmentFixture.id(215) })
++        #expect(projected.actions.first { $0.id == DebriefAmendmentFixture.id(213) }?.undoActionIDs == [DebriefAmendmentFixture.id(215)])
++        let journal = try RouteBoundaryJournalProjection(recordingID: snapshot.recording.id, events: events,
++            schemaVersion: 5, originalLegIDs: plan.legs.map(\.id))
++        #expect(journal.transactionEndSequences[cancellation.id] == cancellation.sequence + 2)
++    }
++
++    private func template() throws -> Data {
++        let bundle = Bundle(for: DebriefRouteFixtureLocator.self)
++        let url = bundle.url(forResource: "representative-v7", withExtension: "fplnav",
++                             subdirectory: "Fixtures/FPLNav/V7/Official")
++            ?? bundle.url(forResource: "representative-v7", withExtension: "fplnav")
++        return try Data(contentsOf: #require(url))
++    }
++}
++
++private final class DebriefRouteFixtureLocator {}
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index 5df1f43..3f89132 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -1367,6 +1367,197 @@ final class NavigationFlightUITests: XCTestCase {
+         add(availableScreenshot)
+     }
+ 
++    @MainActor
++    func testAmendmentDebriefFullTrack() throws { try verifyAmendmentDebrief(track: "full") }
++
++    @MainActor
++    func testAmendmentDebriefNoTrack() throws { try verifyAmendmentDebrief(track: "zero") }
++
++    @MainActor
++    func testAmendmentDebriefGappedTrack() throws { try verifyAmendmentDebrief(track: "gapped") }
++
++    @MainActor
++    func testAmendmentDebriefPoorTrack() throws { try verifyAmendmentDebrief(track: "poor") }
++
++    @MainActor
++    func testAmendmentDebriefLandscape() throws {
++        XCUIDevice.shared.orientation = .landscapeLeft
++        defer { XCUIDevice.shared.orientation = .portrait }
++        try verifyAmendmentDebrief(track: "full")
++        try verifyAmendmentDebrief(track: "zero")
++    }
++
++    @MainActor
++    func testAmendmentDebriefSupportedText() throws {
++        try verifyAmendmentDebrief(track: "zero", textSize: "UICTContentSizeCategoryAccessibilityM")
++    }
++
++    @MainActor
++    func testAmendmentDebriefMaximumSupportedText() throws {
++        try verifyAmendmentDebrief(track: "zero", textSize: "UICTContentSizeCategoryAccessibilityXXXL")
++    }
++
++    @MainActor
++    func testAmendmentDebriefReducedMotion() throws {
++        XCTAssertTrue(UIAccessibility.isReduceMotionEnabled, "Run on the exact simulator with system Reduce Motion enabled")
++        try verifyAmendmentDebrief(track: "full")
++    }
++
++    @MainActor
++    func testAmendmentDebriefLiveResize() throws {
++        try verifyAmendmentDebrief(track: "zero", liveResize: true)
++    }
++
++    @MainActor
++    private func verifyAmendmentDebrief(track: String, textSize: String? = nil, liveResize: Bool = false) throws {
++        let app = launchFlights(state: "populated", planData: try fixtureData(named: "representative-v7", directory: "V7/Official"),
++                                preferredContentSizeCategory: textSize, amendmentTrack: track, debriefLongContent: textSize != nil)
++        defer { app.terminate() }
++        openFlightDetail(id: "25600000-0000-0000-0000-000000000064", in: app)
++        app.buttons["flight-detail.debrief"].tap()
++        XCTAssertTrue(app.descendants(matching: .any)["flight-debrief"].waitForExistence(timeout: 5))
++        let page = app.scrollViews["flight-debrief"].firstMatch
++        let events = app.scrollViews["flight-debrief.events"].firstMatch
++        if liveResize {
++            let before = page.frame
++            let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
++            let grabber = springboard.descendants(matching: .any).matching(identifier: "resize-grabber").firstMatch
++            XCTAssertTrue(grabber.waitForExistence(timeout: 3))
++            captureEvidence("issue256-resize-before")
++            // Query the system-owned handle without activating Home. The
++            // device-interaction wrapper activates SpringBoard and loses it.
++            let screen = CGRect(origin: .zero, size: XCUIScreen.main.screenshot().image.size)
++            let grows = before.width < 600
++            let targetX = grows ? min(screen.maxX - 10, before.maxX + 220) : before.maxX - 220
++            let targetY = grows ? min(screen.maxY - 10, before.maxY + 150) : before.maxY - 150
++            let destination = page.coordinate(withNormalizedOffset: .zero)
++                .withOffset(CGVector(dx: targetX - before.minX, dy: targetY - before.minY))
++            grabber.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
++                .press(forDuration: 0.5, thenDragTo: destination)
++            let resized = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
++                abs(page.frame.width - before.width) > 100
++            }, object: nil)
++            XCTAssertEqual(XCTWaiter.wait(for: [resized], timeout: 5), .completed)
++            let geometry = XCTAttachment(string: "Before: \(before)\nAfter: \(page.frame)")
++            geometry.name = "issue256-window-bounds"
++            geometry.lifetime = .keepAlways
++            add(geometry)
++            captureEvidence("issue256-resize-after")
++        }
++        func scrollPage(up: Bool) {
++            if !up {
++                // Prefer an observed console title in a moved/narrow window.
++                // A map-edge estimate can still land inside MapLibre.
++                for title in ["Replay console", "Flight parameters", "Actions & phases"] {
++                    let label = app.staticTexts[title].firstMatch
++                    if label.isHittable {
++                        let distance = min(350, page.frame.maxY - 90 - label.frame.midY)
++                        if distance > 40 {
++                            let start = label.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
++                            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)),
++                                        withVelocity: .slow, thenHoldForDuration: 0.1)
++                            return
++                        }
++                    }
++                }
++            }
++            // Start outside MapLibre. On phone the header pushes the console
++            // below the viewport; first scroll from the visible header instead.
++            let bounds = page.frame
++            let mapElement = app.descendants(matching: .any)["flight-debrief.map-section"]
++            guard mapElement.exists else {
++                // SwiftUI omits far-offscreen AX elements at maximum text size.
++                page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.8 : 0.3))
++                    .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.2 : 0.8)))
++                return
++            }
++            let map = mapElement.frame
++            let bottom = bounds.maxY - 110
++            let y = map.maxY + 30 < bottom ? max(bounds.minY + 150, map.maxY + 30)
++                : max(bounds.minY + 150, min(map.minY - 30, bottom))
++            let start = page.coordinate(withNormalizedOffset: .zero)
++                .withOffset(CGVector(dx: bounds.width - 35, dy: y - bounds.minY))
++            let end = page.coordinate(withNormalizedOffset: .zero)
++                .withOffset(CGVector(dx: bounds.width - 35, dy: up ? 130 : min(bounds.height - 110, y - bounds.minY + 350)))
++            start.press(forDuration: 0.05, thenDragTo: end)
++        }
++        func reveal(_ control: XCUIElement) {
++            for _ in 0..<24 where !control.isHittable { scrollPage(up: true) }
++            if !control.isHittable {
++                let hierarchy = XCTAttachment(string: app.debugDescription)
++                hierarchy.name = "issue256-reveal-failure"
++                hierarchy.lifetime = .keepAlways
++                add(hierarchy)
++                captureEvidence("issue256-reveal-failure")
++            }
++            XCTAssertTrue(control.isHittable)
++        }
++        let replay = app.buttons["flight-debrief.play-pause"]
++        reveal(replay)
++        replay.tap()
++        XCTAssertTrue(replay.label.contains("Pause"))
++        replay.tap()
++        app.buttons["flight-debrief.rate"].tap()
++        app.buttons["×5"].tap()
++        XCTAssertTrue(app.buttons["flight-debrief.rate"].label.contains("×5"))
++        for suffix in ["7D", "87", "8C", "91"] {
++            let action = app.buttons["flight-debrief.event.25600000-0000-0000-0000-0000000000" + suffix]
++            reveal(events)
++            for _ in 0..<20 where !action.isHittable { events.swipeLeft() }
++            XCTAssertTrue(action.isHittable)
++            action.tap()
++            XCTAssertEqual(action.value as? String, "Selected")
++        }
++        let fit = app.buttons["flight-debrief.fit-full-flight"]
++        reveal(fit)
++        fit.tap()
++        for _ in 0..<24 where !app.buttons["flight-debrief.orientation"].isHittable { scrollPage(up: false) }
++        if !app.buttons["flight-debrief.orientation"].isHittable {
++            let hierarchy = XCTAttachment(string: app.debugDescription)
++            hierarchy.name = "issue256-return-to-map-failure"
++            hierarchy.lifetime = .keepAlways
++            add(hierarchy)
++            captureEvidence("issue256-return-to-map-failure")
++        }
++        XCTAssertTrue(app.buttons["flight-debrief.orientation"].isHittable)
++        XCTAssertTrue(app.buttons["flight-debrief.free-look"].isHittable)
++        let legend = app.descendants(matching: .any)["flight-debrief.route-legend"]
++        XCTAssertTrue(legend.exists)
++        XCTAssertTrue(app.staticTexts["Bypassed"].exists)
++        XCTAssertTrue(app.staticTexts["Amended"].exists)
++        if track == "zero" || track == "poor" {
++            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'No usable GPS track'")).firstMatch.exists)
++            XCTAssertFalse(app.buttons["flight-debrief.recenter"].isEnabled)
++        } else {
++            app.buttons["flight-debrief.orientation"].tap()
++            app.buttons["flight-debrief.orientation"].tap()
++            app.buttons["flight-debrief.free-look"].tap()
++            reveal(fit)
++            fit.tap()
++            for _ in 0..<24 where !app.buttons["flight-debrief.orientation"].isHittable { scrollPage(up: false) }
++        }
++        captureEvidence("issue256-" + track + "-selected-rejoin")
++        if textSize != nil {
++            // Long planned labels can be inspected by panning clear of the
++            // retained selection card; route labels never become aircraft data.
++            let map = app.descendants(matching: .any)["flight-debrief.map-section"]
++            map.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.6))
++                .press(forDuration: 0.05, thenDragTo: map.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.45)),
++                       withVelocity: .slow, thenHoldForDuration: 0.5)
++            captureEvidence("issue256-long-boundaries-panned")
++        }
++        let analysis = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Show analysis'")).firstMatch
++        reveal(analysis)
++        analysis.tap()
++        XCTAssertTrue(app.descendants(matching: .any)["flight-debrief.analysis"].exists
++            || app.staticTexts["Flight parameters"].exists)
++        captureEvidence("issue256-" + track + "-analysis")
++        app.navigationBars.buttons.firstMatch.tap()
++        XCTAssertTrue(app.descendants(matching: .any)["flight-detail.status"].waitForExistence(timeout: 3))
++        app.buttons["flight-detail.export"].tap()
++        XCTAssertTrue(app.descendants(matching: .any)["flight-export.choice"].waitForExistence(timeout: 3))
++    }
++
+     @MainActor
+     func testCompletedFlightDebriefSynchronizesHistoricalControlsAndExits() throws {
+         let app = launchFlights(state: "populated", planData: try debriefPlanData())
+@@ -1473,15 +1664,16 @@ final class NavigationFlightUITests: XCTestCase {
+         ).firstMatch
+         XCTAssertTrue(noPositionMessage.waitForExistence(timeout: 5))
+         XCTAssertTrue(noPositionApp.staticTexts["Actions & phases"].exists)
+-        XCTAssertFalse(noPositionApp.buttons["flight-debrief.orientation"].exists)
+-        XCTAssertFalse(noPositionApp.buttons["flight-debrief.recenter"].exists)
+-        XCTAssertFalse(noPositionApp.buttons["flight-debrief.free-look"].exists)
+-        XCTAssertFalse(noPositionApp.buttons["flight-debrief.fit-full-flight"].exists)
++        XCTAssertTrue(noPositionApp.buttons["flight-debrief.orientation"].exists)
++        XCTAssertTrue(noPositionApp.buttons["flight-debrief.recenter"].exists)
++        XCTAssertTrue(noPositionApp.buttons["flight-debrief.free-look"].exists)
++        XCTAssertTrue(noPositionApp.buttons["flight-debrief.fit-full-flight"].exists)
+         XCTAssertFalse(
+             noPositionApp.buttons.matching(
+                 NSPredicate(format: "identifier BEGINSWITH 'flight-debrief.map-event.'")
+             ).firstMatch.exists
+         )
++        XCTAssertFalse(noPositionApp.buttons["flight-debrief.recenter"].isEnabled)
+         noPositionApp.terminate()
+ 
+         let unreliableCourseApp = launchFlights(
+@@ -6712,7 +6904,9 @@ final class NavigationFlightUITests: XCTestCase {
+         deletionFailure: Bool = false,
+         debriefHasNoPosition: Bool = false,
+         debriefHasShortDuration: Bool = false,
+-        debriefHasUnreliableCourse: Bool = false
++        debriefHasUnreliableCourse: Bool = false,
++        amendmentTrack: String? = nil,
++        debriefLongContent: Bool = false
+     ) -> XCUIApplication {
+         let app = XCUIApplication()
+         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = UUID().uuidString
+@@ -6730,6 +6924,12 @@ final class NavigationFlightUITests: XCTestCase {
+         if deletionFailure {
+             app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_DELETE_FAILURE"] = "1"
+         }
++        if debriefLongContent {
++            app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_DEBRIEF_LONG_CONTENT"] = "1"
++        }
++        if let amendmentTrack {
++            app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_DEBRIEF"] = amendmentTrack
++        }
+         if debriefHasNoPosition {
+             app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_DEBRIEF_NO_POSITION"] = "1"
+         }
+@@ -6753,6 +6953,7 @@ final class NavigationFlightUITests: XCTestCase {
+     private func openFlightDetail(id: String, in app: XCUIApplication) {
+         let list = app.descendants(matching: .any)["flights.list"]
+         XCTAssertTrue(list.waitForExistence(timeout: 5))
++        dismissCockpitSidebar(in: app)
+         let row = app.descendants(matching: .any)["flights.row.\(id)"]
+         for _ in 0..<5 where !row.isHittable {
+             list.swipeUp()
+diff --git a/docs/features/FLIGHT-EVIDENCE-EXPORT-AND-DEBRIEF_SPEC.md b/docs/features/FLIGHT-EVIDENCE-EXPORT-AND-DEBRIEF_SPEC.md
+index 5f3cd97..cbe9425 100644
+--- a/docs/features/FLIGHT-EVIDENCE-EXPORT-AND-DEBRIEF_SPEC.md
++++ b/docs/features/FLIGHT-EVIDENCE-EXPORT-AND-DEBRIEF_SPEC.md
+@@ -172,6 +172,8 @@ The approved main-screen direction is the visual and interaction baseline for th
+ 
+ 42. **FE-042 — Empty and limited states are explicit.** Debrief distinguishes no usable GPS, partial GPS, action-only recording, active snapshot, unsupported evidence, and unreadable evidence. Available action history remains reviewable when track evidence is absent.
+ 
++For amended Flights, the [approved FA-09/FA-10 baseline](https://github.com/johnbenz13/NavigationFlight/blob/46de2ac82d85a04efababed1f82253546667eac5/docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md) and [C06/C07 reuse contract](https://www.figma.com/design/xWhkbk6rNMsqXG8oSLUoLQ?node-id=23-24) extend FE-042: known planned geometry remains visible without usable GPS. The old action-only full-map placeholder is superseded when planned route evidence is available. Original/retained portions use ordinary blue, bypassed intervals grey dashes, accepted replacement legs solid teal, and recorded GPS track cyan. Accepted but not yet activated routes remain distinct from reported departure/rejoin. Timeline selection resolves the journal sequence; Undo preserves its linked original action, and re-report remains another event. An unconfirmed drawing is never route evidence. A planned boundary label is not a measured or correlated aircraft position. Missing/invalid route evidence remains explicit; the imported route is not substituted for an unavailable amended route. Existing replay, analysis, camera controls and export entry retain their roles; no GPS means no aircraft marker or inferred telemetry.
++
+ 43. **FE-043 — Active evidence is visibly provisional.** A debrief opened from an active snapshot identifies that the Flight is still recording and that duration, track, events, outcome, and detector analysis may change after the snapshot.
+ 
+ 44. **FE-044 — Historical review cannot operate the Flight.** Debrief offers no Start Leg, reach, revise, undo, navigation-complete, end-recording, recovery, or other operational command.
+diff --git a/docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md b/docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md
+index 35d3185..cee6fa2 100644
+--- a/docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md
++++ b/docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md
+@@ -485,3 +485,12 @@ The original detailed design contains 31 visually inspected frames and design no
+ ## Delivery state
+ 
+ Product, main-screen direction, and detailed design are approved. The [technical design](../technical/IN-FLIGHT-ROUTE-AMENDMENT-TECHNICAL-DESIGN.md) is approved, including the planned-wind selector deferral and the cancellation-plus-reach transaction. The shortened-leg and explicit-report details reflect the latest clarification. The [approved delivery plan](IN-FLIGHT-ROUTE-AMENDMENT_DELIVERY-PLAN.md) records the GitHub publication.
++
++
++## Debrief delivery continuation · issue #256
++
++The [approved FA-09/FA-10 specification](https://github.com/johnbenz13/NavigationFlight/blob/46de2ac82d85a04efababed1f82253546667eac5/docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md), [technical agreement](https://github.com/johnbenz13/NavigationFlight/blob/e0bd553c9928f11b08722f6eac8af9f46d78087a/docs/reconciliations/2026-11-29-flying-amendments/proposed/technical-agreement.md), and [C06/C07 rules](https://www.figma.com/design/xWhkbk6rNMsqXG8oSLUoLQ?node-id=23-24) govern this scoped continuation. They supersede the historical two-amendment console and action-only full-map placeholder for this delivery.
++
++Debrief retains confirmation, pending replacement/cancellation, departure, rejoin, linked Undo and re-report as distinct history. Selection resolves accepted geometry by sequence and stable source/operation/stop identities. Original and retained route portions are blue; bypassed intervals grey dashed; accepted replacement legs teal; observed GPS cyan. Known route remains inspectable with no usable GPS, without inventing track, measured telemetry or correlated action positions. Invalid route evidence remains unavailable rather than silently showing the imported route as an amendment. See the [Debrief technical continuation](../technical/FLIGHT-EVIDENCE-EXPORT-AND-DEBRIEF_TECHNICAL.md#amendment-route-history-continuation--issue-256) and [acceptance ledger](../evidence/issue-256/README.md).
++
++Diagnostic bundle/export implementation and successive independent amendments remain outside #256. Human visual acceptance and merge remain separate decisions.
+diff --git a/docs/technical/FLIGHT-EVIDENCE-EXPORT-AND-DEBRIEF_TECHNICAL.md b/docs/technical/FLIGHT-EVIDENCE-EXPORT-AND-DEBRIEF_TECHNICAL.md
+index a8c72d2..caf76fa 100644
+--- a/docs/technical/FLIGHT-EVIDENCE-EXPORT-AND-DEBRIEF_TECHNICAL.md
++++ b/docs/technical/FLIGHT-EVIDENCE-EXPORT-AND-DEBRIEF_TECHNICAL.md
+@@ -159,6 +159,16 @@ Correlation policy is explicit and versioned independently from detector policy.
+ 
+ Large sample arrays remain value data but projections should build indexed segment views once per snapshot. Selection changes query those indexes rather than re-projecting the entire flight.
+ 
++#### Amendment route-history continuation · issue #256
++
++`FlightDebriefRouteHistory` decodes accepted facts from the immutable source plan and ordered journal. It consumes `RouteBoundaryJournalProjection` for validated transaction groups and Undo suppression; it does not implement another group/Undo parser. Immutable states carry original, bypassed, replacement and retained segments, source intervals, stable leg/stop identities and accepted boundary positions. Atomic companions belong to their root's selection; a later Undo is applied only at its own sequence. Re-report keeps accepted amendment/leg identities and new report IDs. Timeline events retain links to original/Undo actions.
++
++Elapsed-time seeking resolves route state from the last journal sequence at or before the selected time. Explicit event selection resolves the exact sequence even for co-timed companions. No estimator, current Settings or GPS is used to reconstruct geometry. Malformed accepted geometry fails closed to unavailable planned evidence while action/track evidence remains available. No-amendment legacy projections keep ordinary planned geometry.
++
++The historical map updates route sources independently of track sources. Native annotation labels represent planned stops only; they never populate `FlightDebriefEvent.Position`. Planned evidence can initialize/fit the map without a selected aircraft sample; recenter requires measured position. Track sampling/interpolation, correlation policy/version/thresholds and gap semantics remain unchanged. Untrustworthy-only track does not gain an aircraft marker or a rendered synthetic track. The ordinary replay console, adaptive layouts, export entry and selection transport remain shared.
++
++At accessibility text sizes, native vertical layouts give identity/status and telemetry their full width, and selected-action prose moves below the chart instead of covering planned boundaries. Text keeps its existing styles and scaling. Symbol-only map controls cap glyph scaling within their existing touch targets. Boundary-label widths scale with their caption metrics within the map width; action chips measure the tallest title rather than inheriting the first visible chip's height.
++
+ ### 5. Debrief presentation
+ 
+ Use the repository's existing SwiftUI MV style, not a new app-wide framework.

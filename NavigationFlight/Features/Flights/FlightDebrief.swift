@@ -19,6 +19,7 @@ nonisolated struct FlightDebrief: Equatable, Sendable {
     let recordingState: RecordingState
     let gpsCoverage: GPSCoverageState
     let plannedRoute: [WGS84Coordinate]
+    let routeHistory: FlightDebriefRouteHistory
     let plannedDurationSeconds: Int?
     let plannedDriftAngleDegrees: Double?
     let trackSegments: [FlightDebriefTrackSegment]
@@ -62,7 +63,8 @@ nonisolated struct FlightDebrief: Equatable, Sendable {
             .filter { $0.horizontalAccuracyMeters <= 50 }
             .min { abs($0.observedAt.timeIntervalSince(date)) < abs($1.observedAt.timeIntervalSince(date)) }
         let event = events.min { abs($0.elapsed.timeInterval - clamped.timeInterval) < abs($1.elapsed.timeInterval - clamped.timeInterval) }
-        return FlightDebriefSelection(elapsed: clamped, sample: sample, event: event)
+        return FlightDebriefSelection(elapsed: clamped, sample: sample, event: event,
+                                      routeSequence: events.last { $0.elapsed <= clamped }?.sequence)
     }
 }
 
@@ -145,12 +147,14 @@ nonisolated struct FlightDebriefEvent: Equatable, Sendable, Identifiable {
     let origin: RecordedFlightEvent.Origin
     let title: String
     let position: Position
+    var routeAction: FlightDebriefRouteHistory.Action? = nil
 }
 
 nonisolated struct FlightDebriefSelection: Equatable, Sendable {
     let elapsed: Duration
     let sample: RecordedTrackSample?
     let event: FlightDebriefEvent?
+    let routeSequence: UInt64?
 }
 
 nonisolated struct FlightDebriefCorrelationPolicy: Equatable, Sendable {
@@ -176,16 +180,29 @@ nonisolated struct FlightDebriefProjector: Sendable {
         let segments = snapshot.trackSegments.map {
             FlightDebriefTrackSegment(id: $0.id, samples: $0.samples.sorted { $0.observedAt < $1.observedAt })
         }
+        let routeHistory = (try? FlightDebriefRouteHistory(recording: snapshot, plan: plan))
+            ?? FlightDebriefRouteHistory(unavailable: true)
         let events = snapshot.events.filter { $0.payload != .cockpitPresentationChanged }
-            .sorted { $0.sequence < $1.sequence }.map {
+            .sorted { $0.sequence < $1.sequence }.map { event in
             FlightDebriefEvent(
-                id: $0.id,
-                sequence: $0.sequence,
-                elapsed: $0.elapsed,
-                occurredAt: $0.occurredAt,
-                origin: $0.origin,
-                title: title(for: $0.payload, plan: plan),
-                position: position(for: $0, in: segments)
+                id: event.id,
+                sequence: event.sequence,
+                elapsed: event.elapsed,
+                occurredAt: event.occurredAt,
+                origin: event.origin,
+                title: {
+                    if case .reachUndone(let target) = event.payload,
+                       let original = snapshot.events.first(where: { $0.id == target }) {
+                        switch original.payload {
+                        case .routeAmendmentActivated: return "Undo departure"
+                        case .routeAmendmentRejoined: return "Undo rejoin"
+                        default: break
+                        }
+                    }
+                    return title(for: event.payload, plan: plan)
+                }(),
+                position: position(for: event, in: segments),
+                routeAction: routeHistory.actions.first { action in action.id == event.id }
             )
         }
         let plannedDurationSeconds: Int? = switch plan?.plannedNavigation {
@@ -203,6 +220,7 @@ nonisolated struct FlightDebriefProjector: Sendable {
             recordingState: recordingState(for: evidence),
             gpsCoverage: recording.gpsCoverage,
             plannedRoute: plan?.waypoints.map(\.position) ?? [],
+            routeHistory: routeHistory,
             plannedDurationSeconds: plannedDurationSeconds,
             plannedDriftAngleDegrees: plan?.parameters.driftAngle.value,
             trackSegments: segments,
@@ -406,7 +424,8 @@ final class FlightDebriefModel {
         selection = FlightDebriefSelection(
             elapsed: replaySelection.elapsed,
             sample: replaySelection.sample,
-            event: event
+            event: event,
+            routeSequence: event.sequence
         )
         refocusAircraft()
     }

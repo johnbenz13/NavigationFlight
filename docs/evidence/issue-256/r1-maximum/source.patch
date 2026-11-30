@@ -1,0 +1,299 @@
+diff --git a/NavigationFlight/Features/Flights/FlightDebriefView.swift b/NavigationFlight/Features/Flights/FlightDebriefView.swift
+index 8066953..8080ac2 100644
+--- a/NavigationFlight/Features/Flights/FlightDebriefView.swift
++++ b/NavigationFlight/Features/Flights/FlightDebriefView.swift
+@@ -885,6 +885,8 @@ private struct HistoricalFlightMapView: UIViewRepresentable {
+         private var routeStopViews: [ObjectIdentifier: HistoricalRouteStopAnnotationView] = [:]
+         private var lastCameraRequest = -1
+         private var hasAppliedInitialCamera = false
++        private var renderedViewportSize: CGSize?
++        private var fittedViewportSize: CGSize?
+         private var pendingUpdate: (() -> Void)?
+         private var contentInstalled = false
+ 
+@@ -917,6 +919,17 @@ private struct HistoricalFlightMapView: UIViewRepresentable {
+             onSelectEvent(eventIDs[nextIndex])
+         }
+ 
++        func mapViewDidFinishRenderingFrame(_ mapView: MLNMapView, fullyRendered: Bool) {
++            // Style loading and representable updates can precede native layout.
++            // Match Cockpit's initial-focus gate: only fit a rendered viewport,
++            // and retry after layout changes without consuming a camera request.
++            guard contentInstalled, mapView.window != nil,
++                  mapView.bounds.width > 140, mapView.bounds.height > 108,
++                  renderedViewportSize != mapView.bounds.size || !hasAppliedInitialCamera else { return }
++            renderedViewportSize = mapView.bounds.size
++            pendingUpdate?()
++        }
++
+         func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
+             installContentIfNeeded(on: mapView, style: style)
+             pendingUpdate?()
+@@ -983,10 +996,12 @@ private struct HistoricalFlightMapView: UIViewRepresentable {
+             guard let sample = selectedSample else {
+                 if let aircraftAnnotation { mapView.removeAnnotation(aircraftAnnotation) }
+                 aircraftAnnotation = nil
+-                if !hasAppliedInitialCamera || cameraRequest != lastCameraRequest {
++                let needsViewportFit = fittedViewportSize != nil && fittedViewportSize != mapView.bounds.size
++                    && (cameraMode != .freeLook || fitsFullFlight)
++                if !hasAppliedInitialCamera || cameraRequest != lastCameraRequest || needsViewportFit {
++                    guard showFullFlight(on: mapView, animated: !reducesMotion && hasAppliedInitialCamera && cameraRequest > 0) else { return }
+                     lastCameraRequest = cameraRequest
+                     hasAppliedInitialCamera = true
+-                    showFullFlight(on: mapView, animated: !reducesMotion && cameraRequest > 0)
+                 }
+                 return
+             }
+@@ -1002,10 +1017,12 @@ private struct HistoricalFlightMapView: UIViewRepresentable {
+             if let view = mapView.view(for: aircraftAnnotation!) as? HistoricalAircraftAnnotationView {
+                 view.update(course: sample.courseDegrees, mapDirection: mapView.direction)
+             }
+-            guard cameraMode == .followAircraft || cameraRequest != lastCameraRequest else { return }
++            guard renderedViewportSize == mapView.bounds.size, mapView.window != nil,
++                  cameraMode == .followAircraft || cameraRequest != lastCameraRequest else { return }
+             lastCameraRequest = cameraRequest
+             if fitsFullFlight {
+-                showFullFlight(on: mapView, animated: !reducesMotion)
++                guard showFullFlight(on: mapView, animated: !reducesMotion) else { return }
++                hasAppliedInitialCamera = true
+                 return
+             }
+             let direction = orientation == .trackUp ? sample.courseDegrees ?? 0 : 0
+@@ -1108,14 +1125,19 @@ private struct HistoricalFlightMapView: UIViewRepresentable {
+             source.shape = progressed.isEmpty ? nil : multiLineShape(progressed)
+         }
+ 
+-        private func showFullFlight(on mapView: MLNMapView, animated: Bool) {
++        @discardableResult
++        private func showFullFlight(on mapView: MLNMapView, animated: Bool) -> Bool {
++            guard mapView.window != nil, renderedViewportSize == mapView.bounds.size,
++                  mapView.bounds.width > 140, mapView.bounds.height > 108 else { return false }
+             let all = renderCoordinates(debrief.routeHistory.state(at: routeSequence).segments.flatMap(\.coordinates)
+                 + (debrief.hasTrustworthyPosition ? debrief.trackSegments.flatMap { $0.samples.map(\.coordinate) } : []), maximumCount: 48)
+-            guard !all.isEmpty else { return }
++            guard !all.isEmpty else { return false }
+             let coordinates = all.map { CLLocationCoordinate2D(latitude: $0.latitudeDegrees, longitude: $0.longitudeDegrees) }
+             mapView.contentInset = .zero
+             mapView.direction = 0
+             mapView.setVisibleCoordinates(coordinates, count: UInt(coordinates.count), edgePadding: UIEdgeInsets(top: 54, left: 54, bottom: 54, right: 86), animated: animated)
++            fittedViewportSize = mapView.bounds.size
++            return true
+         }
+ 
+         private func addActionDots(to style: MLNStyle) {
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index 52a8f77..ce5006c 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -1367,6 +1367,57 @@ final class NavigationFlightUITests: XCTestCase {
+         add(availableScreenshot)
+     }
+ 
++    /// A blank canvas or tiny route fragment can still have a valid map frame.
++    /// Inspect rendered pixels, excluding the legend and camera controls.
++    @MainActor
++    private func assertDebriefRouteRendered(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
++        let map = app.descendants(matching: .any)["flight-debrief.map-section"].firstMatch
++        XCTAssertTrue(map.waitForExistence(timeout: 5), file: file, line: line)
++        var lastDescription = "No map pixels"
++        let rendered = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
++            let raw = map.screenshot().image
++            let format = UIGraphicsImageRendererFormat()
++            format.scale = raw.scale
++            let normalized = UIGraphicsImageRenderer(size: raw.size, format: format).image { _ in raw.draw(at: .zero) }
++            guard let image = normalized.cgImage else { return false }
++            let row = image.width * 4
++            var bytes = [UInt8](repeating: 0, count: row * image.height)
++            let drawn = bytes.withUnsafeMutableBytes { storage in
++                guard let context = CGContext(data: storage.baseAddress, width: image.width, height: image.height,
++                    bitsPerComponent: 8, bytesPerRow: row, space: CGColorSpaceCreateDeviceRGB(),
++                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue) else { return false }
++                context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
++                return true
++            }
++            guard drawn else { return false }
++            let scale = normalized.scale
++            var blueCount = 0
++            var minX = image.width, maxX = 0, minY = image.height, maxY = 0
++            var chartCount = 0, sampleCount = 0
++            for y in stride(from: Int(75 * scale), to: image.height - Int(12 * scale), by: 3) {
++                for x in stride(from: Int(16 * scale), to: image.width - Int(90 * scale), by: 3) {
++                    let offset = y * row + x * 4
++                    let r = Int(bytes[offset]), g = Int(bytes[offset + 1]), b = Int(bytes[offset + 2])
++                    sampleCount += 1
++                    if max(r, g, b) - min(r, g, b) > 15 { chartCount += 1 }
++                    // Ordinary-route blue is RGB 8/99/235; tolerate raster antialiasing.
++                    if abs(r - 8) < 18 && abs(g - 99) < 18 && abs(b - 235) < 18 {
++                        blueCount += 1
++                        minX = min(minX, x); maxX = max(maxX, x)
++                        minY = min(minY, y); maxY = max(maxY, y)
++                    }
++                }
++            }
++            let span = CGFloat(max(maxX - minX, maxY - minY)) / scale
++            let chartFraction = Double(chartCount) / Double(max(1, sampleCount))
++            lastDescription = "blue samples=\(blueCount), route span=\(span)pt, chart fraction=\(chartFraction)"
++            return blueCount > 40 && span > 80 && chartFraction > 0.15
++        }, object: nil)
++        let result = XCTWaiter.wait(for: [rendered], timeout: 8)
++        if result != .completed { captureEvidence("issue261-route-render-failure") }
++        XCTAssertEqual(result, .completed, "Known route/chart must render before Fit or pan: \(lastDescription)", file: file, line: line)
++    }
++
+     @MainActor
+     func testAmendmentDebriefFullTrack() throws { try verifyAmendmentDebrief(track: "full") }
+ 
+@@ -1379,6 +1430,16 @@ final class NavigationFlightUITests: XCTestCase {
+     @MainActor
+     func testAmendmentDebriefPoorTrack() throws { try verifyAmendmentDebrief(track: "poor") }
+ 
++    @MainActor
++    func testAmendmentDebriefFreshNoTrackEntry() throws {
++        try verifyAmendmentDebrief(track: "zero", verifiesEntryOnly: true)
++    }
++
++    @MainActor
++    func testAmendmentDebriefFreshPoorTrackEntry() throws {
++        try verifyAmendmentDebrief(track: "poor", verifiesEntryOnly: true)
++    }
++
+     @MainActor
+     func testAmendmentDebriefLandscape() throws {
+         XCUIDevice.shared.orientation = .landscapeLeft
+@@ -1409,15 +1470,36 @@ final class NavigationFlightUITests: XCTestCase {
+     }
+ 
+     @MainActor
+-    private func verifyAmendmentDebrief(track: String, textSize: String? = nil, liveResize: Bool = false) throws {
++    private func verifyAmendmentDebrief(track: String, textSize: String? = nil, liveResize: Bool = false, verifiesEntryOnly: Bool = false) throws {
+         let app = launchFlights(state: "populated", planData: try fixtureData(named: "representative-v7", directory: "V7/Official"),
+                                 preferredContentSizeCategory: textSize, amendmentTrack: track, debriefLongContent: textSize != nil)
+-        defer { app.terminate() }
++        defer {
++            // Native window size survives app termination. Leave this disposable
++            // test device full-width so the next text-size test has its agreed inputs.
++            if liveResize, app.windows.firstMatch.frame.width < 600 {
++                let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
++                let grabber = springboard.descendants(matching: .any).matching(identifier: "resize-grabber").firstMatch
++                let size = XCUIScreen.main.screenshot().image.size
++                let target = springboard.coordinate(withNormalizedOffset: .zero)
++                    .withOffset(CGVector(dx: size.width - 10, dy: size.height - 10))
++                grabber.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
++                    .press(forDuration: 0.5, thenDragTo: target)
++                let restored = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
++                    app.windows.firstMatch.frame.width > 600
++                }, object: nil)
++                XCTAssertEqual(XCTWaiter.wait(for: [restored], timeout: 5), .completed)
++            }
++            app.terminate()
++        }
+         openFlightDetail(id: "25600000-0000-0000-0000-000000000064", in: app)
+         app.buttons["flight-detail.debrief"].tap()
+         XCTAssertTrue(app.descendants(matching: .any)["flight-debrief"].waitForExistence(timeout: 5))
+         let page = app.scrollViews["flight-debrief"].firstMatch
+         let events = app.scrollViews["flight-debrief.events"].firstMatch
++        if (track == "zero" || track == "poor") && textSize == nil {
++            assertDebriefRouteRendered(in: app)
++            captureEvidence("issue261-\(track)-fresh-before-fit")
++        }
+         if liveResize {
+             let before = page.frame
+             let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+@@ -1492,6 +1574,39 @@ final class NavigationFlightUITests: XCTestCase {
+             }
+             XCTAssertTrue(control.isHittable)
+         }
++        if verifiesEntryOnly {
++            func inspectMap(_ state: String) {
++                for _ in 0..<24 where !app.buttons["flight-debrief.orientation"].isHittable { scrollPage(up: false) }
++                XCTAssertTrue(app.buttons["flight-debrief.orientation"].isHittable)
++                assertDebriefRouteRendered(in: app)
++                XCTAssertFalse(app.buttons["flight-debrief.recenter"].isEnabled)
++                XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Historical aircraft'")).firstMatch.exists)
++                captureEvidence("issue261-\(track)-\(state)-before-fit")
++            }
++            let analysis = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Show analysis'")).firstMatch
++            reveal(analysis)
++            analysis.tap()
++            reveal(events)
++            let rejoin = app.buttons["flight-debrief.event.25600000-0000-0000-0000-000000000087"]
++            for _ in 0..<20 where !rejoin.isHittable { events.swipeLeft() }
++            XCTAssertTrue(rejoin.isHittable)
++            rejoin.tap()
++            XCTAssertEqual(rejoin.value as? String, "Selected")
++            inspectMap("rejoin-analysis")
++            let hide = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hide analysis'")).firstMatch
++            reveal(hide)
++            hide.tap()
++            inspectMap("rejoin-compact")
++            if UIDevice.current.userInterfaceIdiom == .pad {
++                XCUIDevice.shared.orientation = .landscapeLeft
++                defer { XCUIDevice.shared.orientation = .portrait }
++                inspectMap("landscape-compact")
++                reveal(analysis)
++                analysis.tap()
++                inspectMap("landscape-analysis")
++            }
++            return // This entire regression deliberately never uses Fit or map pan.
++        }
+         let replay = app.buttons["flight-debrief.play-pause"]
+         reveal(replay)
+         replay.tap()
+diff --git a/docs/evidence/issue-256/README.md b/docs/evidence/issue-256/README.md
+index 8e8d2e8..cf7942b 100644
+--- a/docs/evidence/issue-256/README.md
++++ b/docs/evidence/issue-256/README.md
+@@ -16,7 +16,7 @@ Scope is accepted route history in the existing Debrief, including cancellation,
+ | --- | --- | --- | --- |
+ | AC1 · sequence/identity | Select original/departure/rejoin/Undo/re-report; stable IDs and interval partitions survive disk reopen | 16 disk-backed cases: four GPS variants × waypoint/interior/final/same-leg; history links | Objective checks pass |
+ | AC2 · accepted facts | Replace/cancel/rearm remain distinct; Undo suppresses whole atomic effects and permits re-report; no local drawing becomes journal geometry | Real recording engine; replacement/departure Undo and bundled original-destination cancellation tests | Objective checks pass |
+-| AC3 · GPS independence | Known planned roles remain with zero/poor GPS; measured values/aircraft absent; real gaps and correlation preserved | Full/gapped/zero/poor projection and UI checks; C06/C07 | Objective checks pass |
++| AC3 · GPS independence | Known planned roles remain with zero/poor GPS; measured values/aircraft absent; real gaps and correlation preserved | Projection/UI checks; R1 adds fresh-entry before-Fit assertions below | Original post-Fit evidence insufficient for entry; R1 remediation below |
+ | AC4 · preserved controls | Replay/rate/selection/fit/orientation/free-look/analysis/export entry work; unavailable/invalid/empty evidence stays preserved | 16 ordinary Debrief tests; ordinary UI/retained states/share-cancel tests | Objective checks pass |
+ | AC5 · rendered usability | Exact role rules and ordinary adaptive shell; wrapping, text, touch, motion and resize | Direct comparisons below, retained simulator runs | Agent evidence collected; John’s visual/mixed acceptance pending |
+ | AC6 · documentation | Canonical Debrief/amendment docs explain roles, sequence and no-track meaning; evidence posted on issue | Local-link and diff checks; delivery comment | Documentation prepared; delivery comment follows PR |
+@@ -74,3 +74,31 @@ Avoidable fixture/tool reruns: omitted initializer arguments/types and one liter
+ Approximate elapsed effort: exploration/authority 15m, implementation 35m, fixture/tool repair 30m, verification/direct comparison 40m, delivery 10m (about 130m total, rounded; some activity overlaps). The late action capture also exposed truncated transport labels; an accessibility-only vertical transport correction passed its focused maximum-text rerun. Final system Reduce Motion was restored OFF after verification. Human acceptance has not been inferred from passing automation.
+ 
+ Final evidence export initially included staged screenshot binaries recursively in `source.patch`; diagnosed from staged size, then recovered the same original results with evidence unstaged. No test rerun or application change. Original large exports remain locally archived.
++
++## PR review R1 · initial no-GPS viewport
++
++[Originating review](https://github.com/johnbenz13/NavigationFlight/pull/261#issuecomment-7276439615), reviewed head `9bb3ba1`. **R1/P2 reproduced:** fresh zero-GPS entry remained white after a second capture; first rejoin at 09:30 produced overlapping central labels. Earlier checks tapped Fit before their selected-map assertion, so they did not establish entry correctness. That overclaim is corrected here.
++
++| Finding / requirement | Change / observable acceptance | Evidence / disposition |
++| --- | --- | --- |
++| R1 · AC3/AC5, C07 `21:155` | Consume the initial camera request only after a rendered, attached viewport has room for fit padding; retry after viewport changes. Uses Cockpit's existing rendered-frame pattern. No delayed guessed timer, new geometry or telemetry. Preserve free-look ownership. | Before-Fit zero entry and first rejoin, compact/analysis and rotation pass; final regression results follow. Human visual acceptance remains pending. |
++| Missing regression gate | Inspect actual rendered route-blue pixels, route extent and nonblank chart away from legend/controls; a valid view frame or submitted Fit request is insufficient. Zero/poor entry flows deliberately never invoke Fit/pan. | Original camera failed at 13:21:47 (zero blue samples, chart fraction 0.0019); corrected camera passed 13:22:56. Full zero compact/analysis/rotation passed 13:27:48. |
++| Runtime-warning verification note | The retained 10:10:48 console locates “Modifying state during view update” at 3.41s of `testAmendmentDebriefSupportedText`, while waiting for Flights list, before Debrief navigation. This does not identify its call site or establish baseline provenance. | Not claimed fixed or warning-free; final supported-text rerun is recorded below. No speculative unrelated application change. |
++
++Fresh direct comparison: [C07](https://www.figma.com/design/xWhkbk6rNMsqXG8oSLUoLQ?node-id=21-155) retrieved/viewed again in Figma session `21a26821-5e51-45db-95ee-dc3e8a264fcf`. R1 changes camera readiness only; the approved native shell/reuse and role treatment remain the contract. [Before entry](r1-before/fresh-zero-before-fit.png), [before rejoin/analysis](r1-before/rejoin-analysis-before-fit.png); [after fresh entry](r1-zero/486F2969-51C9-4D77-ADD2-5DFA6CEF34EA.png), [after analysis](r1-zero/0DF8CF3E-C397-4155-BA2E-8E2449578291.png), [after compact](r1-zero/E7F9BF80-2688-4FA9-8EA3-EB3458BDB6F6.png), [landscape compact](r1-zero/88BB246C-B092-4CF2-9282-F7EC0B500166.png), [landscape analysis](r1-zero/658F51DD-4716-4D12-AA55-5AC6656D7A45.png). All after captures were taken before any Fit/pan and directly inspected: chart/role geometry visible, C/Point 1/D separated, measured telemetry unavailable, no aircraft. Bounded C07 behavior/role match; no full-frame parity or human approval inferred.
++
++Device verification also repeated the reviewer’s exact iPad `5D24EA92` and LLHZ–LLMZ source template: fresh entry, first rejoin at 09:30, analysis/compact and landscape/portrait worked without Fit or pan. The corrected process `6291` remains available in `PR 261 R1 Corrected`; final portrait capture `13_30_22_692` was directly inspected. The test-suite exports use the original representative-v7 template; both produce the same shared synthetic A→B→C→D→E recording.
++
++Iteration costs: one attempted test-only accessibility probe was not exposed through MapLibre's accessibility container; removed in favor of rendered-pixel assertions. One new analysis selector used nonexistent identifiers; corrected to the existing label-based query. Those were test/tool failures, separate from the intentionally failing before-Fit regression. Assertions and scope were preserved.
++
++R1 final regression ledger (same application diff unless noted):
++
++| Device / run | Result | Covered inputs / limitation |
++| --- | --- | --- |
++| UIEvidence-iPad, 13:27:48 | 1 passed | Zero-GPS fresh entry → rejoin/analysis → compact → landscape compact/analysis, no Fit/pan |
++| UIEvidence-iPad, 13:29:28 | 5 passed, 1 failed | Poor-GPS before-Fit flow, full track, ordinary controls, Accessibility M and live resize passed. Largest text failed after inheriting resize's 394pt window; retained video ended on Cockpit, outside the expected test flow. Original result retained; no application fix inferred from that failure. |
++| Full-width iPad 5D24EA92, 13:37:28 | 1 passed | Same largest-text test and application code; correct agreed viewport. Added resize-test cleanup to restore full width on exit, avoiding cross-test window-state pollution. Cleanup verification follows. |
++
++The 13:29:28 original result summary contains `runtimeWarnings: []`, including the passing SupportedText rerun. The old warning was not reproduced here; its original call site and introduction remain unverified. This narrows the evidence, not a claim that a warning was fixed.
++
++Poor-GPS before-Fit captures (C07, directly inspected): [issue261-poor-landscape-analysis-before-fit](r1-poor/115AD463-372C-4F1D-9F1E-F0A5A390898D.png), [issue261-poor-rejoin-analysis-before-fit](r1-poor/326A1B0F-7DB6-402E-A220-D07F5710F5EC.png), [issue261-poor-fresh-before-fit](r1-poor/9D9F3DB1-B4FF-4D56-9D43-835749F0181E.png).
+diff --git a/docs/technical/FLIGHT-EVIDENCE-EXPORT-AND-DEBRIEF_TECHNICAL.md b/docs/technical/FLIGHT-EVIDENCE-EXPORT-AND-DEBRIEF_TECHNICAL.md
+index caf76fa..3426b16 100644
+--- a/docs/technical/FLIGHT-EVIDENCE-EXPORT-AND-DEBRIEF_TECHNICAL.md
++++ b/docs/technical/FLIGHT-EVIDENCE-EXPORT-AND-DEBRIEF_TECHNICAL.md
+@@ -167,6 +167,8 @@ Elapsed-time seeking resolves route state from the last journal sequence at or b
+ 
+ The historical map updates route sources independently of track sources. Native annotation labels represent planned stops only; they never populate `FlightDebriefEvent.Position`. Planned evidence can initialize/fit the map without a selected aircraft sample; recenter requires measured position. Track sampling/interpolation, correlation policy/version/thresholds and gap semantics remain unchanged. Untrustworthy-only track does not gain an aircraft marker or a rendered synthetic track. The ordinary replay console, adaptive layouts, export entry and selection transport remain shared.
+ 
++Initial historical-camera fitting waits for an attached, rendered MapLibre viewport with positive drawable space after fit padding. A style callback alone does not consume the initial camera request. Viewport-size changes retry planned-route fitting while automatic/full-route framing owns the camera; user free look is preserved. Before-Fit zero/poor-GPS UI checks inspect rendered route extent and chart pixels through compact/analysis and rotation transitions, rather than treating a map frame or Fit invocation as proof of visible evidence.
++
+ At accessibility text sizes, native vertical layouts give identity/status and telemetry their full width, and selected-action prose moves below the chart instead of covering planned boundaries. Text keeps its existing styles and scaling. Symbol-only map controls cap glyph scaling within their existing touch targets. Boundary-label widths scale with their caption metrics within the map width; action chips measure the tallest title rather than inheriting the first visible chip's height.
+ 
+ ### 5. Debrief presentation

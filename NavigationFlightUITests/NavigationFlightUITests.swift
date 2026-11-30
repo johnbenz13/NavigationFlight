@@ -1178,6 +1178,7 @@ final class NavigationFlightUITests: XCTestCase {
         defer { XCUIDevice.shared.orientation = .portrait }
         let app = launchCockpit(planData: try realFlightPlanData(named: "llhz-llmz"))
         dismissCockpitSidebar(in: app)
+        assertPhoneActionAlignment(in: app, actionIdentifier: "start-leg")
         captureEvidence("262 real ready")
         let map = app.descendants(matching: .any)["aviation-map"].firstMatch
         let readyMapFrame = map.frame
@@ -1193,7 +1194,8 @@ final class NavigationFlightUITests: XCTestCase {
             XCTAssertGreaterThanOrEqual(reached.frame.height, 44)
             XCTAssertEqual(map.frame, readyMapFrame)
             XCTAssertEqual(heading.frame, activeHeadingFrame)
-            captureEvidence("262 revision03 reached only")
+            assertPhoneActionAlignment(in: app, actionIdentifier: "waypoint-reached")
+            captureEvidence("262 revision04 reached only")
             selectDestinationReporting("identifyThenReached", in: app)
             XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 5))
             XCTAssertEqual(map.frame, readyMapFrame)
@@ -1205,6 +1207,7 @@ final class NavigationFlightUITests: XCTestCase {
             XCUIDevice.shared.orientation = orientation
             XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 5))
             let name = "262 real sequential \(orientation == .portrait ? "portrait" : "landscape")"
+            assertPhoneActionAlignment(in: app, actionIdentifier: "waypoint-identified")
             captureEvidence(name)
             let identifiers = ["aviation-map", "cockpit-heading", "cockpit-time", "cockpit-eta", "cockpit-altitude", "planned-frequencies", "position-check"]
             let frames = identifiers.map { identifier in
@@ -1219,12 +1222,49 @@ final class NavigationFlightUITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         app.buttons["waypoint-identified"].tap()
         XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 5))
+        assertPhoneActionAlignment(in: app, actionIdentifier: "waypoint-reached")
         captureEvidence("262 real identified")
         if UIDevice.current.userInterfaceIdiom == .phone {
             XCTAssertEqual(map.frame, readyMapFrame, "Identification must keep the map/console boundary stable")
             XCTAssertTrue(app.buttons["waypoint-reached"].isHittable)
             XCTAssertTrue(app.descendants(matching: .any)["position-check-control"].firstMatch.isHittable)
         }
+    }
+
+    @MainActor
+    private func assertPhoneActionAlignment(
+        in app: XCUIApplication,
+        actionIdentifier: String,
+        hasDepartureNotice: Bool = false,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        guard UIDevice.current.userInterfaceIdiom == .phone else { return }
+        let position = app.descendants(matching: .any)["position-check-control"].firstMatch
+        let action = app.buttons[actionIdentifier]
+        let now = app.buttons["planned-now"]
+        let next = app.buttons["planned-next"]
+        XCTAssertTrue(position.exists && action.exists && now.exists && next.exists, file: file, line: line)
+        for (control, frequency) in [(position, now), (action, next)] {
+            XCTAssertEqual(control.frame.minX, frequency.frame.minX, accuracy: 0.5, file: file, line: line)
+            XCTAssertEqual(control.frame.maxX, frequency.frame.maxX, accuracy: 0.5, file: file, line: line)
+            XCTAssertGreaterThanOrEqual(control.frame.height, 44, file: file, line: line)
+            XCTAssertTrue(control.isHittable, file: file, line: line)
+        }
+        XCTAssertEqual(position.frame.maxY, action.frame.maxY, accuracy: 0.5, file: file, line: line)
+        if hasDepartureNotice {
+            let notice = app.staticTexts["departure-point-identified"]
+            XCTAssertGreaterThanOrEqual(notice.frame.minX, next.frame.minX, file: file, line: line)
+            XCTAssertLessThanOrEqual(notice.frame.maxX, next.frame.maxX, file: file, line: line)
+            XCTAssertLessThanOrEqual(notice.frame.maxY, action.frame.minY, file: file, line: line)
+        } else {
+            XCTAssertEqual(position.frame.minY, action.frame.minY, accuracy: 0.5, file: file, line: line)
+            XCTAssertGreaterThanOrEqual(position.frame.height, 52, file: file, line: line)
+        }
+        let attachment = XCTAttachment(string: "Position: \(position.frame); action: \(action.frame); frequencies: \(now.frame), \(next.frame)")
+        attachment.name = "262 revision04 \(actionIdentifier) alignment"
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     @MainActor
@@ -1240,6 +1280,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertEqual(reached.label, "Report reached")
         XCTAssertFalse(identify.exists)
         XCTAssertFalse(app.staticTexts["departure-point-identified"].exists)
+        assertPhoneActionAlignment(in: app, actionIdentifier: "waypoint-reached")
         captureEvidence("262 departure reached only")
         reached.tap()
         XCTAssertTrue(app.buttons["pending-amendment-pencil"].waitForNonExistence(timeout: 5))
@@ -4064,6 +4105,7 @@ final class NavigationFlightUITests: XCTestCase {
         let reached = app.buttons["waypoint-reached"]
         XCTAssertTrue(reached.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["departure-point-identified"].exists)
+        assertPhoneActionAlignment(in: app, actionIdentifier: "waypoint-reached", hasDepartureNotice: true)
         captureEvidence("262 departure identified")
         reached.tap()
         XCTAssertTrue(pendingPencil.waitForNonExistence(timeout: 5))
@@ -7059,11 +7101,13 @@ final class NavigationFlightUITests: XCTestCase {
 
         for (fixture, status) in fixtures {
             let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: fixture)
-            app.buttons["start-leg"].tap()
+            startAmendmentFixture(in: app)
 
             let control = app.descendants(matching: .any)["position-check-control"]
             XCTAssertTrue(control.waitForExistence(timeout: 3), "Missing \(status) fixture")
             XCTAssertTrue(control.label.contains(status))
+            assertPhoneActionAlignment(in: app, actionIdentifier: "waypoint-identified")
+            captureEvidence("262 revision04 Position Check \(fixture)")
             XCTAssertTrue(control.label.contains("Position Check"))
             XCTAssertFalse(control.label.contains("32."))
             XCTAssertFalse(control.label.localizedCaseInsensitiveContains("metres"))
@@ -7077,7 +7121,7 @@ final class NavigationFlightUITests: XCTestCase {
     @MainActor
     func testPositionCheckRequiresCompletedHoldAndCanEndEarly() throws {
         let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready")
-        app.buttons["start-leg"].tap()
+        startAmendmentFixture(in: app)
         let control = app.descendants(matching: .any)["position-check-control"]
         XCTAssertTrue(control.waitForExistence(timeout: 3))
 
@@ -7092,6 +7136,8 @@ final class NavigationFlightUITests: XCTestCase {
         )
         XCTAssertTrue(control.label.contains("Position Check"))
         XCTAssertEqual(control.value as? String, "Tap to end")
+        assertPhoneActionAlignment(in: app, actionIdentifier: "waypoint-identified")
+        captureEvidence("262 revision04 Position Check active")
         XCTAssertTrue(app.buttons["waypoint-identified"].exists)
 
         control.tap()
@@ -7139,6 +7185,8 @@ final class NavigationFlightUITests: XCTestCase {
         control.press(forDuration: 1.1)
         XCTAssertTrue(control.label.contains("Acquiring"))
         XCTAssertEqual(control.value as? String, "Disclosure timer has not started")
+        assertPhoneActionAlignment(in: app, actionIdentifier: "waypoint-identified")
+        captureEvidence("262 revision04 Position Check requesting")
 
         control.tap()
         let cancelled = NSPredicate(format: "NOT (value CONTAINS 'timer has not started')")
@@ -7169,6 +7217,8 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertFalse(recovery.exists)
         XCTAssertTrue(control.label.contains("GPS Lost"))
         XCTAssertFalse(control.label.contains("Active"))
+        assertPhoneActionAlignment(in: app, actionIdentifier: "waypoint-identified")
+        captureEvidence("262 revision04 Position Check lost")
         XCTAssertTrue(app.buttons["waypoint-identified"].exists)
         XCTAssertFalse(app.buttons["reached-now"].exists)
     }

@@ -1,0 +1,27 @@
+[
+  {
+    "name": "262 revision04 waypoint-reached alignment_0_4483D2F5-ACAD-4E6D-8A40-A8A9FFEF088F.txt",
+    "test": "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence()",
+    "frames": "Position: (12.0, 700.0, 185.0, 52.0); action: (205.0, 700.0, 185.0, 52.0); frequencies: (12.0, 652.0, 185.0, 40.0), (205.0, 652.0, 185.0, 40.0)"
+  },
+  {
+    "name": "262 real sequential portrait geometry_0_DE8F625F-EBD5-4006-9F8E-38BF8469D243.txt",
+    "test": "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence()",
+    "frames": "aviation-map: (0.0, 62.0, 402.0, 451.0)\ncockpit-heading: (12.0, 542.0, 106.0, 47.0)\ncockpit-time: (205.0, 542.0, 115.66665649414062, 47.0)\ncockpit-eta: (12.0, 597.0, 93.0, 47.0)\ncockpit-altitude: (205.0, 597.0, 85.0, 47.0)\nplanned-frequencies: not exposed\nposition-check: not exposed"
+  },
+  {
+    "name": "262 revision04 waypoint-identified alignment_0_6A52ED6F-5B67-451C-9B72-E6FEC2C08E92.txt",
+    "test": "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence()",
+    "frames": "Position: (12.0, 700.0, 185.0, 52.0); action: (205.0, 700.0, 185.0, 52.0); frequencies: (12.0, 652.0, 185.0, 40.0), (205.0, 652.0, 185.0, 40.0)"
+  },
+  {
+    "name": "262 revision04 waypoint-reached alignment_0_8E89CD24-B710-4373-8761-3088AB438C1E.txt",
+    "test": "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence()",
+    "frames": "Position: (12.0, 700.0, 185.0, 52.0); action: (205.0, 700.0, 185.0, 52.0); frequencies: (12.0, 652.0, 185.0, 40.0), (205.0, 652.0, 185.0, 40.0)"
+  },
+  {
+    "name": "262 revision04 start-leg alignment_0_AEEF3C05-892B-49B7-B8F0-BD0432C37782.txt",
+    "test": "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence()",
+    "frames": "Position: (12.0, 699.3333333333334, 185.0, 52.0); action: (205.0, 699.3333333333334, 185.0, 52.0); frequencies: (12.0, 651.3333333333333, 185.0, 40.000000000000114), (205.0, 651.3333333333333, 185.0, 40.000000000000114)"
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "device": "AP01-iPhone-16-Pro",
+  "udid": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+  "appProcessID": 62956,
+  "session": "aligned-row-final",
+  "fixture": "llhz-llmz with ready Position Check; default system text size",
+  "states": [
+    "ready",
+    "identify",
+    "hold",
+    "ended",
+    "reached"
+  ],
+  "flow": "Start -> close checklist -> hold Position Check 1.1sec -> Active/Tap to end -> tap ends -> tap Identify -> Reached CTA",
+  "mapFrame": "0,62,402,451",
+  "leftActionFrame": "12,699.33,185,52",
+  "rightActionFrame": "205,699.33,185,52",
+  "frequencyColumns": "left x12 width185; right x205 width185; gap8",
+  "figma": "BjpTMuX6RmEE7Ifs59Al7M 143:178; ready143:249; identify143:208",
+  "sessionLifecycle": "Prepared session expired while parent tests ran; new aligned-row-final started and closed after verification; app left running."
+}

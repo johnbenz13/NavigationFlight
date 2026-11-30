@@ -1,0 +1,80 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "7E9C3E77-CC94-4AE0-809E-38F0680EC059.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 Position Check permission-required_0_619E85FB-4F08-46C2-9EAF-4F7809ABDFCD.png",
+        "timestamp" : 1796063872.302
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "E7E31246-C805-4583-BB10-38A8D746F286.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 waypoint-identified alignment_0_721767C3-8B9C-4E7D-833F-69BF7C073393.txt",
+        "timestamp" : 1796063871.085
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "7B4DDDBC-52AB-4E27-9ED0-29CCCDCFE812.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 Position Check unavailable_0_F1025CC8-CB93-4CE9-B408-8FD0BF9CBBAB.png",
+        "timestamp" : 1796063855.599
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "AAB1012F-E2CB-4573-8837-802FB045F01A.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 waypoint-identified alignment_0_6329B0ED-8FA0-49E5-B649-319CEBB9C732.txt",
+        "timestamp" : 1796063854.387
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B6C88192-5CA0-44C0-A12C-62BCDD688E24.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 Position Check acquiring_0_B018C039-145A-4726-9EED-184ED8A0A166.png",
+        "timestamp" : 1796063839.29
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "D6A608DE-C590-4D28-AC39-FD62EC99125D.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 waypoint-identified alignment_0_56B10898-71A6-45D7-BE75-6753C92B7FE7.txt",
+        "timestamp" : 1796063838.035
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "E8C7D27E-D6E6-40EE-9B01-3B14E92BA69B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 Position Check ready_0_6FF8A900-247C-46C4-9291-F30C297AB76E.png",
+        "timestamp" : 1796063822.966
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B9EC671D-4347-42F6-8F43-0D938D3B155E.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 waypoint-identified alignment_0_FB5CD5E1-EE09-4FA2-98B7-A2E4D633260A.txt",
+        "timestamp" : 1796063821.775
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPositionCheckReadinessFixturesPreserveManualNavigationAndHideGPSValues()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPositionCheckReadinessFixturesPreserveManualNavigationAndHideGPSValues"
+  }
+]

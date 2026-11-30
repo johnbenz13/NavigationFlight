@@ -1,20 +1,21 @@
 # Issue 262 acceptance and verification ledger
 
-**Implementation ready for human visual approval.** Approved baseline: [6994429](https://github.com/johnbenz13/NavigationFlight/commit/6994429), [issue 262](https://github.com/johnbenz13/NavigationFlight/issues/262). Owner approved draft02 / Iteration02. Only the Cockpit button region and required Settings addition change, plus the owner-approved Revision 03 iPhone-only 48-point map/console boundary correction. Default system text size only; no Larger Text or screen-reader acceptance gate. Existing runtime scaling is preserved.
+**Implementation ready for human visual approval.** Approved baseline: [6994429](https://github.com/johnbenz13/NavigationFlight/commit/6994429), [issue 262](https://github.com/johnbenz13/NavigationFlight/issues/262). Owner approved draft02 / Iteration02. Only the Cockpit button region and required Settings addition change, plus the approved Revision03 iPhone map boundary correction and Revision04 phone action alignment/typography. John approved the final visual board143:178 after vertical label centering; runtime acceptance remains pending. Default system text size only; no Larger Text or screen-reader acceptance gate. Existing runtime scaling is preserved.
 
 | Criterion / state | Exact Figma authority | Retained screenshot / fixture | Result |
 | --- | --- | --- | --- |
-| Ready / Manual handoff | [125:28](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=125-28) | [after-real-ipad/262 real ready](after-real-ipad/544F670F-1797-41CC-9C8D-E62080641E99.png); [after-real-iphone/262 real ready](revision03-iphone/D0074874-7DF1-464C-AEBC-A0B630FB33B5.png); [ipad-manual/262 manual successor ready](ipad-manual/630C63BD-AFCA-41B9-8C6E-1AF6D4EC216D.png) | Matched button rule; Start only. Plan load/inspection remains untimed. |
-| Sequential before identification | [125:44](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=125-44) | [after-real-ipad/262 real sequential portrait](after-real-ipad/3448E98D-5B3D-4B64-8037-5FF9250DE586.png); [after-real-ipad/262 real sequential landscape](after-real-ipad/87A34BDF-0438-4782-BF01-96923B4AAA1A.png); [after-real-iphone/262 real sequential portrait](revision03-iphone/21F0DAFB-FECE-4266-A544-2A81BFFD12A9.png) | Matched; one Eye action, no direct-reach shortcut. |
-| Sequential after identification | [125:66](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=125-66) | [after-real-ipad/262 real identified](after-real-ipad/F196758D-98EF-4C02-9796-E1C206D9EF0B.png); [after-real-iphone/262 real identified](revision03-iphone/54715E40-F2A5-4E7F-9572-8058C58F162A.png); [ipad-landscape-final/262 real identified landscape](ipad-landscape-final/AEA170E4-289B-4756-AC89-7D47453C9017.png) | Matched native reached treatment; identification leaves active timing intact. |
-| Reached only | [125:89](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=125-89) | [iphone-modes/262 reached only](revision03-iphone/61EE33DC-C829-40A0-8C27-367C151EAA2F.png); [ipad-landscape-final/262 real reached only landscape](ipad-landscape-final/100C70C2-87A2-411F-8F29-3C871B2BA2E6.png) | Matched; direct report, no fabricated identification; Undo/switch-back test proves genuine state. |
-| Amendment departure X, both modes | [125:44](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=125-44), [125:66](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=125-66), [125:89](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=125-89) | [ipad-departure/262 departure sequential](ipad-departure/2E69A894-916D-4044-A063-F6879075FC43.png); [ipad-departure-identified/262 departure identified](ipad-departure-identified/7E7E8166-77A0-4217-A9B8-1F93D4EA88AF.png); [iphone-departure/262 departure reached only](revision03-departure-direct/A21FD226-44AE-4508-A69F-B307D7FD8C58.png) | Matched context labels and genuine identification notice. Both flows activate the replacement; original-destination management/Undo regression passes. |
+| Ready / Manual handoff | [125:28](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=125-28); [R04 phone143:249](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=143-249) | [after-real-ipad/262 real ready](after-real-ipad/544F670F-1797-41CC-9C8D-E62080641E99.png); [after-real-iphone/262 real ready](revision04-iphone-final/01652B0C-5507-4A72-9EF1-279A05EFEA05.png); [ipad-manual/262 manual successor ready](ipad-manual/630C63BD-AFCA-41B9-8C6E-1AF6D4EC216D.png) | Matched button rule; Start only. Plan load/inspection remains untimed. |
+| Sequential before identification | [125:44](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=125-44); [R04 phone143:208](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=143-208) | [after-real-ipad/262 real sequential portrait](after-real-ipad/3448E98D-5B3D-4B64-8037-5FF9250DE586.png); [after-real-ipad/262 real sequential landscape](after-real-ipad/87A34BDF-0438-4782-BF01-96923B4AAA1A.png); [after-real-iphone/262 real sequential portrait](revision04-iphone-final/237B433A-4D5A-4DBD-B038-ED5A4314131A.png) | Matched; one Eye action, no direct-reach shortcut. |
+| Sequential after identification | [125:66](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=125-66); [R04 phone143:228](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=143-228) | [after-real-ipad/262 real identified](after-real-ipad/F196758D-98EF-4C02-9796-E1C206D9EF0B.png); [after-real-iphone/262 real identified](revision04-iphone-final/D072CA77-1242-4BAB-A6A4-91E8A6397CC7.png); [ipad-landscape-final/262 real identified landscape](ipad-landscape-final/AEA170E4-289B-4756-AC89-7D47453C9017.png) | Matched native reached treatment; identification leaves active timing intact. |
+| Reached only | [125:89](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=125-89) | [iphone-modes/262 reached only](revision04-iphone-final/8B658D6E-6AD5-4233-8DBC-EB8422E2959D.png); [ipad-landscape-final/262 real reached only landscape](ipad-landscape-final/100C70C2-87A2-411F-8F29-3C871B2BA2E6.png) | Matched; direct report, no fabricated identification; Undo/switch-back test proves genuine state. |
+| Amendment departure X, both modes | [125:44](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=125-44), [125:66](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=125-66), [125:89](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=125-89) | [ipad-departure/262 departure sequential](ipad-departure/2E69A894-916D-4044-A063-F6879075FC43.png); [ipad-departure-identified/262 departure identified](ipad-departure-identified/7E7E8166-77A0-4217-A9B8-1F93D4EA88AF.png); [iphone-departure/262 departure reached only](revision04-departure-direct/B1A76F7D-D0F2-43AA-A29D-9027AE333C0F.png) | Matched context labels and genuine identification notice. Both flows activate the replacement; original-destination management/Undo regression passes. |
 | Settings summary / selector | [126:336](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=126-336), [126:421](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=126-421), [126:472](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=126-472), [129:242](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=129-242) | [ipad-settings-final/262 Settings](ipad-settings-final/FD5B277F-F974-4021-9C72-DCF72E4A7BC1.png); [ipad-settings-final/262 selector default](ipad-settings-final/797A9838-F2C0-4FC9-8344-5C5C86A8616D.png); [ipad-settings-final/262 selector reached only](ipad-settings-final/EF49EC6E-B7DD-4448-923A-8B5A625E32C5.png); [iphone-settings/262 Settings](iphone-settings/95B3D1C8-BDDE-461A-981F-D0088FB3D31B.png); [iphone-settings/262 selector reached only](iphone-settings/C82E5DA0-DEAA-4CBA-A362-3499E54EFB2D.png) | Matched content and native reuse rules. Exclusive saved choice, immediate effect, device relaunch verified. |
 | Save failure / Retry / Dismiss / supersession | [126:524](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=126-524) | [ipad-settings-final/262 save failure](ipad-settings-final/7715813C-EA20-4AD6-B526-E094B8C91B37.png); [iphone-settings/262 save failure](iphone-settings/A3E0069A-9CE8-473A-BAEF-1EF1F3E29D68.png) | Matched old effective checkmark and named attempt. Unit ordering/fallback and UI retry/dismiss pass; subsequent choice succeeds. |
 | Busy Start guard | [125:111](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=125-111) | [ipad-busy/262 start busy](ipad-busy/DA598DA7-AE85-4476-BA05-33891D920D96.png) | Matched native disabled control. Real store install delayed by DEBUG fixture; Start disabled until saved. |
 | Completion / Undo / recovery | [125:127](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=125-127) | [ipad-completed/262 completed preference change](ipad-completed/32A02058-DE1E-4ED1-91B2-60D7A5BC0E7C.png); [iphone-modes/262 completion undo](iphone-modes/BE17B0D6-52B3-40E6-9E38-38107198CCD2.png) | Matched explicit unchanged-surface rule; saved mode and actual observations govern restored action; completed targets remain completed. |
-| Surrounding geometry / touch usability | [130:204](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=130-204) | before-real-ipad/geometry.json ↔ after-real-ipad/geometry.json; before-real-iphone/geometry.json ↔ after-real-iphone/geometry.json | iPad: exact equality for every exposed map/instrument frame. iPhone: Revision 03 adds exactly 48pt to active/unidentified map height and console origins; instrument sizes unchanged. Ready/mode/identification map frames are equal. Final landscape mode switch preserves map and Position Check frames; primary target ≥44 points. Native semantic colors/Reduce Motion behavior retained; no added animation. |
+| Surrounding geometry / touch usability | [130:204](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=130-204) | before-real-ipad/geometry.json ↔ after-real-ipad/geometry.json; before-real-iphone/geometry.json ↔ after-real-iphone/geometry.json | iPad: exact equality for every exposed map/instrument frame. iPhone: Revision 03 adds exactly 48pt to active/unidentified map height and console origins; instrument sizes unchanged. Ready/mode/identification map frames are equal. Final landscape mode switch preserves map and Position Check frames; primary target ≥44 points. Revision04 phone columns185pt/gap8 align to frequencies; minimum52pt row grows equally to59.33pt for permission status and76pt with genuine departure notice. Native semantic colors/Reduce Motion retained; no added animation. |
 | Human product / visual runtime acceptance | [130:204](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=130-204) | All linked screenshots inspected by implementer | **Awaiting John.** Agent comparison does not approve or complete the issue. |
+
 
 ## Revision 03 compact acceptance trace
 
@@ -152,3 +153,139 @@ verification/evidence 5min; delivery 2min. No failed checks or fixture repairs;
 the final build/UI repetition was caused by the necessary narrow-iPad scope
 guard, not an avoidable test failure. Local Markdown paths: 46 checked, zero
 missing; whitespace check passed. Human runtime acceptance remains pending.
+
+## Revision 04 acceptance trace — approved aligned iPhone actions
+
+John approved the paired direction on2026-11-30 after inspecting editable
+[Figma143:178](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=143-178)
+and corrected centered labels. Design context143:208 and screenshot retrieved
+before implementation; full board and current runtime evidence inspected in
+preceding turns. Current code has146/174pt left widths and10pt gap, with departure
+notice emitted as a third HStack child. Scope changes these only on iPhone.
+
+| Criterion/state | Exact authority and reproduction | Verification |
+| --- | --- | --- |
+| Ready, Identify, Reached-only/genuine identified | Figma143:249/143:208/143:228; real llhz-llmz, iPhone16Pro portrait/default | Equal185pt columns at x12/205,8pt gap, shared52pt height; full captures, geometry assertions and real actions |
+| Genuine amendment notice / both X modes | Figma143:287; shared pending-management fixture | Notice inside right column above vertically centered52pt Report reached; shared row grows76pt, actual reach activates replacement |
+| Position Check readiness/status/hold | Figma143:267 plus existing status styling | Ready/acquiring/unavailable/permission and active/lost branches remain legible; equal row geometry, actual hold/cancel/end |
+| Busy/completion | Same column rule, existing guards | Reuse busy/completed tests, confirm controls remain ≥44pt and stable map boundary |
+| Surrounding/iPad geometry | Revision03 rule and unchanged iPad references | Preserve map/instrument frames, default PositionCheck style and all iPad compact/regular branches; relevant regression checks |
+| Human runtime acceptance | Approved design direction is separate | Pending John after current captures |
+
+### Revision04 iteration and diagnosis
+
+- Build20:27:34 passed, zero errors; both modified production files have clear
+  live diagnostics. UI tests retain only the same two unused-local warnings.
+- Real-plan20:27:39 passed1/1. Measured ordinary controls `(12,700,185,52)`
+  and`(205,700,185,52)` align exactly to frequency columns; map451pt, heading
+  y542 and ETA/altitude y597 unchanged. [Initial geometry](revision04-iphone/geometry.json).
+- Broader phone20:29:14 passed7/8. Both departure flows, hold/end, acquisition
+  cancel, signal loss, busy guard and completed-mode behavior passed. Readiness
+  failed on the fourth fixture (permission-required): PositionCheck grew to
+  about59.33pt for its three-line detail, while report background stayed52pt,
+  producing3.67pt lower-edge mismatch. Original geometry attachments and
+  screenshots were inspected before changing source.
+- Fix: allow the phone button label/background to fill the shared proposed row
+  height. Ordinary rows retain52pt; longer operational status grows both cells.
+  The assertion now checks the approved52pt minimum plus equal top/bottom edges,
+  rather than incorrectly requiring exactly52pt in every status. This preserves
+  the actual contract without truncating status. Busy Start uses the same fix.
+  Rerun readiness, real-plan and genuine departure; recheck busy/completion.
+- The first script safely stopped on an ambiguous source replacement before
+  writing source; a2.7sec unchanged-source build followed. Focused patches
+  corrected the tooling issue. This was avoidable editing/tool overhead, not
+  an application or test failure. No test assertion was removed.
+
+Earlier captures in revision04-busy predate the height fix and are historical;
+final captures supersede them. Active/requesting/lost/direct-departure captures
+have52pt rows and remain valid because their measured content/branch is unchanged.
+Export source patches describe export-time state; the original result identifies
+test-time execution. The final source fingerprint records delivery state.
+
+### Revision04 final rendered comparison and checks
+
+| State / criterion | Exact Figma authority | Retained current image / result |
+| --- | --- | --- |
+| Ready centered Start | [143:249](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=143-249) | [Ready](revision04-iphone-final/01652B0C-5507-4A72-9EF1-279A05EFEA05.png), centered label and equal185pt columns |
+| Sequential Identify | [143:208](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=143-208) | [Identify](revision04-iphone-final/237B433A-4D5A-4DBD-B038-ED5A4314131A.png), same action/frequency edges |
+| Reached only / genuine identified | [143:228](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=143-228) | [Direct reached](revision04-iphone-final/8B658D6E-6AD5-4233-8DBC-EB8422E2959D.png), [genuine identified](revision04-iphone-final/D072CA77-1242-4BAB-A6A4-91E8A6397CC7.png) |
+| Amendment X notice / centered reached | [143:287](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=143-287) | [Before identification](revision04-departure-identified/870AF4AB-E273-4AA8-B3E5-60AEBCA4EEA5.png), [genuine notice](revision04-departure-identified/0DB7F5FF-F932-4EFD-81E9-DFF6DC399AC0.png), [direct reached](revision04-departure-direct/B1A76F7D-D0F2-43AA-A29D-9027AE333C0F.png). Actual reach activates replacement |
+| Normal GPS states / adaptive detail | [143:267](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=143-267) plus Revision04 status-reuse rule130:204 | [Ready](revision04-readiness/E8C7D27E-D6E6-40EE-9B01-3B14E92BA69B.png), [acquiring](revision04-readiness/B6C88192-5CA0-44C0-A12C-62BCDD688E24.png), [unavailable](revision04-readiness/7B4DDDBC-52AB-4E27-9ED0-29CCCDCFE812.png), [permission](revision04-readiness/7E9C3E77-CC94-4AE0-809E-38F0680EC059.png). Ordinary52pt; permission59.33pt on both cells; complete status retained |
+| Hold/requesting/active/lost behavior | Revision04 native-state reuse rule130:204 | [Active](revision04-position-active/B7ED482B-BA73-4FE0-8C75-4639AE76FF2A.png), [requesting](revision04-position-requesting/DB491A0C-20B4-45B8-8E68-7909CC12627B.png), [signal lost](revision04-position-lost/590751D5-11DE-4BD5-B269-E0A778CBBCE4.png); hold/end/cancel/loss tests pass;52pt outputs unchanged by later fill fix |
+| Busy / completion | Revision04 native-state reuse rule130:204 | [Disabled Start](revision04-busy-final/EBD4DE87-9D9C-4CE2-A2ED-B777FD202375.png), [completion](revision04-completed-final/2DB7EBCE-77AB-4C95-A5CD-DB51D479BB53.png); existing guard/mode behavior retained, labels centered and row edges equal |
+
+The implementation agent inspected every linked current image against the
+retrieved Figma board/rules. Results match the approved alignment/type treatment
+within native font metrics, with0.5pt geometry-assertion tolerance. Native colors,
+14pt radii, symbols and status treatments are preserved; surrounding reference
+shells and illustrative frequency data are not replacement UI. The notice is
+18pt minimum +6pt gap +52pt button =76pt, with PositionCheck filling the same row.
+[Readiness geometry](revision04-readiness/geometry.json) proves permission cells
+have equal59.33pt height. Text is preserved; no minimum-scale workaround used.
+
+Final phone rerun20:34:53 passed3/3 (readiness four statuses, real-plan mode/
+identification, genuine X). Busy/completion20:38:12 passed2/2. Together with the
+unaffected passing cases from20:29:14, **9 unique iPhone UI cases pass**. The
+first broad failure is historical, fixed and reverified. Original bundle naming
+and location follow the verification ledger above; export directories retain
+exact result paths and hashes. No additional production changes followed the
+height correction. Prior414 deterministic Settings/domain checks remain valid;
+no domain or preference code changed.
+
+Final iPad/policy20:39:37 passed5/5: same real-plan Ready/Identify/identified
+flow in portrait and landscape, reached-only landscape geometry, and3 resting
+layout policy checks. [Portrait](revision04-ipad/656A3727-2E89-4887-92F4-694D5439AC9D.png),
+[landscape](revision04-ipad/D4947711-C2B3-460F-A322-5B5E6F836DAF.png),
+[Ready](revision04-ipad/44CB6DEC-BF2B-4EE8-8B57-1CD1F70C2F18.png),
+[identified](revision04-ipad/7830E1DF-2E9A-4FC8-ABA8-89DE31CCEDB0.png)
+were inspected against unchanged native reuse rules. Every exposed map/instrument/
+frequency frame in [current geometry](revision04-ipad/geometry.json) equals
+after-real-ipad/geometry.json exactly in both orientations (0pt delta).
+All iPad compact/regular paths retain default58pt PositionCheck metrics and
+existing widths/reservation; phone styling is opt-in. Narrow-window behavior
+is preserved by branch/source review; the owner’s live iPad preview was untouched.
+
+Final BuildProject(buildForTesting:true),20:42:09, passed zero errors (1.128sec).
+Both changed production files have zero diagnostics. Two pre-existing test-file
+unused-local warnings remain. **Current revision:11 unique device/UI cases pass**
+(9phone,2iPad) plus3 focused policy checks. Reused414 baseline deterministic
+checks remain valid; the complete repository suite was not rerun. All newly
+retained screenshots were exported from original results, without screenshot-only
+test reruns. Original20:29 failure remains retained and resolved.
+
+Implementation structure: existing HStack/VStack share intrinsic row height and
+equal flexible widths; PositionCheck opts into compact metrics only for this
+phone row. Report/Start labels fill available row height before their background,
+so longer status cannot leave mismatched bottoms. The genuine notice stays in
+the right VStack; all existing event handlers, one-second hold and save/recording
+contracts are unchanged. No new layout model, domain or persistence layer.
+
+### Revision04 live handoff, limits and effort
+
+Live candidate on **AP01-iPhone-16-Pro**, process62956, using disposable real-plan
+llhz-llmz library and ready PositionCheck fixture at default system size.
+The device-interaction verifier inspected five screenshot/hierarchy pairs under
+[revision04-live](revision04-live/manifest.json). Ready Start → active Identify →
+1.1sec hold starts Active/Tap to end → tap restores Ready → Identify changes CTA
+to Reached. Left `(12,699.3,185,52)` and right `(205,699.3,185,52)` align to
+frequency edges/gap8. Map remains `(0,62,402,451)` throughout, no console
+overlap/truncation. Candidate remains running at Reached, interaction session
+closed; iPad owner preview untouched. Prepared session expired during tests, so
+verifier opened a fresh session before the single InstallAndRun; no app or
+test rerun was required for that tooling recovery.
+
+Scope limits remain default system text size, iPhone portrait and supported
+iPad layouts. No new animation, contrast token or screen-reader behavior. Light
+appearance rendered; existing semantic dark/ReduceMotion behavior preserved by
+source review. Prior incidental VOR/DME card clipping after ETA recentering has
+unverified baseline status and remains outside this console change; no map-card
+positioning code changed. No unresolved failure remains in this revision’s
+final checks. Human runtime acceptance, merge and issue closure remain pending.
+
+Approximate active effort after design approval: authority/design linkage2min;
+implementation3min; diagnosis/tool repair2min; verification/rendered comparison
+10min; evidence/delivery3min (about20min total, excluding owner wait). The
+permission-status rerun and affected-state rechecks were necessary after a real
+layout failure. About1min of editing/tool overhead was avoidable (guarded string
+replacement stopped before source write and an unchanged-source build). Passing
+checks were reused; no broad domain or screenshot-only reruns.

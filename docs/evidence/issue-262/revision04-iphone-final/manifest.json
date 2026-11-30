@@ -1,0 +1,89 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "D072CA77-1242-4BAB-A6A4-91E8A6397CC7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 real identified_0_A3EE0880-0A8A-45DE-B822-50A7CDA1385C.png",
+        "timestamp" : 1796063773.985
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "3D887A34-643B-4668-9CAB-4F9E23805A2D.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 waypoint-reached alignment_0_5734E688-B436-4A73-8C62-B13DF220D4D8.txt",
+        "timestamp" : 1796063772.682
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "CD831CE5-BB03-42A9-A31C-F8E2D486A421.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 real sequential portrait geometry_0_7C7E0087-9AD4-4279-BB1F-198F204440EE.txt",
+        "timestamp" : 1796063770.019
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "237B433A-4D5A-4DBD-B038-ED5A4314131A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 real sequential portrait_0_CE14BBB9-7F87-4AF0-8968-111B542F4845.png",
+        "timestamp" : 1796063769.709
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "600AD908-3591-4291-87FE-68B61197070E.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 waypoint-identified alignment_0_6FD563B4-3397-440A-9747-C4772175B794.txt",
+        "timestamp" : 1796063768.378
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "8B658D6E-6AD5-4233-8DBC-EB8422E2959D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 reached only_0_0E866F81-AC93-4D0B-83E5-1999D28D2C8D.png",
+        "timestamp" : 1796063758.231
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "7CB4F3A1-244C-4E8A-BB3A-41073A9E6C20.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 waypoint-reached alignment_0_D1662447-052D-4604-BF37-68B741B2DB62.txt",
+        "timestamp" : 1796063756.916
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "01652B0C-5507-4A72-9EF1-279A05EFEA05.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 real ready_0_4A263328-6811-4F74-8786-43A500F7BA14.png",
+        "timestamp" : 1796063738.447
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "BCFD3636-E525-4E13-81CF-ABE2393B8E7D.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 start-leg alignment_0_E2F90403-A80C-46D3-A495-F7ECA0AA2625.txt",
+        "timestamp" : 1796063737.067
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence"
+  }
+]

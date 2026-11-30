@@ -18,5 +18,18 @@
   "before-real-ipad/source.patch.gz": "496372b630a138e7fa0f10eb987ede48913bdfde4ff81380a29c63ad3380dae6",
   "revision03-iphone/source.patch.gz": "c508c590f4551b2b95e0b9fecff4db8529eb568068cfb88520eb252b96d0df9d",
   "revision03-departure-identified/source.patch.gz": "ddcf3dfcbe999e6ac6e7bb43d4501d26f4d6df9983acea1df361bb7afc1cd115",
-  "revision03-departure-direct/source.patch.gz": "ddcf3dfcbe999e6ac6e7bb43d4501d26f4d6df9983acea1df361bb7afc1cd115"
+  "revision03-departure-direct/source.patch.gz": "ddcf3dfcbe999e6ac6e7bb43d4501d26f4d6df9983acea1df361bb7afc1cd115",
+  "revision04-iphone/source.patch.gz": "3c3e7bab6defe76c17a7b09fc74fb87f900e2da32b38f52863caf8ebdb3f0ab4",
+  "revision04-position-lost/source.patch.gz": "af1e924bcede7855f40a80c4f38ab4dc90f76d01d9789f7f14cd2375aa5f5807",
+  "revision04-position-active/source.patch.gz": "af1e924bcede7855f40a80c4f38ab4dc90f76d01d9789f7f14cd2375aa5f5807",
+  "revision04-departure-direct/source.patch.gz": "af1e924bcede7855f40a80c4f38ab4dc90f76d01d9789f7f14cd2375aa5f5807",
+  "revision04-departure-identified/source.patch.gz": "5fdccc7150ff13b3009c62d11bcfaa237b1b0cabeb079be81a89e7dd175e35b9",
+  "revision04-readiness/source.patch.gz": "5fdccc7150ff13b3009c62d11bcfaa237b1b0cabeb079be81a89e7dd175e35b9",
+  "revision04-position-requesting/source.patch.gz": "af1e924bcede7855f40a80c4f38ab4dc90f76d01d9789f7f14cd2375aa5f5807",
+  "revision04-iphone-final/source.patch.gz": "5fdccc7150ff13b3009c62d11bcfaa237b1b0cabeb079be81a89e7dd175e35b9",
+  "revision04-completed-final/source.patch.gz": "5fdccc7150ff13b3009c62d11bcfaa237b1b0cabeb079be81a89e7dd175e35b9",
+  "revision04-completed/source.patch.gz": "af1e924bcede7855f40a80c4f38ab4dc90f76d01d9789f7f14cd2375aa5f5807",
+  "revision04-busy/source.patch.gz": "af1e924bcede7855f40a80c4f38ab4dc90f76d01d9789f7f14cd2375aa5f5807",
+  "revision04-busy-final/source.patch.gz": "5fdccc7150ff13b3009c62d11bcfaa237b1b0cabeb079be81a89e7dd175e35b9",
+  "revision04-ipad/source.patch.gz": "eaa1036743b1adee4e262eff69c2a499acea24bd2424668f0ff2155e9f022481"
 }

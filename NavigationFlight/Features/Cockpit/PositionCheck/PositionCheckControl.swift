@@ -17,6 +17,7 @@ struct PositionCheckControl: View {
 
     let presentation: PositionCheckPresentation
     let onAction: (PositionCheckControlAction) -> Void
+    var isCompact = false
 
     var body: some View {
         Group {
@@ -77,8 +78,9 @@ struct PositionCheckControl: View {
                 .foregroundStyle(statusColor)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, minHeight: dynamicTypeSize.isAccessibilitySize ? 74 : 58, alignment: .leading)
-        .padding(.horizontal, 14)
+        .frame(maxWidth: .infinity, minHeight: dynamicTypeSize.isAccessibilitySize ? 74 : (isCompact ? 52 : 58), alignment: .leading)
+        .frame(maxHeight: isCompact ? .infinity : nil)
+        .padding(.horizontal, isCompact ? 10 : 14)
         .background(backgroundColor, in: RoundedRectangle(cornerRadius: 14))
         .overlay {
             RoundedRectangle(cornerRadius: 14)

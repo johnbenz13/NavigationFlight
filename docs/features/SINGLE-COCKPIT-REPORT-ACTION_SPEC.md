@@ -65,6 +65,38 @@ fixture on iPhone 16 Pro, active/unidentified map height increases from 403 to
 identified geometry already use that boundary. Default system text size only.
 Owner approval authorizes this direction; runtime visual acceptance remains pending.
 
+## Revision 04 — approved iPhone action alignment
+
+Status: **approved by John, 2026-11-30**, after visual board143:178 and
+vertically centered Start leg / Report reached labels were reviewed.
+Implementation authorized; runtime human acceptance remains pending.
+John requested aligning Position Check and the primary report action with the
+frequency cards above, and permitted smaller text to reduce height.
+
+- Reuse the frequency row’s equal columns, 8-point gap and 12-point outer insets.
+  At 402pt width, each column is 185pt: x12–197 and x205–390.
+- Propose a 52pt minimum action-row height, 15pt semibold report text and 15pt
+  bold Position Check title; retain 11pt status detail and current icons/treatment.
+  Both cells share top/bottom edges and grow together for longer status content.
+  Never truncate operational status or reduce touch targets below 44pt.
+- Keep a genuine departure-identification notice inside the right column above
+  its action, with sufficient row growth; it must not create a third column.
+- Apply the same boundaries to Start, Identify, Reached-only, genuine identified,
+  amendment departure, busy and completion. Reporting behavior/hold duration stay
+  unchanged. Preserve Revision 03’s map/console boundary and all other elements.
+- iPhone portrait/default system text size only; all iPad layouts are unchanged.
+
+Visual proposal: [editable current/proposed iPhone action rows](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=143-178).
+Includes Identify, Reached, Start, GPS-unavailable and genuine departure notice.
+This is a scoped console excerpt; the surrounding screen remains unchanged.
+
+Exact draft design rule: **Revision 04** in
+[Figma 130:204](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=130-204).
+The paired design/spec direction is approved under the repository workflow. Verify equal row/column
+edges, status visibility and usable actions across ordinary and amendment report
+states, including Position Check’s ready/unavailable/permission/acquiring/active/
+lost content branches. Reuse shared fixtures and evidence tools.
+
 ## Behavior
 
 Owner decision, 2026-11-30: use the default system text size only throughout
@@ -130,7 +162,8 @@ requirements. Preserve existing runtime scaling during unrelated changes.
 - Stable file: [Cockpit reference and proposal](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M).
   Reuse the existing file for this small contract correction; preserve prior
   approved iterations.
-- Design status: **approved** (complete Iteration 02, default text size only).
+- Design status: **approved** (Iteration 02 plus owner-approved Revisions 03/04, default text size only).
+- Current phone action target: [Revision04 visual board143:178](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=143-178), approved by John2026-11-30 after vertical label centering. Original paired baseline below remains historical authority for unaffected states.
 - Candidate complete iteration: **Issue 262 · Iteration 02**, 2026-11-30.
 - Complete review index: [Iteration 02](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=130-204).
 - Complete design coverage and previews: [design review](SINGLE-COCKPIT-REPORT-ACTION_DESIGN-REVIEW.md).

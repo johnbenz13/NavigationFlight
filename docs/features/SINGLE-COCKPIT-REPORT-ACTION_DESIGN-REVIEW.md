@@ -122,3 +122,16 @@ Compare Ready, sequential before/after identification, reached-only and amendmen
 X (including its genuine identification notice) at default system size in iPhone
 portrait. Reuse valid iPad and preference/domain checks; retain new compact
 screenshots and geometry in the existing acceptance ledger.
+
+## Revision 04 — visual alignment approved by John
+
+[Editable visual review board143:178](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=143-178)
+shows current/proposed frequency/action excerpts at402pt width, Identify, Reached,
+Start, longer unavailable status and genuine departure identification. Equal185pt
+columns,8pt gap,52pt ordinary action height; notice row76pt. SF Pro15pt action/title
+and11pt status remain editable. Existing report component instances and source
+Position Check/frequency treatments are reused. 122 descendants:58text,32frames,
+28instances,4vectors; zero raster/image nodes. Render inspected for alignment,
+wrapping, status visibility and notice preservation. Runtime sizing/behavior is
+not verified by this design proposal. John approved on 2026-11-30 after centering Start leg and Report reached.
+Implementation is authorized; runtime acceptance remains pending.

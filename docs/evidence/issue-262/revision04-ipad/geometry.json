@@ -1,0 +1,12 @@
+[
+  {
+    "name": "262 real sequential landscape geometry_0_83118DFD-414C-4D9D-BCCE-DE9726526D35.txt",
+    "test": "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence()",
+    "frames": "aviation-map: (0.0, 96.0, 840.0, 718.0)\ncockpit-heading: (855.0, 161.0, 167.0, 94.0)\ncockpit-time: (1028.0, 161.0, 167.0, 94.0)\ncockpit-eta: (856.0, 262.0, 165.0, 96.5)\ncockpit-altitude: (1029.0, 264.5, 165.0, 92.0)\nplanned-frequencies: (856.0, 383.5, 115.5, 14.5)\nposition-check: not exposed"
+  },
+  {
+    "name": "262 real sequential portrait geometry_0_34A55542-EE93-4315-8577-257BE60C6D73.txt",
+    "test": "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence()",
+    "frames": "aviation-map: (0.0, 96.0, 834.0, 806.0)\ncockpit-heading: (28.0, 938.25, 114.5, 63.5)\ncockpit-time: (226.75, 938.25, 124.5, 63.5)\ncockpit-eta: (425.5, 938.25, 100.5, 63.5)\ncockpit-altitude: (624.25, 938.25, 91.5, 63.5)\nplanned-frequencies: (17.0, 1046.75, 115.5, 14.5)\nposition-check: not exposed"
+  }
+]

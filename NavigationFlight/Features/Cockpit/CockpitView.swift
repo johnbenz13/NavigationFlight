@@ -1826,7 +1826,22 @@ struct CockpitView: View {
 
     @ViewBuilder
     private var compactPositionCheckAndDestinationAction: some View {
-        if let positionCheck {
+        if let positionCheck, usesAlignedPhoneActions {
+            HStack(spacing: 8) {
+                PositionCheckControl(
+                    presentation: positionCheck,
+                    onAction: handlePositionCheckAction,
+                    isCompact: true
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                VStack(spacing: 6) {
+                    compactDestinationAction
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        } else if let positionCheck {
             HStack(alignment: .top, spacing: 10) {
                 PositionCheckControl(
                     presentation: positionCheck,
@@ -1840,6 +1855,10 @@ struct CockpitView: View {
         } else {
             compactDestinationAction
         }
+    }
+
+    private var usesAlignedPhoneActions: Bool {
+        UIDevice.current.userInterfaceIdiom == .phone
     }
 
     private var usesUnidentifiedDestinationLayout: Bool {
@@ -1878,15 +1897,23 @@ struct CockpitView: View {
                 .accessibilityIdentifier("start-leg")
                 .disabled(isRecordingCommitInFlight)
         case .active where showsDestinationIdentification:
-            destinationReportButton(identifyDestinationTitle, isIdentification: true) {
+            destinationReportButton(identifyDestinationTitle, isIdentification: true, isCompact: usesAlignedPhoneActions) {
                 selectedMapCallout = nil
                 onIdentifyDestination()
             }
             .accessibilityHint("Records identifying the current destination without changing the active leg")
             .accessibilityIdentifier("waypoint-identified")
         case .active:
-            if flight.activePartwayDeparture != nil && flight.destinationIdentifiedAt != nil { departureIdentifiedLabel }
-            destinationReportButton(reachDestinationTitle) {
+            if flight.activePartwayDeparture != nil && flight.destinationIdentifiedAt != nil {
+                if usesAlignedPhoneActions {
+                    departureIdentifiedLabel
+                        .frame(minHeight: 18, alignment: .leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    departureIdentifiedLabel
+                }
+            }
+            destinationReportButton(reachDestinationTitle, isCompact: usesAlignedPhoneActions) {
                 onWaypointReached(cockpitRestoration)
             }
             .accessibilityHint("Records reaching this waypoint and advances the navigation plan")
@@ -1894,9 +1921,9 @@ struct CockpitView: View {
         case .completed:
             if isNavigationCompletionCommitted {
                 Text("Navigation complete · Recording continues")
-                    .font(.headline)
+                    .font(usesAlignedPhoneActions ? .subheadline.weight(.semibold) : .headline)
                     .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .frame(maxWidth: .infinity, minHeight: usesAlignedPhoneActions ? 52 : 50)
                     .accessibilityIdentifier("navigation-complete-committed")
             } else {
                 compactPrimaryAction("Navigation complete", action: onNavigationComplete)
@@ -1912,9 +1939,11 @@ struct CockpitView: View {
     ) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.headline)
+                .font(usesAlignedPhoneActions ? .subheadline.weight(.semibold) : .headline)
+                .multilineTextAlignment(usesAlignedPhoneActions ? .center : .leading)
                 .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 58)
+                .frame(maxWidth: .infinity, minHeight: usesAlignedPhoneActions ? 52 : 58)
+                .frame(maxHeight: usesAlignedPhoneActions ? .infinity : nil)
                 .background(
                     Color(uiColor: visualStyle.primaryActionColor),
                     in: RoundedRectangle(cornerRadius: 14)
@@ -3073,6 +3102,7 @@ struct CockpitView: View {
     private func destinationReportButton(
         _ title: LocalizedStringKey,
         isIdentification: Bool = false,
+        isCompact: Bool = false,
         action: @escaping () -> Void
     ) -> some View {
         let isPartwayDeparture = flight.activePartwayDeparture != nil
@@ -3086,9 +3116,11 @@ struct CockpitView: View {
                         .padding(.horizontal, 8)
                 }
             }
-            .font(.headline)
+            .font(isCompact ? .subheadline.weight(.semibold) : .headline)
+            .multilineTextAlignment(isCompact ? .center : .leading)
             .foregroundStyle(usesIdentificationStyle ? Self.destinationIdentificationForeground : .white)
-            .frame(maxWidth: .infinity, minHeight: 58)
+            .frame(maxWidth: .infinity, minHeight: isCompact ? 52 : 58)
+            .frame(maxHeight: isCompact ? .infinity : nil)
             .background(
                 usesIdentificationStyle ? Self.destinationIdentificationFill : Color(uiColor: visualStyle.primaryActionColor),
                 in: RoundedRectangle(cornerRadius: 14)

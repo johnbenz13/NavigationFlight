@@ -5,7 +5,8 @@
   "NavigationFlight/Domain/Settings/DestinationReportingMode.swift": "069f1316643819c7f76aab0fad7b91ede26d61aaa79219458e6b510491e3c0dd",
   "NavigationFlight/Domain/Settings/PreferenceChange.swift": "6f861c807f935626d3efff78d7fa0e7665ee1c0f0e0ad021f9d6170d1f77a8e1",
   "NavigationFlight/Features/Cockpit/CockpitFeatureView.swift": "7f6d524a144f011340a0227c9d078c8d7d21ebdf509d47a21288b922cd64fc53",
-  "NavigationFlight/Features/Cockpit/CockpitView.swift": "b197b6bbfae0f4c78f6b14710263b46fae066fa2bf37c5a9145d9403c125ba74",
+  "NavigationFlight/Features/Cockpit/CockpitView.swift": "6edf3bacaa1d18cd148397ed521524a6be2216a7fbf40b39936365c6bf0b6aa1",
   "NavigationFlight/Features/Settings/SettingsFeatureView.swift": "a178c1d828b5546b59ee98c74aedc5124ceeb71de2670376dea5c63307812a86",
-  "NavigationFlight/Features/Settings/DestinationReportingSelectionView.swift": "5c51a982d209459ba9c52f82412f3a2002c2061419f95b22f26d3a266b4a208a"
+  "NavigationFlight/Features/Settings/DestinationReportingSelectionView.swift": "5c51a982d209459ba9c52f82412f3a2002c2061419f95b22f26d3a266b4a208a",
+  "NavigationFlight/Features/Cockpit/PositionCheck/PositionCheckControl.swift": "c50f2e5c8775a4a73591cc94b7e97c759c141c7ca57f4df0a4af063fff38cdb9"
 }

@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "590751D5-11DE-4BD5-B269-E0A778CBBCE4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 Position Check lost_0_4667D397-A78E-4700-9A65-8AEC523BAAE2.png",
+        "timestamp" : 1796063617.061
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "236AAC07-FB4B-4D2F-9CE2-30A0AB7F3127.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 waypoint-identified alignment_0_0F775E3C-173B-40D7-89CE-441A3759214C.txt",
+        "timestamp" : 1796063615.795
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPositionCheckSignalLossClearsDisclosureAndPreservesManualControls()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPositionCheckSignalLossClearsDisclosureAndPreservesManualControls"
+  }
+]

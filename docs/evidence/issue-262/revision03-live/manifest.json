@@ -1,0 +1,17 @@
+{
+  "device": "AP01-iPhone-16-Pro",
+  "udid": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+  "appProcessID": 3415,
+  "session": "compact-layout-live",
+  "states": [
+    "ready",
+    "active",
+    "callout",
+    "dismissed",
+    "identified"
+  ],
+  "flow": "Start -> close checklist -> ETA editor -> console backdrop dismiss -> Identify -> Reached CTA",
+  "mapFrame": "0,62,402,451",
+  "consoleDismissFrame": "0,513,402,278",
+  "incidentalFinding": "VOR/DME card partially clipped at left after ETA map recenter; lower console unaffected."
+}

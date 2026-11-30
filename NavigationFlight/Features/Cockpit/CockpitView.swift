@@ -731,8 +731,8 @@ struct CockpitView: View {
             }
         } else {
             VStack(spacing: 0) {
-                let compactReachExtent = min(compactDirectReachExtent, layout.mapExtent)
-                let mapHeight = layout.mapExtent - compactReachExtent
+                let retainedReportExtent = min(retainedCompactReportExtent, layout.mapExtent)
+                let mapHeight = layout.mapExtent - retainedReportExtent
                 mapSurface(isLandscape: false, mapWidth: size.width)
                     .frame(width: size.width, height: mapHeight)
                 if let amendmentMapPresentation {
@@ -740,7 +740,7 @@ struct CockpitView: View {
                         .frame(height: size.height - mapHeight)
                 } else if horizontalSizeClass == .compact {
                     compactControlPanel
-                        .frame(height: layout.consoleExtent + compactReachExtent, alignment: .top)
+                        .frame(height: layout.consoleExtent + retainedReportExtent, alignment: .top)
                         .frame(maxWidth: .infinity)
                 } else {
                     portraitControlPanel
@@ -754,8 +754,14 @@ struct CockpitView: View {
         }
     }
 
-    private var compactDirectReachExtent: CGFloat {
-        horizontalSizeClass == .compact && usesUnidentifiedDestinationLayout ? 48 : 0
+    // Narrow iPad windows retain their approved geometry; only iPhone reclaims
+    // the footprint of the removed secondary report action.
+    private var retainsCompactReportSpace: Bool {
+        UIDevice.current.userInterfaceIdiom != .phone && usesUnidentifiedDestinationLayout
+    }
+
+    private var retainedCompactReportExtent: CGFloat {
+        horizontalSizeClass == .compact && retainsCompactReportSpace ? 48 : 0
     }
 
     private func amendmentConsole(
@@ -1053,7 +1059,7 @@ struct CockpitView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
         } else {
             ModalDismissBackdrop(onDismiss: dismissMapCallout)
-                .frame(height: layout.consoleExtent + min(compactDirectReachExtent, layout.mapExtent))
+                .frame(height: layout.consoleExtent + min(retainedCompactReportExtent, layout.mapExtent))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         }
     }
@@ -1794,7 +1800,7 @@ struct CockpitView: View {
                 .padding(.top, 4)
             compactPositionCheckAndDestinationAction
                 .padding(.top, 4)
-            if usesUnidentifiedDestinationLayout {
+            if retainsCompactReportSpace {
                 reservedSecondaryReportSpace
             }
         }

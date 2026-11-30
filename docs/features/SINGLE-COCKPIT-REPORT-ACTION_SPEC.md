@@ -43,6 +43,28 @@ reference shell and the current app. The new Settings row/chooser and its
 necessary supporting/error copy are the only additional UI scope; reuse existing
 Settings patterns without redesigning other settings.
 
+## Revision 03 — iPhone reclaimed report space
+
+John approved this focused exception on 2026-11-30 after reviewing PR #263:
+on iPhone portrait, remove the obsolete 48-point active/unidentified console
+extension and empty secondary-action row. Use the existing 278-point resting
+console extent in Ready, Identify, Reached-only and genuinely identified states.
+Give the reclaimed 48 points to the map and move the console contents down
+together. Keep the boundary stable across mode changes and identification.
+Preserve existing control sizes, internal spacing, typography, touch targets and
+native treatment, including genuine amendment departure notices. Align the
+map-callout dismiss backdrop to the resulting console boundary. **iPad is
+unchanged.** This supersedes only the iPhone geometry-preservation restriction
+above; all other button-only scope remains in force.
+
+The authoritative adaptive design rule is **Revision 03** in
+[Figma index 130:204](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=130-204).
+Existing button specimens remain the treatment reference. At the real-plan
+fixture on iPhone 16 Pro, active/unidentified map height increases from 403 to
+451 points; the heading origin moves from y494 to y542. Ready and genuinely
+identified geometry already use that boundary. Default system text size only.
+Owner approval authorizes this direction; runtime visual acceptance remains pending.
+
 ## Behavior
 
 Owner decision, 2026-11-30: use the default system text size only throughout

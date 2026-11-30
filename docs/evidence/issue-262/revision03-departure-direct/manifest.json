@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "96EB29CB-CF03-45D2-9078-2B485AE5F747.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 departure amendment active_0_32E9A972-1FE8-4786-82A7-5487CFA62C2B.png",
+        "timestamp" : 1796057949.823
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "A21FD226-44AE-4508-A69F-B307D7FD8C58.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 departure reached only_0_02A1B452-90EE-4095-921C-33B8294E3656.png",
+        "timestamp" : 1796057942.27
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B8077EDF-1BC5-4C92-839A-A800100FE123.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 departure sequential_0_C1C5230E-A452-4DAB-832F-3493DC7BEA0A.png",
+        "timestamp" : 1796057930.595
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPendingAmendmentDepartureReachedOnlyRetainsOriginalDestination()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPendingAmendmentDepartureReachedOnlyRetainsOriginalDestination"
+  }
+]

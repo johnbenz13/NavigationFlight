@@ -110,3 +110,15 @@ This phase changes documentation and Figma only. No build, tests, simulator
 interaction, timing, persistence, recovery or runtime accessibility verification
 is claimed. John approved the paired baseline on 2026-11-30. The published product revision
 is recorded in issue #262 and the Figma index; runtime human acceptance is pending.
+
+## Revision 03 — owner-approved iPhone geometry exception
+
+John approved reclaiming the obsolete 48-point active/unidentified reservation
+on 2026-11-30. The [product revision](SINGLE-COCKPIT-REPORT-ACTION_SPEC.md#revision-03--iphone-reclaimed-report-space)
+and **Revision 03** in [Figma 130:204](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=130-204)
+govern the new compact boundary. Earlier preservation findings above remain
+historical for iPhone and current for iPad. The button specimens are unchanged.
+Compare Ready, sequential before/after identification, reached-only and amendment
+X (including its genuine identification notice) at default system size in iPhone
+portrait. Reuse valid iPad and preference/domain checks; retain new compact
+screenshots and geometry in the existing acceptance ledger.

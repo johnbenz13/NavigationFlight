@@ -1179,7 +1179,26 @@ final class NavigationFlightUITests: XCTestCase {
         let app = launchCockpit(planData: try realFlightPlanData(named: "llhz-llmz"))
         dismissCockpitSidebar(in: app)
         captureEvidence("262 real ready")
+        let map = app.descendants(matching: .any)["aviation-map"].firstMatch
+        let readyMapFrame = map.frame
         startAmendmentFixture(in: app)
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCTAssertEqual(map.frame, readyMapFrame, "Starting a leg must not shrink the map for a removed action")
+            let heading = app.descendants(matching: .any)["cockpit-heading"].firstMatch
+            let activeHeadingFrame = heading.frame
+            selectDestinationReporting("reachedOnly", in: app)
+            let reached = app.buttons["waypoint-reached"]
+            XCTAssertTrue(reached.waitForExistence(timeout: 5))
+            XCTAssertTrue(reached.isHittable)
+            XCTAssertGreaterThanOrEqual(reached.frame.height, 44)
+            XCTAssertEqual(map.frame, readyMapFrame)
+            XCTAssertEqual(heading.frame, activeHeadingFrame)
+            captureEvidence("262 revision03 reached only")
+            selectDestinationReporting("identifyThenReached", in: app)
+            XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 5))
+            XCTAssertEqual(map.frame, readyMapFrame)
+            XCTAssertEqual(heading.frame, activeHeadingFrame)
+        }
         let orientations: [UIDeviceOrientation] = UIDevice.current.userInterfaceIdiom == .pad
             ? [.portrait, .landscapeLeft] : [.portrait]
         for orientation in orientations {
@@ -1201,6 +1220,11 @@ final class NavigationFlightUITests: XCTestCase {
         app.buttons["waypoint-identified"].tap()
         XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 5))
         captureEvidence("262 real identified")
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCTAssertEqual(map.frame, readyMapFrame, "Identification must keep the map/console boundary stable")
+            XCTAssertTrue(app.buttons["waypoint-reached"].isHittable)
+            XCTAssertTrue(app.descendants(matching: .any)["position-check-control"].firstMatch.isHittable)
+        }
     }
 
     @MainActor

@@ -1,0 +1,87 @@
+{
+  "exportedAt": "2026-11-30T16:36:13.491291+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.30_18-33-46-+0200.xcresult",
+  "resultInfoSHA256": "2c606daa4c6822f92255314689d77e1b76d2978dbde5c8fb15610b088278ab54",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+          "deviceName": "iPad Pro 11-inch (M5)",
+          "modelName": "iPad Pro 11-inch (M5)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 388,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796056559.267,
+    "passedTests": 230,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796056426.695,
+    "statistics": [
+      {
+        "subtitle": "202 test runs",
+        "title": "44 tests ran with dynamic parameters"
+      }
+    ],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 230
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "699442924657baee7f216508c937199c320f1683",
+    "status": " M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Settings/DiskSettingsStore.swift\n M NavigationFlight/Domain/Settings/AppPreferences.swift\nA  NavigationFlight/Domain/Settings/DestinationReportingMode.swift\n M NavigationFlight/Domain/Settings/PreferenceChange.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Settings/SettingsFeatureView.swift\n M NavigationFlightTests/SettingsTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M docs/features/FLYING-A-LEG_SPEC.md\n M docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md\n M docs/features/SETTINGS_SPEC.md\n M docs/features/SINGLE-COCKPIT-REPORT-ACTION_SPEC.md\n M scripts/UI-TEST-HELPERS.md\n?? NavigationFlight/Features/Settings/DestinationReportingSelectionView.swift\n?? docs/evidence/issue-262/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testPendingAmendmentDepartureUsesNormalReportControls()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName": "iPad Pro 11-inch (M5)",
+        "exportedFileName": "9DB10474-A610-42A0-8606-628B0759F7A6.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "262 departure before identification_0_E014EA25-1D22-466C-8D71-78CAF542B204.png",
+        "timestamp": 1796056509.451
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "112a48799ad63d209a84d485ecfc79624a79389555ede1f4341764d8afa31450"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPendingAmendmentDepartureUsesNormalReportControls()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName": "iPad Pro 11-inch (M5)",
+        "exportedFileName": "7E7E8166-77A0-4217-A9B8-1F93D4EA88AF.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "262 departure identified_0_726ED947-3602-41FF-BAE4-643DCC92D22A.png",
+        "timestamp": 1796056512.375
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "e7424cce80974f845771fc352aa3c2663fc955b082a0f073a388bd3eaa1f28ea"
+    }
+  ]
+}

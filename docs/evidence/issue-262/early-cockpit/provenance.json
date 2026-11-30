@@ -1,0 +1,136 @@
+{
+  "exportedAt": "2026-11-30T16:12:12.017932+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.30_18-10-13-+0200.xcresult",
+  "resultInfoSHA256": "8e4085d8f8265a505681652e795da8601925c65b1ea4980880cd27a8429034c7",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+          "deviceName": "iPad Pro 11-inch (M5)",
+          "modelName": "iPad Pro 11-inch (M5)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 2,
+        "passedTests": 29,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 2,
+    "finishTime": 1796055096.33,
+    "passedTests": 14,
+    "result": "Failed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796055013.157,
+    "statistics": [
+      {
+        "subtitle": "20 test runs",
+        "title": "5 tests ran with dynamic parameters"
+      }
+    ],
+    "testFailures": [
+      {
+        "failureText": "Failed to get matching snapshot: No matches found for Elements matching predicate '\"destination-reporting-reachedOnly\" IN identifiers' from input {(\n    Button, identifier: 'ToggleSideBar', label: 'Toggle sidebar',\n    Button, identifier: 'cockpit-tab', label: 'Cockpit, recording warning',\n    Button, identifier: 'folder', label: 'Flight Plans',\n    Button, identifier: 'clock.arrow.circlepath', label: 'Flights',\n    Button, identifier: 'document', label: 'Charts',\n    Button, identifier: 'ellipsis', label: 'More', Selected,\n    Button, identifier: 'cockpit-tab', label: 'Cockpit, recording warning',\n    Button, identifier: 'folder', label: 'Flight Plans',\n    Button, identifier: 'clock.arrow.circlepath', label: 'Flights',\n    Button, identifier: 'document', label: 'Charts',\n    Button, identifier: 'ellipsis', label: 'More', Selected,\n    Button, label: 'More',\n    Button, identifier: 'settings-start-checklist', label: 'Start checklist', value: \u05e6\u05d0 \u05db\u05d9\u05d5\u05d5\u05df,\n    Button, identifier: 'settings-amend-route', label: 'Amend Route, Manual',\n    Button, identifier: 'settings-destination-reporting', label: 'Destination reporting', value: Reached only\n)}\nPossibly caused by runtime issues:\nAutomation type mismatch: computed Button from legacy attributes vs Cell from modern attribute. Input attributes and values: {\n    \"XC_kAXXCAttributeAutomationType\" = 75;\n    \"XC_kAXXCAttributeElementBaseType\" = \"_UIFloatingTabBarItemCell\";\n    \"XC_kAXXCAttributeElementType\" = \"_UIFloatingTabBarItemCell\";\n    \"XC_kAXXCAttributeTraits\" = 146297323528;\n}\nAutomation type mismatch: computed Button from legacy attributes vs Cell from modern attribute. Input attributes and values: {\n    \"XC_kAXXCAttributeAutomationType\" = 75;\n    \"XC_kAXXCAttributeElementBaseType\" = \"_UIFloatingTabBarItemCell\";\n    \"XC_kAXXCAttributeElementType\" = \"_UIFloatingTabBarItemCell\";\n    \"XC_kAXXCAttributeTraits\" = 146297323520;\n}\nAutomation type mismatch: computed Button from legacy attributes vs Other from modern attribute. Input attributes and values: {\n    \"XC_kAXXCAttributeAutomationType\" = 0;\n    \"XC_kAXXCAttributeElementBaseType\" = \"_UIFloatingTabBarItemView\";\n    \"XC_kAXXCAttributeElementType\" = \"_UIFloatingTabBarItemView\";\n    \"XC_kAXXCAttributeTraits\" = 8858370048;\n}\nAutomation type mismatch: computed Button from legacy attributes vs Other from modern attribute. Input attributes and values: {\n    \"XC_kAXXCAttributeAutomationType\" = 0;\n    \"XC_kAXXCAttributeElementBaseType\" = \"_UIFloatingTabBarItemView\";\n    \"XC_kAXXCAttributeElementType\" = \"_UIFloatingTabBarItemView\";\n    \"XC_kAXXCAttributeTraits\" = 8858370056;\n}\nSee test report attachments for more detail.",
+        "targetName": "NavigationFlightUITests",
+        "testIdentifier": 15,
+        "testIdentifierString": "NavigationFlightUITests/testDestinationReportingSaveFailureRetryAndPersistedChoice()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testDestinationReportingSaveFailureRetryAndPersistedChoice",
+        "testName": "testDestinationReportingSaveFailureRetryAndPersistedChoice()"
+      },
+      {
+        "failureText": "XCTAssertTrue failed",
+        "targetName": "NavigationFlightUITests",
+        "testIdentifier": 16,
+        "testIdentifierString": "NavigationFlightUITests/testSingleDestinationActionModesApplyLiveAndSurviveRecovery()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testSingleDestinationActionModesApplyLiveAndSurviveRecovery",
+        "testName": "testSingleDestinationActionModesApplyLiveAndSurviveRecovery()"
+      }
+    ],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 16
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "699442924657baee7f216508c937199c320f1683",
+    "status": " M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Settings/DiskSettingsStore.swift\n M NavigationFlight/Domain/Settings/AppPreferences.swift\nA  NavigationFlight/Domain/Settings/DestinationReportingMode.swift\n M NavigationFlight/Domain/Settings/PreferenceChange.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Settings/SettingsFeatureView.swift\n M NavigationFlightTests/SettingsTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n?? NavigationFlight/Features/Settings/DestinationReportingSelectionView.swift\n?? docs/evidence/issue-262/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testSingleDestinationActionModesApplyLiveAndSurviveRecovery()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName": "iPad Pro 11-inch (M5)",
+        "exportedFileName": "4E5FA27B-7C26-4097-8F33-78815609788B.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "262 ready_0_385CF0FA-3307-4603-9144-4D9414E96B9D.png",
+        "timestamp": 1796055064.717
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "d2f41effcaa5623292562bd5b5a7148e7a8b29d6e676b9b117039f996fb1fc9c"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testSingleDestinationActionModesApplyLiveAndSurviveRecovery()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName": "iPad Pro 11-inch (M5)",
+        "exportedFileName": "83696D79-B67A-4BB8-BDD6-E7CC3D018385.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "262 sequential portrait_0_8FA8B0DF-A321-4D3F-B87D-0E11724C3D5C.png",
+        "timestamp": 1796055072.777
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "8826fd22ba322296f8111d64538d09fe8ac1664a4f16f8dfd8f8da1f1e13bad4"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testSingleDestinationActionModesApplyLiveAndSurviveRecovery()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName": "iPad Pro 11-inch (M5)",
+        "exportedFileName": "08B583D7-DC3D-4BE6-B207-D49C5BEBCBB8.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "262 sequential landscape_0_3078C31E-29D2-4929-952B-C022BBEFE362.png",
+        "timestamp": 1796055076.013
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2420,
+      "pixelHeight": 1668,
+      "sha256": "e58eacb002fa9e9f180bd657498bccc7ba51f3583f970111d87d7431908da6d1"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testSingleDestinationActionModesApplyLiveAndSurviveRecovery()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName": "iPad Pro 11-inch (M5)",
+        "exportedFileName": "6CF31C4E-3279-4DF9-B8A8-F1CC964B4A3E.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "262 reached only_0_C08D0738-6759-405A-A96B-92A7EFCCE922.png",
+        "timestamp": 1796055088.893
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "c14dfc2f707a70a44af46dabbc76e41082a1982efd50f6df155ffca7fc57b395"
+    }
+  ]
+}

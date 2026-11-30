@@ -51,6 +51,15 @@ action (including actual keyboard dismissal), rather than relying only on
   cannot receive the sheet scroll.
   It checks sheet dismissal after selection. Use this semantic route input for
   list/setup work; keep real chart taps in tests of direct drawing.
+- `selectDestinationReporting` saves the requested reporting mode through Settings
+  and returns to Cockpit. It accepts an already-open Settings chooser after a tab
+  roundtrip. `tab(named:in:)` falls back to the system Cockpit label on compact
+  tab bars that omit the custom identifier.
+- `reportDestinationReached` completes the currently allowed report flow: it
+  identifies first when that action is present, then taps the primary reached
+  action. Tests of direct reach must explicitly select `reachedOnly` and assert
+  identification is absent. The removed `reached-now` shortcut is never a setup
+  dependency; the primary action identifier remains `waypoint-reached`.
 - Reuse `tapAmendmentControl` for the adaptive console and `tapChartPanelControl`
   for the editor's scroll viewport and pinned footer. After cancellation, assert
   the next allowed interaction's result, not just that a panel exists.

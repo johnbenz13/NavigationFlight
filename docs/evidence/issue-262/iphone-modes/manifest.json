@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "BE17B0D6-52B3-40E6-9E38-38107198CCD2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 completion undo_0_E0073BC6-CE7E-4755-A850-A124F09DB7F2.png",
+        "timestamp" : 1796055874.819
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "EAB7D1AD-0468-4BB8-AE0C-65A32A824C8C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 sequential identified_0_B7BDBFA1-2E62-4E36-88C3-126BC2529B16.png",
+        "timestamp" : 1796055849.449
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "2D4AE174-D217-4BCE-8ADB-E427DB8BD7DF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 reached only_0_2CE8380F-BFD8-4AFC-93A5-64B19520606B.png",
+        "timestamp" : 1796055838.109
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "215B6A32-2580-4D38-8D82-CCDAACB4D686.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 sequential portrait_0_0530908E-AF7C-4FA7-9FCD-D35B4CBB8FAA.png",
+        "timestamp" : 1796055826.623
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "FF849405-7A56-4E8B-89EA-CF8D17D2638C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 ready_0_2F54B1FB-7B63-49DB-954A-A3A3848841C2.png",
+        "timestamp" : 1796055817.954
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testSingleDestinationActionModesApplyLiveAndSurviveRecovery()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testSingleDestinationActionModesApplyLiveAndSurviveRecovery"
+  }
+]

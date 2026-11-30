@@ -29,6 +29,7 @@ struct CockpitFeatureView: View {
         nonmutating set { recordingCoordinator.isRouteBoundaryOutcomeUncertain = newValue }
     }
     private let amendmentMode: () -> RouteAmendmentMode
+    private let destinationReporting: () -> DestinationReportingMode
     private let checklistSelection: () -> StartChecklistSelection
     private let adapter = CockpitPresentationAdapter()
     private let locationService: AircraftLocationService
@@ -49,6 +50,7 @@ struct CockpitFeatureView: View {
         draftPersistence: AmendmentDraftPersistence? = nil,
         checklistSelection: @escaping () -> StartChecklistSelection = { .tzeKivun },
         amendmentMode: @escaping () -> RouteAmendmentMode,
+        destinationReporting: @escaping () -> DestinationReportingMode = { .identifyThenReached },
         chartCatalog: ChartCatalog? = nil,
         chartResources: ChartResources = .bundled,
         shouldSimulateRecordingDegradation: Bool = false,
@@ -56,6 +58,7 @@ struct CockpitFeatureView: View {
     ) {
         self.checklistSelection = checklistSelection
         self.amendmentMode = amendmentMode
+        self.destinationReporting = destinationReporting
         _state = state
         self.locationService = locationService
         _positionCheckCoordinator = State(initialValue: PositionCheckCoordinator(timing: positionCheckTiming))
@@ -268,6 +271,7 @@ struct CockpitFeatureView: View {
                         checklistState: state.activeLegStartChecklist,
                         flight: flight,
                         areDriftLinesVisible: state.areDriftLinesVisible,
+                        destinationReporting: destinationReporting(),
                         isSectionSelected: isSectionSelected,
                         chartCatalog: chartCatalog,
                         chartResources: chartResources,

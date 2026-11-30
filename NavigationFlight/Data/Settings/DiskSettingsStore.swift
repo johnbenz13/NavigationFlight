@@ -24,6 +24,8 @@ actor DiskSettingsStore: SettingsStore {
         preferences.recoveryWindow = read("recording.recoveryWindowSeconds") ?? preferences.recoveryWindow
         preferences.routeAmendmentMode = read(PreferenceChange.routeAmendmentMode(.manual).key)
             ?? preferences.routeAmendmentMode
+        preferences.destinationReporting = read(PreferenceChange.destinationReporting(.identifyThenReached).key)
+            ?? preferences.destinationReporting
         return SettingsLoadResult(preferences: preferences)
     }
 
@@ -42,6 +44,7 @@ actor DiskSettingsStore: SettingsStore {
         case .progression(let value): data = try encode(value)
         case .recoveryWindow(let value): data = try encode(value)
         case .routeAmendmentMode(let value): data = try encode(value)
+        case .destinationReporting(let value): data = try encode(value)
         }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         if remainingFailures > 0 {

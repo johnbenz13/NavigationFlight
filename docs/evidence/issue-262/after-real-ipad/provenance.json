@@ -1,0 +1,136 @@
+{
+  "exportedAt": "2026-11-30T16:34:36.096002+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.30_18-25-36-+0200.xcresult",
+  "resultInfoSHA256": "bbcf41876d731749e36cf34ce7c124cd65b00139761ba84e0ea2ccf985ff63c3",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+          "deviceName": "iPad Pro 11-inch (M5)",
+          "modelName": "iPad Pro 11-inch (M5)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 2,
+        "passedTests": 393,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 2,
+    "finishTime": 1796056241.752,
+    "passedTests": 235,
+    "result": "Failed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796055936.51,
+    "statistics": [
+      {
+        "subtitle": "202 test runs",
+        "title": "44 tests ran with dynamic parameters"
+      }
+    ],
+    "testFailures": [
+      {
+        "failureText": "Expectation failed: coordinator.effectiveStatus == .gpsResumed\ncoordinator.effectiveStatus \u2192 .recording",
+        "targetName": "NavigationFlightTests",
+        "testIdentifier": 21,
+        "testIdentifierString": "FlightRecoveryCoordinatorTests/pendingAmendmentUncertainWriteRetainsRecording()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests/pendingAmendmentUncertainWriteRetainsRecording()",
+        "testName": "Track samples and checkpointing survive an uncertain route write and refused replacement"
+      },
+      {
+        "failureText": "XCTAssertEqual failed: (\"(856.0, 622.0, 338.0, 58.0)\") is not equal to (\"(856.0, 601.0, 338.0, 58.0)\")",
+        "targetName": "NavigationFlightUITests",
+        "testIdentifier": 235,
+        "testIdentifierString": "NavigationFlightUITests/testReachedOnlyLandscapeKeepsSurroundingGeometry()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testReachedOnlyLandscapeKeepsSurroundingGeometry",
+        "testName": "testReachedOnlyLandscapeKeepsSurroundingGeometry()"
+      }
+    ],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 237
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "699442924657baee7f216508c937199c320f1683",
+    "status": " M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Settings/DiskSettingsStore.swift\n M NavigationFlight/Domain/Settings/AppPreferences.swift\nA  NavigationFlight/Domain/Settings/DestinationReportingMode.swift\n M NavigationFlight/Domain/Settings/PreferenceChange.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Settings/SettingsFeatureView.swift\n M NavigationFlightTests/SettingsTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M docs/features/FLYING-A-LEG_SPEC.md\n M docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md\n M docs/features/SETTINGS_SPEC.md\n M docs/features/SINGLE-COCKPIT-REPORT-ACTION_SPEC.md\n M scripts/UI-TEST-HELPERS.md\n?? NavigationFlight/Features/Settings/DestinationReportingSelectionView.swift\n?? docs/evidence/issue-262/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName": "iPad Pro 11-inch (M5)",
+        "exportedFileName": "544F670F-1797-41CC-9C8D-E62080641E99.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "262 real ready_0_9FDA7F84-FD73-4E39-8145-F6C6E003D8C5.png",
+        "timestamp": 1796056019.115
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "bbec34e87d7c23540ecdee8123f34d5620d838febd390f71ab6297e16ab7b8c5"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName": "iPad Pro 11-inch (M5)",
+        "exportedFileName": "3448E98D-5B3D-4B64-8037-5FF9250DE586.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "262 real sequential portrait_0_134B9EBE-544D-44BA-B053-B01667C6A494.png",
+        "timestamp": 1796056027.305
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "13576f2f5b680e44fe6d1d67f157f561fae2c7ae98345f36bac404ec090f6e95"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName": "iPad Pro 11-inch (M5)",
+        "exportedFileName": "87A34BDF-0438-4782-BF01-96923B4AAA1A.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "262 real sequential landscape_0_B30B6CE9-7BC2-42F6-BC2C-F2A11A308126.png",
+        "timestamp": 1796056031.097
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2420,
+      "pixelHeight": 1668,
+      "sha256": "b6a64ec914710c2a26ec6568e2c795686471481e47e2df38cfa1a22d10ba4457"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName": "iPad Pro 11-inch (M5)",
+        "exportedFileName": "F196758D-98EF-4C02-9796-E1C206D9EF0B.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "262 real identified_0_9A85ED7A-BCD0-4F9F-AD0B-0AB1B1EA02B8.png",
+        "timestamp": 1796056035.477
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "2d523558f8ce376d83d257cfa69f6e3632e67d3be1cb62c7e52d757005a5d10e"
+    }
+  ]
+}

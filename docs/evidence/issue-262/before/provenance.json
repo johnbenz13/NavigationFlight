@@ -1,0 +1,82 @@
+{
+  "exportedAt": "2026-11-30T16:03:42.516439+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.30_18-02-12-+0200.xcresult",
+  "resultInfoSHA256": "0dab69cfca71e308d1e3b2e4dbbdb8fc95424d72a2ba7e2652b6621c8bfd23f8",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+          "deviceName": "iPad Pro 11-inch (M5)",
+          "modelName": "iPad Pro 11-inch (M5)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796054573.482,
+    "passedTests": 1,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796054532.912,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "699442924657baee7f216508c937199c320f1683",
+    "status": "",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testAdaptiveCockpitKeepsOperationalActionsAvailableAcrossOrientations()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName": "iPad Pro 11-inch (M5)",
+        "exportedFileName": "A6BD4956-DFBD-4309-8D2D-C530D49304DD.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Evidence portrait_0_3BDE8A02-6D85-48F6-9792-F1BC08463C87.png",
+        "timestamp": 1796054569.477
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "5f30bb61b6c6996fd0a429c70f2a279ac0785c4e3e54835510ec78e2e90d4050"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testAdaptiveCockpitKeepsOperationalActionsAvailableAcrossOrientations()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName": "iPad Pro 11-inch (M5)",
+        "exportedFileName": "63382628-211C-491F-A068-CA6B55D42F03.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Evidence landscape_0_09FA7CBB-051D-4478-BF30-1CD908603A4C.png",
+        "timestamp": 1796054572.343
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2420,
+      "pixelHeight": 1668,
+      "sha256": "512f464380e9861ad7c66b87fbf64e4a0c985fe041ee92c4b8f3fa03a6c92995"
+    }
+  ]
+}

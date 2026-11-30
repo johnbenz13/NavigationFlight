@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "DA598DA7-AE85-4476-BA05-33891D920D96.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 start busy_0_711C2DBD-6195-4BDF-B9B2-63C272DE9BAB.png",
+        "timestamp" : 1796056234.607
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testSingleStartActionRetainsBusyCommitGuard()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testSingleStartActionRetainsBusyCommitGuard"
+  }
+]

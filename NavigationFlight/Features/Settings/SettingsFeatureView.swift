@@ -66,8 +66,26 @@ struct SettingsFeatureView: View {
                         .buttonStyle(.plain)
                         .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 14))
                         .accessibilityIdentifier("settings-amend-route")
+                        NavigationLink(value: "destinationReporting") {
+                            HStack(spacing: 12) {
+                                SettingsActionLabel(
+                                    title: "Destination reporting",
+                                    subtitle: "\(controller.preferences.destinationReporting.title) · Applies immediately"
+                                )
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.right").accessibilityHidden(true)
+                            }
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: widePortrait ? 82 : 76)
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 14))
+                        .accessibilityLabel("Destination reporting")
+                        .accessibilityValue(controller.preferences.destinationReporting.title)
+                        .accessibilityIdentifier("settings-destination-reporting")
                     }
-                    Text("Changes save automatically. Your current Flight continues unchanged.")
+                    Text("Changes save automatically. Destination reporting updates the current Cockpit immediately; Flight timing and reports stay unchanged.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -88,6 +106,8 @@ struct SettingsFeatureView: View {
             .navigationDestination(for: String.self) { destination in
                 if destination == "amendRoute" {
                     RouteAmendmentModeSelectionView(controller: controller)
+                } else if destination == "destinationReporting" {
+                    DestinationReportingSelectionView(controller: controller)
                 } else {
                     StartChecklistSelectionView(selection: controller.preferences.startChecklist) { selection in
                         requestID = controller.change(.startChecklist(selection))
@@ -96,10 +116,10 @@ struct SettingsFeatureView: View {
             }
             .onChange(of: path) { _, _ in requestID = nil }
             .onChange(of: controller.completedRequestID) { _, completed in
-                if completed == requestID { path = []; requestID = nil }
+                if let requestID, completed == requestID { path = []; self.requestID = nil }
             }
             .onChange(of: controller.failedAttempt) { _, failure in
-                if failure?.id == requestID { path = []; requestID = nil }
+                if let requestID, failure?.id == requestID { path = []; self.requestID = nil }
             }
         }
     }

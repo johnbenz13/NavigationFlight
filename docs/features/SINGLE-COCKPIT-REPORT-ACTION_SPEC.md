@@ -18,14 +18,14 @@ implementation boundaries and verification requirements.
 
 ## Scope and authority
 
-This focused addendum proposes replacing the simultaneous Identify and Reach
+This approved addendum replaces the simultaneous Identify and Reach
 actions in [Flying a Leg invariant 105](FLYING-A-LEG_SPEC.md#cockpit-map-and-instrument-presentation)
 and removing the Cockpit's Choose starting leg shortcut. It adds a presentation
 preference to [Settings](SETTINGS_SPEC.md), with immediate application instead of
 the capture boundaries used by progression and recovery settings. It applies the
 same choice to the departure-point controls governed by
 [Route Amendment RA-08](IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md#agreed-scope-and-behavior).
-These changes become implementation authority only after paired approval.
+The paired baseline was approved by John on 2026-11-30.
 
 All other existing contracts remain in force, including
 [Progression Policy](PROGRESSION-POLICY_SPEC.md), explicit pilot reporting,
@@ -119,10 +119,8 @@ requirements. Preserve existing runtime scaling during unrelated changes.
 - Human direction approver/date: **John, 2026-11-30**, with visual changes limited
   to the button area and the required Settings addition. Approved complete iteration and
   paired-baseline approver/date: **John, 2026-11-30**.
-- Product revision: **draft 02**, local and uncommitted. Issue #262 carries the
-  portable behavior copy linked by Figma. Before paired approval, publish this
-  addendum under separate commit/push authorization and link an immutable product
-  revision in both artifacts.
+- Approved product revision: [**draft 02, commit 6994429**](https://github.com/johnbenz13/NavigationFlight/blob/6994429/docs/features/SINGLE-COCKPIT-REPORT-ACTION_SPEC.md).
+  Issue #262 and Figma review index 130:204 link this immutable paired baseline.
 - Reuse sources: [before identification 112:19](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=112-19)
   and [after identification 112:139](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=112-139).
   Earlier approval applies to those sources, not to this new proposal.

@@ -1102,6 +1102,265 @@ final class NavigationFlightUITests: XCTestCase {
     }
 
     @MainActor
+    private func reportDestinationReached(in app: XCUIApplication) {
+        let identify = app.buttons["waypoint-identified"]
+        if identify.exists { identify.tap() }
+        let reached = app.buttons["waypoint-reached"]
+        XCTAssertTrue(reached.waitForExistence(timeout: 5))
+        reached.tap()
+    }
+
+    @MainActor
+    private func selectDestinationReporting(_ mode: String, in app: XCUIApplication) {
+        tab(named: "More", in: app).tap()
+        let option = app.buttons["destination-reporting-\(mode)"]
+        if !option.exists {
+            let settings = app.buttons["more-settings"]
+            if settings.exists { settings.tap() }
+            let row = app.buttons["settings-destination-reporting"]
+            XCTAssertTrue(row.waitForExistence(timeout: 5))
+            row.tap()
+        }
+        XCTAssertTrue(option.waitForExistence(timeout: 5))
+        option.tap()
+        XCTAssertTrue(option.waitForExistence(timeout: 3))
+        tab(named: "Cockpit", in: app).tap()
+    }
+
+    @MainActor
+    func testSingleStartActionRetainsBusyCommitGuard() throws {
+        let app = launchCockpit(planData: try realFlightPlanData(named: "llhz-llmz"), fixtureEnvironment: [
+            "NAVIGATION_FLIGHT_UI_TEST_START_COMMIT_DELAY": "1"
+        ])
+        dismissCockpitSidebar(in: app)
+        let start = app.buttons["start-leg"]
+        start.tap()
+        XCTAssertTrue(start.exists)
+        XCTAssertFalse(start.isEnabled)
+        XCTAssertFalse(app.buttons["choose-starting-leg"].exists)
+        captureEvidence("262 start busy")
+        XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 10))
+        closeStartChecklist(in: app)
+    }
+
+    @MainActor
+    func testReachedOnlyLandscapeKeepsSurroundingGeometry() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape contract")
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launchCockpit(planData: try realFlightPlanData(named: "llhz-llmz"))
+        startAmendmentFixture(in: app)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let identify = app.buttons["waypoint-identified"]
+        XCTAssertTrue(identify.waitForExistence(timeout: 5))
+        let map = app.descendants(matching: .any)["aviation-map"].firstMatch
+        let position = app.descendants(matching: .any)["position-check-control"].firstMatch
+        let mapFrame = map.frame
+        let positionFrame = position.frame
+        selectDestinationReporting("reachedOnly", in: app)
+        let reached = app.buttons["waypoint-reached"]
+        XCTAssertTrue(reached.waitForExistence(timeout: 5))
+        XCTAssertFalse(identify.exists)
+        XCTAssertEqual(map.frame, mapFrame)
+        XCTAssertEqual(position.frame, positionFrame)
+        assertPendingTapTarget(reached)
+        captureEvidence("262 real reached only landscape")
+        selectDestinationReporting("identifyThenReached", in: app)
+        XCTAssertTrue(identify.waitForExistence(timeout: 5))
+        identify.tap()
+        XCTAssertTrue(reached.waitForExistence(timeout: 5))
+        captureEvidence("262 real identified landscape")
+    }
+
+    // This capture path also runs against the pre-change Cockpit renderer for
+    // same-fixture geometry comparison; behavioral assertions live in the mode tests.
+    @MainActor
+    func testDestinationReportingRealPlanLayoutEvidence() throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launchCockpit(planData: try realFlightPlanData(named: "llhz-llmz"))
+        dismissCockpitSidebar(in: app)
+        captureEvidence("262 real ready")
+        startAmendmentFixture(in: app)
+        let orientations: [UIDeviceOrientation] = UIDevice.current.userInterfaceIdiom == .pad
+            ? [.portrait, .landscapeLeft] : [.portrait]
+        for orientation in orientations {
+            XCUIDevice.shared.orientation = orientation
+            XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 5))
+            let name = "262 real sequential \(orientation == .portrait ? "portrait" : "landscape")"
+            captureEvidence(name)
+            let identifiers = ["aviation-map", "cockpit-heading", "cockpit-time", "cockpit-eta", "cockpit-altitude", "planned-frequencies", "position-check"]
+            let frames = identifiers.map { identifier in
+                let element = app.descendants(matching: .any)[identifier].firstMatch
+                return "\(identifier): \(element.exists ? String(describing: element.frame) : "not exposed")"
+            }.joined(separator: "\n")
+            let attachment = XCTAttachment(string: frames)
+            attachment.name = name + " geometry"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        XCUIDevice.shared.orientation = .portrait
+        app.buttons["waypoint-identified"].tap()
+        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 5))
+        captureEvidence("262 real identified")
+    }
+
+    @MainActor
+    func testPendingAmendmentDepartureReachedOnlyRetainsOriginalDestination() throws {
+        let app = try launchPendingAmendmentForManagement()
+        let identify = app.buttons["waypoint-identified"]
+        XCTAssertTrue(identify.waitForExistence(timeout: 5))
+        XCTAssertEqual(identify.label, "Identify departure point")
+        captureEvidence("262 departure sequential")
+        selectDestinationReporting("reachedOnly", in: app)
+        let reached = app.buttons["waypoint-reached"]
+        XCTAssertTrue(reached.waitForExistence(timeout: 5))
+        XCTAssertEqual(reached.label, "Report reached")
+        XCTAssertFalse(identify.exists)
+        XCTAssertFalse(app.staticTexts["departure-point-identified"].exists)
+        captureEvidence("262 departure reached only")
+        reached.tap()
+        XCTAssertTrue(app.buttons["pending-amendment-pencil"].waitForNonExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Report original destination reached?"].exists)
+        closeStartChecklist(in: app)
+        XCTAssertTrue(app.buttons["flying-amendment-pencil"].waitForExistence(timeout: 5))
+        XCTAssertTrue(reached.exists)
+        XCTAssertNotEqual(reached.label, "Report reached")
+        captureEvidence("262 departure amendment active")
+    }
+
+    @MainActor
+    func testSingleDestinationActionModesApplyLiveAndSurviveRecovery() throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launchCockpit(planData: try oneLegPlanData())
+        dismissCockpitSidebar(in: app)
+        XCTAssertFalse(app.buttons["choose-starting-leg"].exists)
+        captureEvidence("262 ready")
+        startAmendmentFixture(in: app)
+        let identify = app.buttons["waypoint-identified"]
+        let reached = app.buttons["waypoint-reached"]
+        let orientations: [UIDeviceOrientation] = UIDevice.current.userInterfaceIdiom == .pad
+            ? [.portrait, .landscapeLeft] : [.portrait]
+        for orientation in orientations {
+            XCUIDevice.shared.orientation = orientation
+            XCTAssertTrue(identify.waitForExistence(timeout: 5))
+            XCTAssertFalse(reached.exists)
+            XCTAssertFalse(app.buttons["reached-now"].exists)
+            captureEvidence("262 sequential \(orientation == .portrait ? "portrait" : "landscape")")
+        }
+        XCUIDevice.shared.orientation = .portrait
+        selectDestinationReporting("reachedOnly", in: app)
+        XCTAssertTrue(reached.waitForExistence(timeout: 5))
+        XCTAssertFalse(identify.exists)
+        captureEvidence("262 reached only")
+        selectDestinationReporting("identifyThenReached", in: app)
+        XCTAssertTrue(identify.waitForExistence(timeout: 5))
+        XCTAssertFalse(reached.exists)
+        identify.tap()
+        XCTAssertTrue(reached.waitForExistence(timeout: 5))
+        XCTAssertFalse(identify.exists)
+        XCTAssertFalse(app.buttons["navigation-complete"].exists)
+        captureEvidence("262 sequential identified")
+        selectDestinationReporting("reachedOnly", in: app)
+        selectDestinationReporting("identifyThenReached", in: app)
+        XCTAssertTrue(reached.waitForExistence(timeout: 5))
+        XCTAssertFalse(identify.exists)
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
+        app.launch()
+        XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
+        app.buttons["Continue Flight"].tap()
+        XCTAssertTrue(reached.waitForExistence(timeout: 8))
+        reached.tap()
+        XCTAssertTrue(app.buttons["undo-reach"].waitForExistence(timeout: 5))
+        captureEvidence("262 completion undo")
+        app.buttons["undo-reach"].tap()
+        XCTAssertTrue(reached.waitForExistence(timeout: 5))
+        XCTAssertFalse(identify.exists)
+    }
+
+    @MainActor
+    func testDestinationReportingSaveFailureRetryAndPersistedChoice() throws {
+        let app = launchCockpit(planData: try oneLegPlanData(), fixtureEnvironment: [
+            "NAVIGATION_FLIGHT_UI_TEST_SETTINGS_FAILURE_ONCE": "1"
+        ])
+        startAmendmentFixture(in: app)
+        openSettings(in: app)
+        let row = app.buttons["settings-destination-reporting"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        captureEvidence("262 Settings")
+        row.tap()
+        captureEvidence("262 selector default")
+        app.buttons["destination-reporting-reachedOnly"].tap()
+        let error = app.staticTexts["settings-destination-reporting-save-error"]
+        XCTAssertTrue(error.waitForExistence(timeout: 5))
+        captureEvidence("262 save failure")
+        tab(named: "Cockpit", in: app).tap()
+        XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["waypoint-reached"].exists)
+        tab(named: "More", in: app).tap()
+        XCTAssertTrue(app.buttons["settings-destination-reporting-retry"].waitForExistence(timeout: 5))
+        app.buttons["settings-destination-reporting-retry"].tap()
+        XCTAssertTrue(error.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["destination-reporting-reachedOnly"].value as? String, "Selected")
+        captureEvidence("262 selector reached only")
+        tab(named: "Cockpit", in: app).tap()
+        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["waypoint-identified"].exists)
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_SETTINGS_FAILURE_ONCE")
+        app.launch()
+        XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
+        app.buttons["Continue Flight"].tap()
+        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["waypoint-identified"].exists)
+        app.buttons["waypoint-reached"].tap()
+        XCTAssertTrue(app.buttons["undo-reach"].waitForExistence(timeout: 5))
+        app.buttons["undo-reach"].tap()
+        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 5))
+        selectDestinationReporting("identifyThenReached", in: app)
+        // Reach-only and its Undo must not fabricate an identification report.
+        XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testDestinationReportingDismissPreservesChoiceAndLaterSelectionSupersedesFailure() throws {
+        let app = launchCockpit(planData: try oneLegPlanData(), fixtureEnvironment: [
+            "NAVIGATION_FLIGHT_UI_TEST_SETTINGS_FAILURE_ONCE": "1"
+        ])
+        startAmendmentFixture(in: app)
+        selectDestinationReporting("reachedOnly", in: app)
+        XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 5))
+        tab(named: "More", in: app).tap()
+        let error = app.staticTexts["settings-destination-reporting-save-error"]
+        XCTAssertTrue(error.waitForExistence(timeout: 5))
+        app.buttons["settings-destination-reporting-dismiss"].tap()
+        XCTAssertTrue(error.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["destination-reporting-identifyThenReached"].value as? String, "Selected")
+        app.buttons["destination-reporting-reachedOnly"].tap()
+        XCTAssertEqual(app.buttons["destination-reporting-reachedOnly"].value as? String, "Selected")
+        tab(named: "Cockpit", in: app).tap()
+        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["waypoint-identified"].exists)
+    }
+
+    @MainActor
+    func testCompletedDestinationDoesNotReopenWhenPreferenceChanges() throws {
+        let app = launchCockpit(planData: try oneLegPlanData())
+        startAmendmentFixture(in: app)
+        reportDestinationReached(in: app)
+        let completed = app.descendants(matching: .any)["navigation-complete"]
+        XCTAssertTrue(completed.waitForExistence(timeout: 5))
+        for mode in ["reachedOnly", "identifyThenReached"] {
+            selectDestinationReporting(mode, in: app)
+            XCTAssertTrue(completed.waitForExistence(timeout: 5))
+            XCTAssertFalse(app.buttons["waypoint-identified"].exists)
+            XCTAssertFalse(app.buttons["waypoint-reached"].exists)
+            XCTAssertFalse(app.buttons["start-leg"].exists)
+        }
+        captureEvidence("262 completed preference change")
+    }
+
+    @MainActor
     private func openSettings(in app: XCUIApplication) {
         tab(named: "More", in: app).tap()
         let settings = app.buttons["more-settings"]
@@ -1162,7 +1421,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["leg-start-checklist-chip"].exists)
         XCTAssertFalse(app.buttons["leg-start-checklist-noted"].exists)
-        app.buttons["reached-now"].tap()
+        reportDestinationReached(in: app)
         XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.buttons["leg-start-checklist-chip"].exists)
     }
@@ -2654,7 +2913,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertTrue(status.waitForExistence(timeout: 5))
         XCTAssertEqual(status.label, "Recording May Be Incomplete")
         XCTAssertTrue(app.buttons["waypoint-identified"].isEnabled)
-        XCTAssertTrue(app.buttons["reached-now"].isEnabled)
+        XCTAssertFalse(app.buttons["reached-now"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["position-check-control"].isEnabled)
         XCTAssertFalse(app.staticTexts.matching(NSPredicate(
             format: "label CONTAINS[c] 'latitude' OR label CONTAINS[c] 'longitude'"
@@ -2702,7 +2961,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertTrue(timer.waitForExistence(timeout: 2))
         XCTAssertTrue(timer.label.contains("Elapsed from leg start"))
         XCTAssertTrue(app.buttons["waypoint-identified"].exists)
-        XCTAssertTrue(app.buttons["reached-now"].isEnabled)
+        XCTAssertFalse(app.buttons["reached-now"].exists)
 
     }
 
@@ -2727,7 +2986,7 @@ final class NavigationFlightUITests: XCTestCase {
         let readyTimer = app.descendants(matching: .any)["cockpit-time"]
         XCTAssertTrue(readyTimer.exists)
         XCTAssertTrue(readyTimer.label.contains("00:00"))
-        XCTAssertTrue(app.buttons["choose-starting-leg"].exists)
+        XCTAssertFalse(app.buttons["choose-starting-leg"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["cockpit-eta"].label.contains("09:56"))
         let compactFrequencies = app.buttons["compact-frequencies"]
         if compactFrequencies.exists {
@@ -2753,7 +3012,7 @@ final class NavigationFlightUITests: XCTestCase {
         let waypointIdentified = app.buttons["waypoint-identified"]
         XCTAssertTrue(waypointIdentified.waitForExistence(timeout: 2))
         XCTAssertTrue(waypointIdentified.isEnabled)
-        XCTAssertTrue(app.buttons["reached-now"].isEnabled)
+        XCTAssertFalse(app.buttons["reached-now"].exists)
         let activeTimer = app.descendants(matching: .any)["cockpit-time"]
         XCTAssertTrue(activeTimer.exists)
         XCTAssertTrue(app.descendants(matching: .any)["cockpit-eta"].label.contains("09:56"))
@@ -2878,11 +3137,13 @@ final class NavigationFlightUITests: XCTestCase {
     @MainActor
     func testDirectReachAutomaticallyStartsSuccessor() throws {
         let app = launchCockpit(planData: try twoLegPlanData())
+        selectDestinationReporting("reachedOnly", in: app)
 
         app.buttons["start-leg"].tap()
         closeStartChecklist(in: app)
-        XCTAssertTrue(app.buttons["reached-now"].waitForExistence(timeout: 2))
-        app.buttons["reached-now"].tap()
+        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.buttons["waypoint-identified"].exists)
+        reportDestinationReached(in: app)
 
         let noticeTitle = app.staticTexts["progression-notice-title"]
         XCTAssertTrue(noticeTitle.waitForExistence(timeout: 2))
@@ -2897,7 +3158,7 @@ final class NavigationFlightUITests: XCTestCase {
         let app = launchCockpit(planData: try oneLegPlanData())
         app.buttons["start-leg"].tap()
         closeStartChecklist(in: app)
-        app.buttons["reached-now"].tap()
+        reportDestinationReached(in: app)
 
         let banner = app.staticTexts["progression-notice-title"]
         XCTAssertTrue(banner.waitForExistence(timeout: 2))
@@ -2921,7 +3182,7 @@ final class NavigationFlightUITests: XCTestCase {
 
         app.buttons["start-leg"].tap()
         closeStartChecklist(in: app)
-        app.buttons["reached-now"].tap()
+        reportDestinationReached(in: app)
 
         let collapseChecklist = app.buttons["leg-start-checklist-close"]
         if collapseChecklist.waitForExistence(timeout: 2) {
@@ -2958,7 +3219,7 @@ final class NavigationFlightUITests: XCTestCase {
 
         app.buttons["start-leg"].tap()
         closeStartChecklist(in: app)
-        app.buttons["reached-now"].tap()
+        reportDestinationReached(in: app)
         let collapseChecklist = app.buttons["leg-start-checklist-close"]
         if collapseChecklist.waitForExistence(timeout: 2) {
             collapseChecklist.tap()
@@ -2974,7 +3235,7 @@ final class NavigationFlightUITests: XCTestCase {
         let app = launchCockpit(planData: try threeLegPlanData())
         app.buttons["start-leg"].tap()
         closeStartChecklist(in: app)
-        app.buttons["reached-now"].tap()
+        reportDestinationReached(in: app)
         let collapseChecklist = app.buttons["leg-start-checklist-close"]
         if collapseChecklist.waitForExistence(timeout: 2) {
             collapseChecklist.tap()
@@ -3026,8 +3287,8 @@ final class NavigationFlightUITests: XCTestCase {
 
         app.buttons["start-leg"].tap()
         closeStartChecklist(in: app)
-        XCTAssertTrue(app.buttons["reached-now"].waitForExistence(timeout: 2))
-        app.buttons["reached-now"].tap()
+        XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 2))
+        reportDestinationReached(in: app)
 
         XCTAssertTrue(app.descendants(matching: .any)["navigation-complete"].waitForExistence(timeout: 2))
         XCTAssertFalse(app.buttons["identification-point-reached"].exists)
@@ -3037,14 +3298,17 @@ final class NavigationFlightUITests: XCTestCase {
     @MainActor
     func testManualProgressionLeavesSuccessorReadyUntilStart() throws {
         let app = launchCockpit(planData: try twoLegPlanData(), progressionPolicy: "manual")
+        selectDestinationReporting("reachedOnly", in: app)
 
         app.buttons["start-leg"].tap()
         closeStartChecklist(in: app)
-        app.buttons["reached-now"].tap()
+        reportDestinationReached(in: app)
 
         let noticeTitle = app.staticTexts["progression-notice-title"]
         XCTAssertTrue(noticeTitle.waitForExistence(timeout: 2))
         XCTAssertTrue(noticeTitle.label.contains("next leg ready"))
+        XCTAssertFalse(app.buttons["choose-starting-leg"].exists)
+        captureEvidence("262 manual successor ready")
         XCTAssertTrue(app.staticTexts["progression-notice-detail"].label.contains("no successor timing until Start next leg"))
         XCTAssertTrue(app.descendants(matching: .any)["leg-status"].label.contains("READY · SUCCESSOR TRACK-UP"))
         XCTAssertTrue(app.buttons["start-leg"].isEnabled)
@@ -3245,7 +3509,7 @@ final class NavigationFlightUITests: XCTestCase {
         }
         closeStartChecklist(in: app)
         XCTAssertTrue(identify.waitForExistence(timeout: 5))
-        assertDirectDestinationReach(in: app, stacked: UIDevice.current.userInterfaceIdiom == .phone)
+        assertSequentialDestinationAction(in: app)
         identify.tap()
         XCTAssertTrue(reach.waitForExistence(timeout: 5))
         return app
@@ -3264,7 +3528,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertTrue(start.waitForExistence(timeout: 8))
         start.tap()
         closeStartChecklist(in: app)
-        assertDirectDestinationReach(in: app, stacked: UIDevice.current.userInterfaceIdiom == .phone)
+        assertSequentialDestinationAction(in: app)
 
         let pencil = app.buttons["amend-route"]
         XCTAssertTrue(pencil.waitForExistence(timeout: 8))
@@ -3351,7 +3615,7 @@ final class NavigationFlightUITests: XCTestCase {
         let eta = app.descendants(matching: .any)["cockpit-eta"].firstMatch
         XCTAssertTrue(heading.label.contains("087°"), heading.label)
         XCTAssertTrue(eta.label.contains("03:20"), eta.label)
-        assertDirectDestinationReach(in: app, stacked: UIDevice.current.userInterfaceIdiom == .phone)
+        assertSequentialDestinationAction(in: app)
         captureAmendmentState(capture + (startNow ? "immediate-active" : "scheduled-active"), in: app)
 
         if startNow, UIDevice.current.userInterfaceIdiom == .pad {
@@ -3396,7 +3660,7 @@ final class NavigationFlightUITests: XCTestCase {
             XCTAssertEqual(XCTWaiter.wait(for: [newHeading], timeout: 8), .completed)
             closeStartChecklist(in: app)
             XCTAssertTrue(eta.label.contains("05:40"), eta.label)
-            assertDirectDestinationReach(in: app, stacked: UIDevice.current.userInterfaceIdiom == .phone)
+            assertSequentialDestinationAction(in: app)
             XCTAssertFalse(reachReplacement.exists)
             captureAmendmentState(capture + "second-active", in: app)
             app.terminate()
@@ -3415,19 +3679,13 @@ final class NavigationFlightUITests: XCTestCase {
     }
 
     @MainActor
-    private func assertDirectDestinationReach(in app: XCUIApplication, stacked: Bool) {
+    private func assertSequentialDestinationAction(in app: XCUIApplication) {
         let identify = app.buttons["waypoint-identified"]
-        let reach = app.buttons["reached-now"]
-        XCTAssertTrue(reach.waitForExistence(timeout: 5))
-        XCTAssertEqual(reach.label.lowercased(), "report destination reached")
-        XCTAssertTrue(reach.isHittable)
-        assertPendingTapTarget(reach)
-        if stacked {
-            XCTAssertGreaterThan(reach.frame.minY, identify.frame.maxY)
-            let tabBar = app.tabBars.firstMatch
-            XCTAssertTrue(tabBar.exists)
-            XCTAssertLessThanOrEqual(reach.frame.maxY, tabBar.frame.minY)
-        }
+        XCTAssertTrue(identify.waitForExistence(timeout: 5))
+        XCTAssertTrue(identify.isHittable)
+        assertPendingTapTarget(identify)
+        XCTAssertFalse(app.buttons["reached-now"].exists)
+        XCTAssertFalse(app.buttons["waypoint-reached"].exists)
     }
 
     @MainActor
@@ -3777,9 +4035,12 @@ final class NavigationFlightUITests: XCTestCase {
         pendingPencil.tap()
         let identify = app.buttons["waypoint-identified"]
         XCTAssertEqual(identify.label, "Identify departure point")
+        captureEvidence("262 departure before identification")
         identify.tap()
         let reached = app.buttons["waypoint-reached"]
         XCTAssertTrue(reached.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["departure-point-identified"].exists)
+        captureEvidence("262 departure identified")
         reached.tap()
         XCTAssertTrue(pendingPencil.waitForNonExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Report original destination reached?"].exists)
@@ -5000,7 +5261,7 @@ final class NavigationFlightUITests: XCTestCase {
 
         pause.tap()
         XCTAssertTrue(play.waitForExistence(timeout: 3))
-        XCTAssertTrue(app.buttons["reached-now"].exists)
+        XCTAssertFalse(app.buttons["reached-now"].exists)
         XCTAssertFalse(selected.exists)
         captureAmendmentState("paused", in: app)
         let frequencyPlan = app.buttons["open-frequency-plan"]
@@ -5038,7 +5299,7 @@ final class NavigationFlightUITests: XCTestCase {
         play.tap()
         XCTAssertTrue(app.buttons.matching(identifier: "edit-amendment-leg").firstMatch.waitForExistence(timeout: 3))
         pause.tap()
-        app.buttons["reached-now"].tap()
+        reportDestinationReached(in: app)
         XCTAssertTrue(play.waitForExistence(timeout: 3))
         play.tap()
         XCTAssertTrue(app.staticTexts["Update departure"].waitForExistence(timeout: 3))
@@ -5330,7 +5591,7 @@ final class NavigationFlightUITests: XCTestCase {
                                  "NAVIGATION_FLIGHT_UI_TEST_BOUNDARY_UNDO_FAILURE": failUndo ? "1" : "0"])
         if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
         startAmendmentFixture(in: app)
-        app.buttons["reached-now"].tap()
+        reportDestinationReached(in: app)
         if manual { app.buttons["start-leg"].tap() }
         closeStartChecklist(in: app)
         let prefix = "210-" + (manual ? "manual" : "automatic") + (landscape ? "-landscape" : largerText ? "-text" : "-portrait")
@@ -5471,7 +5732,7 @@ final class NavigationFlightUITests: XCTestCase {
         let next = app.buttons["next-leg-preview"]
         XCTAssertTrue(next.waitForExistence(timeout: 8))
         XCTAssertTrue(next.label.contains("B–C"), next.label)
-        app.buttons["reached-now"].tap()
+        reportDestinationReached(in: app)
         if manual { app.buttons["start-leg"].tap() }
         closeStartChecklist(in: app)
         XCTAssertTrue(next.label.contains("Point 1"), next.label)
@@ -6273,10 +6534,10 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertEqual(map.frame, before)
         if largerText {
             let console = app.descendants(matching: .any)["compact-cockpit-console"].firstMatch
-            for _ in 0..<4 where !app.buttons["reached-now"].isHittable { console.swipeUp() }
+            for _ in 0..<4 where !app.buttons["waypoint-identified"].isHittable { console.swipeUp() }
         }
         XCTAssertTrue(app.buttons["waypoint-identified"].isHittable)
-        XCTAssertTrue(app.buttons["reached-now"].isHittable)
+        XCTAssertFalse(app.buttons["reached-now"].exists)
         captureAmendmentState("ap01-closed-\(landscape ? "landscape" : "portrait")", in: app)
         pencil.tap()
         XCTAssertTrue(arm.waitForExistence(timeout: 5))
@@ -6355,7 +6616,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertTrue(pending.waitForExistence(timeout: 8))
         XCTAssertEqual(pending.value as? String, "Armed · awaiting departure")
         captureEvidence("ap12-armed")
-        app.buttons["reached-now"].tap()
+        reportDestinationReached(in: app)
         XCTAssertTrue(start.waitForExistence(timeout: 8))
         let pencil = app.buttons["flying-amendment-pencil"]
         XCTAssertTrue(pencil.waitForExistence(timeout: 5))
@@ -6591,15 +6852,12 @@ final class NavigationFlightUITests: XCTestCase {
         defer { XCUIDevice.shared.orientation = .portrait }
         let app = launchCockpit(planData: try oneLegPlanData())
         app.buttons["start-leg"].tap()
-        let collapseChecklist = app.buttons["Collapse start of leg checklist"]
-        if collapseChecklist.waitForExistence(timeout: 1) {
-            collapseChecklist.tap()
-        }
+        closeStartChecklist(in: app)
 
         for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
             XCUIDevice.shared.orientation = orientation
             XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 2))
-            XCTAssertTrue(app.buttons["reached-now"].isEnabled)
+            XCTAssertFalse(app.buttons["reached-now"].exists)
             XCTAssertTrue(app.descendants(matching: .any)["aviation-map"].exists)
             XCTAssertTrue(app.descendants(matching: .any)["cockpit-time"].exists)
             XCTAssertTrue(app.descendants(matching: .any)["cockpit-eta"].exists)
@@ -6673,13 +6931,11 @@ final class NavigationFlightUITests: XCTestCase {
         }
 
         let identified = app.buttons["waypoint-identified"]
-        let reached = app.buttons["reached-now"]
         XCTAssertEqual(identified.label, "Report destination identified")
-        XCTAssertEqual(reached.label, "Report destination reached")
+        XCTAssertFalse(app.buttons["reached-now"].exists)
         XCTAssertTrue(identified.isHittable)
-        XCTAssertTrue(reached.isHittable)
         let mapFrame = app.descendants(matching: .any)["aviation-map"].frame
-        XCTAssertGreaterThan(mapFrame.height, reached.frame.maxY - mapFrame.maxY)
+        XCTAssertGreaterThan(mapFrame.height, identified.frame.maxY - mapFrame.maxY)
     }
 
     @MainActor
@@ -6719,7 +6975,7 @@ final class NavigationFlightUITests: XCTestCase {
 
         XCTAssertTrue(app.descendants(matching: .any)["compact-cockpit-console"].waitForExistence(timeout: 2))
         XCTAssertTrue(app.buttons["waypoint-identified"].exists)
-        XCTAssertTrue(app.buttons["reached-now"].exists)
+        XCTAssertFalse(app.buttons["reached-now"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["planned-frequencies"].exists)
     }
 
@@ -6743,7 +6999,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertTrue(positionCheck.isHittable)
         app.swipeUp()
         XCTAssertTrue(waypointIdentified.isHittable)
-        XCTAssertTrue(app.buttons["reached-now"].exists)
+        XCTAssertFalse(app.buttons["reached-now"].exists)
     }
 
     @MainActor
@@ -6789,7 +7045,7 @@ final class NavigationFlightUITests: XCTestCase {
             XCTAssertFalse(control.label.localizedCaseInsensitiveContains("metres"))
             XCTAssertFalse(control.label.localizedCaseInsensitiveContains("accuracy 50"))
             XCTAssertTrue(app.buttons["waypoint-identified"].exists)
-            XCTAssertTrue(app.buttons["reached-now"].exists)
+            XCTAssertFalse(app.buttons["reached-now"].exists)
             app.terminate()
         }
     }
@@ -6890,7 +7146,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertTrue(control.label.contains("GPS Lost"))
         XCTAssertFalse(control.label.contains("Active"))
         XCTAssertTrue(app.buttons["waypoint-identified"].exists)
-        XCTAssertTrue(app.buttons["reached-now"].exists)
+        XCTAssertFalse(app.buttons["reached-now"].exists)
     }
 
     @MainActor
@@ -7381,7 +7637,11 @@ final class NavigationFlightUITests: XCTestCase {
     private func tab(named label: String, in app: XCUIApplication) -> XCUIElement {
         if label == "Cockpit" {
             let matches = app.buttons.matching(identifier: "cockpit-tab")
-            return matches.element(boundBy: max(matches.count - 1, 0))
+            if matches.count > 0 { return matches.element(boundBy: matches.count - 1) }
+            // Compact system tab bars can omit the custom identifier and append
+            // recording status to the label. Keep this shared bootstrap adaptive.
+            let compact = app.buttons.matching(NSPredicate(format: "label == 'Cockpit' OR label BEGINSWITH 'Cockpit,'"))
+            return compact.element(boundBy: max(compact.count - 1, 0))
         }
         let matches = app.buttons.matching(NSPredicate(format: "label == %@", label))
         return matches.element(boundBy: max(matches.count - 1, 0))

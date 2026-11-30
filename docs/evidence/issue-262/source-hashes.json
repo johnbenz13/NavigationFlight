@@ -1,0 +1,11 @@
+{
+  "NavigationFlight/App/RootView.swift": "f970362250b938e4ecbea90fb6c2ee82b839672950c1362ca550102f8d88591d",
+  "NavigationFlight/Data/Settings/DiskSettingsStore.swift": "f80468816ace831ce30839840d85b526d25d0d4d1ccb8d74a6ac89a2e8e549d5",
+  "NavigationFlight/Domain/Settings/AppPreferences.swift": "69c09508583e83bb9389fd03576eb955dfc4638acd7365cc0ec94a798a50aa65",
+  "NavigationFlight/Domain/Settings/DestinationReportingMode.swift": "069f1316643819c7f76aab0fad7b91ede26d61aaa79219458e6b510491e3c0dd",
+  "NavigationFlight/Domain/Settings/PreferenceChange.swift": "6f861c807f935626d3efff78d7fa0e7665ee1c0f0e0ad021f9d6170d1f77a8e1",
+  "NavigationFlight/Features/Cockpit/CockpitFeatureView.swift": "7f6d524a144f011340a0227c9d078c8d7d21ebdf509d47a21288b922cd64fc53",
+  "NavigationFlight/Features/Cockpit/CockpitView.swift": "162cb5190869160274888a994363cacaf04ffd56cbac63da6a72c32787eaef5d",
+  "NavigationFlight/Features/Settings/SettingsFeatureView.swift": "a178c1d828b5546b59ee98c74aedc5124ceeb71de2670376dea5c63307812a86",
+  "NavigationFlight/Features/Settings/DestinationReportingSelectionView.swift": "5c51a982d209459ba9c52f82412f3a2002c2061419f95b22f26d3a266b4a208a"
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "EF49EC6E-B7DD-4448-923A-8B5A625E32C5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 selector reached only_0_0A274CEE-329B-4E21-B29F-EC77C2E650E0.png",
+        "timestamp" : 1796056634.597
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "7715813C-EA20-4AD6-B526-E094B8C91B37.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 save failure_0_E95C30DF-C5A8-48CA-A9E9-AFA8119C8CC4.png",
+        "timestamp" : 1796056625.734
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "797A9838-F2C0-4FC9-8344-5C5C86A8616D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 selector default_0_1B0884FC-643E-42C3-952E-61B075100F05.png",
+        "timestamp" : 1796056622.978
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "FD5B277F-F974-4021-9C72-DCF72E4A7BC1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 Settings_0_09BE524C-CFA6-429E-AA02-99429A6552B2.png",
+        "timestamp" : 1796056620.999
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testDestinationReportingSaveFailureRetryAndPersistedChoice()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testDestinationReportingSaveFailureRetryAndPersistedChoice"
+  }
+]

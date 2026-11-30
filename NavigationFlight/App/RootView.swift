@@ -267,7 +267,13 @@ struct RootView: View {
             let boundaryUndoFailure = OSAllocatedUnfairLock(initialState:
                 environment["NAVIGATION_FLIGHT_UI_TEST_BOUNDARY_UNDO_FAILURE"] == "1"
             )
-            recordingStore = DiskFlightRecordingStore(rootDirectory: recordingDirectory, beforeAppend: { event in
+            recordingStore = DiskFlightRecordingStore(rootDirectory: recordingDirectory, beforeInstall: { _ in
+                // Hold the real background store commit long enough to inspect the
+                // existing disabled Start action; ordinary launches never delay.
+                if environment["NAVIGATION_FLIGHT_UI_TEST_START_COMMIT_DELAY"] == "1" {
+                    Thread.sleep(forTimeInterval: 5)
+                }
+            }, beforeAppend: { event in
                 if case .reachUndone = event.payload, boundaryUndoFailure.withLock({ fail in
                     defer { fail = false }
                     return fail
@@ -447,6 +453,7 @@ struct RootView: View {
                     draftPersistence: amendmentDraftPersistence,
                     checklistSelection: { settingsController.preferences.startChecklist },
                     amendmentMode: { settingsController.preferences.routeAmendmentMode },
+                    destinationReporting: { settingsController.preferences.destinationReporting },
                     chartCatalog: chartCatalog,
                     chartResources: chartResources,
                     shouldSimulateRecordingDegradation: shouldSimulateRecordingDegradation,

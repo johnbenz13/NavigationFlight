@@ -1,0 +1,19 @@
+{
+  "after-real-iphone/source.patch.gz": "3e229c2b46950afe6b798924706584a37d4cdfe969185ad70e8f9bd530213339",
+  "ipad-departure/source.patch.gz": "e1c3f0200bfd3fb57b922357a913d0403455f9572251f49884523ea3eaae62d6",
+  "ipad-busy/source.patch.gz": "e1c3f0200bfd3fb57b922357a913d0403455f9572251f49884523ea3eaae62d6",
+  "iphone-departure/source.patch.gz": "8f0c6baf53d0de988a7fe9f761fdbd380999b19668f8b80f17940ee0064bd2c4",
+  "early-cockpit/source.patch.gz": "0ec681635bd310e5cb60e86ad627873b5b1da5fb8dcdf896d1f17aedaf95cde8",
+  "ipad-manual/source.patch.gz": "e1c3f0200bfd3fb57b922357a913d0403455f9572251f49884523ea3eaae62d6",
+  "ipad-settings-final/source.patch.gz": "e1c3f0200bfd3fb57b922357a913d0403455f9572251f49884523ea3eaae62d6",
+  "ipad-completed/source.patch.gz": "e1c3f0200bfd3fb57b922357a913d0403455f9572251f49884523ea3eaae62d6",
+  "ipad-departure-identified/source.patch.gz": "e1c3f0200bfd3fb57b922357a913d0403455f9572251f49884523ea3eaae62d6",
+  "after-real-ipad/source.patch.gz": "e1c3f0200bfd3fb57b922357a913d0403455f9572251f49884523ea3eaae62d6",
+  "iphone-settings/source.patch.gz": "8f0c6baf53d0de988a7fe9f761fdbd380999b19668f8b80f17940ee0064bd2c4",
+  "before-real-iphone/source.patch.gz": "496372b630a138e7fa0f10eb987ede48913bdfde4ff81380a29c63ad3380dae6",
+  "iphone-modes/source.patch.gz": "8f0c6baf53d0de988a7fe9f761fdbd380999b19668f8b80f17940ee0064bd2c4",
+  "before/source.patch.gz": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "ipad-landscape-final/source.patch.gz": "e1c3f0200bfd3fb57b922357a913d0403455f9572251f49884523ea3eaae62d6",
+  "early-settings/source.patch.gz": "0ec681635bd310e5cb60e86ad627873b5b1da5fb8dcdf896d1f17aedaf95cde8",
+  "before-real-ipad/source.patch.gz": "496372b630a138e7fa0f10eb987ede48913bdfde4ff81380a29c63ad3380dae6"
+}

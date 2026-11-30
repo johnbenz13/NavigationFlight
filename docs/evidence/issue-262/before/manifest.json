@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "63382628-211C-491F-A068-CA6B55D42F03.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Evidence landscape_0_09FA7CBB-051D-4478-BF30-1CD908603A4C.png",
+        "timestamp" : 1796054572.343
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "A6BD4956-DFBD-4309-8D2D-C530D49304DD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Evidence portrait_0_3BDE8A02-6D85-48F6-9792-F1BC08463C87.png",
+        "timestamp" : 1796054569.477
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testAdaptiveCockpitKeepsOperationalActionsAvailableAcrossOrientations()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testAdaptiveCockpitKeepsOperationalActionsAvailableAcrossOrientations"
+  }
+]

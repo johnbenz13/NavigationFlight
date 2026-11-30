@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "630C63BD-AFCA-41B9-8C6E-1AF6D4EC216D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 manual successor ready_0_6817B0C1-DB56-425A-82B1-B8645252345F.png",
+        "timestamp" : 1796056093.914
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testManualProgressionLeavesSuccessorReadyUntilStart()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testManualProgressionLeavesSuccessorReadyUntilStart"
+  }
+]

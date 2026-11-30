@@ -1,0 +1,98 @@
+{
+  "exportedAt": "2026-11-30T16:26:36.760333+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.30_18-21-20-+0200.xcresult",
+  "resultInfoSHA256": "51720869a666eb8bbf03e6671f15bcfa95df91eb9c075aa4dc86074ee9224fcd",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+          "deviceName": "AP01-iPhone-16-Pro",
+          "modelName": "iPhone 16 Pro",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 4,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796055876.716,
+    "passedTests": 4,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796055680.044,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 4
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "699442924657baee7f216508c937199c320f1683",
+    "status": " M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Settings/DiskSettingsStore.swift\n M NavigationFlight/Domain/Settings/AppPreferences.swift\nA  NavigationFlight/Domain/Settings/DestinationReportingMode.swift\n M NavigationFlight/Domain/Settings/PreferenceChange.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Settings/SettingsFeatureView.swift\n M NavigationFlightTests/SettingsTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M docs/features/FLYING-A-LEG_SPEC.md\n M docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md\n M docs/features/SETTINGS_SPEC.md\n M docs/features/SINGLE-COCKPIT-REPORT-ACTION_SPEC.md\n M scripts/UI-TEST-HELPERS.md\n?? NavigationFlight/Features/Settings/DestinationReportingSelectionView.swift\n?? docs/evidence/issue-262/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testPendingAmendmentDepartureReachedOnlyRetainsOriginalDestination()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "0B9928B0-710B-4A48-B005-89B1D11FD591.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "262 departure sequential_0_0BD09986-A35B-484D-88CE-706164D9D02A.png",
+        "timestamp": 1796055791.124
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "9c71fd1e8982ec866259882a3e3ef260a764aa2fbeaba90b1ecb9d5afb0ebefa"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPendingAmendmentDepartureReachedOnlyRetainsOriginalDestination()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "D4FDBE25-1B7C-456C-8009-11C3B8204A42.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "262 departure reached only_0_4D6761CC-188F-4796-95A8-28F48EA0B30C.png",
+        "timestamp": 1796055802.807
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "8d4d8e9608e6993e45608b531c4ae58a04a02ffa3cbc86fa2a5b025ab84587d1"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPendingAmendmentDepartureReachedOnlyRetainsOriginalDestination()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "28250583-F302-4D19-B6E5-C61AFA4E5E5F.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "262 departure amendment active_0_3660053C-56EA-49C7-A3C3-C4A8A9B23E47.png",
+        "timestamp": 1796055810.445
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "9d0a5031035677b09e47e8e06f67287b89b09ed543657dfb248171e6d10188ac"
+    }
+  ]
+}

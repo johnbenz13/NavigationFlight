@@ -1,5 +1,7 @@
 # In-flight route amendment
 
+Approved update, 2026-11-30 ([#262](https://github.com/johnbenz13/NavigationFlight/issues/262)): the [Single Cockpit Report Action addendum](SINGLE-COCKPIT-REPORT-ACTION_SPEC.md) governs the one-action destination-reporting preference and removal of the Cockpit starting-leg shortcut. It supersedes simultaneous report-action presentation requirements; other navigation and recording contracts remain in force.
+
 Product approved by John · 2026-11-22. Shared operational Cockpit revision approved by John · 2026-11-23.
 
 Planning baseline: NavigationFlight `258a42cd060195a24086908fecee9bb44312ff30` (local `origin/main` at checkout creation).

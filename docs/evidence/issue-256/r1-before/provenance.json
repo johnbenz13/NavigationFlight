@@ -1,0 +1,26 @@
+{
+  "revision": "9bb3ba10591787d838234b8852b1f40acc6e92d5",
+  "device": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+  "fixture": "zero, reviewer llhz-llmz template",
+  "beforeFitOrPan": true,
+  "captures": [
+    {
+      "path": "fresh-zero-before-fit.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3BC7BDC1-217F-493C-A4EF-DD747F00CF88/DeviceInteractionSynthesize/PR 261 R1 Before Fit-13_17_00_388-screenshot.png",
+      "sha256": "4438c1702b7db3ffeb9da0f55c9666a822a971ca2fd90866791004c837fe5e54",
+      "pixels": [
+        834,
+        1210
+      ]
+    },
+    {
+      "path": "rejoin-analysis-before-fit.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3BC7BDC1-217F-493C-A4EF-DD747F00CF88/DeviceInteractionSynthesize/PR 261 R1 Before Fit-13_17_37_988-screenshot.png",
+      "sha256": "1a0a1ffcfb4fd64ddd5573d2ea22878a668532fcc50a737bb53d6920dd540525",
+      "pixels": [
+        834,
+        1210
+      ]
+    }
+  ]
+}

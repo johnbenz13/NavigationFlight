@@ -1367,6 +1367,57 @@ final class NavigationFlightUITests: XCTestCase {
         add(availableScreenshot)
     }
 
+    /// A blank canvas or tiny route fragment can still have a valid map frame.
+    /// Inspect rendered pixels, excluding the legend and camera controls.
+    @MainActor
+    private func assertDebriefRouteRendered(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let map = app.descendants(matching: .any)["flight-debrief.map-section"].firstMatch
+        XCTAssertTrue(map.waitForExistence(timeout: 5), file: file, line: line)
+        var lastDescription = "No map pixels"
+        let rendered = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            let raw = map.screenshot().image
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = raw.scale
+            let normalized = UIGraphicsImageRenderer(size: raw.size, format: format).image { _ in raw.draw(at: .zero) }
+            guard let image = normalized.cgImage else { return false }
+            let row = image.width * 4
+            var bytes = [UInt8](repeating: 0, count: row * image.height)
+            let drawn = bytes.withUnsafeMutableBytes { storage in
+                guard let context = CGContext(data: storage.baseAddress, width: image.width, height: image.height,
+                    bitsPerComponent: 8, bytesPerRow: row, space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue) else { return false }
+                context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+                return true
+            }
+            guard drawn else { return false }
+            let scale = normalized.scale
+            var blueCount = 0
+            var minX = image.width, maxX = 0, minY = image.height, maxY = 0
+            var chartCount = 0, sampleCount = 0
+            for y in stride(from: Int(75 * scale), to: image.height - Int(12 * scale), by: 3) {
+                for x in stride(from: Int(16 * scale), to: image.width - Int(90 * scale), by: 3) {
+                    let offset = y * row + x * 4
+                    let r = Int(bytes[offset]), g = Int(bytes[offset + 1]), b = Int(bytes[offset + 2])
+                    sampleCount += 1
+                    if max(r, g, b) - min(r, g, b) > 15 { chartCount += 1 }
+                    // Ordinary-route blue is RGB 8/99/235; tolerate raster antialiasing.
+                    if abs(r - 8) < 18 && abs(g - 99) < 18 && abs(b - 235) < 18 {
+                        blueCount += 1
+                        minX = min(minX, x); maxX = max(maxX, x)
+                        minY = min(minY, y); maxY = max(maxY, y)
+                    }
+                }
+            }
+            let span = CGFloat(max(maxX - minX, maxY - minY)) / scale
+            let chartFraction = Double(chartCount) / Double(max(1, sampleCount))
+            lastDescription = "blue samples=\(blueCount), route span=\(span)pt, chart fraction=\(chartFraction)"
+            return blueCount > 40 && span > 80 && chartFraction > 0.15
+        }, object: nil)
+        let result = XCTWaiter.wait(for: [rendered], timeout: 8)
+        if result != .completed { captureEvidence("issue261-route-render-failure") }
+        XCTAssertEqual(result, .completed, "Known route/chart must render before Fit or pan: \(lastDescription)", file: file, line: line)
+    }
+
     @MainActor
     func testAmendmentDebriefFullTrack() throws { try verifyAmendmentDebrief(track: "full") }
 
@@ -1378,6 +1429,16 @@ final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
     func testAmendmentDebriefPoorTrack() throws { try verifyAmendmentDebrief(track: "poor") }
+
+    @MainActor
+    func testAmendmentDebriefFreshNoTrackEntry() throws {
+        try verifyAmendmentDebrief(track: "zero", verifiesEntryOnly: true)
+    }
+
+    @MainActor
+    func testAmendmentDebriefFreshPoorTrackEntry() throws {
+        try verifyAmendmentDebrief(track: "poor", verifiesEntryOnly: true)
+    }
 
     @MainActor
     func testAmendmentDebriefLandscape() throws {
@@ -1409,15 +1470,36 @@ final class NavigationFlightUITests: XCTestCase {
     }
 
     @MainActor
-    private func verifyAmendmentDebrief(track: String, textSize: String? = nil, liveResize: Bool = false) throws {
+    private func verifyAmendmentDebrief(track: String, textSize: String? = nil, liveResize: Bool = false, verifiesEntryOnly: Bool = false) throws {
         let app = launchFlights(state: "populated", planData: try fixtureData(named: "representative-v7", directory: "V7/Official"),
                                 preferredContentSizeCategory: textSize, amendmentTrack: track, debriefLongContent: textSize != nil)
-        defer { app.terminate() }
+        defer {
+            // Native window size survives app termination. Leave this disposable
+            // test device full-width so the next text-size test has its agreed inputs.
+            if liveResize, app.windows.firstMatch.frame.width < 600 {
+                let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+                let grabber = springboard.descendants(matching: .any).matching(identifier: "resize-grabber").firstMatch
+                let size = XCUIScreen.main.screenshot().image.size
+                let target = springboard.coordinate(withNormalizedOffset: .zero)
+                    .withOffset(CGVector(dx: size.width - 10, dy: size.height - 10))
+                grabber.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                    .press(forDuration: 0.5, thenDragTo: target)
+                let restored = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                    app.windows.firstMatch.frame.width > 600
+                }, object: nil)
+                XCTAssertEqual(XCTWaiter.wait(for: [restored], timeout: 5), .completed)
+            }
+            app.terminate()
+        }
         openFlightDetail(id: "25600000-0000-0000-0000-000000000064", in: app)
         app.buttons["flight-detail.debrief"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["flight-debrief"].waitForExistence(timeout: 5))
         let page = app.scrollViews["flight-debrief"].firstMatch
         let events = app.scrollViews["flight-debrief.events"].firstMatch
+        if (track == "zero" || track == "poor") && textSize == nil {
+            assertDebriefRouteRendered(in: app)
+            captureEvidence("issue261-\(track)-fresh-before-fit")
+        }
         if liveResize {
             let before = page.frame
             let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -1491,6 +1573,39 @@ final class NavigationFlightUITests: XCTestCase {
                 captureEvidence("issue256-reveal-failure")
             }
             XCTAssertTrue(control.isHittable)
+        }
+        if verifiesEntryOnly {
+            func inspectMap(_ state: String) {
+                for _ in 0..<24 where !app.buttons["flight-debrief.orientation"].isHittable { scrollPage(up: false) }
+                XCTAssertTrue(app.buttons["flight-debrief.orientation"].isHittable)
+                assertDebriefRouteRendered(in: app)
+                XCTAssertFalse(app.buttons["flight-debrief.recenter"].isEnabled)
+                XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Historical aircraft'")).firstMatch.exists)
+                captureEvidence("issue261-\(track)-\(state)-before-fit")
+            }
+            let analysis = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Show analysis'")).firstMatch
+            reveal(analysis)
+            analysis.tap()
+            reveal(events)
+            let rejoin = app.buttons["flight-debrief.event.25600000-0000-0000-0000-000000000087"]
+            for _ in 0..<20 where !rejoin.isHittable { events.swipeLeft() }
+            XCTAssertTrue(rejoin.isHittable)
+            rejoin.tap()
+            XCTAssertEqual(rejoin.value as? String, "Selected")
+            inspectMap("rejoin-analysis")
+            let hide = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hide analysis'")).firstMatch
+            reveal(hide)
+            hide.tap()
+            inspectMap("rejoin-compact")
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                XCUIDevice.shared.orientation = .landscapeLeft
+                defer { XCUIDevice.shared.orientation = .portrait }
+                inspectMap("landscape-compact")
+                reveal(analysis)
+                analysis.tap()
+                inspectMap("landscape-analysis")
+            }
+            return // This entire regression deliberately never uses Fit or map pan.
         }
         let replay = app.buttons["flight-debrief.play-pause"]
         reveal(replay)

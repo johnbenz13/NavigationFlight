@@ -16,7 +16,7 @@ Scope is accepted route history in the existing Debrief, including cancellation,
 | --- | --- | --- | --- |
 | AC1 · sequence/identity | Select original/departure/rejoin/Undo/re-report; stable IDs and interval partitions survive disk reopen | 16 disk-backed cases: four GPS variants × waypoint/interior/final/same-leg; history links | Objective checks pass |
 | AC2 · accepted facts | Replace/cancel/rearm remain distinct; Undo suppresses whole atomic effects and permits re-report; no local drawing becomes journal geometry | Real recording engine; replacement/departure Undo and bundled original-destination cancellation tests | Objective checks pass |
-| AC3 · GPS independence | Known planned roles remain with zero/poor GPS; measured values/aircraft absent; real gaps and correlation preserved | Full/gapped/zero/poor projection and UI checks; C06/C07 | Objective checks pass |
+| AC3 · GPS independence | Known planned roles remain with zero/poor GPS; measured values/aircraft absent; real gaps and correlation preserved | Projection/UI checks; R1 adds fresh-entry before-Fit assertions below | Original post-Fit evidence insufficient for entry; R1 remediation below |
 | AC4 · preserved controls | Replay/rate/selection/fit/orientation/free-look/analysis/export entry work; unavailable/invalid/empty evidence stays preserved | 16 ordinary Debrief tests; ordinary UI/retained states/share-cancel tests | Objective checks pass |
 | AC5 · rendered usability | Exact role rules and ordinary adaptive shell; wrapping, text, touch, motion and resize | Direct comparisons below, retained simulator runs | Agent evidence collected; John’s visual/mixed acceptance pending |
 | AC6 · documentation | Canonical Debrief/amendment docs explain roles, sequence and no-track meaning; evidence posted on issue | Local-link and diff checks; delivery comment | Documentation prepared; delivery comment follows PR |
@@ -74,3 +74,44 @@ Avoidable fixture/tool reruns: omitted initializer arguments/types and one liter
 Approximate elapsed effort: exploration/authority 15m, implementation 35m, fixture/tool repair 30m, verification/direct comparison 40m, delivery 10m (about 130m total, rounded; some activity overlaps). The late action capture also exposed truncated transport labels; an accessibility-only vertical transport correction passed its focused maximum-text rerun. Final system Reduce Motion was restored OFF after verification. Human acceptance has not been inferred from passing automation.
 
 Final evidence export initially included staged screenshot binaries recursively in `source.patch`; diagnosed from staged size, then recovered the same original results with evidence unstaged. No test rerun or application change. Original large exports remain locally archived.
+
+## PR review R1 · initial no-GPS viewport
+
+[Originating review](https://github.com/johnbenz13/NavigationFlight/pull/261#issuecomment-7276439615), reviewed head `9bb3ba1`. **R1/P2 reproduced:** fresh zero-GPS entry remained white after a second capture; first rejoin at 09:30 produced overlapping central labels. Earlier checks tapped Fit before their selected-map assertion, so they did not establish entry correctness. That overclaim is corrected here.
+
+| Finding / requirement | Change / observable acceptance | Evidence / disposition |
+| --- | --- | --- |
+| R1 · AC3/AC5, C07 `21:155` | Consume the initial camera request only after a rendered, attached viewport has room for fit padding; retry after viewport changes. Uses Cockpit's existing rendered-frame pattern. No delayed guessed timer, new geometry or telemetry. Preserve free-look ownership. | Before-Fit zero entry and first rejoin, compact/analysis and rotation pass; final regression results follow. Human visual acceptance remains pending. |
+| Missing regression gate | Inspect actual rendered route-blue pixels, route extent and nonblank chart away from legend/controls; a valid view frame or submitted Fit request is insufficient. Zero/poor entry flows deliberately never invoke Fit/pan. | Original camera failed at 13:21:47 (zero blue samples, chart fraction 0.0019); corrected camera passed 13:22:56. Full zero compact/analysis/rotation passed 13:27:48. |
+| Runtime-warning verification note | The retained 10:10:48 console locates “Modifying state during view update” at 3.41s of `testAmendmentDebriefSupportedText`, while waiting for Flights list, before Debrief navigation. This does not identify its call site or establish baseline provenance. | Not claimed fixed or warning-free; final supported-text rerun is recorded below. No speculative unrelated application change. |
+
+Fresh direct comparison: [C07](https://www.figma.com/design/xWhkbk6rNMsqXG8oSLUoLQ?node-id=21-155) retrieved/viewed again in Figma session `21a26821-5e51-45db-95ee-dc3e8a264fcf`. R1 changes camera readiness only; the approved native shell/reuse and role treatment remain the contract. [Before entry](r1-before/fresh-zero-before-fit.png), [before rejoin/analysis](r1-before/rejoin-analysis-before-fit.png); [after fresh entry](r1-zero/486F2969-51C9-4D77-ADD2-5DFA6CEF34EA.png), [after analysis](r1-zero/0DF8CF3E-C397-4155-BA2E-8E2449578291.png), [after compact](r1-zero/E7F9BF80-2688-4FA9-8EA3-EB3458BDB6F6.png), [landscape compact](r1-zero/88BB246C-B092-4CF2-9282-F7EC0B500166.png), [landscape analysis](r1-zero/658F51DD-4716-4D12-AA55-5AC6656D7A45.png). All after captures were taken before any Fit/pan and directly inspected: chart/role geometry visible, C/Point 1/D separated, measured telemetry unavailable, no aircraft. Bounded C07 behavior/role match; no full-frame parity or human approval inferred.
+
+Device verification also repeated the reviewer’s exact iPad `5D24EA92` and LLHZ–LLMZ source template: fresh entry, first rejoin at 09:30, analysis/compact and landscape/portrait worked without Fit or pan. Device check process `6291` and session `PR 261 R1 Corrected` produced the directly inspected portrait capture `13_30_22_692`; later tests may relaunch the app, so the delivery report records the final preview. The test-suite exports use the original representative-v7 template; both produce the same shared synthetic A→B→C→D→E recording.
+
+Iteration costs: one attempted test-only accessibility probe was not exposed through MapLibre's accessibility container; removed in favor of rendered-pixel assertions. One new analysis selector used nonexistent identifiers; corrected to the existing label-based query. Those were test/tool failures, separate from the intentionally failing before-Fit regression. Assertions and scope were preserved.
+
+R1 final regression ledger (same application diff unless noted):
+
+| Device / run | Result | Covered inputs / limitation |
+| --- | --- | --- |
+| UIEvidence-iPad, 13:27:48 | 1 passed | Zero-GPS fresh entry → rejoin/analysis → compact → landscape compact/analysis, no Fit/pan |
+| UIEvidence-iPad, 13:29:28 | 5 passed, 1 failed | Poor-GPS before-Fit flow, full track, ordinary controls, Accessibility M and live resize passed. Largest text failed after inheriting resize's 394pt window; retained video ended on Cockpit, outside the expected test flow. Original result retained; no application fix inferred from that failure. |
+| Full-width iPad 5D24EA92, 13:37:28 | 1 passed | Same largest-text test and application code; correct agreed viewport. Added resize-test cleanup to restore full width on exit, avoiding cross-test window-state pollution. Cleanup verification follows. |
+
+The 13:29:28 original result summary contains `runtimeWarnings: []`, including the passing SupportedText rerun. The old warning was not reproduced here; its original call site and introduction remain unverified. This narrows the evidence, not a claim that a warning was fixed.
+
+Poor-GPS before-Fit captures (C07, directly inspected): [issue261-poor-landscape-analysis-before-fit](r1-poor/115AD463-372C-4F1D-9F1E-F0A5A390898D.png), [issue261-poor-rejoin-analysis-before-fit](r1-poor/326A1B0F-7DB6-402E-A220-D07F5710F5EC.png), [issue261-poor-fresh-before-fit](r1-poor/9D9F3DB1-B4FF-4D56-9D43-835749F0181E.png).
+
+Full-width 5D24EA92 live resize + cleanup passed at 13:40:09 (1/1): the test verifies its native resize and interactions, then restores the disposable device to full width before app termination. This prevents the inherited-window failure above. [Maximum-text camera capture](r1-maximum/90BB62EF-CC0B-4830-94C8-2D72E790ACD4.png) was directly inspected; complete long C/D names, chart/geometry and bounded controls remain readable under the existing accepted native adaptation (human suitability judgment pending).
+
+| Final additional run | Result | Evidence |
+| --- | --- | --- |
+| iPhone 16 Pro, 13:41:46 | 3 passed, no skips | Fresh zero/poor entry and first rejoin/compact/analysis without Fit/pan; gapped-track transport/camera/analysis/export entry |
+| UIEvidence-iPad, 13:45:18 | 1 passed, no skips | Live resize rerun restores the worker's original full-width state; no application changes or further broad reruns |
+
+Fresh phone C07 behavior/roles were directly inspected: [entry](r1-phone/DF959775-0B64-4DEA-BA01-C838C7B8F546.png), [zero rejoin/analysis](r1-phone/DDDACD83-5220-4CEA-A98D-5C546EF4536F.png), [poor rejoin/analysis](r1-phone-poor/E8BE9EB7-803A-4E3B-A742-502EDAFC4251.png). Known geometry/labels visible before Fit; no aircraft and selected numerical telemetry unavailable. Existing native tab overlay/scroll behavior remains disclosed.
+
+Final verification covers 10 distinct device/test combinations (zero entry on both devices, poor entry on both, full track, gapped track, ordinary controls, intermediate and largest text, live resize). Duplicate resize passes validate cleanup/restore device state, not additional coverage. The earlier 147 domain/recovery checks remain valid and are reused because journal/projection/recording/correlation code did not change. Actual Reduce Motion's earlier assertion remains retained; no new actual-system motion run is claimed for this camera readiness change. Explicit Xcode BuildProject and final link/whitespace checks are recorded in the PR report.
+
+R1 effort approximately 40–45m: recovery/diagnosis 5m, camera/test implementation 8m, fixture/tool repair 7m, verification/direct comparison 20m, delivery 5m (rounded/overlapping). Avoidable reruns: inaccessible accessibility probe, invented analysis identifiers, and native window-size pollution. The intentional red regression was necessary; successful checks were reused after those causes were isolated.

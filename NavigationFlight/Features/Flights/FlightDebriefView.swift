@@ -885,6 +885,8 @@ private struct HistoricalFlightMapView: UIViewRepresentable {
         private var routeStopViews: [ObjectIdentifier: HistoricalRouteStopAnnotationView] = [:]
         private var lastCameraRequest = -1
         private var hasAppliedInitialCamera = false
+        private var renderedViewportSize: CGSize?
+        private var fittedViewportSize: CGSize?
         private var pendingUpdate: (() -> Void)?
         private var contentInstalled = false
 
@@ -915,6 +917,17 @@ private struct HistoricalFlightMapView: UIViewRepresentable {
             let selectedIndex = selectedEventID.flatMap { eventIDs.firstIndex(of: $0) }
             let nextIndex = selectedIndex.map { ($0 + 1) % eventIDs.count } ?? 0
             onSelectEvent(eventIDs[nextIndex])
+        }
+
+        func mapViewDidFinishRenderingFrame(_ mapView: MLNMapView, fullyRendered: Bool) {
+            // Style loading and representable updates can precede native layout.
+            // Match Cockpit's initial-focus gate: only fit a rendered viewport,
+            // and retry after layout changes without consuming a camera request.
+            guard contentInstalled, mapView.window != nil,
+                  mapView.bounds.width > 140, mapView.bounds.height > 108,
+                  renderedViewportSize != mapView.bounds.size || !hasAppliedInitialCamera else { return }
+            renderedViewportSize = mapView.bounds.size
+            pendingUpdate?()
         }
 
         func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
@@ -983,10 +996,12 @@ private struct HistoricalFlightMapView: UIViewRepresentable {
             guard let sample = selectedSample else {
                 if let aircraftAnnotation { mapView.removeAnnotation(aircraftAnnotation) }
                 aircraftAnnotation = nil
-                if !hasAppliedInitialCamera || cameraRequest != lastCameraRequest {
+                let needsViewportFit = fittedViewportSize != nil && fittedViewportSize != mapView.bounds.size
+                    && (cameraMode != .freeLook || fitsFullFlight)
+                if !hasAppliedInitialCamera || cameraRequest != lastCameraRequest || needsViewportFit {
+                    guard showFullFlight(on: mapView, animated: !reducesMotion && hasAppliedInitialCamera && cameraRequest > 0) else { return }
                     lastCameraRequest = cameraRequest
                     hasAppliedInitialCamera = true
-                    showFullFlight(on: mapView, animated: !reducesMotion && cameraRequest > 0)
                 }
                 return
             }
@@ -1002,10 +1017,12 @@ private struct HistoricalFlightMapView: UIViewRepresentable {
             if let view = mapView.view(for: aircraftAnnotation!) as? HistoricalAircraftAnnotationView {
                 view.update(course: sample.courseDegrees, mapDirection: mapView.direction)
             }
-            guard cameraMode == .followAircraft || cameraRequest != lastCameraRequest else { return }
+            guard renderedViewportSize == mapView.bounds.size, mapView.window != nil,
+                  cameraMode == .followAircraft || cameraRequest != lastCameraRequest else { return }
             lastCameraRequest = cameraRequest
             if fitsFullFlight {
-                showFullFlight(on: mapView, animated: !reducesMotion)
+                guard showFullFlight(on: mapView, animated: !reducesMotion) else { return }
+                hasAppliedInitialCamera = true
                 return
             }
             let direction = orientation == .trackUp ? sample.courseDegrees ?? 0 : 0
@@ -1108,14 +1125,19 @@ private struct HistoricalFlightMapView: UIViewRepresentable {
             source.shape = progressed.isEmpty ? nil : multiLineShape(progressed)
         }
 
-        private func showFullFlight(on mapView: MLNMapView, animated: Bool) {
+        @discardableResult
+        private func showFullFlight(on mapView: MLNMapView, animated: Bool) -> Bool {
+            guard mapView.window != nil, renderedViewportSize == mapView.bounds.size,
+                  mapView.bounds.width > 140, mapView.bounds.height > 108 else { return false }
             let all = renderCoordinates(debrief.routeHistory.state(at: routeSequence).segments.flatMap(\.coordinates)
                 + (debrief.hasTrustworthyPosition ? debrief.trackSegments.flatMap { $0.samples.map(\.coordinate) } : []), maximumCount: 48)
-            guard !all.isEmpty else { return }
+            guard !all.isEmpty else { return false }
             let coordinates = all.map { CLLocationCoordinate2D(latitude: $0.latitudeDegrees, longitude: $0.longitudeDegrees) }
             mapView.contentInset = .zero
             mapView.direction = 0
             mapView.setVisibleCoordinates(coordinates, count: UInt(coordinates.count), edgePadding: UIEdgeInsets(top: 54, left: 54, bottom: 54, right: 86), animated: animated)
+            fittedViewportSize = mapView.bounds.size
+            return true
         }
 
         private func addActionDots(to style: MLNStyle) {

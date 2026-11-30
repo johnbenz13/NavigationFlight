@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "C5AAC256-0CA9-43BA-8BCD-B9CEDF0861AF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue261-poor-rejoin-compact-before-fit_0_24CB8005-2B11-479F-8BB1-32AAFA4E56FA.png",
+        "timestamp" : 1796039025.904
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "E8BE9EB7-803A-4E3B-A742-502EDAFC4251.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue261-poor-rejoin-analysis-before-fit_0_74028526-D5C2-43EE-B083-FBA4C9DB6FCB.png",
+        "timestamp" : 1796039017.554
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "A03BC5FF-706C-4CFD-B43F-4CACCCE09E7F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue261-poor-fresh-before-fit_0_E6AB0AB4-7278-4A13-85AB-6B7232BDAC71.png",
+        "timestamp" : 1796038986.789
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testAmendmentDebriefFreshPoorTrackEntry()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testAmendmentDebriefFreshPoorTrackEntry"
+  }
+]

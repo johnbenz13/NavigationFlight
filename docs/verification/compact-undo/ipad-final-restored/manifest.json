@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "465EAE30-99DD-456C-8CB7-BECB1FA7CE66.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 final arrival restored_0_F939E86E-987A-46D2-AD72-FD6AF10B1769.png",
+        "timestamp" : 1796071386.816
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "4D4C7D58-D650-4A36-9193-B3725B185045.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 final arrival Undo_0_06462C2F-CB91-4472-AD55-9AF7CD69E23B.png",
+        "timestamp" : 1796071384.886
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testWaypointReachUndoRestoresActiveLeg()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testWaypointReachUndoRestoresActiveLeg"
+  }
+]

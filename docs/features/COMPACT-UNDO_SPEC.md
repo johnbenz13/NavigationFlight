@@ -5,12 +5,13 @@
 Give pilots a configurable opportunity to reverse the latest eligible navigation
 report without obscuring the map. John confirmed the behavior below on
 2026-11-30 and approved both the main-screen direction and expanded visual design
-later that day. Implementation has not started. The shared spec permalink needed
-for final paired-baseline publication remains outstanding.
+later that day. John subsequently authorized implementation, verification, commit,
+push and a pull request. Merge and human acceptance of simulator renders remain
+separate decisions.
 
-This proposed revision supersedes the fixed twenty-second duration and separate
+This approved revision supersedes the fixed twenty-second duration and separate
 map-banner presentation in [Flying a Leg](FLYING-A-LEG_SPEC.md#twenty-second-reach-undo)
-when the paired design baseline is approved. Other restoration and navigation
+under the approved paired design baseline. Other restoration and navigation
 rules remain authoritative there. It extends
 [Settings](SETTINGS_SPEC.md) using its existing persistence and save-failure rules.
 
@@ -63,8 +64,8 @@ rules remain authoritative there. It extends
 - Complete iteration: **12 · Compact Undo**; expanded visual design **approved**
   by John, 2026-11-30, explicit response: “Approved”.
 - Complete-review index: [Iteration 12](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=282-902).
-- Paired-baseline publication: pending a shareable repository spec revision and
-  matching Figma link. Visual approval does not authorize implementation.
+- Paired baseline published: [approved specification revision](https://github.com/johnbenz13/NavigationFlight/blob/2acf4c3/docs/features/COMPACT-UNDO_SPEC.md), linked from native Figma spec `282:902`.
+  Implementation and PR publication were separately authorized by John.
 - Main-screen candidate: [iPad portrait · Undo available](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=268-3).
 - Review brief: [Iteration 11 direction review](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=272-50).
 - Inspected static export: [iPad portrait preview](../design/compact-undo/iteration-11-ipad-portrait.png).
@@ -81,7 +82,8 @@ rules remain authoritative there. It extends
 ## Design review boundary
 
 John has approved the behavior, main-screen direction and expanded visual design.
-Paired-baseline publication and implementation approval remain separate decisions.
+The paired baseline is published and implementation is authorized. Rendered
+acceptance remains an explicit owner decision after simulator review.
 
 ## Included issue
 
@@ -97,5 +99,6 @@ scope supersedes the historical VoiceOver review gate; preserve existing support
 
 Keep #160 open through implementation and verification. Include **Closes #160**
 in the feature's eventual PR so it closes when that PR merges, following the
-repository delivery policy. No PR, push or implementation is authorized by this
-design/issue-triage checkpoint.
+repository delivery policy. The original design checkpoint did not authorize
+implementation; John subsequently explicitly authorized implementation, commit,
+push and a PR, leaving merge and human acceptance to him.

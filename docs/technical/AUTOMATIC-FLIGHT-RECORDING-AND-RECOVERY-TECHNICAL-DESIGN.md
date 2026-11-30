@@ -12,6 +12,12 @@ identities valid at their journal position. Recovery restores durable Flight/con
 without recreating the transient Undo offer or cockpit camera/focus. See the
 [route amendment technical continuation](IN-FLIGHT-ROUTE-AMENDMENT-TECHNICAL-DESIGN.md#ra-t07-boundary-undo--implementation-candidate--2026-11-29).
 
+
+The [compact configurable Undo continuation](FLYING-A-LEG-TECHNICAL-DESIGN.md#compact-configurable-undo-timing-2026-11-30)
+adds schema 6 only when a boundary correction records its captured post-save
+response window. Older records retain their original schema-5 validation. The
+window is historical compensation metadata, not a restorable Undo affordance.
+
 ## Status and authority
 
 This document defines the implementation design for the approved **Automatic

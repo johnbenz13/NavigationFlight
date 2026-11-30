@@ -1,0 +1,62 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "76728E54-C81C-4914-A9BA-8D09EE8CC8FC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 None final immediate_0_F5B0B8AB-0CCA-4E51-AB6C-487432590584.png",
+        "timestamp" : 1796072109.064
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "AF82BDFF-15BA-49E6-822B-5CF144175C28.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 expired stable instruments_0_E46DDFE2-A3DF-40F7-80E4-8B9D828ABDE6.png",
+        "timestamp" : 1796072095.781
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "C19D4B31-B0F1-442E-B785-573842466869.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 five second offer_0_069DAB6B-C888-4D4D-8BD9-1020A96BAEFA.png",
+        "timestamp" : 1796072091.937
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "354B9FB3-4F53-4E3F-9665-015B3EB978AE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 IP restored_0_E9CBA152-658A-4805-8D1E-75100EB8B7E6.png",
+        "timestamp" : 1796072077.03
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "5935E3DB-50CE-4C76-AD68-946F981805C6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 IP callout dismissed_0_749B2C97-A0E9-4FF0-976D-DADA0AD0053C.png",
+        "timestamp" : 1796072074.308
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "F5149411-2C48-472E-8083-2115576987FB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 IP Undo available_0_414DB700-6994-4727-AD6C-7DD0BFDE6FAF.png",
+        "timestamp" : 1796072072.381
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCompactUndoPortrait()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompactUndoPortrait"
+  }
+]

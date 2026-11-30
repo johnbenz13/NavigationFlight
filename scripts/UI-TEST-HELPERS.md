@@ -120,3 +120,9 @@ Each timestamp identifies `Test-NavigationFlight-2026.11.25_<timestamp>-+0200.xc
 and the corresponding timestamped console log. These are local retained artifacts;
 the issue/PR records the findings and limits. The known camera failure is not
 masked or counted as a passing test.
+
+- `NAVIGATION_FLIGHT_UI_TEST_REACH_SAVE_FAILURE_ONCE` uses the existing disk-store
+  append hook to delay waypoint reports by three seconds and fail the first one.
+  `testCompactUndoReportSaveFailureAndDelayedAcknowledgement` selects no checklist
+  through Settings so the successor sheet cannot obscure the five-second offer.
+  It verifies no pre-save/failed-save offer, then a full post-acknowledgement window.

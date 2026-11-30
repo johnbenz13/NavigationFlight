@@ -1,0 +1,2015 @@
+================================================================================
+TEST RESULTS SUMMARY
+================================================================================
+Generated: 2026-11-30T20:16:48Z
+Total Results: 164
+================================================================================
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 1/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .showDriftLines(false)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 2/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .progression(NavigationFlight.AppPreferences.Progression.manual)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 3/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .destinationReporting(NavigationFlight.DestinationReportingMode.identifyThenReached)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 4/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .destinationReporting(NavigationFlight.DestinationReportingMode.reachedOnly)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 5/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .undoDuration(NavigationFlight.UndoDuration.none)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 6/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .undoDuration(NavigationFlight.UndoDuration.fiveSeconds)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 7/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .undoDuration(NavigationFlight.UndoDuration.tenSeconds)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 8/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .undoDuration(NavigationFlight.UndoDuration.twentySeconds)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 9/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .recoveryWindow(NavigationFlight.AppPreferences.RecoveryWindow.oneMinute)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 10/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .recoveryWindow(NavigationFlight.AppPreferences.RecoveryWindow.twoMinutes)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 11/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .recoveryWindow(NavigationFlight.AppPreferences.RecoveryWindow.fiveMinutes)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 12/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .recoveryWindow(NavigationFlight.AppPreferences.RecoveryWindow.tenMinutes)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 13/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/undoFallback(_:)
+TEST_DISPLAY_NAME: "{}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 25
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 14/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/undoFallback(_:)
+TEST_DISPLAY_NAME: "invalid"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 25
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 15/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/undoFallback(_:)
+TEST_DISPLAY_NAME: "{"version":1,"value":7}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 25
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 16/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/undoFallback(_:)
+TEST_DISPLAY_NAME: "{"version":99,"value":20}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 25
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 17/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/undoSaveFailure(retry:)
+TEST_DISPLAY_NAME: false
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 40
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 18/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/undoSaveFailure(retry:)
+TEST_DISPLAY_NAME: true
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 40
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 19/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/checklistRelaunch(_:)
+TEST_DISPLAY_NAME: .tzeKivun
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 58
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 20/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/checklistRelaunch(_:)
+TEST_DISPLAY_NAME: .establishHeading
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 58
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 21/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/checklistRelaunch(_:)
+TEST_DISPLAY_NAME: .none
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 58
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 22/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/independentFallback(_:)
+TEST_DISPLAY_NAME: "{}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 72
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 23/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/independentFallback(_:)
+TEST_DISPLAY_NAME: "invalid"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 72
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 24/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/independentFallback(_:)
+TEST_DISPLAY_NAME: "{"version":1,"value":"unknown"}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 72
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 25/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/independentFallback(_:)
+TEST_DISPLAY_NAME: "{"version":99,"value":"none"}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 72
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 26/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/failedWriteRetainsValue(_:)
+TEST_DISPLAY_NAME: false
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 91
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 27/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/failedWriteRetainsValue(_:)
+TEST_DISPLAY_NAME: true
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 91
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 28/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/amendmentModeDefaultsAndSavesIndependently()
+TEST_DISPLAY_NAME: Legacy settings default to Manual and a failed save preserves that choice
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 110
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 29/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/dismissFailure()
+TEST_DISPLAY_NAME: Dismiss never retries or changes effective value
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 131
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 30/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/queuedChoices()
+TEST_DISPLAY_NAME: Queued choices commit in order and preserve unrelated changes
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 144
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 31/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/destinationReportingProjection()
+TEST_DISPLAY_NAME: Destination reporting is a presentation projection of genuine identification
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 159
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 32/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/destinationReportingFailure()
+TEST_DISPLAY_NAME: Destination reporting failures preserve the effective mode through dismiss and retry
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 167
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 33/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/destinationReportingFallback(_:)
+TEST_DISPLAY_NAME: "invalid"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 187
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 34/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/destinationReportingFallback(_:)
+TEST_DISPLAY_NAME: "{"version":1,"value":"unknown"}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 187
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 35/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/destinationReportingFallback(_:)
+TEST_DISPLAY_NAME: "{"version":99,"value":"reachedOnly"}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 187
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 36/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/destinationReportingSaveOrdering()
+TEST_DISPLAY_NAME: A destination choice supersedes an older suspended failure without optimistic publication
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 201
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 37/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/accurateWarning()
+TEST_DISPLAY_NAME: Presentation-only warning does not claim track loss
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 216
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 38/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/presentationFailureDoesNotBlockNavigation()
+TEST_DISPLAY_NAME: A presentation write failure retains durable state and leaves navigation available
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 224
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 39/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/suspendedSaveOrdering()
+TEST_DISPLAY_NAME: A suspended older save cannot publish an optimistic value or override a newer attempt
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 265
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 40/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: ReachUndoWindowTests/strictDeadlineAndRoundedCountdown(duration:)
+TEST_DISPLAY_NAME: .none
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/ReachUndoWindowTests.swift
+TEST_LINE_NUMBER: 5
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 41/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: ReachUndoWindowTests/strictDeadlineAndRoundedCountdown(duration:)
+TEST_DISPLAY_NAME: .fiveSeconds
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/ReachUndoWindowTests.swift
+TEST_LINE_NUMBER: 5
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 42/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: ReachUndoWindowTests/strictDeadlineAndRoundedCountdown(duration:)
+TEST_DISPLAY_NAME: .tenSeconds
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/ReachUndoWindowTests.swift
+TEST_LINE_NUMBER: 5
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 43/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: ReachUndoWindowTests/strictDeadlineAndRoundedCountdown(duration:)
+TEST_DISPLAY_NAME: .twentySeconds
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/ReachUndoWindowTests.swift
+TEST_LINE_NUMBER: 5
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 44/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: NavigationFlightTests/configuredReachOfferStartsAtAcknowledgement(duration:)
+TEST_DISPLAY_NAME: .none
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/NavigationFlightTests.swift
+TEST_LINE_NUMBER: 3540
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 45/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: NavigationFlightTests/configuredReachOfferStartsAtAcknowledgement(duration:)
+TEST_DISPLAY_NAME: .fiveSeconds
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/NavigationFlightTests.swift
+TEST_LINE_NUMBER: 3540
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 46/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: NavigationFlightTests/configuredReachOfferStartsAtAcknowledgement(duration:)
+TEST_DISPLAY_NAME: .tenSeconds
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/NavigationFlightTests.swift
+TEST_LINE_NUMBER: 3540
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 47/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: NavigationFlightTests/configuredReachOfferStartsAtAcknowledgement(duration:)
+TEST_DISPLAY_NAME: .twentySeconds
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/NavigationFlightTests.swift
+TEST_LINE_NUMBER: 3540
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 48/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)
+TEST_DISPLAY_NAME: false, (NavigationFlight.RouteAmendmentMode.manual, 0)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 8
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 49/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)
+TEST_DISPLAY_NAME: false, (NavigationFlight.RouteAmendmentMode.manual, 1)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 8
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 50/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)
+TEST_DISPLAY_NAME: false, (NavigationFlight.RouteAmendmentMode.manual, 2)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 8
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 51/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)
+TEST_DISPLAY_NAME: false, (NavigationFlight.RouteAmendmentMode.manual, 3)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 8
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 52/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)
+TEST_DISPLAY_NAME: false, (NavigationFlight.RouteAmendmentMode.assisted, 0)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 8
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 53/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)
+TEST_DISPLAY_NAME: false, (NavigationFlight.RouteAmendmentMode.assisted, 1)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 8
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 54/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)
+TEST_DISPLAY_NAME: false, (NavigationFlight.RouteAmendmentMode.assisted, 2)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 8
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 55/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)
+TEST_DISPLAY_NAME: false, (NavigationFlight.RouteAmendmentMode.assisted, 3)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 8
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 56/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)
+TEST_DISPLAY_NAME: true, (NavigationFlight.RouteAmendmentMode.manual, 0)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 8
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 57/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)
+TEST_DISPLAY_NAME: true, (NavigationFlight.RouteAmendmentMode.manual, 1)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 8
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 58/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)
+TEST_DISPLAY_NAME: true, (NavigationFlight.RouteAmendmentMode.manual, 2)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 8
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 59/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)
+TEST_DISPLAY_NAME: true, (NavigationFlight.RouteAmendmentMode.manual, 3)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 8
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 60/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)
+TEST_DISPLAY_NAME: true, (NavigationFlight.RouteAmendmentMode.assisted, 0)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 8
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 61/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)
+TEST_DISPLAY_NAME: true, (NavigationFlight.RouteAmendmentMode.assisted, 1)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 8
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 62/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)
+TEST_DISPLAY_NAME: true, (NavigationFlight.RouteAmendmentMode.assisted, 2)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 8
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 63/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)
+TEST_DISPLAY_NAME: true, (NavigationFlight.RouteAmendmentMode.assisted, 3)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 8
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 64/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/boundaryFeatureOffer(manual:)
+TEST_DISPLAY_NAME: false
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 198
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 65/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/boundaryFeatureOffer(manual:)
+TEST_DISPLAY_NAME: true
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 198
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 66/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/ordinaryReachUndoPreservesPassiveDrift(manual:)
+TEST_DISPLAY_NAME: false
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 273
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 67/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/ordinaryReachUndoPreservesPassiveDrift(manual:)
+TEST_DISPLAY_NAME: true
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 273
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 68/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/boundaryUndoPublicationFence(sameFlight:)
+TEST_DISPLAY_NAME: false
+TEST_STATE: Failed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 310
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 3
+
+TEST_ISSUES:
+    NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift:356 FlightRecoveryCoordinatorTests/boundaryUndoPublicationFence(sameFlight:): Expectation failed: expected error ".noActiveRecording" of type CoordinationError, but ".invalidEventSequence(id: E25B9552-9885-42B7-971C-1B9AA52699A6)" of type FlightRecordingStoreError was thrown instead: FlightRecordingCoordinator.CoordinationError.noActiveRecording
+invalidEventSequence → (id: E25B9552-9885-42B7-971C-1B9AA52699A6)
+    NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift:359 FlightRecoveryCoordinatorTests/boundaryUndoPublicationFence(sameFlight:): Expectation failed: journal.events.filter { $0.id == admittedID }.count == 1
+journal.events.filter { $0.id == admittedID }.count → 0
+    NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift:360 FlightRecoveryCoordinatorTests/boundaryUndoPublicationFence(sameFlight:): Expectation failed: journal.events.last?.payload == .reachUndone(originalEventID: boundary.eventIDs[0])
+journal.events.last?.payload → .automaticNextLegTransition(fromLegID: 00000000-0000-4000-8000-000000000004, toLegID: 3DB6DF77-0DFF-4777-98F5-EDADDDCDED5D)
+.reachUndone(originalEventID: boundary.eventIDs[0]) → .reachUndone(originalEventID: 86544899-EFF5-4331-98FE-13F037E8820D)
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 69/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/boundaryUndoPublicationFence(sameFlight:)
+TEST_DISPLAY_NAME: true
+TEST_STATE: Failed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 310
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 3
+
+TEST_ISSUES:
+    NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift:356 FlightRecoveryCoordinatorTests/boundaryUndoPublicationFence(sameFlight:): Expectation failed: expected error ".noActiveRecording" of type CoordinationError, but ".invalidEventSequence(id: 7C8A8E21-895B-4612-84DA-3068B0E28348)" of type FlightRecordingStoreError was thrown instead: FlightRecordingCoordinator.CoordinationError.noActiveRecording
+invalidEventSequence → (id: 7C8A8E21-895B-4612-84DA-3068B0E28348)
+    NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift:359 FlightRecoveryCoordinatorTests/boundaryUndoPublicationFence(sameFlight:): Expectation failed: journal.events.filter { $0.id == admittedID }.count == 1
+journal.events.filter { $0.id == admittedID }.count → 0
+    NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift:360 FlightRecoveryCoordinatorTests/boundaryUndoPublicationFence(sameFlight:): Expectation failed: journal.events.last?.payload == .reachUndone(originalEventID: boundary.eventIDs[0])
+journal.events.last?.payload → .automaticNextLegTransition(fromLegID: 00000000-0000-4000-8000-000000000004, toLegID: DF1A0F50-2E3C-4513-821A-21413B4B0D3E)
+.reachUndone(originalEventID: boundary.eventIDs[0]) → .reachUndone(originalEventID: BBEB8BFD-7C75-46FB-BC5B-16852310933F)
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 70/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/boundaryUndoFailures(rejoin:phase:)
+TEST_DISPLAY_NAME: false, 0
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 362
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 71/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/boundaryUndoFailures(rejoin:phase:)
+TEST_DISPLAY_NAME: false, 1
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 362
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 72/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/boundaryUndoFailures(rejoin:phase:)
+TEST_DISPLAY_NAME: false, 2
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 362
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 73/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/boundaryUndoFailures(rejoin:phase:)
+TEST_DISPLAY_NAME: false, 3
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 362
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 74/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/boundaryUndoFailures(rejoin:phase:)
+TEST_DISPLAY_NAME: true, 0
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 362
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 75/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/boundaryUndoFailures(rejoin:phase:)
+TEST_DISPLAY_NAME: true, 1
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 362
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 76/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/boundaryUndoFailures(rejoin:phase:)
+TEST_DISPLAY_NAME: true, 2
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 362
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 77/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/boundaryUndoFailures(rejoin:phase:)
+TEST_DISPLAY_NAME: true, 3
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 362
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 78/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/configuredBoundaryWindow(rejoin:duration:)
+TEST_DISPLAY_NAME: false, .fiveSeconds
+TEST_STATE: Failed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 442
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 1
+
+TEST_ISSUES:
+    NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift:478 FlightRecoveryCoordinatorTests/configuredBoundaryWindow(rejoin:duration:): Caught error: .invalidEventSequence(id: 188A6FFD-957B-4F36-945F-816614CD87D3)
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 79/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/configuredBoundaryWindow(rejoin:duration:)
+TEST_DISPLAY_NAME: false, .tenSeconds
+TEST_STATE: Failed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 442
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 1
+
+TEST_ISSUES:
+    NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift:478 FlightRecoveryCoordinatorTests/configuredBoundaryWindow(rejoin:duration:): Caught error: .invalidEventSequence(id: 82EBD5F4-BE1A-4C39-AC15-A4985C0B0444)
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 80/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/configuredBoundaryWindow(rejoin:duration:)
+TEST_DISPLAY_NAME: false, .twentySeconds
+TEST_STATE: Failed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 442
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 1
+
+TEST_ISSUES:
+    NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift:478 FlightRecoveryCoordinatorTests/configuredBoundaryWindow(rejoin:duration:): Caught error: .invalidEventSequence(id: E2591E2E-BF93-4C33-BB71-12E9C3BD3F97)
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 81/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/configuredBoundaryWindow(rejoin:duration:)
+TEST_DISPLAY_NAME: true, .fiveSeconds
+TEST_STATE: Failed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 442
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 1
+
+TEST_ISSUES:
+    NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift:478 FlightRecoveryCoordinatorTests/configuredBoundaryWindow(rejoin:duration:): Caught error: .invalidEventSequence(id: 832D59B0-474C-40CD-A494-0086F42C6768)
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 82/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/configuredBoundaryWindow(rejoin:duration:)
+TEST_DISPLAY_NAME: true, .tenSeconds
+TEST_STATE: Failed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 442
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 1
+
+TEST_ISSUES:
+    NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift:478 FlightRecoveryCoordinatorTests/configuredBoundaryWindow(rejoin:duration:): Caught error: .invalidEventSequence(id: 58417DE7-1783-4450-83FF-E730551729AA)
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 83/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/configuredBoundaryWindow(rejoin:duration:)
+TEST_DISPLAY_NAME: true, .twentySeconds
+TEST_STATE: Failed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 442
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 1
+
+TEST_ISSUES:
+    NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift:478 FlightRecoveryCoordinatorTests/configuredBoundaryWindow(rejoin:duration:): Caught error: .invalidEventSequence(id: 8E84235E-FF84-42FA-9976-1D51A3129FB6)
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 84/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)
+TEST_DISPLAY_NAME: false, (0, false)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 510
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 85/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)
+TEST_DISPLAY_NAME: false, (1, false)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 510
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 86/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)
+TEST_DISPLAY_NAME: false, (2, false)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 510
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 87/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)
+TEST_DISPLAY_NAME: false, (3, false)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 510
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 88/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)
+TEST_DISPLAY_NAME: false, (0, true)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 510
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 89/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)
+TEST_DISPLAY_NAME: false, (1, true)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 510
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 90/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)
+TEST_DISPLAY_NAME: false, (2, true)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 510
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 91/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)
+TEST_DISPLAY_NAME: false, (3, true)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 510
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 92/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)
+TEST_DISPLAY_NAME: true, (0, false)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 510
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 93/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)
+TEST_DISPLAY_NAME: true, (1, false)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 510
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 94/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)
+TEST_DISPLAY_NAME: true, (2, false)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 510
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 95/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)
+TEST_DISPLAY_NAME: true, (3, false)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 510
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 96/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)
+TEST_DISPLAY_NAME: true, (0, true)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 510
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 97/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)
+TEST_DISPLAY_NAME: true, (1, true)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 510
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 98/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)
+TEST_DISPLAY_NAME: true, (2, true)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 510
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 99/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)
+TEST_DISPLAY_NAME: true, (3, true)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 510
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 100/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledDepartureRespectsProgression(manual:fraction:)
+TEST_DISPLAY_NAME: false, 0.5
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 683
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 101/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledDepartureRespectsProgression(manual:fraction:)
+TEST_DISPLAY_NAME: false, 1.0
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 683
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 102/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledDepartureRespectsProgression(manual:fraction:)
+TEST_DISPLAY_NAME: true, 0.5
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 683
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 103/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledDepartureRespectsProgression(manual:fraction:)
+TEST_DISPLAY_NAME: true, 1.0
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 683
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 104/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/startNowAndFlyReplacementSuccessor(departureFraction:)
+TEST_DISPLAY_NAME: 0.0
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 756
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 105/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/startNowAndFlyReplacementSuccessor(departureFraction:)
+TEST_DISPLAY_NAME: 0.5
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 756
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 106/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/rejoinRetainedRoute(manual:scenario:)
+TEST_DISPLAY_NAME: false, 0
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 859
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 107/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/rejoinRetainedRoute(manual:scenario:)
+TEST_DISPLAY_NAME: false, 1
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 859
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 108/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/rejoinRetainedRoute(manual:scenario:)
+TEST_DISPLAY_NAME: false, 2
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 859
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 109/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/rejoinRetainedRoute(manual:scenario:)
+TEST_DISPLAY_NAME: false, 3
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 859
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 110/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/rejoinRetainedRoute(manual:scenario:)
+TEST_DISPLAY_NAME: true, 0
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 859
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 111/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/rejoinRetainedRoute(manual:scenario:)
+TEST_DISPLAY_NAME: true, 1
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 859
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 112/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/rejoinRetainedRoute(manual:scenario:)
+TEST_DISPLAY_NAME: true, 2
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 859
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 113/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/rejoinRetainedRoute(manual:scenario:)
+TEST_DISPLAY_NAME: true, 3
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 859
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 114/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/amendmentKeepsListedFrequencyReference()
+TEST_DISPLAY_NAME: An omitted first-leg frequency keeps the first listed source reference across phases
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1108
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 115/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/scheduledDepartureDoesNotPublishPartialJournal()
+TEST_DISPLAY_NAME: Failure writing an arrival companion preserves the pending route and identical retry commits once
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1147
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 116/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/pendingAmendmentOnLaterLeg()
+TEST_DISPLAY_NAME: A later partway departure leaves the preceding leg operational and shortens the manually started successor
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1191
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 117/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/pendingAmendmentOriginalReach(manual:)
+TEST_DISPLAY_NAME: false
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1232
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 118/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/pendingAmendmentOriginalReach(manual:)
+TEST_DISPLAY_NAME: true
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1232
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 119/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/disarmFailureAndUncertainOutcomeAreIdempotent(manual:uncertain:)
+TEST_DISPLAY_NAME: false, false
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1322
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 120/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/disarmFailureAndUncertainOutcomeAreIdempotent(manual:uncertain:)
+TEST_DISPLAY_NAME: false, true
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1322
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 121/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/disarmFailureAndUncertainOutcomeAreIdempotent(manual:uncertain:)
+TEST_DISPLAY_NAME: true, false
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1322
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 122/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/disarmFailureAndUncertainOutcomeAreIdempotent(manual:uncertain:)
+TEST_DISPLAY_NAME: true, true
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1322
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 123/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/pendingAmendmentReplacementAndCancellation()
+TEST_DISPLAY_NAME: Replacement keeps the old pending amendment until confirmation, and cancellation restores the original timer
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1372
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 124/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/managedAmendmentRejoinsAndKeepsDraftingAvailable(rejoinFraction:)
+TEST_DISPLAY_NAME: 0.5
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1434
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 125/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/managedAmendmentRejoinsAndKeepsDraftingAvailable(rejoinFraction:)
+TEST_DISPLAY_NAME: 1.0
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1434
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 126/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/draftAfterActivationUsesRemainingRoute()
+TEST_DISPLAY_NAME: An activated amendment exposes accepted values without permitting a further draft
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1532
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 127/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/pendingAmendmentSerializesWithCheckpoint()
+TEST_DISPLAY_NAME: A pending amendment is invisible until its writer finishes and queued checkpoints preserve it
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1577
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 128/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/pendingAmendmentUncertainWriteRetainsRecording()
+TEST_DISPLAY_NAME: Track samples and checkpointing survive an uncertain route write and refused replacement
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1613
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 129/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/pendingAmendmentCheckpointExpiryUsesDurableActivity()
+TEST_DISPLAY_NAME: Checkpoint expiry uses the newest durable amendment or track activity
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1687
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 130/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/pendingAmendmentDiskRecovery(loseAcknowledgment:)
+TEST_DISPLAY_NAME: false
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1738
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 131/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/pendingAmendmentDiskRecovery(loseAcknowledgment:)
+TEST_DISPLAY_NAME: true
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1738
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 132/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/pendingAmendmentRetryAfterInterruptedUpgrade()
+TEST_DISPLAY_NAME: A failed first install exposes the old route and an identical retry can commit
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1801
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 133/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/invalidPendingAmendmentEndsIncomplete()
+TEST_DISPLAY_NAME: Readable but invalid committed geometry can be closed through recovery
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1839
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 134/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/undoLinkToConfirmationFailsClosed()
+TEST_DISPLAY_NAME: A malformed Reach Undo cannot conceal a committed amendment during recovery
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1872
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 135/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/bootstrapExpiresStaleRecording()
+TEST_DISPLAY_NAME: Bootstrap expires a recording whose captured recovery window elapsed
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1957
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 136/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/exactCutoffIsExpired()
+TEST_DISPLAY_NAME: The exact recovery cutoff is expired and cannot be continued
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1980
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 137/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/futureEvidenceFailsClosed()
+TEST_DISPLAY_NAME: A future durable timestamp fails closed
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 1996
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 138/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/continueRevalidatesFreshness()
+TEST_DISPLAY_NAME: Continue revalidates freshness at command time
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2012
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 139/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/checkpointDefinesFreshness()
+TEST_DISPLAY_NAME: A durable checkpoint extends eligibility without relaunch refreshing it
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2040
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 140/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/capturedRecoveryWindowControlsEligibility()
+TEST_DISPLAY_NAME: Each Flight keeps the recovery window captured when recording began
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2064
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 141/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/bootstrapPresentsRecoverablePackagesWithoutSelection()
+TEST_DISPLAY_NAME: Bootstrap presents every recoverable package without selecting one
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2097
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 142/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/bootstrapRejectsPackageWithoutImmutableFlightPlan()
+TEST_DISPLAY_NAME: Bootstrap does not offer Continue for a package without an immutable Flight Plan
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2153
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 143/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/endAsIncompleteIsDurable()
+TEST_DISPLAY_NAME: Ending a recovery appends its incomplete closure before removing the launch gate
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2172
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 144/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/elapsedTimeUsesPersistedMonotonicBasis()
+TEST_DISPLAY_NAME: Recovery elapsed time rebases from persisted monotonic time, not wall clock
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2204
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 145/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/continueRestoresCapturedPlanAndActiveLeg()
+TEST_DISPLAY_NAME: Continue restores the captured Flight Plan and active leg before opening Cockpit
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2224
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 146/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/replayRestoresCommittedNavigationFacts()
+TEST_DISPLAY_NAME: Replay restores committed navigation facts and excludes transient editors and undo
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2287
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 147/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/checklistDiskRecovery(_:)
+TEST_DISPLAY_NAME: .tzeKivun
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2426
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 148/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/checklistDiskRecovery(_:)
+TEST_DISPLAY_NAME: .establishHeading
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2426
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 149/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/checklistDiskRecovery(_:)
+TEST_DISPLAY_NAME: .none
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2426
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 150/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/queuedPresentationRecovery(_:undo:)
+TEST_DISPLAY_NAME: .tzeKivun, false
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2456
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 151/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/queuedPresentationRecovery(_:undo:)
+TEST_DISPLAY_NAME: .tzeKivun, true
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2456
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 152/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/queuedPresentationRecovery(_:undo:)
+TEST_DISPLAY_NAME: .establishHeading, false
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2456
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 153/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/queuedPresentationRecovery(_:undo:)
+TEST_DISPLAY_NAME: .establishHeading, true
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2456
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 154/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/queuedPresentationRecovery(_:undo:)
+TEST_DISPLAY_NAME: .none, false
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2456
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 155/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/queuedPresentationRecovery(_:undo:)
+TEST_DISPLAY_NAME: .none, true
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2456
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 156/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/headingAfterFailedChecklistSave(_:)
+TEST_DISPLAY_NAME: false
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2535
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 157/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/headingAfterFailedChecklistSave(_:)
+TEST_DISPLAY_NAME: true
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2535
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 158/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/corruptChecklistContext(_:)
+TEST_DISPLAY_NAME: false
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2576
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 159/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/corruptChecklistContext(_:)
+TEST_DISPLAY_NAME: true
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2576
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 160/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/capturedStateAndAdapter(_:)
+TEST_DISPLAY_NAME: .tzeKivun
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2597
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 161/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/capturedStateAndAdapter(_:)
+TEST_DISPLAY_NAME: .establishHeading
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2597
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 162/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/capturedStateAndAdapter(_:)
+TEST_DISPLAY_NAME: .none
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2597
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 163/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/interruptedLegacyContextUpgrade()
+TEST_DISPLAY_NAME: A schema upgrade interrupted before its first context record preserves legacy recovery
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2626
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 164/164
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightRecoveryCoordinatorTests/capturedManualPolicyRecovery()
+TEST_DISPLAY_NAME: Schema 3 replays the captured Manual policy independently of defaults
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+TEST_LINE_NUMBER: 2653
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+
+================================================================================
+END OF TEST RESULTS SUMMARY
+================================================================================

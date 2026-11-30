@@ -2,7 +2,9 @@
 
 John approved the [Iteration 11 iPad direction](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=268-3)
 on 2026-11-30 with “approve” and the **Iteration 12 expanded visual design** with
-“Approved”. Paired-baseline publication and implementation approval remain pending.
+“Approved”. The paired baseline is published and John subsequently authorized
+implementation, verification, commit, push and a PR. Human rendered acceptance and
+merge remain separate.
 
 Behavior is defined in [COMPACT-UNDO_SPEC.md](../../features/COMPACT-UNDO_SPEC.md).
 The [Figma review index](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=282-902)
@@ -61,10 +63,9 @@ values, chart content and route names are contextual examples.
   inspected for placement, clipping and visual hierarchy. These are design
   exports, not simulator comparisons or proof of runtime behavior.
 - Timing, persistence, background transitions, save/Undo recovery and motion need
-  implementation tests and simulator checks after implementation is authorized.
-- The new repository spec is local and unpublished. Add its shareable revision
-  permalink to Figma before final paired-baseline approval. Existing published
-  historical behavior is linked in Figma for source context.
+  implementation tests and simulator checks; see the [verification ledger](../../verification/compact-undo/README.md).
+- The [immutable approved spec](https://github.com/johnbenz13/NavigationFlight/blob/2acf4c3/docs/features/COMPACT-UNDO_SPEC.md) is published and linked from native Figma spec `282:902`.
+  Historical behavior remains linked in Figma for source context.
 - Complete visual approval: John, 2026-11-30, “Approved”. No app source changed;
   application builds and tests are outside this documentation/design checkpoint.
 - [Issue #160](https://github.com/johnbenz13/NavigationFlight/issues/160) is included

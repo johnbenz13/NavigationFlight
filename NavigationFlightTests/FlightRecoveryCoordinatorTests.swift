@@ -236,14 +236,18 @@ struct FlightRecoveryCoordinatorTests {
             orderedActiveLegPointKeys: map.identificationPoints.map(\.id), at: time.addingTimeInterval(30),
             elapsed: .seconds(30), eventIDs: ids, expectedLegID: map.destinationTarget.id.legID,
             expectedTargetID: map.destinationTarget.id.targetID), context: feature.recordingCockpitContext)
-        feature.installCommittedBoundary(boundary, undo: undo, acknowledgedAt: time.addingTimeInterval(49.999))
-        #expect(feature.availableReachUndo(at: time.addingTimeInterval(49.999)) == undo)
-        #expect(feature.availableReachUndo(at: time.addingTimeInterval(50)) == nil)
+        let acknowledgement = time.addingTimeInterval(49.999)
+        feature.installCommittedBoundary(boundary, undo: undo, acknowledgedAt: acknowledgement)
+        let offered = try #require(feature.availableReachUndo(at: acknowledgement))
+        #expect(offered.flight == undo.flight)
+        #expect(offered.window.duration == .fiveSeconds)
+        #expect(offered.expiresAt == acknowledgement.addingTimeInterval(5))
+        #expect(feature.availableReachUndo(at: offered.expiresAt) == nil)
         feature.prepareForSectionDeparture()
-        #expect(feature.availableReachUndo(at: time.addingTimeInterval(40)) == undo)
+        #expect(feature.availableReachUndo(at: acknowledgement.addingTimeInterval(1)) == offered)
         var late = prior
-        late.installCommittedBoundary(boundary, undo: undo, acknowledgedAt: time.addingTimeInterval(50))
-        #expect(late.pendingReachUndo == nil)
+        late.installCommittedBoundary(boundary, undo: undo, acknowledgedAt: time.addingTimeInterval(100))
+        #expect(late.pendingReachUndo?.expiresAt == time.addingTimeInterval(105))
         #expect(late.flight == boundary.flight)
         feature.toggleDriftLines()
         #expect(feature.areDriftLinesVisible != prior.areDriftLinesVisible)
@@ -329,7 +333,7 @@ struct FlightRecoveryCoordinatorTests {
             elapsed: .seconds(30), eventIDs: [UUID(), UUID(), UUID()], expectedLegID: map.destinationTarget.id.legID,
             expectedTargetID: map.destinationTarget.id.targetID))
         let undo = CockpitFeatureState.PendingReachUndo(kind: .routeBoundary(isRejoin: false),
-            expiresAt: time.addingTimeInterval(50), flight: armed.flight,
+            window: ReachUndoWindow(availableAt: time.addingTimeInterval(30), duration: .twentySeconds), flight: armed.flight,
             legStartChecklists: armed.cockpitContext?.checklists ?? [:], selectedLegIndex: 0,
             cockpitRestoration: .empty, originalEventID: boundary.eventIDs[0])
         await store.suspendNextAppend()
@@ -434,6 +438,74 @@ struct FlightRecoveryCoordinatorTests {
             #expect(journal.events.filter { $0.id == undoID }.count == 1)
             #expect(journal.events.last?.payload == .reachUndone(originalEventID: boundary.eventIDs[0]))
         }
+    }
+
+    @Test("Configured boundary window survives slow acknowledgement, disk replay and exact expiry",
+          arguments: [false, true], [UndoDuration.fiveSeconds, .tenSeconds, .twentySeconds])
+    func configuredBoundaryWindow(rejoin: Bool, duration: UndoDuration) async throws {
+        let source = try twoLegFixtureData()
+        let plan = try FPLNavDecoder().decode(source)
+        let time = Date(timeIntervalSince1970: 10_000)
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = DiskFlightRecordingStore(rootDirectory: directory)
+        let initial = Flight(flightPlanID: plan.id, legIDs: plan.legs.map(\.id), activeLegIndex: 0, executionMode: .noWind)
+        let engine = FlightRecordingEngine(store: store, flight: initial,
+            flightPlanSnapshot: .init(id: plan.id, title: plan.title, legIDs: initial.legIDs, sourceData: source))
+        let started = try await engine.promoteForStartLeg(at: time, recordingID: UUID(), eventIDs: [UUID(), UUID()])
+        let amendment = try makePendingAmendment(flight: started.flight, plan: plan, rejoinIndex: 1)
+        var prior = try await engine.commit(.confirmPendingAmendment(amendment, plan: plan,
+            at: time.addingTimeInterval(5), elapsed: .seconds(5)))
+        let map = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: prior.flight)
+        var boundary = try await engine.commit(.reachCurrentWaypoint(
+            orderedActiveLegPointKeys: map.identificationPoints.map(\.id), at: time.addingTimeInterval(30),
+            elapsed: .seconds(30), eventIDs: [UUID(), UUID(), UUID()], expectedLegID: map.destinationTarget.id.legID,
+            expectedTargetID: map.destinationTarget.id.targetID))
+        if rejoin {
+            prior = boundary
+            let approach = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: boundary.flight)
+            boundary = try await engine.commit(.reachCurrentWaypoint(orderedActiveLegPointKeys: [],
+                at: time.addingTimeInterval(40), elapsed: .seconds(40), eventIDs: [UUID(), UUID(), UUID()],
+                expectedLegID: approach.destinationTarget.id.legID, expectedTargetID: approach.destinationTarget.id.targetID))
+        }
+        // Delayed acknowledgement exceeds even the old maximum report-based window.
+        let window = ReachUndoWindow(availableAt: time.addingTimeInterval(80.85), duration: duration)
+        let before = try await store.readSnapshot(id: started.recording.id)
+        await #expect(throws: PendingRouteAmendment.Validation.self) {
+            try await engine.commit(.undoReach(originalEventID: boundary.eventIDs[0], restoredFlight: prior.flight,
+                at: window.expiresAt, elapsed: .milliseconds((80 + duration.rawValue) * 1000 + 850), eventID: UUID(), window: window))
+        }
+        let undone = try await engine.commit(.undoReach(originalEventID: boundary.eventIDs[0], restoredFlight: prior.flight,
+            at: window.expiresAt.addingTimeInterval(-0.001), elapsed: .milliseconds((80 + duration.rawValue) * 1000 + 849),
+            eventID: UUID(), window: window))
+        #expect(undone.flight == prior.flight)
+        let journal = try await DiskFlightRecordingStore(rootDirectory: directory).readSnapshot(id: started.recording.id)
+        #expect(journal.recording.sourceSchemaVersion == 6)
+        #expect(journal.events.last?.reachUndoWindow == window)
+        #expect(journal.events.count == before.events.count + 1)
+        let projection = try RouteBoundaryJournalProjection(recordingID: journal.recording.id, events: journal.events,
+            schemaVersion: 6, originalLegIDs: initial.legIDs)
+        #expect(projection.suppressedEventIDs.isSuperset(of: boundary.eventIDs))
+        #expect(throws: FlightRecordingStoreError.self) {
+            try RouteBoundaryJournalProjection(recordingID: journal.recording.id, events: journal.events,
+                schemaVersion: 5, originalLegIDs: initial.legIDs)
+        }
+        for invalidWindow in [ReachUndoWindow(availableAt: window.availableAt, duration: .none),
+                              ReachUndoWindow(availableAt: time, duration: duration)] {
+            var invalid = journal.events
+            invalid[invalid.count - 1].reachUndoWindow = invalidWindow
+            #expect(throws: FlightRecordingStoreError.self) {
+                try RouteBoundaryJournalProjection(recordingID: journal.recording.id, events: invalid,
+                    schemaVersion: 6, originalLegIDs: initial.legIDs)
+            }
+        }
+        let recovery = FlightRecoveryCoordinator(store: DiskFlightRecordingStore(rootDirectory: directory),
+            now: { time.addingTimeInterval(110) })
+        await recovery.bootstrap()
+        let recovered = try await recovery.continueFlight(id: started.recording.id,
+            at: time.addingTimeInterval(110), elapsed: .seconds(110), eventID: UUID())
+        #expect(recovered.flight == prior.flight)
+        #expect(recovered.cockpitContext == prior.cockpitContext)
     }
 
     @Test("Scheduled boundary Undo restores and replays the prior Flight with stable links",

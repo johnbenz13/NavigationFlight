@@ -8,6 +8,8 @@ nonisolated enum PreferenceChange: Equatable, Sendable {
     case routeAmendmentMode(RouteAmendmentMode)
     case destinationReporting(DestinationReportingMode)
 
+    case undoDuration(UndoDuration)
+
     var key: String {
         switch self {
         case .startChecklist: "cockpit.startChecklist"
@@ -16,6 +18,7 @@ nonisolated enum PreferenceChange: Equatable, Sendable {
         case .recoveryWindow: "recording.recoveryWindowSeconds"
         case .routeAmendmentMode: "cockpit.routeAmendmentMode"
         case .destinationReporting: "cockpit.destinationReporting"
+        case .undoDuration: "cockpit.undoDurationSeconds"
         }
     }
 }

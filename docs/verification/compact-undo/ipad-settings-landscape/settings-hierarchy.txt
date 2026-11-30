@@ -1,0 +1,173 @@
+Device orientation: Landscape Left
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Landscape Right
+Application, pid: 55523, label: 'NavigationFlight'
+ Window, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+  Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+  Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+   Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+    Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+     Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+      Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+       Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+        Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+         Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+          Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+           Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+            Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+             NavigationBar, {{0.0, 32.0}, {1194.0, 106.0}}, identifier: 'Settings', hitPoint: {597.0, 85.0}
+              Button, {{14.0, 36.0}, {36.0, 36.0}}, label: 'More', hitPoint: {32.0, 54.0}
+              StaticText, {{20.0, 89.5}, {133.0, 41.0}}, label: 'Settings', hitPoint: {86.5, 110.0}
+             Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+              Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+               Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+                Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+                 ScrollView, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+                  Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+                   Other, {{0.0, 0.0}, {1194.0, 126.0}}, hitPoint: {597.0, 63.0}
+                  Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+                  Other, {{0.0, 138.0}, {1194.0, 492.5}}, hitPoint: {597.0, 384.2}
+                   StaticText, {{72.0, 162.0}, {255.0, 20.5}}, label: 'Preferences saved on this device.', hitPoint: {199.5, 172.2}
+                   StaticText, {{72.0, 206.5}, {57.0, 16.0}}, label: 'Cockpit', hitPoint: {100.5, 214.5}
+                   Button, {{72.0, 232.5}, {1050.0, 76.0}}, identifier: 'settings-start-checklist', label: 'Start checklist', value: צא כיוון, hitPoint: {597.0, 270.5}
+                    StaticText, {{88.0, 249.8}, {109.0, 20.5}}, label: 'Start checklist', hitPoint: {142.5, 260.0}
+                    StaticText, {{88.0, 273.2}, {149.0, 18.0}}, label: 'צא כיוון · Next leg start', hitPoint: {162.5, 282.2}
+                    Image, {{1092.5, 263.5}, {8.5, 14.5}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {1096.8, 270.8}
+                   Button, {{72.0, 318.5}, {1050.0, 76.0}}, identifier: 'settings-amend-route', label: 'Amend Route, Manual', hitPoint: {597.0, 356.5}
+                    StaticText, {{88.0, 335.8}, {103.0, 20.5}}, label: 'Amend Route', hitPoint: {139.5, 346.0}
+                    StaticText, {{88.0, 359.2}, {50.0, 18.0}}, label: 'Manual', hitPoint: {113.0, 368.2}
+                    Image, {{1096.5, 349.5}, {8.5, 14.5}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {1100.8, 356.8}
+                   Button, {{72.0, 404.5}, {1050.0, 76.0}}, identifier: 'settings-destination-reporting', label: 'Destination reporting', value: Identify, then rea..., hitPoint: {597.0, 442.5}
+                    StaticText, {{88.0, 421.8}, {160.5, 20.5}}, label: 'Destination reporting', hitPoint: {168.2, 432.0}
+                    StaticText, {{88.0, 445.2}, {299.0, 18.0}}, label: 'Identify, then reached · Applies immediately', hitPoint: {237.5, 454.2}
+                    Image, {{1096.5, 435.5}, {8.5, 14.5}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {1100.8, 442.8}
+                   Button, {{72.0, 490.5}, {1050.0, 76.0}}, identifier: 'settings-undo-duration', label: 'Undo duration', value: 5 seconds, hitPoint: {597.0, 528.5}
+                    StaticText, {{88.0, 507.8}, {109.0, 20.5}}, label: 'Undo duration', hitPoint: {142.5, 518.0}
+                    StaticText, {{88.0, 531.2}, {214.0, 18.0}}, label: '5 seconds · Next eligible action', hitPoint: {195.0, 540.2}
+                    Image, {{1096.5, 521.5}, {8.5, 14.5}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {1100.8, 528.8}
+                   StaticText, {{72.0, 590.5}, {448.0, 16.0}}, label: 'Changes save automatically. An available Undo keeps its original deadline.', hitPoint: {296.0, 598.5}
+                  Other, {{1161.0, 86.0}, {30.0, 730.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {1176.0, 451.0}
+                   Other, {{1188.0, 272.5}, {3.0, 540.5}}, hitPoint: {1189.5, 542.8}
+                  Other, {{1161.0, 86.0}, {30.0, 730.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {1176.0, 451.0}
+                   Other, {{1188.0, 272.5}, {3.0, 540.5}}, hitPoint: {1189.5, 542.8}
+             Toolbar, {{0.0, 0.0}, {1194.0, 834.0}}, identifier: 'Toolbar', label: 'Toolbar', hitPoint: {597.0, 417.0}
+              Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+       Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+        Other, {{0.0, 32.0}, {1194.0, 44.0}}, hitPoint: {597.0, 54.0}
+         Button, {{340.8, 36.0}, {56.0, 36.0}}, identifier: 'ToggleSideBar', label: 'Toggle sidebar', hitPoint: {368.8, 54.0}
+         Button, {{396.8, 36.0}, {92.5, 36.0}}, identifier: 'cockpit-tab', label: 'Cockpit', hitPoint: {443.0, 54.0}
+          Button, {{396.8, 36.0}, {92.5, 36.0}}, identifier: 'cockpit-tab', label: 'Cockpit', hitPoint: {443.0, 54.0}
+         Button, {{489.2, 36.0}, {122.5, 36.0}}, identifier: 'folder', label: 'Flight Plans', hitPoint: {550.5, 54.0}
+          Button, {{489.2, 36.0}, {122.5, 36.0}}, identifier: 'folder', label: 'Flight Plans', hitPoint: {550.5, 54.0}
+         Button, {{611.8, 36.0}, {84.5, 36.0}}, identifier: 'clock.arrow.circlepath', label: 'Flights', hitPoint: {654.0, 54.0}
+          Button, {{611.8, 36.0}, {84.5, 36.0}}, identifier: 'clock.arrow.circlepath', label: 'Flights', hitPoint: {654.0, 54.0}
+         Button, {{696.2, 36.0}, {84.5, 36.0}}, identifier: 'document', label: 'Charts', hitPoint: {738.5, 54.0}
+          Button, {{696.2, 36.0}, {84.5, 36.0}}, identifier: 'document', label: 'Charts', hitPoint: {738.5, 54.0}
+         Button, {{780.8, 36.0}, {72.5, 36.0}}, identifier: 'ellipsis', label: 'More', Selected, hitPoint: {817.0, 54.0}
+          Button, {{780.8, 36.0}, {72.5, 36.0}}, identifier: 'ellipsis', label: 'More', Selected, hitPoint: {817.0, 54.0}
+ Window, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+  Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+   Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+------------------------
+Application bundle identifier: com.apple.springboard
+Application UI orientation: Landscape Right
+Application, pid: 95456, label: ' ', activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+   Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+    RemotePlaceholder, pid: 31566, {{0.0, 0.0}, {0.0, 0.0}}, Disabled, isRemoteLeafPlaceholder: true
+ Window, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+   Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+    RemotePlaceholder, pid: 31566, {{0.0, 0.0}, {0.0, 0.0}}, Disabled, isRemoteLeafPlaceholder: true
+ Window, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {1668.0, 2388.0}}, hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+   Other, {{0.0, 0.0}, {1668.0, 2388.0}}, hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+   Other, {{0.0, 0.0}, {1668.0, 2388.0}}, hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+   Other, {{0.0, 0.0}, {1668.0, 2388.0}}, hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+   Other, {{0.0, 0.0}, {1668.0, 2388.0}}, hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {1668.0, 2388.0}}, hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {1194.0, 834.0}}, identifier: 'SBSwitcherWindow:Main', hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+   Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+    Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+     Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+      ScrollView, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+      Other, {{0.0, 0.0}, {834.0, 1194.0}}, identifier: 'AppSwitcherContentView', hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+       Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+        Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+       Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+        Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+         Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+       Other, {{0.0, 0.0}, {834.0, 1194.0}}, identifier: 'card:com.bensaidj.NavigationFlight:sceneID:com.bensaidj.NavigationFlight-30BC03A5-8C3F-42B9-AB62-FB164E24D4FD', label: 'NavigationFlight', hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+        Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+         Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+          Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+           Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+            Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+             ScrollView, {{0.0, 0.0}, {1251.0, 1194.0}}, hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+              Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+               Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+                Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+               Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+                Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+                 Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+                  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+                   Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+                    Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+                     Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+                      Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+                       Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+                        Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+                         StatusBar, {{802.0, 0.0}, {32.0, 1194.0}}, hitPoint: {818.0, 417.0}, activationBundleId: com.apple.springboard
+                          Other, {{802.0, 0.0}, {32.0, 1194.0}}, hitPoint: {818.0, 417.0}, activationBundleId: com.apple.springboard
+                           Other, {{802.0, 0.0}, {32.0, 1194.0}}, hitPoint: {818.0, 417.0}, activationBundleId: com.apple.springboard
+                            Other, {{813.0, 16.0}, {10.0, 129.5}}, hitPoint: {818.0, 80.8}, activationBundleId: com.apple.springboard
+                             StaticText, {{809.5, 16.0}, {17.0, 39.5}}, label: '22:54', hitPoint: {818.0, 35.8}, activationBundleId: com.apple.springboard
+                             StaticText, {{809.5, 65.5}, {17.0, 80.0}}, label: 'Mon 30 Nov', hitPoint: {818.0, 105.5}, activationBundleId: com.apple.springboard
+                            Other, {{809.0, 40.0}, {18.0, 18.0}}, hitPoint: {818.0, 49.0}, activationBundleId: com.apple.springboard
+                            Other, {{813.0, 155.5}, {10.0, 126.0}}, hitPoint: {818.0, 218.5}, activationBundleId: com.apple.springboard
+                             Other, {{802.0, 155.5}, {32.0, 126.0}}, hitPoint: {818.0, 218.5}, activationBundleId: com.apple.springboard
+                              Other, {{802.0, 155.5}, {32.0, 126.0}}, hitPoint: {818.0, 218.5}, activationBundleId: com.apple.springboard
+                               StaticText, {{802.0, 155.5}, {32.0, 113.5}}, label: 'NavigationFlight', hitPoint: {818.0, 212.2}, activationBundleId: com.apple.springboard
+                            Other, {{809.0, 209.5}, {18.0, 18.0}}, hitPoint: {818.0, 218.5}, activationBundleId: com.apple.springboard
+                            Other, {{813.0, 289.5}, {10.0, 889.5}}, hitPoint: {818.0, 561.8}, activationBundleId: com.apple.springboard
+                      Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+                       Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+                        Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+                     Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+                Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+                Other, {{0.0, 0.0}, {802.0, 1194.0}}, hitPoint: {401.0, 417.0}, activationBundleId: com.apple.springboard
+       Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+        Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+         Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+          Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+           Other, {{0.0, 0.0}, {834.0, 1194.0}}, identifier: 'Home Grabber', hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+            Other, {{7.5, 439.5}, {5.5, 315.0}}, hitPoint: {10.2, 597.0}, activationBundleId: com.apple.springboard
+             Other, {{7.5, 439.5}, {5.5, 315.0}}, hitPoint: {10.2, 597.0}, activationBundleId: com.apple.springboard
+              Other, {{7.5, 439.5}, {5.5, 315.0}}, hitPoint: {10.2, 597.0}, activationBundleId: com.apple.springboard
+               Other, {{7.5, 439.5}, {5.5, 315.0}}, hitPoint: {10.2, 597.0}, activationBundleId: com.apple.springboard
+            Other, {{10.0, 597.0}, {1.0, 1.0}}, hitPoint: {10.5, 597.5}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 417.0}, {597.0, 417.0}}, hitPoint: {298.5, 625.5}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 417.0}, {834.0, 1194.0}}, hitPoint: {298.5, 625.5}, activationBundleId: com.apple.springboard
+   Other, {{0.0, 417.0}, {834.0, 1194.0}}, hitPoint: {298.5, 625.5}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+   Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+   Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+    Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 417.0}, activationBundleId: com.apple.springboard
+     RemotePlaceholder, pid: 31664, {{0.0, 0.0}, {0.0, 0.0}}, Disabled, isRemoteLeafPlaceholder: true

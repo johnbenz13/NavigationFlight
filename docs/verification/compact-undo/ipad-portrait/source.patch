@@ -1,0 +1,1757 @@
+diff --git a/NavigationFlight/App/RootView.swift b/NavigationFlight/App/RootView.swift
+index 27a667b..7cb0012 100644
+--- a/NavigationFlight/App/RootView.swift
++++ b/NavigationFlight/App/RootView.swift
+@@ -454,6 +454,7 @@ struct RootView: View {
+                     checklistSelection: { settingsController.preferences.startChecklist },
+                     amendmentMode: { settingsController.preferences.routeAmendmentMode },
+                     destinationReporting: { settingsController.preferences.destinationReporting },
++                    undoDuration: { settingsController.preferences.undoDuration },
+                     chartCatalog: chartCatalog,
+                     chartResources: chartResources,
+                     shouldSimulateRecordingDegradation: shouldSimulateRecordingDegradation,
+diff --git a/NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift b/NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift
+index 6b76516..f57b5e7 100644
+--- a/NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift
++++ b/NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift
+@@ -245,7 +245,7 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
+             throw FlightRecordingStoreError.invalidEventSequence(id: id)
+         }
+ 
+-        try transaction.validatePendingIdentity(in: snapshot.events)
++        try transaction.validatePendingIdentity(in: snapshot.events, schemaVersion: snapshot.recording.sourceSchemaVersion)
+ 
+         let journal = directory.appending(path: "events.ndjson")
+         let nextJournal = directory.appending(path: ".events-\(UUID()).tmp")
+diff --git a/NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift b/NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift
+index 1fc74b0..8bac7e7 100644
+--- a/NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift
++++ b/NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift
+@@ -2,7 +2,7 @@ import CryptoKit
+ import Foundation
+ 
+ nonisolated struct FlightRecordingManifestDTO: Codable {
+-    static let currentSchemaVersion = 5
++    static let currentSchemaVersion = 6
+ 
+     var schemaVersion: Int
+     let id: UUID
+@@ -280,6 +280,7 @@ nonisolated struct RecordedFlightEventDTO: Codable {
+     let outcome: String?
+     let closureCause: String?
+     var cockpitContext: RecordingCockpitContext? = nil
++    var reachUndoWindow: ReachUndoWindow? = nil
+     var pendingAmendment: PendingRouteAmendment? = nil
+     var amendmentID: UUID? = nil
+     var originalDestination: PendingAmendmentOriginalDestination? = nil
+@@ -307,6 +308,7 @@ nonisolated struct RecordedFlightEventDTO: Codable {
+         elapsedAttoseconds = components.attoseconds
+         origin = event.origin
+         cockpitContext = event.cockpitContext
++        reachUndoWindow = event.reachUndoWindow
+         switch event.payload {
+         case .amendmentDepartureIdentified(let value, let target):
+             kind = "amendmentDepartureIdentified"
+@@ -704,7 +706,8 @@ nonisolated struct RecordedFlightEventDTO: Codable {
+             ),
+             origin: origin,
+             payload: payload,
+-            cockpitContext: cockpitContext
++            cockpitContext: cockpitContext,
++            reachUndoWindow: reachUndoWindow
+         )
+     }
+ }
+diff --git a/NavigationFlight/Data/Recording/FlightRecordingStore.swift b/NavigationFlight/Data/Recording/FlightRecordingStore.swift
+index 41eccaa..7370030 100644
+--- a/NavigationFlight/Data/Recording/FlightRecordingStore.swift
++++ b/NavigationFlight/Data/Recording/FlightRecordingStore.swift
+@@ -161,8 +161,8 @@ nonisolated struct FlightRouteTransaction: Sendable {
+         return true
+     }
+ 
+-    func validatePendingIdentity(in journal: [RecordedFlightEvent]) throws {
+-        let projection = try RouteBoundaryJournalProjection(recordingID: recordingID, events: journal, schemaVersion: 5)
++    func validatePendingIdentity(in journal: [RecordedFlightEvent], schemaVersion: Int) throws {
++        let projection = try RouteBoundaryJournalProjection(recordingID: recordingID, events: journal, schemaVersion: schemaVersion)
+         let currentID = projection.pendingAmendmentID
+         let awaitingRejoinID = projection.awaitingRejoinID
+ 
+@@ -170,7 +170,7 @@ nonisolated struct FlightRouteTransaction: Sendable {
+             guard projection.groups[target]?.isScheduled == true else {
+                 throw FlightRecordingStoreError.invalidEventSequence(id: recordingID)
+             }
+-            _ = try RouteBoundaryJournalProjection(recordingID: recordingID, events: journal + events, schemaVersion: 5)
++            _ = try RouteBoundaryJournalProjection(recordingID: recordingID, events: journal + events, schemaVersion: max(schemaVersion, requiredSchemaVersion))
+             return
+         }
+ 
+@@ -194,7 +194,7 @@ nonisolated struct FlightRouteTransaction: Sendable {
+     }
+ 
+     var requiredSchemaVersion: Int {
+-        if case .reachUndone = events.first?.payload { return 5 }
++        if case .reachUndone = events.first?.payload { return events.first?.reachUndoWindow == nil ? 5 : 6 }
+         return 4
+     }
+ }
+diff --git a/NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift b/NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift
+index bccea00..96e09d4 100644
+--- a/NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift
++++ b/NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift
+@@ -141,7 +141,7 @@ actor InMemoryFlightRecordingStore: FlightRecordingStore {
+               current.recording.nextEventSequence == transaction.expectedSequence else {
+             throw FlightRecordingStoreError.operationFailed(id: id)
+         }
+-        try transaction.validatePendingIdentity(in: current.events)
++        try transaction.validatePendingIdentity(in: current.events, schemaVersion: current.recording.sourceSchemaVersion)
+         let events = current.events + transaction.events
+         var navigationState: RecordedNavigationState = switch transaction.events.last?.payload {
+         case .finalWaypointReached: .reachedFinalWaypoint
+diff --git a/NavigationFlight/Data/Settings/DiskSettingsStore.swift b/NavigationFlight/Data/Settings/DiskSettingsStore.swift
+index 0c56088..3db4c5d 100644
+--- a/NavigationFlight/Data/Settings/DiskSettingsStore.swift
++++ b/NavigationFlight/Data/Settings/DiskSettingsStore.swift
+@@ -26,6 +26,7 @@ actor DiskSettingsStore: SettingsStore {
+             ?? preferences.routeAmendmentMode
+         preferences.destinationReporting = read(PreferenceChange.destinationReporting(.identifyThenReached).key)
+             ?? preferences.destinationReporting
++        preferences.undoDuration = read(PreferenceChange.undoDuration(.fiveSeconds).key) ?? preferences.undoDuration
+         return SettingsLoadResult(preferences: preferences)
+     }
+ 
+@@ -45,6 +46,7 @@ actor DiskSettingsStore: SettingsStore {
+         case .recoveryWindow(let value): data = try encode(value)
+         case .routeAmendmentMode(let value): data = try encode(value)
+         case .destinationReporting(let value): data = try encode(value)
++        case .undoDuration(let value): data = try encode(value)
+         }
+         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+         if remainingFailures > 0 {
+diff --git a/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift b/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift
+index 410abe9..3dc9fd6 100644
+--- a/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift
++++ b/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift
+@@ -47,7 +47,8 @@ nonisolated enum RecordedNavigationCommand: Sendable {
+         at: Date,
+         elapsed: Duration,
+         eventID: UUID,
+-        retryAt: Date? = nil
++        retryAt: Date? = nil,
++        window: ReachUndoWindow? = nil
+     )
+     case requestPositionCheck(at: Date, elapsed: Duration, eventID: UUID)
+     case endPositionCheck(outcome: PositionCheckRecordedOutcome, at: Date, elapsed: Duration, eventID: UUID)
+@@ -739,10 +740,13 @@ actor FlightRecordingEngine {
+                     committedDegrees: Flight.normalizedHeading(committedDegrees)
+                 ))], nil)
+             }
+-        case .undoReach(let originalEventID, let restoredFlight, let timestamp, let elapsed, let eventID, let retryAt):
++        case .undoReach(let originalEventID, let restoredFlight, let timestamp, let elapsed, let eventID, let retryAt, let window):
++            if boundaryUndoAuthority?.eventID != originalEventID, let window, !window.contains(timestamp) {
++                throw Flight.TransitionError.legNotActive
++            }
+             if boundaryUndoAuthority?.eventID == originalEventID {
+                 return try await undoRouteBoundary(originalEventID: originalEventID,
+-                                                   at: timestamp, elapsed: elapsed, eventID: eventID, retryAt: retryAt)
++                                                   at: timestamp, elapsed: elapsed, eventID: eventID, retryAt: retryAt, window: window)
+             }
+             if let recording {
+                 let journal = try await store.readSnapshot(id: recording.id)
+@@ -1067,7 +1071,7 @@ actor FlightRecordingEngine {
+     }
+ 
+     private func undoRouteBoundary(originalEventID: UUID, at timestamp: Date,
+-                                   elapsed: Duration, eventID: UUID, retryAt: Date?) async throws -> CommittedNavigationTransition {
++                                   elapsed: Duration, eventID: UUID, retryAt: Date?, window: ReachUndoWindow?) async throws -> CommittedNavigationTransition {
+         if let lastRouteTransition, lastRouteTransition.eventIDs == [eventID],
+            lastRouteTransition.recording.nextEventSequence == recording?.nextEventSequence {
+             return lastRouteTransition
+@@ -1097,7 +1101,8 @@ actor FlightRecordingEngine {
+             schemaVersion: snapshot.recording.sourceSchemaVersion, originalLegIDs: flight.sourceLegIDs
+         )
+         guard let group = projection.groups[originalEventID], group.isScheduled,
+-              (retryAt ?? timestamp) < group.root.occurredAt.addingTimeInterval(20) else {
++              (window.map { $0.availableAt >= group.root.occurredAt && $0.contains(retryAt ?? timestamp) }
++                ?? ((retryAt ?? timestamp) < group.root.occurredAt.addingTimeInterval(20))) else {
+             throw PendingRouteAmendment.Validation.unavailableDeparture
+         }
+         let expectedSequence = candidate.nextEventSequence
+@@ -1108,11 +1113,13 @@ actor FlightRecordingEngine {
+             eventIDs: [eventID], navigationState: .active
+         )
+         events[0].cockpitContext = context
++        events[0].reachUndoWindow = window
++        let schemaVersion = max(candidate.sourceSchemaVersion, window == nil ? 5 : 6)
+         // Validate expiry, intervening actions and the complete original group before
+         // promoting the recording or attempting any durable write.
+         _ = try RouteBoundaryJournalProjection(recordingID: candidate.id, events: snapshot.events + events,
+-                                               schemaVersion: 5, originalLegIDs: flight.sourceLegIDs)
+-        candidate.sourceSchemaVersion = max(5, candidate.sourceSchemaVersion)
++                                               schemaVersion: schemaVersion, originalLegIDs: flight.sourceLegIDs)
++        candidate.sourceSchemaVersion = max(schemaVersion, candidate.sourceSchemaVersion)
+         let transaction = FlightRouteTransaction(recordingID: candidate.id, expectedSequence: expectedSequence, events: events)
+         let transition = CommittedNavigationTransition(flight: authority.flight, recording: candidate,
+                                                        eventIDs: [eventID], cockpitContext: context)
+diff --git a/NavigationFlight/Domain/Recording/FlightRecordingEvent.swift b/NavigationFlight/Domain/Recording/FlightRecordingEvent.swift
+index 41e0118..e44f235 100644
+--- a/NavigationFlight/Domain/Recording/FlightRecordingEvent.swift
++++ b/NavigationFlight/Domain/Recording/FlightRecordingEvent.swift
+@@ -15,6 +15,7 @@ nonisolated struct RecordedFlightEvent: Equatable, Sendable, Identifiable {
+     let origin: Origin
+     let payload: RecordedFlightEventPayload
+     var cockpitContext: RecordingCockpitContext? = nil
++    var reachUndoWindow: ReachUndoWindow? = nil
+ }
+ 
+ nonisolated enum RecordedFlightEventPayload: Equatable, Sendable {
+diff --git a/NavigationFlight/Domain/Recording/ReachUndoWindow.swift b/NavigationFlight/Domain/Recording/ReachUndoWindow.swift
+new file mode 100644
+index 0000000..fdf5d3b
+--- /dev/null
++++ b/NavigationFlight/Domain/Recording/ReachUndoWindow.swift
+@@ -0,0 +1,19 @@
++import Foundation
++
++/// The policy is captured for one action. Its clock starts when that action's
++/// durable acknowledgement becomes available to the pilot, not at report time.
++nonisolated struct ReachUndoWindow: Codable, Equatable, Sendable {
++    let availableAt: Date
++    let duration: UndoDuration
++
++    var expiresAt: Date { availableAt.addingTimeInterval(TimeInterval(duration.rawValue)) }
++
++    func contains(_ date: Date) -> Bool {
++        duration != .none && date >= availableAt && date < expiresAt
++    }
++
++    func remainingSeconds(at date: Date) -> Int? {
++        guard contains(date) else { return nil }
++        return max(1, Int(ceil(expiresAt.timeIntervalSince(date))))
++    }
++}
+diff --git a/NavigationFlight/Domain/Recording/RouteBoundaryJournalProjection.swift b/NavigationFlight/Domain/Recording/RouteBoundaryJournalProjection.swift
+index 6b0a8be..45391b6 100644
+--- a/NavigationFlight/Domain/Recording/RouteBoundaryJournalProjection.swift
++++ b/NavigationFlight/Domain/Recording/RouteBoundaryJournalProjection.swift
+@@ -25,11 +25,15 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
+         let invalid = FlightRecordingStoreError.invalidEventSequence(id: recordingID)
+         guard Set(events.map(\.id)).count == events.count,
+               events.enumerated().allSatisfy({ $0.element.sequence == UInt64($0.offset) }) else { throw invalid }
++        for event in events where event.reachUndoWindow != nil {
++            guard schemaVersion >= 6, case .reachUndone = event.payload else { throw invalid }
++        }
+         let hasAmendment = events.contains {
+             if case .pendingRouteAmendmentConfirmed = $0.payload { return true }
+             return false
+         }
+         if !hasAmendment {
++            guard events.allSatisfy({ $0.reachUndoWindow == nil }) else { throw invalid }
+             groups = [:]
+             transactionEndSequences = [:]
+             suppressedEventIDs = Set(events.compactMap {
+@@ -145,12 +149,20 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
+                           let context = event.cockpitContext,
+                           context.flightID == original.cockpitContext?.flightID,
+                           event.occurredAt >= original.occurredAt,
+-                          event.occurredAt < original.occurredAt.addingTimeInterval(20),
+-                          event.elapsed >= original.elapsed,
+-                          event.elapsed - original.elapsed < .seconds(20) else { throw invalid }
++                          event.elapsed >= original.elapsed else { throw invalid }
++                    if let window = event.reachUndoWindow {
++                        guard schemaVersion >= 6, window.availableAt >= original.occurredAt,
++                              window.contains(event.occurredAt),
++                              event.elapsed - original.elapsed < .seconds(window.expiresAt.timeIntervalSince(original.occurredAt)) else { throw invalid }
++                    } else {
++                        // Existing recordings retain their original strict 20-second contract.
++                        guard event.occurredAt < original.occurredAt.addingTimeInterval(20),
++                              event.elapsed - original.elapsed < .seconds(20) else { throw invalid }
++                    }
+                     suppressed.formUnion(group.events.map(\.id))
+                     amendmentSequence = max(amendmentSequence ?? event.sequence, event.sequence)
+                 } else {
++                    guard event.reachUndoWindow == nil else { throw invalid }
+                     suppressed.insert(target)
+                     if let cancellation = linkedCancellations[target] { suppressed.insert(cancellation) }
+                 }
+diff --git a/NavigationFlight/Domain/Settings/AppPreferences.swift b/NavigationFlight/Domain/Settings/AppPreferences.swift
+index 947a379..3285a0a 100644
+--- a/NavigationFlight/Domain/Settings/AppPreferences.swift
++++ b/NavigationFlight/Domain/Settings/AppPreferences.swift
+@@ -8,6 +8,8 @@ nonisolated struct AppPreferences: Equatable, Sendable {
+     var routeAmendmentMode: RouteAmendmentMode = .manual
+     var destinationReporting: DestinationReportingMode = .identifyThenReached
+ 
++    var undoDuration: UndoDuration = .fiveSeconds
++
+     enum Progression: String, Codable, Sendable {
+         case automatic
+         case manual
+@@ -28,6 +30,7 @@ nonisolated struct AppPreferences: Equatable, Sendable {
+         case .recoveryWindow(let value): recoveryWindow = value
+         case .routeAmendmentMode(let value): routeAmendmentMode = value
+         case .destinationReporting(let value): destinationReporting = value
++        case .undoDuration(let value): undoDuration = value
+         }
+     }
+ }
+diff --git a/NavigationFlight/Domain/Settings/PreferenceChange.swift b/NavigationFlight/Domain/Settings/PreferenceChange.swift
+index 65a062d..42f7955 100644
+--- a/NavigationFlight/Domain/Settings/PreferenceChange.swift
++++ b/NavigationFlight/Domain/Settings/PreferenceChange.swift
+@@ -8,6 +8,8 @@ nonisolated enum PreferenceChange: Equatable, Sendable {
+     case routeAmendmentMode(RouteAmendmentMode)
+     case destinationReporting(DestinationReportingMode)
+ 
++    case undoDuration(UndoDuration)
++
+     var key: String {
+         switch self {
+         case .startChecklist: "cockpit.startChecklist"
+@@ -16,6 +18,7 @@ nonisolated enum PreferenceChange: Equatable, Sendable {
+         case .recoveryWindow: "recording.recoveryWindowSeconds"
+         case .routeAmendmentMode: "cockpit.routeAmendmentMode"
+         case .destinationReporting: "cockpit.destinationReporting"
++        case .undoDuration: "cockpit.undoDurationSeconds"
+         }
+     }
+ }
+diff --git a/NavigationFlight/Domain/Settings/UndoDuration.swift b/NavigationFlight/Domain/Settings/UndoDuration.swift
+new file mode 100644
+index 0000000..0b0ea54
+--- /dev/null
++++ b/NavigationFlight/Domain/Settings/UndoDuration.swift
+@@ -0,0 +1,18 @@
++import Foundation
++
++nonisolated enum UndoDuration: Int, Codable, CaseIterable, Sendable {
++    case none = 0
++    case fiveSeconds = 5
++    case tenSeconds = 10
++    case twentySeconds = 20
++
++    var title: String {
++        switch self {
++        case .none: "None"
++        case .fiveSeconds: "5 seconds"
++        case .tenSeconds: "10 seconds"
++        case .twentySeconds: "20 seconds"
++        }
++    }
++}
++
+diff --git a/NavigationFlight/Features/Cockpit/CockpitFeatureState.swift b/NavigationFlight/Features/Cockpit/CockpitFeatureState.swift
+index 88fc82c..79de2be 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitFeatureState.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitFeatureState.swift
+@@ -42,7 +42,8 @@ struct CockpitFeatureState: Equatable, Sendable {
+         }
+ 
+         let kind: Kind
+-        let expiresAt: Date
++        var window: ReachUndoWindow
++        var expiresAt: Date { window.expiresAt }
+         let flight: Flight
+         let legStartChecklists: [UUID: LegStartChecklistState]
+         let selectedLegIndex: Int
+@@ -80,6 +81,7 @@ struct CockpitFeatureState: Equatable, Sendable {
+         let destinationName: String?
+         var status: RouteAmendmentSave.Status
+         var disarm: AmendmentDisarmRequest? = nil
++        var undoDuration: UndoDuration = .fiveSeconds
+     }
+ 
+     struct RouteAmendmentSave: Equatable {
+@@ -411,10 +413,10 @@ struct CockpitFeatureState: Equatable, Sendable {
+     }
+ 
+     func routeBoundaryUndo(isRejoin: Bool, restoration: CockpitRestoration,
+-                           eventID: UUID, at timestamp: Date) -> PendingReachUndo? {
++                           eventID: UUID, at timestamp: Date, duration: UndoDuration = .fiveSeconds) -> PendingReachUndo? {
+         guard let flight else { return nil }
+         return PendingReachUndo(kind: .routeBoundary(isRejoin: isRejoin),
+-                                expiresAt: timestamp.addingTimeInterval(20), flight: flight,
++                                window: ReachUndoWindow(availableAt: timestamp, duration: duration), flight: flight,
+                                 legStartChecklists: legStartChecklists, selectedLegIndex: selectedLegIndex,
+                                 cockpitRestoration: restoration, originalEventID: eventID)
+     }
+@@ -423,7 +425,9 @@ struct CockpitFeatureState: Equatable, Sendable {
+                                            undo: PendingReachUndo, acknowledgedAt: Date) {
+         guard flight?.id == undo.flight.id else { return }
+         installPendingAmendment(transition)
+-        pendingReachUndo = acknowledgedAt < undo.expiresAt ? undo : nil
++        var offered = undo
++        offered.window = ReachUndoWindow(availableAt: acknowledgedAt, duration: undo.window.duration)
++        pendingReachUndo = offered.window.duration == .none ? nil : offered
+     }
+ 
+     mutating func installCommittedReachUndo(_ transition: CommittedNavigationTransition,
+@@ -442,7 +446,8 @@ struct CockpitFeatureState: Equatable, Sendable {
+         _ committedFlight: Flight,
+         originalEventID: UUID,
+         cockpitRestoration: CockpitRestoration,
+-        at timestamp: Date
++        at timestamp: Date,
++        duration: UndoDuration = .fiveSeconds
+     ) {
+         guard let restorationFlight = flight else { return }
+         let restorationChecklists = legStartChecklists
+@@ -452,12 +457,12 @@ struct CockpitFeatureState: Equatable, Sendable {
+         if let departingLegID { hideLegStartChecklist(for: departingLegID) }
+         selectedLegIndex = committedFlight.activeLegIndex
+         if committedFlight.legState == .active { createPendingLegStartChecklistForActiveLeg() }
+-        pendingReachUndo = PendingReachUndo(
++        pendingReachUndo = duration == .none ? nil : PendingReachUndo(
+             kind: .destination(
+                 legNumber: restorationLegIndex + 1,
+                 isFinalLeg: restorationLegIndex == committedFlight.legIDs.count - 1
+             ),
+-            expiresAt: timestamp.addingTimeInterval(20),
++            window: ReachUndoWindow(availableAt: timestamp, duration: duration),
+             flight: restorationFlight,
+             legStartChecklists: restorationChecklists,
+             selectedLegIndex: restorationLegIndex,
+@@ -472,7 +477,8 @@ struct CockpitFeatureState: Equatable, Sendable {
+         key: IdentificationPointKey,
+         mapPresentation: AviationMapPresentation,
+         cockpitRestoration: CockpitRestoration,
+-        at timestamp: Date
++        at timestamp: Date,
++        duration: UndoDuration = .fiveSeconds
+     ) throws {
+         guard let restorationFlight = flight,
+               let point = mapPresentation.identificationPoints.first(where: { $0.id == key }) else {
+@@ -481,9 +487,9 @@ struct CockpitFeatureState: Equatable, Sendable {
+         let restorationChecklists = legStartChecklists
+         let restorationLegIndex = selectedLegIndex
+         installCommittedFlight(committedFlight)
+-        pendingReachUndo = PendingReachUndo(
++        pendingReachUndo = duration == .none ? nil : PendingReachUndo(
+             kind: .identificationPoint(point.name),
+-            expiresAt: timestamp.addingTimeInterval(20),
++            window: ReachUndoWindow(availableAt: timestamp, duration: duration),
+             flight: restorationFlight,
+             legStartChecklists: restorationChecklists,
+             selectedLegIndex: restorationLegIndex,
+@@ -494,7 +500,8 @@ struct CockpitFeatureState: Equatable, Sendable {
+ 
+     mutating func reachCurrentWaypoint(
+         cockpitRestoration: CockpitRestoration,
+-        at timestamp: Date = .now
++        at timestamp: Date = .now,
++        duration: UndoDuration = .fiveSeconds
+     ) throws {
+         guard let flightPlan, var nextFlight = flight else {
+             throw Flight.TransitionError.legNotActive
+@@ -521,12 +528,12 @@ struct CockpitFeatureState: Equatable, Sendable {
+         if flight?.legState == .active {
+             createPendingLegStartChecklistForActiveLeg()
+         }
+-        pendingReachUndo = PendingReachUndo(
++        pendingReachUndo = duration == .none ? nil : PendingReachUndo(
+             kind: .destination(
+                 legNumber: restorationLegIndex + 1,
+                 isFinalLeg: restorationLegIndex == nextFlight.legIDs.count - 1
+             ),
+-            expiresAt: timestamp.addingTimeInterval(20),
++            window: ReachUndoWindow(availableAt: timestamp, duration: duration),
+             flight: restorationFlight,
+             legStartChecklists: restorationChecklists,
+             selectedLegIndex: restorationLegIndex,
+@@ -534,8 +541,8 @@ struct CockpitFeatureState: Equatable, Sendable {
+         )
+     }
+ 
+-    mutating func reachCurrentWaypoint(at timestamp: Date = .now) throws {
+-        try reachCurrentWaypoint(cockpitRestoration: .empty, at: timestamp)
++    mutating func reachCurrentWaypoint(at timestamp: Date = .now, duration: UndoDuration = .fiveSeconds) throws {
++        try reachCurrentWaypoint(cockpitRestoration: .empty, at: timestamp, duration: duration)
+     }
+ 
+     mutating func identifyDestination(at timestamp: Date = .now) throws {
+@@ -550,7 +557,8 @@ struct CockpitFeatureState: Equatable, Sendable {
+         key: IdentificationPointKey,
+         mapPresentation: AviationMapPresentation,
+         cockpitRestoration: CockpitRestoration = .empty,
+-        at timestamp: Date = .now
++        at timestamp: Date = .now,
++        duration: UndoDuration = .fiveSeconds
+     ) throws {
+         guard var nextFlight = flight else {
+             throw Flight.TransitionError.legNotActive
+@@ -587,9 +595,9 @@ struct CockpitFeatureState: Equatable, Sendable {
+         )
+         flight = nextFlight
+         let name = orderedPoints[selectedIndex].name
+-        pendingReachUndo = PendingReachUndo(
++        pendingReachUndo = duration == .none ? nil : PendingReachUndo(
+             kind: .identificationPoint(name),
+-            expiresAt: timestamp.addingTimeInterval(20),
++            window: ReachUndoWindow(availableAt: timestamp, duration: duration),
+             flight: restorationFlight,
+             legStartChecklists: restorationChecklists,
+             selectedLegIndex: restorationLegIndex,
+@@ -598,7 +606,7 @@ struct CockpitFeatureState: Equatable, Sendable {
+     }
+ 
+     func availableReachUndo(at now: Date) -> PendingReachUndo? {
+-        guard let pendingReachUndo, now < pendingReachUndo.expiresAt else { return nil }
++        guard let pendingReachUndo, pendingReachUndo.window.contains(now) else { return nil }
+         return pendingReachUndo
+     }
+ 
+diff --git a/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift b/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
+index c4d7204..3fd2e38 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
+@@ -29,6 +29,7 @@ struct CockpitFeatureView: View {
+         nonmutating set { recordingCoordinator.isRouteBoundaryOutcomeUncertain = newValue }
+     }
+     private let amendmentMode: () -> RouteAmendmentMode
++    private let undoDuration: () -> UndoDuration
+     private let destinationReporting: () -> DestinationReportingMode
+     private let checklistSelection: () -> StartChecklistSelection
+     private let adapter = CockpitPresentationAdapter()
+@@ -51,6 +52,7 @@ struct CockpitFeatureView: View {
+         checklistSelection: @escaping () -> StartChecklistSelection = { .tzeKivun },
+         amendmentMode: @escaping () -> RouteAmendmentMode,
+         destinationReporting: @escaping () -> DestinationReportingMode = { .identifyThenReached },
++        undoDuration: @escaping () -> UndoDuration = { .fiveSeconds },
+         chartCatalog: ChartCatalog? = nil,
+         chartResources: ChartResources = .bundled,
+         shouldSimulateRecordingDegradation: Bool = false,
+@@ -59,6 +61,7 @@ struct CockpitFeatureView: View {
+         self.checklistSelection = checklistSelection
+         self.amendmentMode = amendmentMode
+         self.destinationReporting = destinationReporting
++        self.undoDuration = undoDuration
+         _state = state
+         self.locationService = locationService
+         _positionCheckCoordinator = State(initialValue: PositionCheckCoordinator(timing: positionCheckTiming))
+@@ -658,7 +661,7 @@ struct CockpitFeatureView: View {
+             }
+             commitPendingAmendmentManagement(.init(
+                 change: change, eventID: UUID(), timestamp: timing.now, elapsed: timing.elapsed,
+-                restoration: restoration, destinationName: destinationName, status: .saving
++                restoration: restoration, destinationName: destinationName, status: .saving, undoDuration: undoDuration()
+             ))
+         }
+     }
+@@ -685,7 +688,7 @@ struct CockpitFeatureView: View {
+                 switch operation.change {
+                 case .reportOriginalDestination(_, let reachID, _):
+                     state.installCommittedWaypointReach(
+-                        transition.flight, originalEventID: reachID, cockpitRestoration: operation.restoration, at: operation.timestamp
++                        transition.flight, originalEventID: reachID, cockpitRestoration: operation.restoration, at: .now, duration: operation.undoDuration
+                     )
+                     state.installCockpitContext(transition.cockpitContext)
+                     state.clearAmendmentDraft()
+@@ -814,7 +817,7 @@ struct CockpitFeatureView: View {
+             }
+             let eventIDs = [UUID(), UUID(), UUID()]
+             guard let undo = state.routeBoundaryUndo(isRejoin: isRejoin, restoration: restoration,
+-                                                     eventID: eventIDs[0], at: timing.now) else { return }
++                                                     eventID: eventIDs[0], at: timing.now, duration: undoDuration()) else { return }
+             let report = RouteBoundaryReport(command: .reachCurrentWaypoint(
+                 orderedActiveLegPointKeys: mapPresentation.identificationPoints.map(\.id),
+                 at: timing.now, elapsed: timing.elapsed, eventIDs: eventIDs,
+@@ -827,6 +830,7 @@ struct CockpitFeatureView: View {
+         let hasSuccessor = state.flight.map { $0.activeLegIndex + 1 < $0.legIDs.count } ?? false
+         let eventIDs = hasSuccessor && state.flight?.progressionPolicy == .manualNextLeg ? [UUID()] : [UUID(), UUID()]
+         let selection = checklistSelection()
++        let duration = undoDuration()
+         let context = state.recordingCockpitContext
+         Task {
+             do {
+@@ -840,7 +844,7 @@ struct CockpitFeatureView: View {
+                     transition.flight,
+                     originalEventID: transition.eventIDs[0],
+                     cockpitRestoration: restoration,
+-                    at: timing.now
++                    at: .now, duration: duration
+                 )
+                 state.installCockpitContext(transition.cockpitContext)
+                 progressionNotice = .arrivalReached(
+@@ -912,6 +916,7 @@ struct CockpitFeatureView: View {
+                 targetID: point.id.identificationPointID
+             ), point.plannedElapsedSeconds)
+         } ?? (mapPresentation.destinationTarget.id, mapPresentation.destinationTarget.plannedElapsedSeconds)
++        let duration = undoDuration()
+         let context = state.recordingCockpitContext
+         Task {
+             do {
+@@ -930,7 +935,7 @@ struct CockpitFeatureView: View {
+                     key: key,
+                     mapPresentation: mapPresentation,
+                     cockpitRestoration: restoration,
+-                    at: timing.now
++                    at: .now, duration: duration
+                 )
+                 state.installNavigationGeneration(transition.cockpitContext)
+             } catch {
+@@ -1006,7 +1011,7 @@ struct CockpitFeatureView: View {
+                 restoredFlight: undo.flight,
+                 at: timing.now,
+                 elapsed: timing.elapsed,
+-                eventID: UUID()
++                eventID: UUID(), window: undo.window
+                 ), context: RecordingCockpitContext(flightID: undo.flight.id, checklists: undo.legStartChecklists, areDriftLinesVisible: state.areDriftLinesVisible))
+             }
+             guard state.flight?.id == undo.flight.id,
+diff --git a/NavigationFlight/Features/Cockpit/CockpitView.swift b/NavigationFlight/Features/Cockpit/CockpitView.swift
+index dae084b..6a4cb00 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitView.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitView.swift
+@@ -744,7 +744,7 @@ struct CockpitView: View {
+                         .frame(maxWidth: .infinity)
+                 } else {
+                     portraitControlPanel
+-                        .frame(height: layout.consoleExtent)
++                        .frame(height: layout.consoleExtent, alignment: .top)
+                         .frame(maxWidth: .infinity)
+                         // Intrinsic content can exceed the resting extent slightly. Keep its
+                         // background inside the console instead of painting over the map.
+@@ -944,21 +944,7 @@ struct CockpitView: View {
+                     .padding(.top, horizontalSizeClass == .compact ? 58 : 80)
+                     .accessibilitySortPriority(85)
+             }
+-            if !isEditingRouteAmendment, let pendingReachUndo, let progressionNotice, progressionNotice.supportsUndo {
+-                TimelineView(.periodic(from: .now, by: 1)) { context in
+-                    if context.date < pendingReachUndo.expiresAt {
+-                        ProgressionNoticeBanner(
+-                            notice: progressionNotice,
+-                            expiresAt: pendingReachUndo.expiresAt,
+-                            now: context.date,
+-                            onUndo: { restoreReach(at: context.date) }
+-                        )
+-                    }
+-                }
+-                .padding(.horizontal, 18)
+-                .padding(.bottom, 72)
+-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+-            } else if !isEditingRouteAmendment, let progressionNotice, !progressionNotice.supportsUndo {
++            if !isEditingRouteAmendment, let progressionNotice, !progressionNotice.supportsUndo {
+                 ProgressionNoticeBanner(
+                     notice: progressionNotice,
+                     expiresAt: nil,
+@@ -1508,28 +1494,19 @@ struct CockpitView: View {
+         }
+     }
+ 
+-    @ViewBuilder
+     private var activeLegInstrumentsHeader: some View {
+-        if dynamicTypeSize.isAccessibilitySize {
+-            VStack(alignment: .leading, spacing: 6) {
+-                activeLegInstrumentsTitle
+-                recordingStatusControl
+-            }
+-        } else {
+-            HStack(alignment: .center, spacing: 10) {
+-                activeLegInstrumentsTitle
+-                Spacer(minLength: 8)
+-                recordingStatusControl
+-            }
++        HStack(spacing: 8) {
++            reachUndoOrStatus
++            Spacer(minLength: 8)
++            recordingStatusControl
+         }
++        .frame(height: 44)
+     }
+ 
+-    private var activeLegInstrumentsTitle: some View {
+-        Text("ACTIVE LEG INSTRUMENTS")
+-            .font(.caption2.weight(.bold))
+-            .tracking(0.7)
+-            .foregroundStyle(.secondary)
+-            .accessibilityAddTraits(.isHeader)
++    private var reachUndoOrStatus: some View {
++        ReachUndoHeaderStatus(window: pendingReachUndo?.window, status: portraitConsoleTitle) {
++            restoreReach(at: .now)
++        }
+     }
+ 
+     @ViewBuilder
+@@ -1599,28 +1576,21 @@ struct CockpitView: View {
+     }
+ 
+     private var portraitControlPanel: some View {
+-        VStack(alignment: .leading, spacing: 12) {
+-            HStack(alignment: .center, spacing: 10) {
+-                Text(portraitConsoleTitle)
+-                    .font(.caption)
+-                    .foregroundStyle(.secondary)
+-                    .accessibilityAddTraits(.isHeader)
+-                Spacer(minLength: 8)
+-                recordingStatusControl
+-            }
+-
+-            portraitOperationalScanLine
+-            Divider()
+-
+-            HStack(alignment: .top, spacing: 18) {
+-                fixedImmediateFrequencyRow
+-                    .frame(width: 382)
+-                portraitPositionCheckAndDestinationActions
+-                    .frame(maxWidth: .infinity)
++        VStack(alignment: .leading, spacing: 2) {
++            activeLegInstrumentsHeader
++            VStack(alignment: .leading, spacing: 12) {
++                portraitOperationalScanLine
++                Divider()
++                HStack(alignment: .top, spacing: 18) {
++                    fixedImmediateFrequencyRow
++                        .frame(width: 382)
++                    portraitPositionCheckAndDestinationActions
++                        .frame(maxWidth: .infinity)
++                }
+             }
+         }
+         .padding(.horizontal, 20)
+-        .padding(.vertical, 18)
++        .padding(.bottom, 18)
+         .background(Color(.systemBackground))
+     }
+ 
+@@ -1764,14 +1734,7 @@ struct CockpitView: View {
+ 
+     private var compactControlPanel: some View {
+         VStack(alignment: .leading, spacing: 4) {
+-            HStack(alignment: .center, spacing: 8) {
+-                Text(portraitConsoleTitle)
+-                    .font(.caption)
+-                    .foregroundStyle(.secondary)
+-                    .accessibilityAddTraits(.isHeader)
+-                Spacer(minLength: 8)
+-                recordingStatusControl
+-            }
++            activeLegInstrumentsHeader
+ 
+             HStack(spacing: 8) {
+                 compactHeadingInstrument
+@@ -1805,7 +1768,7 @@ struct CockpitView: View {
+             }
+         }
+         .padding(.horizontal, 12)
+-        .padding(.top, 10)
++        .padding(.top, 0)
+         .padding(.bottom, 2)
+         .background(Color(.systemBackground))
+     }
+diff --git a/NavigationFlight/Features/Cockpit/CompactReachUndoButton.swift b/NavigationFlight/Features/Cockpit/CompactReachUndoButton.swift
+new file mode 100644
+index 0000000..b30cad7
+--- /dev/null
++++ b/NavigationFlight/Features/Cockpit/CompactReachUndoButton.swift
+@@ -0,0 +1,43 @@
++import SwiftUI
++
++struct CompactReachUndoButton: View {
++    let window: ReachUndoWindow
++    let seconds: Int
++    let onUndo: () -> Void
++    @Environment(\.accessibilityReduceMotion) private var reduceMotion
++    @State private var isPulsing = false
++
++    var body: some View {
++        Button(action: onUndo) {
++            HStack(spacing: 6) {
++                Image(systemName: "arrow.uturn.backward")
++                Text("Undo · \(seconds)s").monospacedDigit()
++            }
++            .font(.subheadline.weight(.semibold))
++            .foregroundStyle(.black)
++            .frame(width: 140, height: 32)
++            .background(Color.orange.opacity(reduceMotion ? 1 : (isPulsing ? 0.55 : 1)), in: .rect(cornerRadius: 10))
++            .frame(width: 140, height: 44)
++            .contentShape(.rect)
++        }
++        .buttonStyle(.plain)
++        .accessibilityLabel("Undo reach report")
++        .accessibilityValue("\(seconds) seconds remaining")
++        .accessibilityIdentifier("undo-reach")
++        .task(id: window.availableAt) { pulseIfNew() }
++        .onChange(of: reduceMotion) { _, reduced in
++            if reduced { isPulsing = false }
++        }
++    }
++
++    private func pulseIfNew() {
++        // Countdown ticks and returning to Cockpit must not replay attention
++        // feedback for an older offer. Only the background changes.
++        guard !reduceMotion, Date.now.timeIntervalSince(window.availableAt) < 0.6 else { return }
++        withAnimation(.easeInOut(duration: 0.25)) {
++            isPulsing = true
++        } completion: {
++            withAnimation(.easeInOut(duration: 0.25)) { isPulsing = false }
++        }
++    }
++}
+diff --git a/NavigationFlight/Features/Cockpit/ReachUndoHeaderStatus.swift b/NavigationFlight/Features/Cockpit/ReachUndoHeaderStatus.swift
+new file mode 100644
+index 0000000..5551a95
+--- /dev/null
++++ b/NavigationFlight/Features/Cockpit/ReachUndoHeaderStatus.swift
+@@ -0,0 +1,43 @@
++import SwiftUI
++
++/// Refreshes presentation at each countdown boundary. Command eligibility stays
++/// in ReachUndoWindow and is rechecked independently when the pilot taps Undo.
++struct ReachUndoHeaderStatus: View {
++    let window: ReachUndoWindow?
++    let status: String
++    let onUndo: () -> Void
++    @Environment(\.scenePhase) private var scenePhase
++    @State private var now = Date.now
++
++    var body: some View {
++        Group {
++            if let window, let seconds = window.remainingSeconds(at: now) {
++                CompactReachUndoButton(window: window, seconds: seconds, onUndo: onUndo)
++            } else {
++                Text(status)
++                    .font(.caption)
++                    .foregroundStyle(.secondary)
++                    .accessibilityAddTraits(.isHeader)
++            }
++        }
++        .task(id: window) { await refreshCountdown() }
++        .onChange(of: scenePhase) { _, phase in
++            if phase == .active { now = .now }
++        }
++    }
++
++    private func refreshCountdown() async {
++        do {
++            while !Task.isCancelled {
++                now = .now
++                guard let window, let seconds = window.remainingSeconds(at: now) else { return }
++                let nextBoundary = window.expiresAt.addingTimeInterval(-Double(seconds - 1))
++                // Read wall time after waking: a background interval or a delayed
++                // wake must never extend the offer or leave a frozen 1s display.
++                try await Task.sleep(for: .seconds(max(0.001, nextBoundary.timeIntervalSinceNow)))
++            }
++        } catch {
++            // A new offer or leaving the screen cancels this presentation task.
++        }
++    }
++}
+diff --git a/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift b/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
+index 1d8ee29..438fcea 100644
+--- a/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
++++ b/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
+@@ -445,7 +445,7 @@ final class FlightRecordingCoordinator {
+         do {
+             let result = try await commitNavigation(.undoReach(
+                 originalEventID: originalID, restoredFlight: operation.undo.flight,
+-                at: operation.timestamp, elapsed: operation.elapsed, eventID: operation.eventID, retryAt: now
++                at: operation.timestamp, elapsed: operation.elapsed, eventID: operation.eventID, retryAt: now, window: operation.undo.window
+             ))
+             pendingBoundaryUndo = nil
+             return result
+diff --git a/NavigationFlight/Features/Settings/SettingsFeatureView.swift b/NavigationFlight/Features/Settings/SettingsFeatureView.swift
+index 4518296..24d18ea 100644
+--- a/NavigationFlight/Features/Settings/SettingsFeatureView.swift
++++ b/NavigationFlight/Features/Settings/SettingsFeatureView.swift
+@@ -20,6 +20,9 @@ struct SettingsFeatureView: View {
+                        case .startChecklist(let attempted) = failure.change {
+                         SettingsSaveFailureView(controller: controller, attempted: attempted)
+                     }
++                    if let failure = controller.failedAttempt, case .undoDuration(let attempted) = failure.change {
++                        UndoDurationSaveFailureView(controller: controller, attempted: attempted)
++                    }
+                     VStack(alignment: .leading, spacing: 10) {
+                         SettingsSectionHeading(title: "Cockpit")
+                         NavigationLink(value: "startChecklist") {
+@@ -84,8 +87,23 @@ struct SettingsFeatureView: View {
+                         .accessibilityLabel("Destination reporting")
+                         .accessibilityValue(controller.preferences.destinationReporting.title)
+                         .accessibilityIdentifier("settings-destination-reporting")
++                        NavigationLink(value: "undoDuration") {
++                            HStack(spacing: 12) {
++                                SettingsActionLabel(title: "Undo duration", subtitle: "\(controller.preferences.undoDuration.title) · Next eligible action")
++                                Spacer(minLength: 0)
++                                Image(systemName: "chevron.right").accessibilityHidden(true)
++                            }
++                            .padding(.horizontal, 16)
++                            .frame(minHeight: widePortrait ? 82 : 76)
++                            .contentShape(.rect)
++                        }
++                        .buttonStyle(.plain)
++                        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 14))
++                        .accessibilityLabel("Undo duration")
++                        .accessibilityValue(controller.preferences.undoDuration.title)
++                        .accessibilityIdentifier("settings-undo-duration")
+                     }
+-                    Text("Changes save automatically. Destination reporting updates the current Cockpit immediately; Flight timing and reports stay unchanged.")
++                    Text("Changes save automatically. An available Undo keeps its original deadline.")
+                         .font(.footnote).foregroundStyle(.secondary)
+                 }
+                 .frame(maxWidth: .infinity, alignment: .leading)
+@@ -108,6 +126,10 @@ struct SettingsFeatureView: View {
+                     RouteAmendmentModeSelectionView(controller: controller)
+                 } else if destination == "destinationReporting" {
+                     DestinationReportingSelectionView(controller: controller)
++                } else if destination == "undoDuration" {
++                    UndoDurationSelectionView(selection: controller.preferences.undoDuration) { choice in
++                        requestID = controller.change(.undoDuration(choice))
++                    }
+                 } else {
+                     StartChecklistSelectionView(selection: controller.preferences.startChecklist) { selection in
+                         requestID = controller.change(.startChecklist(selection))
+diff --git a/NavigationFlight/Features/Settings/UndoDurationSaveFailureView.swift b/NavigationFlight/Features/Settings/UndoDurationSaveFailureView.swift
+new file mode 100644
+index 0000000..dc3abcf
+--- /dev/null
++++ b/NavigationFlight/Features/Settings/UndoDurationSaveFailureView.swift
+@@ -0,0 +1,39 @@
++import SwiftUI
++
++struct UndoDurationSaveFailureView: View {
++    let controller: SettingsController
++    let attempted: UndoDuration
++
++    var body: some View {
++        VStack(alignment: .leading, spacing: 10) {
++            SettingsSectionHeading(title: "Couldn’t save preference")
++            Text("\(attempted.title) wasn’t saved. Undo duration is still \(controller.preferences.undoDuration.title).")
++                .font(.subheadline).foregroundStyle(.secondary)
++                .accessibilityIdentifier("settings-save-error")
++            VStack(spacing: 8) {
++                Button(action: controller.retry) {
++                    HStack {
++                        SettingsActionLabel(title: "Retry", subtitle: "Try saving \(attempted.title) again")
++                        Spacer()
++                        Image(systemName: "arrow.clockwise").foregroundStyle(.secondary)
++                    }
++                    .padding(.horizontal, 16)
++                    .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
++                    .contentShape(.rect)
++                }
++                .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 14))
++                .accessibilityIdentifier("settings-retry")
++                Button(action: controller.dismissFailure) {
++                    SettingsActionLabel(title: "Dismiss", subtitle: "Keep the previous saved choice")
++                        .padding(.horizontal, 16)
++                        .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
++                        .contentShape(.rect)
++                }
++                .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 14))
++                .accessibilityIdentifier("settings-dismiss-error")
++            }
++            .buttonStyle(.plain)
++
++        }
++    }
++}
+diff --git a/NavigationFlight/Features/Settings/UndoDurationSelectionView.swift b/NavigationFlight/Features/Settings/UndoDurationSelectionView.swift
+new file mode 100644
+index 0000000..baa42dc
+--- /dev/null
++++ b/NavigationFlight/Features/Settings/UndoDurationSelectionView.swift
+@@ -0,0 +1,56 @@
++import SwiftUI
++
++struct UndoDurationSelectionView: View {
++    let selection: UndoDuration
++    let onSelect: (UndoDuration) -> Void
++    @State private var availableWidth: CGFloat = 0
++
++    var body: some View {
++        ScrollView {
++            VStack(alignment: .leading, spacing: 20) {
++                Group {
++                    Text("Choose how long Undo stays available after a successful navigation report.")
++                        .foregroundStyle(.secondary)
++                    VStack(spacing: 8) {
++                        ForEach(UndoDuration.allCases, id: \.rawValue) { choice in
++                            Button { onSelect(choice) } label: {
++                                HStack(spacing: 16) {
++                                    VStack(alignment: .leading, spacing: 2) {
++                                        Text(choice.title)
++                                        if choice == .fiveSeconds || choice == .none {
++                                            Text(choice == .fiveSeconds ? "Default" : "No Undo opportunity")
++                                                .font(.subheadline).foregroundStyle(.secondary)
++                                        }
++                                    }
++                                    Spacer(minLength: 12)
++                                    if choice == selection {
++                                        Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true)
++                                    }
++                                }
++                                .foregroundStyle(.primary)
++                                .padding(.horizontal, 16)
++                                .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
++                                .contentShape(.rect)
++                            }
++                            .buttonStyle(.plain)
++                            .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 14))
++                            .accessibilityAddTraits(choice == selection ? [.isSelected] : [])
++                            .accessibilityIdentifier("undo-duration-choice-\(choice.rawValue)")
++                        }
++                    }
++                }
++                Text("Selecting saves immediately and returns to Settings. Back keeps your saved choice.")
++                    .font(.footnote).foregroundStyle(.secondary)
++                Text("Applies to the next eligible action, including in the current Flight. An available Undo keeps its original deadline.")
++                    .font(.footnote).foregroundStyle(.secondary)
++            }
++            .padding(.vertical, 24)
++            .padding(.horizontal, availableWidth >= 700 ? 72 : 20)
++        }
++        .background(Color(.systemGroupedBackground))
++        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
++        .navigationTitle("Undo duration")
++        .navigationBarTitleDisplayMode(.large)
++        .accessibilityIdentifier("undo-duration-selector")
++    }
++}
+diff --git a/NavigationFlightTests/FlightRecordingEngineTests.swift b/NavigationFlightTests/FlightRecordingEngineTests.swift
+index dd96cf3..8f429dc 100644
+--- a/NavigationFlightTests/FlightRecordingEngineTests.swift
++++ b/NavigationFlightTests/FlightRecordingEngineTests.swift
+@@ -535,6 +535,45 @@ struct FlightRecordingEngineTests {
+         #expect(event.payload == .headingRevised(legID: fixture.snapshot.legIDs[0], priorDegrees: 74, committedDegrees: 82))
+     }
+ 
++    @MainActor
++    @Test("IP Undo uses the captured offer, preserves recording history and restores continuous timing",
++          arguments: UndoDuration.allCases)
++    func identificationPointUndoHistory(duration: UndoDuration) async throws {
++        let fixture = makeFixture()
++        let point = IdentificationPointKey(legID: fixture.snapshot.legIDs[0], identificationPointID: UUID())
++        let store = InMemoryFlightRecordingStore()
++        let engine = FlightRecordingEngine(store: store, flight: fixture.flight, flightPlanSnapshot: fixture.snapshot)
++        let started = try await engine.promoteForStartLeg(at: fixture.startedAt, recordingID: UUID(), eventIDs: [UUID(), UUID()])
++        let reachID = UUID()
++        let reached = try await engine.commit(.reachIdentificationPoint(key: point, orderedActiveLegPointKeys: [point],
++            at: fixture.startedAt.addingTimeInterval(40), elapsed: .seconds(40), eventID: reachID,
++            nextETATarget: nil, nextETAPlannedElapsedSeconds: nil))
++        let window = ReachUndoWindow(availableAt: fixture.startedAt.addingTimeInterval(100), duration: duration)
++        let journalBefore = try await store.readSnapshot(id: started.recording.id)
++        await #expect(throws: Flight.TransitionError.self) {
++            try await engine.commit(.undoReach(originalEventID: reachID, restoredFlight: started.flight,
++                at: window.expiresAt, elapsed: .seconds(100 + duration.rawValue), eventID: UUID(), window: window))
++        }
++        #expect(try await store.readSnapshot(id: started.recording.id).events == journalBefore.events)
++        #expect(await engine.snapshot().flight == reached.flight)
++        guard duration != .none else { return }
++        let undoID = UUID()
++        let restored = try await engine.commit(.undoReach(originalEventID: reachID, restoredFlight: started.flight,
++            at: window.expiresAt.addingTimeInterval(-0.001), elapsed: .milliseconds((100 + duration.rawValue) * 1000 - 1),
++            eventID: undoID, window: window))
++        #expect(restored.flight == started.flight)
++        #expect(restored.recording.navigationState == .active)
++        let events = try await store.readSnapshot(id: started.recording.id).events
++        #expect(events.dropLast() == journalBefore.events[...])
++        #expect(events.last?.id == undoID)
++        #expect(events.last?.payload == .reachUndone(originalEventID: reachID))
++        let retried = try await engine.commit(.reachIdentificationPoint(key: point, orderedActiveLegPointKeys: [point],
++            at: fixture.startedAt.addingTimeInterval(130), elapsed: .seconds(130), eventID: UUID(),
++            nextETATarget: nil, nextETAPlannedElapsedSeconds: nil))
++        #expect(retried.flight.identificationPointState(for: point) == .reached(fixture.startedAt.addingTimeInterval(130)))
++        #expect(retried.flight.legStartedAt == started.flight.legStartedAt)
++    }
++
+     @Test("Undo appends a linked event and preserves the original reach event")
+     func undoLinksWithoutRewritingOriginal() async throws {
+         let fixture = makeFixture()
+diff --git a/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift b/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+index 7598b33..70ca49e 100644
+--- a/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
++++ b/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+@@ -236,14 +236,18 @@ struct FlightRecoveryCoordinatorTests {
+             orderedActiveLegPointKeys: map.identificationPoints.map(\.id), at: time.addingTimeInterval(30),
+             elapsed: .seconds(30), eventIDs: ids, expectedLegID: map.destinationTarget.id.legID,
+             expectedTargetID: map.destinationTarget.id.targetID), context: feature.recordingCockpitContext)
+-        feature.installCommittedBoundary(boundary, undo: undo, acknowledgedAt: time.addingTimeInterval(49.999))
+-        #expect(feature.availableReachUndo(at: time.addingTimeInterval(49.999)) == undo)
+-        #expect(feature.availableReachUndo(at: time.addingTimeInterval(50)) == nil)
++        let acknowledgement = time.addingTimeInterval(49.999)
++        feature.installCommittedBoundary(boundary, undo: undo, acknowledgedAt: acknowledgement)
++        let offered = try #require(feature.availableReachUndo(at: acknowledgement))
++        #expect(offered.flight == undo.flight)
++        #expect(offered.window.duration == .fiveSeconds)
++        #expect(offered.expiresAt == acknowledgement.addingTimeInterval(5))
++        #expect(feature.availableReachUndo(at: offered.expiresAt) == nil)
+         feature.prepareForSectionDeparture()
+-        #expect(feature.availableReachUndo(at: time.addingTimeInterval(40)) == undo)
++        #expect(feature.availableReachUndo(at: acknowledgement.addingTimeInterval(1)) == offered)
+         var late = prior
+-        late.installCommittedBoundary(boundary, undo: undo, acknowledgedAt: time.addingTimeInterval(50))
+-        #expect(late.pendingReachUndo == nil)
++        late.installCommittedBoundary(boundary, undo: undo, acknowledgedAt: time.addingTimeInterval(100))
++        #expect(late.pendingReachUndo?.expiresAt == time.addingTimeInterval(105))
+         #expect(late.flight == boundary.flight)
+         feature.toggleDriftLines()
+         #expect(feature.areDriftLinesVisible != prior.areDriftLinesVisible)
+@@ -329,7 +333,7 @@ struct FlightRecoveryCoordinatorTests {
+             elapsed: .seconds(30), eventIDs: [UUID(), UUID(), UUID()], expectedLegID: map.destinationTarget.id.legID,
+             expectedTargetID: map.destinationTarget.id.targetID))
+         let undo = CockpitFeatureState.PendingReachUndo(kind: .routeBoundary(isRejoin: false),
+-            expiresAt: time.addingTimeInterval(50), flight: armed.flight,
++            window: ReachUndoWindow(availableAt: time.addingTimeInterval(30), duration: .twentySeconds), flight: armed.flight,
+             legStartChecklists: armed.cockpitContext?.checklists ?? [:], selectedLegIndex: 0,
+             cockpitRestoration: .empty, originalEventID: boundary.eventIDs[0])
+         await store.suspendNextAppend()
+@@ -436,6 +440,74 @@ struct FlightRecoveryCoordinatorTests {
+         }
+     }
+ 
++    @Test("Configured boundary window survives slow acknowledgement, disk replay and exact expiry",
++          arguments: [false, true], [UndoDuration.fiveSeconds, .tenSeconds, .twentySeconds])
++    func configuredBoundaryWindow(rejoin: Bool, duration: UndoDuration) async throws {
++        let source = try twoLegFixtureData()
++        let plan = try FPLNavDecoder().decode(source)
++        let time = Date(timeIntervalSince1970: 10_000)
++        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let store = DiskFlightRecordingStore(rootDirectory: directory)
++        let initial = Flight(flightPlanID: plan.id, legIDs: plan.legs.map(\.id), activeLegIndex: 0, executionMode: .noWind)
++        let engine = FlightRecordingEngine(store: store, flight: initial,
++            flightPlanSnapshot: .init(id: plan.id, title: plan.title, legIDs: initial.legIDs, sourceData: source))
++        let started = try await engine.promoteForStartLeg(at: time, recordingID: UUID(), eventIDs: [UUID(), UUID()])
++        let amendment = try makePendingAmendment(flight: started.flight, plan: plan, rejoinIndex: 1)
++        var prior = try await engine.commit(.confirmPendingAmendment(amendment, plan: plan,
++            at: time.addingTimeInterval(5), elapsed: .seconds(5)))
++        let map = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: prior.flight)
++        var boundary = try await engine.commit(.reachCurrentWaypoint(
++            orderedActiveLegPointKeys: map.identificationPoints.map(\.id), at: time.addingTimeInterval(30),
++            elapsed: .seconds(30), eventIDs: [UUID(), UUID(), UUID()], expectedLegID: map.destinationTarget.id.legID,
++            expectedTargetID: map.destinationTarget.id.targetID))
++        if rejoin {
++            prior = boundary
++            let approach = try AviationMapPresentationFactory().makePresentation(flightPlan: plan, flight: boundary.flight)
++            boundary = try await engine.commit(.reachCurrentWaypoint(orderedActiveLegPointKeys: [],
++                at: time.addingTimeInterval(40), elapsed: .seconds(40), eventIDs: [UUID(), UUID(), UUID()],
++                expectedLegID: approach.destinationTarget.id.legID, expectedTargetID: approach.destinationTarget.id.targetID))
++        }
++        // Delayed acknowledgement exceeds even the old maximum report-based window.
++        let window = ReachUndoWindow(availableAt: time.addingTimeInterval(80), duration: duration)
++        let before = try await store.readSnapshot(id: started.recording.id)
++        await #expect(throws: PendingRouteAmendment.Validation.self) {
++            try await engine.commit(.undoReach(originalEventID: boundary.eventIDs[0], restoredFlight: prior.flight,
++                at: window.expiresAt, elapsed: .seconds(80 + duration.rawValue), eventID: UUID(), window: window))
++        }
++        let undone = try await engine.commit(.undoReach(originalEventID: boundary.eventIDs[0], restoredFlight: prior.flight,
++            at: window.expiresAt.addingTimeInterval(-0.001), elapsed: .milliseconds((80 + duration.rawValue) * 1000 - 1),
++            eventID: UUID(), window: window))
++        #expect(undone.flight == prior.flight)
++        let journal = try await DiskFlightRecordingStore(rootDirectory: directory).readSnapshot(id: started.recording.id)
++        #expect(journal.recording.sourceSchemaVersion == 6)
++        #expect(journal.events.last?.reachUndoWindow == window)
++        #expect(journal.events.count == before.events.count + 1)
++        let projection = try RouteBoundaryJournalProjection(recordingID: journal.recording.id, events: journal.events,
++            schemaVersion: 6, originalLegIDs: initial.legIDs)
++        #expect(projection.suppressedEventIDs.isSuperset(of: boundary.eventIDs))
++        #expect(throws: FlightRecordingStoreError.self) {
++            try RouteBoundaryJournalProjection(recordingID: journal.recording.id, events: journal.events,
++                schemaVersion: 5, originalLegIDs: initial.legIDs)
++        }
++        for invalidWindow in [ReachUndoWindow(availableAt: window.availableAt, duration: .none),
++                              ReachUndoWindow(availableAt: time, duration: duration)] {
++            var invalid = journal.events
++            invalid[invalid.count - 1].reachUndoWindow = invalidWindow
++            #expect(throws: FlightRecordingStoreError.self) {
++                try RouteBoundaryJournalProjection(recordingID: journal.recording.id, events: invalid,
++                    schemaVersion: 6, originalLegIDs: initial.legIDs)
++            }
++        }
++        let recovery = FlightRecoveryCoordinator(store: DiskFlightRecordingStore(rootDirectory: directory),
++            now: { time.addingTimeInterval(110) })
++        await recovery.bootstrap()
++        let recovered = try await recovery.continueFlight(id: started.recording.id,
++            at: time.addingTimeInterval(110), elapsed: .seconds(110), eventID: UUID())
++        #expect(recovered.flight == prior.flight)
++        #expect(recovered.cockpitContext == prior.cockpitContext)
++    }
++
+     @Test("Scheduled boundary Undo restores and replays the prior Flight with stable links",
+           arguments: [false, true], [false, true].flatMap { disk in (0..<4).map { ($0, disk) } })
+     func scheduledBoundaryUndo(manual: Bool, configuration: (Int, Bool)) async throws {
+diff --git a/NavigationFlightTests/NavigationFlightTests.swift b/NavigationFlightTests/NavigationFlightTests.swift
+index cad9236..a2bc67d 100644
+--- a/NavigationFlightTests/NavigationFlightTests.swift
++++ b/NavigationFlightTests/NavigationFlightTests.swift
+@@ -3538,6 +3538,33 @@ struct NavigationFlightTests {
+         ) == 150)
+     }
+ 
++    @Test(arguments: UndoDuration.allCases)
++    func configuredReachOfferStartsAtAcknowledgement(duration: UndoDuration) throws {
++        let plan = try twoLegFlight()
++        var state = CockpitFeatureState()
++        try state.accept(plan)
++        let start = Date(timeIntervalSince1970: 100_000)
++        try state.startLeg(at: start)
++        let prior = try #require(state.flight)
++        var committed = prior
++        try committed.reachCurrentWaypoint(orderedActiveLegPointKeys: [], at: start.addingTimeInterval(10))
++        let acknowledgedAt = start.addingTimeInterval(45)
++        state.installCommittedWaypointReach(committed, originalEventID: UUID(), cockpitRestoration: .empty,
++            at: acknowledgedAt, duration: duration)
++        #expect(state.flight == committed)
++        if duration == .none {
++            #expect(state.pendingReachUndo == nil)
++        } else {
++            let offer = try #require(state.availableReachUndo(at: acknowledgedAt))
++            #expect(offer.window.duration == duration)
++            #expect(offer.expiresAt == acknowledgedAt.addingTimeInterval(Double(duration.rawValue)))
++            #expect(state.availableReachUndo(at: offer.expiresAt.addingTimeInterval(-0.001)) != nil)
++            #expect(state.availableReachUndo(at: offer.expiresAt) == nil)
++            #expect(state.undoMostRecentReach(at: acknowledgedAt.addingTimeInterval(1)) == .empty)
++            #expect(state.flight == prior)
++        }
++    }
++
+     @Test func identificationPointReachUndoRestoresCompleteAtomicSnapshot() throws {
+         let flightPlan = try flightWithThreeIdentificationPoints()
+         var state = CockpitFeatureState()
+@@ -3571,7 +3598,7 @@ struct NavigationFlightTests {
+             key: map.identificationPoints[1].id,
+             mapPresentation: map,
+             cockpitRestoration: restoration,
+-            at: start.addingTimeInterval(150)
++            at: start.addingTimeInterval(150), duration: .twentySeconds
+         )
+         #expect(state.flight?.identificationPointState(for: map.identificationPoints[0].id) == .passedWithoutReport)
+ 
+@@ -3596,7 +3623,7 @@ struct NavigationFlightTests {
+         try state.reachIdentificationPoint(
+             key: map.identificationPoints[0].id,
+             mapPresentation: map,
+-            at: start.addingTimeInterval(10)
++            at: start.addingTimeInterval(10), duration: .twentySeconds
+         )
+         let pending = try #require(state.pendingReachUndo)
+ 
+@@ -3694,7 +3721,7 @@ struct NavigationFlightTests {
+             focusRequest: AviationMapFocusRequest(mode: .waypoint)
+         )
+ 
+-        try state.reachCurrentWaypoint(cockpitRestoration: restoration, at: arrival)
++        try state.reachCurrentWaypoint(cockpitRestoration: restoration, at: arrival, duration: .twentySeconds)
+ 
+         let progressed = try #require(state.flight)
+         #expect(state.pendingReachUndo?.kind.label == "Leg 1 arrival reached")
+@@ -3753,7 +3780,7 @@ struct NavigationFlightTests {
+         )
+         let finalArrival = finalStart.addingTimeInterval(240)
+ 
+-        try state.reachCurrentWaypoint(cockpitRestoration: restoration, at: finalArrival)
++        try state.reachCurrentWaypoint(cockpitRestoration: restoration, at: finalArrival, duration: .twentySeconds)
+         #expect(state.pendingReachUndo?.kind.label == "Final arrival reached")
+         #expect(state.flight?.legState == .completed)
+         #expect(state.flight?.activeLegIndex == 1)
+@@ -3774,7 +3801,7 @@ struct NavigationFlightTests {
+         var automatic = CockpitFeatureState()
+         try automatic.accept(flightPlan)
+         try automatic.startLeg(at: start)
+-        try automatic.reachCurrentWaypoint(at: arrival)
++        try automatic.reachCurrentWaypoint(at: arrival, duration: .twentySeconds)
+         #expect(automatic.availableReachUndo(at: arrival.addingTimeInterval(19.999)) != nil)
+         #expect(automatic.availableReachUndo(at: arrival.addingTimeInterval(20)) == nil)
+         #expect(automatic.undoMostRecentReach(at: arrival.addingTimeInterval(45)) == nil)
+diff --git a/NavigationFlightTests/ReachUndoWindowTests.swift b/NavigationFlightTests/ReachUndoWindowTests.swift
+new file mode 100644
+index 0000000..ba6bac7
+--- /dev/null
++++ b/NavigationFlightTests/ReachUndoWindowTests.swift
+@@ -0,0 +1,20 @@
++import Foundation
++import Testing
++@testable import NavigationFlight
++
++struct ReachUndoWindowTests {
++    @Test(arguments: UndoDuration.allCases)
++    func strictDeadlineAndRoundedCountdown(duration: UndoDuration) throws {
++        let start = Date(timeIntervalSince1970: 100)
++        let window = ReachUndoWindow(availableAt: start, duration: duration)
++        #expect(!window.contains(start.addingTimeInterval(-0.001)))
++        #expect(window.remainingSeconds(at: start) == (duration == .none ? nil : duration.rawValue))
++        if duration != .none {
++            #expect(window.remainingSeconds(at: start.addingTimeInterval(0.01)) == duration.rawValue)
++            #expect(window.remainingSeconds(at: window.expiresAt.addingTimeInterval(-0.001)) == 1)
++        }
++        #expect(window.remainingSeconds(at: window.expiresAt) == nil)
++        #expect(!window.contains(start.addingTimeInterval(300)))
++        #expect(try JSONDecoder().decode(ReachUndoWindow.self, from: JSONEncoder().encode(window)) == window)
++    }
++}
+diff --git a/NavigationFlightTests/SettingsTests.swift b/NavigationFlightTests/SettingsTests.swift
+index 0d0e0b7..2fdb0db 100644
+--- a/NavigationFlightTests/SettingsTests.swift
++++ b/NavigationFlightTests/SettingsTests.swift
+@@ -8,6 +8,7 @@ struct SettingsTests {
+     @Test("Foundation preferences round-trip without resetting the checklist", arguments: [
+         PreferenceChange.showDriftLines(false), .progression(.manual),
+         .destinationReporting(.identifyThenReached), .destinationReporting(.reachedOnly),
++        .undoDuration(.none), .undoDuration(.fiveSeconds), .undoDuration(.tenSeconds), .undoDuration(.twentySeconds),
+         .recoveryWindow(.oneMinute), .recoveryWindow(.twoMinutes),
+         .recoveryWindow(.fiveMinutes), .recoveryWindow(.tenMinutes)
+     ])
+@@ -22,6 +23,39 @@ struct SettingsTests {
+         #expect(await DiskSettingsStore(directory: directory).load().preferences == expected)
+     }
+ 
++    @Test("Undo missing and invalid values default independently to five seconds", arguments: [
++        "{}", "invalid", "{\"version\":1,\"value\":7}", "{\"version\":99,\"value\":20}"
++    ])
++    func undoFallback(_ invalid: String) async throws {
++        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let store = DiskSettingsStore(directory: directory)
++        #expect(await store.load().preferences.undoDuration == .fiveSeconds)
++        try await store.save(.showDriftLines(false))
++        try Data(invalid.utf8).write(to: directory.appending(path: "cockpit.undoDurationSeconds.json"))
++        let result = await store.load().preferences
++        #expect(result.undoDuration == .fiveSeconds)
++        #expect(!result.showDriftLines)
++    }
++
++    @Test("Undo save failure preserves choice and retry/dismiss semantics", arguments: [false, true])
++    func undoSaveFailure(retry: Bool) async throws {
++        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let controller = SettingsController(store: DiskSettingsStore(directory: directory, failNextSaves: 1))
++        await controller.bootstrap()
++        controller.change(.undoDuration(.twentySeconds))
++        await controller.waitForPendingChanges()
++        #expect(controller.preferences.undoDuration == .fiveSeconds)
++        #expect(controller.failedAttempt?.change == .undoDuration(.twentySeconds))
++        #expect(await DiskSettingsStore(directory: directory).load().preferences.undoDuration == .fiveSeconds)
++        if retry { controller.retry() } else { controller.dismissFailure() }
++        await controller.waitForPendingChanges()
++        #expect(controller.failedAttempt == nil)
++        #expect(controller.preferences.undoDuration == (retry ? .twentySeconds : .fiveSeconds))
++        #expect(await DiskSettingsStore(directory: directory).load().preferences.undoDuration == controller.preferences.undoDuration)
++    }
++
+     @Test("Every checklist choice survives independent store reload", arguments: StartChecklistSelection.allCases)
+     func checklistRelaunch(_ choice: StartChecklistSelection) async throws {
+         let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index 494d2c5..cbe9ef4 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -3199,6 +3199,178 @@ final class NavigationFlightUITests: XCTestCase {
+         XCTAssertEqual(app.buttons["commit-heading"].label, "Commit revised heading")
+     }
+ 
++    @MainActor
++    private func selectUndoDuration(_ seconds: Int, in app: XCUIApplication) {
++        tab(named: "More", in: app).tap()
++        if app.buttons["more-settings"].exists { app.buttons["more-settings"].tap() }
++        let row = app.buttons["settings-undo-duration"]
++        XCTAssertTrue(row.waitForExistence(timeout: 5))
++        if !row.isHittable { app.scrollViews.firstMatch.swipeUp() }
++        row.tap()
++        let choice = app.buttons["undo-duration-choice-\(seconds)"]
++        XCTAssertTrue(choice.waitForExistence(timeout: 5))
++        choice.tap()
++        XCTAssertTrue(row.waitForExistence(timeout: 5))
++        XCTAssertEqual(row.value as? String, seconds == 0 ? "None" : "\(seconds) seconds")
++        tab(named: "Cockpit", in: app).tap()
++    }
++
++    @MainActor
++    func testCompactUndoPortrait() throws { try verifyCompactUndo(landscape: false) }
++
++    @MainActor
++    func testCompactUndoLandscape() throws { try verifyCompactUndo(landscape: true) }
++
++    @MainActor
++    private func verifyCompactUndo(landscape: Bool) throws {
++        defer { XCUIDevice.shared.orientation = .portrait }
++        let app = launchCockpit(planData: try fixtureData(named: "representative-v7", directory: "V7/Official"))
++        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
++        selectUndoDuration(20, in: app)
++        startAmendmentFixture(in: app)
++        let heading = app.descendants(matching: .any)["cockpit-heading"].firstMatch
++        let originalHeadingFrame = heading.frame
++        let future = app.buttons.matching(NSPredicate(format: "label CONTAINS ', future target, planned ETA'")).firstMatch
++        XCTAssertTrue(future.waitForExistence(timeout: 5), "Fixture must expose a real map IP marker")
++        // MapLibre reports annotation bounds in map-local coordinates, omitting
++        // the map's screen origin. Use the visible 44pt ellipse inside its 100pt
++        // symbol/label annotation and convert through the actual map element.
++        let map = app.descendants(matching: .any)["aviation-map"].firstMatch
++        let symbol = CGVector(dx: future.frame.minX + 22, dy: future.frame.midY)
++        XCTAssertTrue(CGRect(origin: .zero, size: map.frame.size).contains(CGPoint(x: symbol.dx, y: symbol.dy)))
++        map.coordinate(withNormalizedOffset: .zero).withOffset(symbol).tap()
++        let reach = app.buttons["identification-point-reached"]
++        XCTAssertTrue(reach.waitForExistence(timeout: 5))
++        reach.tap()
++        let undo = app.buttons["undo-reach"]
++        XCTAssertTrue(undo.waitForExistence(timeout: 3))
++        XCTAssertGreaterThanOrEqual(undo.frame.height, 44)
++        XCTAssertEqual(undo.frame.width, 140, accuracy: 1)
++        XCTAssertFalse(app.staticTexts["progression-notice-title"].exists)
++        captureEvidence("160 IP Undo available")
++        map.swipeLeft(velocity: .slow)
++        XCTAssertTrue(undo.exists, "Dismissing the IP callout and panning must preserve Undo")
++        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Actual ETA '")).firstMatch.exists)
++        captureEvidence("160 IP callout dismissed")
++        undo.tap()
++        XCTAssertTrue(reach.waitForExistence(timeout: 4), "Undo restores the future IP and its selected callout")
++        XCTAssertEqual(heading.frame.minY, originalHeadingFrame.minY, accuracy: 1)
++        captureEvidence("160 IP restored")
++        reach.tap()
++        XCTAssertTrue(undo.waitForExistence(timeout: 3))
++        selectUndoDuration(5, in: app)
++        XCTAssertTrue(undo.exists, "A changed setting must retain the existing twenty-second offer")
++        undo.tap()
++        XCTAssertTrue(reach.waitForExistence(timeout: 4))
++        reach.tap()
++        XCTAssertTrue(undo.waitForExistence(timeout: 3))
++        XCTAssertTrue(["5 seconds remaining", "4 seconds remaining"].contains(undo.value as? String ?? ""))
++        captureEvidence("160 five second offer")
++        XCUIDevice.shared.press(.home)
++        app.activate()
++        XCTAssertTrue(undo.waitForNonExistence(timeout: 7))
++        XCTAssertEqual(heading.frame.minY, originalHeadingFrame.minY, accuracy: 1)
++        XCTAssertFalse(app.staticTexts["progression-notice-title"].exists)
++        captureEvidence("160 expired stable instruments")
++        selectUndoDuration(0, in: app)
++        reportDestinationReached(in: app)
++        XCTAssertTrue(app.descendants(matching: .any)["navigation-complete"].waitForExistence(timeout: 5))
++        XCTAssertFalse(undo.exists)
++        captureEvidence("160 None final immediate")
++    }
++
++    @MainActor
++    func testUndoDurationSettingsPersistenceAndFailure() throws {
++        let app = launchCockpit(planData: try oneLegPlanData())
++        dismissCockpitSidebar(in: app)
++        openSettings(in: app)
++        let row = app.buttons["settings-undo-duration"]
++        XCTAssertTrue(row.waitForExistence(timeout: 5))
++        XCTAssertEqual(row.value as? String, "5 seconds")
++        captureEvidence("160 Settings default")
++        for seconds in [5, 0, 10, 20] {
++            if !row.isHittable { app.scrollViews.firstMatch.swipeUp() }
++            row.tap()
++            let choice = app.buttons["undo-duration-choice-\(seconds)"]
++            XCTAssertTrue(choice.waitForExistence(timeout: 5))
++            if seconds == 5 { captureEvidence("160 selector default") }
++            choice.tap()
++            XCTAssertTrue(row.waitForExistence(timeout: 5))
++            row.tap()
++            XCTAssertTrue(choice.waitForExistence(timeout: 5))
++            XCTAssertTrue(choice.isSelected)
++            captureEvidence("160 selector selected \(seconds)")
++            app.navigationBars.buttons.element(boundBy: 0).tap()
++        }
++        app.terminate()
++        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
++        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_SETTINGS_FAILURE_ONCE"] = "1"
++        app.launch()
++        openSettings(in: app)
++        XCTAssertTrue(row.waitForExistence(timeout: 5))
++        XCTAssertEqual(row.value as? String, "20 seconds")
++        row.tap()
++        app.buttons["undo-duration-choice-10"].tap()
++        let failure = app.staticTexts["settings-save-error"]
++        XCTAssertTrue(failure.waitForExistence(timeout: 5))
++        XCTAssertEqual(row.value as? String, "20 seconds")
++        captureEvidence("160 Settings save failure")
++        app.buttons["settings-dismiss-error"].tap()
++        XCTAssertFalse(failure.exists)
++        XCTAssertEqual(row.value as? String, "20 seconds")
++        app.terminate()
++        app.launch()
++        openSettings(in: app)
++        row.tap()
++        app.buttons["undo-duration-choice-5"].tap()
++        XCTAssertTrue(failure.waitForExistence(timeout: 5))
++        app.buttons["settings-retry"].tap()
++        XCTAssertTrue(failure.waitForNonExistence(timeout: 5))
++        XCTAssertEqual(row.value as? String, "5 seconds")
++        captureEvidence("160 Settings retry saved")
++    }
++
++    @MainActor
++    func testCompactUndoManualAndFinalStates() throws {
++        let app = launchCockpit(planData: try twoLegPlanData(), progressionPolicy: "manual")
++        startAmendmentFixture(in: app)
++        reportDestinationReached(in: app)
++        let undo = app.buttons["undo-reach"]
++        XCTAssertTrue(undo.waitForExistence(timeout: 3))
++        captureEvidence("160 manual Ready Undo")
++        undo.tap()
++        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 4))
++        captureEvidence("160 manual restored")
++        reportDestinationReached(in: app)
++        XCTAssertTrue(undo.waitForExistence(timeout: 3))
++        XCTAssertTrue(undo.waitForNonExistence(timeout: 7))
++        XCTAssertTrue(app.buttons["start-leg"].exists)
++        captureEvidence("160 manual Ready expired")
++        app.buttons["start-leg"].tap()
++        closeStartChecklist(in: app)
++        reportDestinationReached(in: app)
++        XCTAssertTrue(undo.waitForExistence(timeout: 3))
++        captureEvidence("160 final Complete Undo")
++        XCTAssertTrue(undo.waitForNonExistence(timeout: 7))
++        XCTAssertTrue(app.descendants(matching: .any)["navigation-complete"].exists)
++        captureEvidence("160 final Complete expired")
++    }
++
++    @MainActor
++    func testCompactUndoRealChart() throws {
++        let app = launchCockpit(planData: try realFlightPlanData(named: "llhz-llmz"))
++        selectUndoDuration(20, in: app)
++        startAmendmentFixture(in: app)
++        reportDestinationReached(in: app)
++        closeStartChecklist(in: app)
++        XCTAssertTrue(app.buttons["undo-reach"].exists)
++        XCTAssertFalse(app.staticTexts["progression-notice-title"].exists)
++        captureEvidence("160 real chart successor Undo")
++        app.buttons["undo-reach"].tap()
++        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 5))
++        captureEvidence("160 real chart restored")
++    }
++
+     @MainActor
+     func testDirectReachAutomaticallyStartsSuccessor() throws {
+         let app = launchCockpit(planData: try twoLegPlanData())
+@@ -3210,10 +3382,8 @@ final class NavigationFlightUITests: XCTestCase {
+         XCTAssertFalse(app.buttons["waypoint-identified"].exists)
+         reportDestinationReached(in: app)
+ 
+-        let noticeTitle = app.staticTexts["progression-notice-title"]
+-        XCTAssertTrue(noticeTitle.waitForExistence(timeout: 2))
+-        XCTAssertTrue(noticeTitle.label.contains("successor started"))
+-        XCTAssertTrue(app.staticTexts["progression-notice-detail"].label.contains("Automatic progression"))
++        XCTAssertTrue(app.buttons["undo-reach"].waitForExistence(timeout: 2))
++        XCTAssertFalse(app.staticTexts["progression-notice-title"].exists)
+         XCTAssertTrue(app.descendants(matching: .any)["cockpit-time"].label.contains("Started at"))
+         XCTAssertFalse(app.descendants(matching: .any)["navigation-complete"].exists)
+     }
+@@ -3226,23 +3396,25 @@ final class NavigationFlightUITests: XCTestCase {
+         reportDestinationReached(in: app)
+ 
+         let banner = app.staticTexts["progression-notice-title"]
+-        XCTAssertTrue(banner.waitForExistence(timeout: 2))
+-        XCTAssertEqual(banner.label, "Navigation complete")
++        XCTAssertFalse(banner.exists)
+         let undo = app.buttons["undo-reach"]
+-        XCTAssertTrue(undo.exists)
++        XCTAssertTrue(undo.waitForExistence(timeout: 2))
+         XCTAssertEqual(undo.label, "Undo reach report")
+         let undoValue = undo.value as? String
+-        XCTAssertTrue(undoValue == "20 seconds remaining" || undoValue == "19 seconds remaining")
++        XCTAssertTrue(undoValue == "5 seconds remaining" || undoValue == "4 seconds remaining")
++        captureEvidence("160 final arrival Undo")
+         undo.tap()
+ 
+         XCTAssertTrue(app.descendants(matching: .any)["cockpit-time"].label.contains("Elapsed from leg start"))
+         XCTAssertFalse(app.descendants(matching: .any)["navigation-complete"].exists)
+         XCTAssertFalse(banner.exists)
++        captureEvidence("160 final arrival restored")
+     }
+ 
+     @MainActor
+     func testPreviousLegHistoryExpandsWithoutChangingSuccessorOrTimer() throws {
+         let app = launchCockpit(planData: try twoLegPlanData())
++        selectUndoDuration(20, in: app)
+         XCTAssertFalse(app.buttons["previous-leg-tab"].exists)
+ 
+         app.buttons["start-leg"].tap()
+@@ -3342,7 +3514,8 @@ final class NavigationFlightUITests: XCTestCase {
+         app.buttons["waypoint-reached"].tap()
+ 
+         XCTAssertTrue(app.descendants(matching: .any)["navigation-complete"].waitForExistence(timeout: 2))
+-        XCTAssertTrue(app.staticTexts["progression-notice-detail"].label.contains("No successor timer was started"))
++        XCTAssertTrue(app.buttons["undo-reach"].exists)
++        XCTAssertFalse(app.staticTexts["progression-notice-detail"].exists)
+     }
+ 
+     @MainActor
+@@ -3369,12 +3542,11 @@ final class NavigationFlightUITests: XCTestCase {
+         closeStartChecklist(in: app)
+         reportDestinationReached(in: app)
+ 
+-        let noticeTitle = app.staticTexts["progression-notice-title"]
+-        XCTAssertTrue(noticeTitle.waitForExistence(timeout: 2))
+-        XCTAssertTrue(noticeTitle.label.contains("next leg ready"))
++        XCTAssertTrue(app.buttons["undo-reach"].waitForExistence(timeout: 2))
++        XCTAssertFalse(app.staticTexts["progression-notice-title"].exists)
+         XCTAssertFalse(app.buttons["choose-starting-leg"].exists)
+         captureEvidence("262 manual successor ready")
+-        XCTAssertTrue(app.staticTexts["progression-notice-detail"].label.contains("no successor timing until Start next leg"))
++        XCTAssertFalse(app.staticTexts["progression-notice-detail"].exists)
+         XCTAssertTrue(app.descendants(matching: .any)["leg-status"].label.contains("READY · SUCCESSOR TRACK-UP"))
+         XCTAssertTrue(app.buttons["start-leg"].isEnabled)
+         XCTAssertTrue(app.descendants(matching: .any)["cockpit-time"].label.contains("Not started"))
+@@ -5656,6 +5828,7 @@ final class NavigationFlightUITests: XCTestCase {
+                                  "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1",
+                                  "NAVIGATION_FLIGHT_UI_TEST_BOUNDARY_UNDO_FAILURE": failUndo ? "1" : "0"])
+         if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
++        selectUndoDuration(20, in: app)
+         startAmendmentFixture(in: app)
+         reportDestinationReached(in: app)
+         if manual { app.buttons["start-leg"].tap() }
+diff --git a/docs/design/compact-undo/README.md b/docs/design/compact-undo/README.md
+index 492b173..750899c 100644
+--- a/docs/design/compact-undo/README.md
++++ b/docs/design/compact-undo/README.md
+@@ -2,7 +2,9 @@
+ 
+ John approved the [Iteration 11 iPad direction](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=268-3)
+ on 2026-11-30 with “approve” and the **Iteration 12 expanded visual design** with
+-“Approved”. Paired-baseline publication and implementation approval remain pending.
++“Approved”. The paired baseline is published and John subsequently authorized
++implementation, verification, commit, push and a PR. Human rendered acceptance and
++merge remain separate.
+ 
+ Behavior is defined in [COMPACT-UNDO_SPEC.md](../../features/COMPACT-UNDO_SPEC.md).
+ The [Figma review index](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=282-902)
+@@ -61,10 +63,9 @@ values, chart content and route names are contextual examples.
+   inspected for placement, clipping and visual hierarchy. These are design
+   exports, not simulator comparisons or proof of runtime behavior.
+ - Timing, persistence, background transitions, save/Undo recovery and motion need
+-  implementation tests and simulator checks after implementation is authorized.
+-- The new repository spec is local and unpublished. Add its shareable revision
+-  permalink to Figma before final paired-baseline approval. Existing published
+-  historical behavior is linked in Figma for source context.
++  implementation tests and simulator checks; see the [verification ledger](../../verification/compact-undo/README.md).
++- The [immutable approved spec](https://github.com/johnbenz13/NavigationFlight/blob/2acf4c3/docs/features/COMPACT-UNDO_SPEC.md) is published and linked from native Figma spec `282:902`.
++  Historical behavior remains linked in Figma for source context.
+ - Complete visual approval: John, 2026-11-30, “Approved”. No app source changed;
+   application builds and tests are outside this documentation/design checkpoint.
+ - [Issue #160](https://github.com/johnbenz13/NavigationFlight/issues/160) is included
+diff --git a/docs/features/COMPACT-UNDO_SPEC.md b/docs/features/COMPACT-UNDO_SPEC.md
+index 4238327..10ed148 100644
+--- a/docs/features/COMPACT-UNDO_SPEC.md
++++ b/docs/features/COMPACT-UNDO_SPEC.md
+@@ -5,12 +5,13 @@
+ Give pilots a configurable opportunity to reverse the latest eligible navigation
+ report without obscuring the map. John confirmed the behavior below on
+ 2026-11-30 and approved both the main-screen direction and expanded visual design
+-later that day. Implementation has not started. The shared spec permalink needed
+-for final paired-baseline publication remains outstanding.
++later that day. John subsequently authorized implementation, verification, commit,
++push and a pull request. Merge and human acceptance of simulator renders remain
++separate decisions.
+ 
+-This proposed revision supersedes the fixed twenty-second duration and separate
++This approved revision supersedes the fixed twenty-second duration and separate
+ map-banner presentation in [Flying a Leg](FLYING-A-LEG_SPEC.md#twenty-second-reach-undo)
+-when the paired design baseline is approved. Other restoration and navigation
++under the approved paired design baseline. Other restoration and navigation
+ rules remain authoritative there. It extends
+ [Settings](SETTINGS_SPEC.md) using its existing persistence and save-failure rules.
+ 
+@@ -63,8 +64,8 @@ rules remain authoritative there. It extends
+ - Complete iteration: **12 · Compact Undo**; expanded visual design **approved**
+   by John, 2026-11-30, explicit response: “Approved”.
+ - Complete-review index: [Iteration 12](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=282-902).
+-- Paired-baseline publication: pending a shareable repository spec revision and
+-  matching Figma link. Visual approval does not authorize implementation.
++- Paired baseline published: [approved specification revision](https://github.com/johnbenz13/NavigationFlight/blob/2acf4c3/docs/features/COMPACT-UNDO_SPEC.md), linked from native Figma spec `282:902`.
++  Implementation and PR publication were separately authorized by John.
+ - Main-screen candidate: [iPad portrait · Undo available](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=268-3).
+ - Review brief: [Iteration 11 direction review](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=272-50).
+ - Inspected static export: [iPad portrait preview](../design/compact-undo/iteration-11-ipad-portrait.png).
+@@ -81,7 +82,8 @@ rules remain authoritative there. It extends
+ ## Design review boundary
+ 
+ John has approved the behavior, main-screen direction and expanded visual design.
+-Paired-baseline publication and implementation approval remain separate decisions.
++The paired baseline is published and implementation is authorized. Rendered
++acceptance remains an explicit owner decision after simulator review.
+ 
+ ## Included issue
+ 
+@@ -97,5 +99,6 @@ scope supersedes the historical VoiceOver review gate; preserve existing support
+ 
+ Keep #160 open through implementation and verification. Include **Closes #160**
+ in the feature's eventual PR so it closes when that PR merges, following the
+-repository delivery policy. No PR, push or implementation is authorized by this
+-design/issue-triage checkpoint.
++repository delivery policy. The original design checkpoint did not authorize
++implementation; John subsequently explicitly authorized implementation, commit,
++push and a PR, leaving merge and human acceptance to him.
+diff --git a/docs/technical/AUTOMATIC-FLIGHT-RECORDING-AND-RECOVERY-TECHNICAL-DESIGN.md b/docs/technical/AUTOMATIC-FLIGHT-RECORDING-AND-RECOVERY-TECHNICAL-DESIGN.md
+index 0258261..5f916f8 100644
+--- a/docs/technical/AUTOMATIC-FLIGHT-RECORDING-AND-RECOVERY-TECHNICAL-DESIGN.md
++++ b/docs/technical/AUTOMATIC-FLIGHT-RECORDING-AND-RECOVERY-TECHNICAL-DESIGN.md
+@@ -12,6 +12,12 @@ identities valid at their journal position. Recovery restores durable Flight/con
+ without recreating the transient Undo offer or cockpit camera/focus. See the
+ [route amendment technical continuation](IN-FLIGHT-ROUTE-AMENDMENT-TECHNICAL-DESIGN.md#ra-t07-boundary-undo--implementation-candidate--2026-11-29).
+ 
++
++The [compact configurable Undo continuation](FLYING-A-LEG-TECHNICAL-DESIGN.md#compact-configurable-undo-timing-2026-11-30)
++adds schema 6 only when a boundary correction records its captured post-save
++response window. Older records retain their original schema-5 validation. The
++window is historical compensation metadata, not a restorable Undo affordance.
++
+ ## Status and authority
+ 
+ This document defines the implementation design for the approved **Automatic
+diff --git a/docs/technical/FLYING-A-LEG-TECHNICAL-DESIGN.md b/docs/technical/FLYING-A-LEG-TECHNICAL-DESIGN.md
+index b9814f1..735aba9 100644
+--- a/docs/technical/FLYING-A-LEG-TECHNICAL-DESIGN.md
++++ b/docs/technical/FLYING-A-LEG-TECHNICAL-DESIGN.md
+@@ -654,3 +654,24 @@ Use Swift Testing for deterministic domain and presentation coverage and XCUIAut
+ - Planned VOR/DME has two presentation projections: one optional arrival reference shared by the compact map label and destination callout, and one multi-reference grouped Frequency Plan derived from the complete imported plan. Dragging persists only the map label's local offset.
+ 
+ The reconciled paired baseline has no open technical-design question that blocks the first implementation checkpoint. Final cross-device visual acceptance remains a human judgment gate under [issue #16](https://github.com/johnbenz13/NavigationFlight/issues/16).
++
++
++### Compact configurable Undo timing (2026-11-30)
++
++The approved [Compact Undo specification](../features/COMPACT-UNDO_SPEC.md)
++supersedes the fixed twenty-second offer. `UndoDuration` is a per-device preference
++(None/5/10/20 seconds; missing or invalid values default to five). Each report
++captures its saved policy before persistence. `CockpitFeatureState` installs a
++`ReachUndoWindow` beginning at successful acknowledgement, with strict wall-clock
++expiry; the view displays its rounded remaining seconds in a stable instrument
++header. Passive presentation changes preserve the captured window. No offer is
++restored after process termination.
++
++Scheduled departure/rejoin compensation persists that captured window in the
++Undo event under recording schema 6. Journal projection validates the original
++group, intervening actions, acknowledgement, deadline, elapsed time and full
++compensation atomically. Missing window metadata retains the schema-5 strict
++20-second report-based validation for existing recordings. An uncertain write
++already admitted before expiry reconciles with its original event identity;
++expiry cannot cancel or duplicate an already durable correction. This metadata
++validates historical compensation and does not persist a new actionable offer.
+diff --git a/docs/verification/compact-undo/README.md b/docs/verification/compact-undo/README.md
+new file mode 100644
+index 0000000..3fad833
+--- /dev/null
++++ b/docs/verification/compact-undo/README.md
+@@ -0,0 +1,32 @@
++# Compact configurable Undo — acceptance and verification ledger
++
++Issue: #160. Branch: `feature/compact-configurable-undo`, based on updated main `ea3e91a`.
++Authority: [approved specification](../../features/COMPACT-UNDO_SPEC.md) and [Figma coverage](../../design/compact-undo/README.md), Figma page `275:355`, native specification `282:902`.
++Owner authorized implementation, verification, commit, push and PR; rendered human acceptance and merge remain separate.
++
++| Acceptance group | Contract / device coverage | Evidence / status |
++| --- | --- | --- |
++| Duration preference | None/5/10/20; missing/invalid → 5; save-first, retry/dismiss, subsequent actions only | Pending |
++| Offer timing | Full duration after acknowledgement; strict deadline; ceil to 1; background/navigation elapsed | Pending |
++| Eligible actions | IP, waypoint automatic/manual/final, departure and rejoin; single-level atomic restoration and existing invalidation | Pending |
++| Compact presentation | Header replaces status, 140×32 visual/140×44 touch; no successful map notice, stable scan line | Pending |
++| Attention | One background pulse; steady text; Reduce Motion static; amber/black legibility | Pending |
++| Devices | iPhone 16 Pro portrait; iPad 11 portrait/landscape; default system text size | Pending |
++| Persistence and errors | Save failures retain navigation/preference; boundary retries/replay preserve atomicity; no durable Undo offer | Pending |
++| Human rendered acceptance | Exact Figma references paired with simulator originals | Awaiting owner after implementation |
++
++## Verification ledger
++
++- Preflight: issue open, no native blockers, no existing implementation PR. Updated main and dedicated branch created. Approved design checkpoint `2acf4c3` published; immutable specification linked in native Figma spec.
++- Pre-edit baseline: iPad 11 portrait, disposable library `bf76daeb-564c-4f55-8b60-9a35bebe80a0`, existing LLHZ–LLMZ fixture. Original screenshot `Undo Disposable Baseline iPad-22_06_51_840-screenshot.png` in Xcode ActionArtifacts `3C25715E-0287-40E8-A141-FA38715D7954/DeviceInteractionSynthesize`. Directly inspected: full map banner, 15-second countdown, successor leg; Settings has no duration row. Compared with approved header relocation frames `276:2`, `276:110`, `276:594` before source edits.
++- Architecture: preserve snapshot ownership in CockpitFeatureState and serialized recording commits. New offer timing must also update boundary journal validation; legacy records retain their original 20-second rule.
++
++## Effort
++
++Implementation session started 2026-11-30 20:01:54 UTC. Phase totals and avoidable reruns recorded at delivery. No test reruns yet. Initial simulator session found SpringBoard; disposable fixture launch supplied the required baseline. Remote branch publication succeeded; local upstream metadata lock failed and explicit fetch recovered remote tracking.
++
++- Focused domain run 22:16: 156 passed, 8 failed. Failures isolated to new schema-6 boundary writes: store transaction validation still hard-coded schema 5. Fixed schema propagation through both stores; rerun 22:18: 13 passed (new delayed-acknowledgement/replay, publication fence and atomic restoration). Original results retained under DerivedData `NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test`.
++- Build-for-testing passed at 22:14 and 22:20. First compile caught one old snapshot fixture using `expiresAt`; converted to an explicit captured window.
++- Early rendered check 22:15 caught top clipping of the 32pt visual despite the full 44pt AX target. Corrected console alignment and header/scan spacing (scan anchor 46pt). Awaiting final paired screenshots.
++- UI bootstrap diagnosis 22:20/22:21: real IP marker existed, but AX tap and then unconverted annotation-center tap did not open its callout. Two failed runs triggered direct device diagnosis before further changes. MapLibre annotation AX bounds omit the map screen origin; actual symbol tap succeeds. Test now converts map-local symbol coordinates through the map element. No application map code changed. Avoidable rerun: the first coordinate fallback should have been checked against a screenshot before rerunning.
++- Evidence tooling: xcresulttool required TestReport cache access; authorized elevated export recovered saved artifacts. One MCP result path was an incomplete ActionArtifacts copy; recovered the original DerivedData result without rerunning tests.

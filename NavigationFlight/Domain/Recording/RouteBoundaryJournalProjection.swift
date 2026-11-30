@@ -25,11 +25,15 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
         let invalid = FlightRecordingStoreError.invalidEventSequence(id: recordingID)
         guard Set(events.map(\.id)).count == events.count,
               events.enumerated().allSatisfy({ $0.element.sequence == UInt64($0.offset) }) else { throw invalid }
+        for event in events where event.reachUndoWindow != nil {
+            guard schemaVersion >= 6, case .reachUndone = event.payload else { throw invalid }
+        }
         let hasAmendment = events.contains {
             if case .pendingRouteAmendmentConfirmed = $0.payload { return true }
             return false
         }
         if !hasAmendment {
+            guard events.allSatisfy({ $0.reachUndoWindow == nil }) else { throw invalid }
             groups = [:]
             transactionEndSequences = [:]
             suppressedEventIDs = Set(events.compactMap {
@@ -145,12 +149,20 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
                           let context = event.cockpitContext,
                           context.flightID == original.cockpitContext?.flightID,
                           event.occurredAt >= original.occurredAt,
-                          event.occurredAt < original.occurredAt.addingTimeInterval(20),
-                          event.elapsed >= original.elapsed,
-                          event.elapsed - original.elapsed < .seconds(20) else { throw invalid }
+                          event.elapsed >= original.elapsed else { throw invalid }
+                    if let window = event.reachUndoWindow {
+                        guard schemaVersion >= 6, window.availableAt >= original.occurredAt,
+                              window.contains(event.occurredAt),
+                              event.elapsed - original.elapsed < .seconds(window.expiresAt.timeIntervalSince(original.occurredAt)) else { throw invalid }
+                    } else {
+                        // Existing recordings retain their original strict 20-second contract.
+                        guard event.occurredAt < original.occurredAt.addingTimeInterval(20),
+                              event.elapsed - original.elapsed < .seconds(20) else { throw invalid }
+                    }
                     suppressed.formUnion(group.events.map(\.id))
                     amendmentSequence = max(amendmentSequence ?? event.sequence, event.sequence)
                 } else {
+                    guard event.reachUndoWindow == nil else { throw invalid }
                     suppressed.insert(target)
                     if let cancellation = linkedCancellations[target] { suppressed.insert(cancellation) }
                 }

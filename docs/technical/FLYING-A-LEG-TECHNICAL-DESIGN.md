@@ -654,3 +654,26 @@ Use Swift Testing for deterministic domain and presentation coverage and XCUIAut
 - Planned VOR/DME has two presentation projections: one optional arrival reference shared by the compact map label and destination callout, and one multi-reference grouped Frequency Plan derived from the complete imported plan. Dragging persists only the map label's local offset.
 
 The reconciled paired baseline has no open technical-design question that blocks the first implementation checkpoint. Final cross-device visual acceptance remains a human judgment gate under [issue #16](https://github.com/johnbenz13/NavigationFlight/issues/16).
+
+
+### Compact configurable Undo timing (2026-11-30)
+
+The approved [Compact Undo specification](../features/COMPACT-UNDO_SPEC.md)
+supersedes the fixed twenty-second offer. `UndoDuration` is a per-device preference
+(None/5/10/20 seconds; missing or invalid values default to five). Each report
+captures its saved policy before persistence. `CockpitFeatureState` installs a
+`ReachUndoWindow` beginning at successful acknowledgement, with strict wall-clock
+expiry; the view displays its rounded remaining seconds in a stable instrument
+header. Passive presentation changes preserve the captured window. No offer is
+restored after process termination.
+
+Scheduled departure/rejoin compensation persists that captured window in the
+Undo event under recording schema 6. Numeric timestamps in the compensation DTO
+preserve fractional acknowledgement/admission times independently of legacy
+whole-second ISO-8601 journal dates. Journal projection validates the original
+group, intervening actions, acknowledgement, deadline, elapsed time and full
+compensation atomically. Missing window metadata retains the schema-5 strict
+20-second report-based validation for existing recordings. An uncertain write
+already admitted before expiry reconciles with its original event identity;
+expiry cannot cancel or duplicate an already durable correction. This metadata
+validates historical compensation and does not persist a new actionable offer.

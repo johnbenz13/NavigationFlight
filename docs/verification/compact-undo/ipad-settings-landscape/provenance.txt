@@ -1,0 +1,23 @@
+Worktree: /Users/john/Code/Aviation/NavigationFlight
+HEAD: 2acf4c314c201eec8d597cf3ba529aa539d878f9 plus scoped implementation diff (see ../ipad-settings-final/source.patch)
+Scheme/configuration: NavigationFlight / Debug / iphonesimulator
+App: /Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Build/Products/Debug-iphonesimulator/NavigationFlight.app
+Binary timestamp: 2026-11-30T22:48:04.096992
+Bundle: com.bensaidj.NavigationFlight
+Device: AP01-iPad-11-Reference / 07C2B017-8241-45BD-B859-E82C930C634F / iOS 27.2
+Library: fe7abde8-f94a-44ae-bb30-cb9a405edfef
+Fixture: fixtures/FlightRecords/llhz-llmz/flight-plan.fplnav
+Landscape Settings and selector captured with default 5 seconds. Current screenshot recaptured and visually inspected.
+Figma: file yvLXb8bUFBiZHqsag4hq6I / approved page 275:355 / Settings 278:821 / selector 278:909.
+Observed: owned row copy/options/default selection present; native landscape selector title centered versus Figma large leading, native back circle versus labeled back. Contextual chrome adaptation requires owner judgment.
+Owner preview: portrait, leg1 active, destination identified, checklist None, duration20s. Tap Report destination reached, then Undo top-left of console.
+DeviceHub: /Applications/Xcode.app/Contents/Applications/DeviceHub.app opened successfully. Select named iPad and View Screen.
+No source edits, Xcode build/destination changes, or global settings changed during this task.
+
+Final live-preview refresh (landscape assets above remain original 22:54 evidence):
+App rebuilt successfully 2026-11-30 23:00:07; executable timestamp 2026-11-30T23:00:04.858576. HEAD 2acf4c314c201eec8d597cf3ba529aa539d878f9 plus implementation and DEBUG opt-in ordinary reach-save-failure fixture hook. Hook flag absent.
+Same app path/device/configuration as above. PID 59717.
+Prior isolated library fe7abde8-f94a-44ae-bb30-cb9a405edfef preserved; its old interrupted flight was reconciled outside continuation window.
+Fresh equivalent live library: b2954434-8401-4db2-b20b-939fc7401d1a; same LLHZ-LLMZ fixture, checklist None, duration20s, active leg1 destination identified. No data deleted.
+Refreshed screenshot/hierarchy: Final Candidate iPad Refresh at23:02, source originals under ActionArtifacts DeviceInteractionSynthesize.
+Next owner action: Report destination reached, then Undo top-left of console. DeviceHub remains available. No source/build/destination/global setting changes by capture agent.

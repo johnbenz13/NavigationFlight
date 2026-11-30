@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "3D96A6A5-B16A-47E6-BE70-A923F6538AD9.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 final Complete expired_0_87446CC0-672E-4CDC-B010-D29CE7AE332E.png",
+        "timestamp" : 1796071334.623
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "8FB3B90F-8847-4B3C-8EE5-7D8FCE3CCFA6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 final Complete Undo_0_26FE14A2-D3A9-4FC9-8473-4F78889B6C28.png",
+        "timestamp" : 1796071330.171
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "6C73A715-A28A-44A4-8BB8-1B18FFE1207D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 manual Ready expired_0_4A8DFB57-F858-4C5D-9081-3C64B76B3D3A.png",
+        "timestamp" : 1796071322.373
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "8C7D408E-F76E-4826-80FE-CC7918F48886.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 manual restored_0_512573C8-BDC6-420B-8F39-1A5E251308F2.png",
+        "timestamp" : 1796071313.516
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "FE9E0233-0154-456A-BA92-AB9A6FC12747.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "160 manual Ready Undo_0_A7C7F416-E9A1-4B6D-85B7-F979847D0A39.png",
+        "timestamp" : 1796071309.689
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCompactUndoManualAndFinalStates()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompactUndoManualAndFinalStates"
+  }
+]

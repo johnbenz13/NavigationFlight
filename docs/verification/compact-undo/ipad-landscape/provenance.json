@@ -1,0 +1,146 @@
+{
+  "exportedAt": "2026-11-30T20:44:23.052275+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.30_22-36-08-+0200.xcresult",
+  "resultInfoSHA256": "54cd5e89e06c722e1666a3184c2a6a9317e7f4cefcee0bce6eaa473843a73472",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 6,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796071387.188,
+    "passedTests": 6,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796070968.185,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 6
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "2acf4c314c201eec8d597cf3ba529aa539d878f9",
+    "status": "M  NavigationFlight/App/RootView.swift\nM  NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift\nM  NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift\nM  NavigationFlight/Data/Recording/FlightRecordingStore.swift\nM  NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift\nM  NavigationFlight/Data/Settings/DiskSettingsStore.swift\nM  NavigationFlight/Domain/Recording/FlightRecordingEngine.swift\nM  NavigationFlight/Domain/Recording/FlightRecordingEvent.swift\nA  NavigationFlight/Domain/Recording/ReachUndoWindow.swift\nM  NavigationFlight/Domain/Recording/RouteBoundaryJournalProjection.swift\nM  NavigationFlight/Domain/Settings/AppPreferences.swift\nM  NavigationFlight/Domain/Settings/PreferenceChange.swift\nA  NavigationFlight/Domain/Settings/UndoDuration.swift\nM  NavigationFlight/Features/Cockpit/CockpitFeatureState.swift\nM  NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\nM  NavigationFlight/Features/Cockpit/CockpitView.swift\nA  NavigationFlight/Features/Cockpit/CompactReachUndoButton.swift\nA  NavigationFlight/Features/Cockpit/ReachUndoHeaderStatus.swift\nM  NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\nM  NavigationFlight/Features/Settings/SettingsFeatureView.swift\nA  NavigationFlight/Features/Settings/UndoDurationSaveFailureView.swift\nA  NavigationFlight/Features/Settings/UndoDurationSelectionView.swift\nM  NavigationFlightTests/FlightRecordingEngineTests.swift\nM  NavigationFlightTests/FlightRecoveryCoordinatorTests.swift\nM  NavigationFlightTests/NavigationFlightTests.swift\nA  NavigationFlightTests/ReachUndoWindowTests.swift\nM  NavigationFlightTests/SettingsTests.swift\nM  NavigationFlightUITests/NavigationFlightUITests.swift\nM  docs/design/compact-undo/README.md\nM  docs/features/COMPACT-UNDO_SPEC.md\nM  docs/technical/AUTOMATIC-FLIGHT-RECORDING-AND-RECOVERY-TECHNICAL-DESIGN.md\nM  docs/technical/FLYING-A-LEG-TECHNICAL-DESIGN.md\nAM docs/verification/compact-undo/README.md\n?? docs/verification/compact-undo/ipad-portrait/\n?? docs/verification/compact-undo/ipad-settings/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompactUndoLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "E7BC9A3B-57A7-4986-BAE2-BCDCB9DD2C30.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "160 IP Undo available_0_5CE9FD75-B0F7-44BB-A7A4-EEA8E20C8387.png",
+        "timestamp": 1796071232.591
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "91804c020eeac09aa2c3e1b41f9f8ade32279a45c9dfcf7a7f05300b918c99fe"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompactUndoLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "D8CA696B-9A5A-4401-A7BA-0A8B8C076A03.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "160 IP callout dismissed_0_583C0565-637F-4F16-A0F8-07E959FF3AC5.png",
+        "timestamp": 1796071236.433
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "1b2329aa47ae68e66a6a4b120cf417f2e055d87d203463121dbd2ad6d0cf9f01"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompactUndoLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "03E6F671-4AB3-4644-B1DB-C6DAE7A8B96A.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "160 IP restored_0_1D283972-9DC9-473F-BFA7-78C301432EAC.png",
+        "timestamp": 1796071239.978
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "af48169313f028ca90f38af2f39b5e98d3b0b7b2a1c279b1ef7efc8acc1e16cc"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompactUndoLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "0CCF6889-5C91-44E9-8E8F-973406A8468E.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "160 five second offer_0_25FEEB81-619B-4BAA-A580-239FDC25DD56.png",
+        "timestamp": 1796071259.929
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "ccd0919342a9a4806f15f3f91961d431754a89f105339d6c17d9cfa02e184dd4"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompactUndoLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "E0613D12-05FA-4461-9A31-3E9C58F5C450.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "160 expired stable instruments_0_60ABDE67-579C-4316-8F76-CAE927E648AD.png",
+        "timestamp": 1796071268.09
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "7d058976c64731cafd5c6672b323871ff896680a84b4b12bc03bfa6c47621f7b"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompactUndoLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "C75CB936-1DAF-46AE-A8B8-11E0423D11EF.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "160 None final immediate_0_6716BC2C-0DB6-4561-AAB3-BA2B47D5D545.png",
+        "timestamp": 1796071283.563
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "816478330272039e5feef811cf8280a2a2c1f2e31800973b6adf29bd3dc455c2"
+    }
+  ]
+}

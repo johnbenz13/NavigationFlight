@@ -245,7 +245,7 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
             throw FlightRecordingStoreError.invalidEventSequence(id: id)
         }
 
-        try transaction.validatePendingIdentity(in: snapshot.events)
+        try transaction.validatePendingIdentity(in: snapshot.events, schemaVersion: snapshot.recording.sourceSchemaVersion)
 
         let journal = directory.appending(path: "events.ndjson")
         let nextJournal = directory.appending(path: ".events-\(UUID()).tmp")

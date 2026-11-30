@@ -744,7 +744,7 @@ struct CockpitView: View {
                         .frame(maxWidth: .infinity)
                 } else {
                     portraitControlPanel
-                        .frame(height: layout.consoleExtent)
+                        .frame(height: layout.consoleExtent, alignment: .top)
                         .frame(maxWidth: .infinity)
                         // Intrinsic content can exceed the resting extent slightly. Keep its
                         // background inside the console instead of painting over the map.
@@ -944,21 +944,7 @@ struct CockpitView: View {
                     .padding(.top, horizontalSizeClass == .compact ? 58 : 80)
                     .accessibilitySortPriority(85)
             }
-            if !isEditingRouteAmendment, let pendingReachUndo, let progressionNotice, progressionNotice.supportsUndo {
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    if context.date < pendingReachUndo.expiresAt {
-                        ProgressionNoticeBanner(
-                            notice: progressionNotice,
-                            expiresAt: pendingReachUndo.expiresAt,
-                            now: context.date,
-                            onUndo: { restoreReach(at: context.date) }
-                        )
-                    }
-                }
-                .padding(.horizontal, 18)
-                .padding(.bottom, 72)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-            } else if !isEditingRouteAmendment, let progressionNotice, !progressionNotice.supportsUndo {
+            if !isEditingRouteAmendment, let progressionNotice, !progressionNotice.supportsUndo {
                 ProgressionNoticeBanner(
                     notice: progressionNotice,
                     expiresAt: nil,
@@ -1508,28 +1494,19 @@ struct CockpitView: View {
         }
     }
 
-    @ViewBuilder
     private var activeLegInstrumentsHeader: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 6) {
-                activeLegInstrumentsTitle
-                recordingStatusControl
-            }
-        } else {
-            HStack(alignment: .center, spacing: 10) {
-                activeLegInstrumentsTitle
-                Spacer(minLength: 8)
-                recordingStatusControl
-            }
+        HStack(spacing: 8) {
+            reachUndoOrStatus
+            Spacer(minLength: 8)
+            recordingStatusControl
         }
+        .frame(height: 44)
     }
 
-    private var activeLegInstrumentsTitle: some View {
-        Text("ACTIVE LEG INSTRUMENTS")
-            .font(.caption2.weight(.bold))
-            .tracking(0.7)
-            .foregroundStyle(.secondary)
-            .accessibilityAddTraits(.isHeader)
+    private var reachUndoOrStatus: some View {
+        ReachUndoHeaderStatus(window: pendingReachUndo?.window, status: portraitConsoleTitle) {
+            restoreReach(at: .now)
+        }
     }
 
     @ViewBuilder
@@ -1599,28 +1576,21 @@ struct CockpitView: View {
     }
 
     private var portraitControlPanel: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .center, spacing: 10) {
-                Text(portraitConsoleTitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                recordingStatusControl
-            }
-
-            portraitOperationalScanLine
-            Divider()
-
-            HStack(alignment: .top, spacing: 18) {
-                fixedImmediateFrequencyRow
-                    .frame(width: 382)
-                portraitPositionCheckAndDestinationActions
-                    .frame(maxWidth: .infinity)
+        VStack(alignment: .leading, spacing: 2) {
+            activeLegInstrumentsHeader
+            VStack(alignment: .leading, spacing: 12) {
+                portraitOperationalScanLine
+                Divider()
+                HStack(alignment: .top, spacing: 18) {
+                    fixedImmediateFrequencyRow
+                        .frame(width: 382)
+                    portraitPositionCheckAndDestinationActions
+                        .frame(maxWidth: .infinity)
+                }
             }
         }
         .padding(.horizontal, 20)
-        .padding(.vertical, 18)
+        .padding(.bottom, 18)
         .background(Color(.systemBackground))
     }
 
@@ -1764,14 +1734,7 @@ struct CockpitView: View {
 
     private var compactControlPanel: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .center, spacing: 8) {
-                Text(portraitConsoleTitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                recordingStatusControl
-            }
+            activeLegInstrumentsHeader
 
             HStack(spacing: 8) {
                 compactHeadingInstrument
@@ -1805,7 +1768,7 @@ struct CockpitView: View {
             }
         }
         .padding(.horizontal, 12)
-        .padding(.top, 10)
+        .padding(.top, 0)
         .padding(.bottom, 2)
         .background(Color(.systemBackground))
     }

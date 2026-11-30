@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "937DDCE4-9CE3-4877-AB09-4DD0D7B72086.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue256-zero-analysis_0_CCA1798A-56C4-4D7B-B812-8CC49CAF7D96.png",
+        "timestamp" : 1796026453.658
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "BA97C9F8-4530-4F0B-878C-3EDD1F3A7BA0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue256-zero-selected-rejoin_0_04D83A2B-8784-4DCF-88B5-CA16C5C8C093.png",
+        "timestamp" : 1796026450.652
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "18AA34BB-7759-4788-B0DB-A65B4391FCB2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue256-full-analysis_0_E44F0B05-20AF-48DD-8460-60C4910ACB75.png",
+        "timestamp" : 1796026395.761
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "70465C28-2061-44C8-94E0-E1D3877E92C2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue256-full-selected-rejoin_0_061ED978-0391-4313-93B7-32C8FDA22ABE.png",
+        "timestamp" : 1796026392.604
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testAmendmentDebriefLandscape()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testAmendmentDebriefLandscape"
+  }
+]

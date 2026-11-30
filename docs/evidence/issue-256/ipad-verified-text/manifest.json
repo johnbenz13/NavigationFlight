@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "5B19D817-E557-4E91-B391-11D7D5ECFF66.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue256-zero-analysis_0_9566CD67-D41B-4B26-A7B5-F4062DBD7612.png",
+        "timestamp" : 1796026587.663
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "26E10955-E3D3-45B2-B011-207AF4547F8F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue256-long-boundaries-panned_0_3CBC9CDC-FEF3-4706-A5A2-8BE82D05DFD2.png",
+        "timestamp" : 1796026584.64
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "52F59776-3C0B-4130-9E13-001E91E2802A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue256-zero-selected-rejoin_0_385E48D4-7F62-424A-B016-54E09CC4BF2B.png",
+        "timestamp" : 1796026581.199
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testAmendmentDebriefSupportedText()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testAmendmentDebriefSupportedText"
+  }
+]

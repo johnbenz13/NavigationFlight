@@ -11,6 +11,8 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
     }
 
     let groups: [UUID: Group]
+    /// Atomic transaction boundary for every root and companion (including legacy confirmation and bundled cancellation).
+    let transactionEndSequences: [UUID: UInt64]
     let suppressedEventIDs: Set<UUID>
     let pendingAmendmentID: UUID?
     let awaitingRejoinID: UUID?
@@ -29,6 +31,7 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
         }
         if !hasAmendment {
             groups = [:]
+            transactionEndSequences = [:]
             suppressedEventIDs = Set(events.compactMap {
                 if case .reachUndone(let target) = $0.payload { return target }
                 return nil
@@ -43,6 +46,7 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
             return
         }
         var groups: [UUID: Group] = [:]
+        var transactionEnds: [UUID: UInt64] = [:]
         var companions = Set<UUID>()
         var knownLegIDs = Set(originalLegIDs)
         var identities: [UInt64: Set<UUID>] = [:]
@@ -76,6 +80,9 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
                     try FlightRouteTransaction(recordingID: recordingID, expectedSequence: event.sequence, events: entries).validate()
                     guard entries.count >= 2, entries[1].id == reachID,
                           expectedCompanion == nil || entries.last?.payload == expectedCompanion else { throw invalid }
+                    if let end = entries.last?.sequence {
+                        for entry in entries { transactionEnds[entry.id] = end }
+                    }
                 } else if case .pendingRouteAmendmentCancelled(_, nil, nil) = event.payload {
                     break
                 } else { throw invalid }
@@ -94,6 +101,9 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
                                            events: entries).validate()
                 groups[event.id] = Group(root: event, events: entries, amendmentID: departure.amendmentID,
                                          isScheduled: !immediate)
+                if let end = entries.last?.sequence {
+                    for entry in entries { transactionEnds[entry.id] = end }
+                }
                 companions.formUnion(events.dropFirst(index + 1).prefix(count).map(\.id))
                 amendmentSequence = event.sequence
             case .routeAmendmentRejoined(let rejoin):
@@ -105,6 +115,9 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
                                            events: entries).validate()
                 groups[event.id] = Group(root: event, events: entries, amendmentID: rejoin.amendmentID,
                                          isScheduled: true)
+                if let end = entries.last?.sequence {
+                    for entry in entries { transactionEnds[entry.id] = end }
+                }
                 companions.formUnion(entries.dropFirst().map(\.id))
                 amendmentSequence = event.sequence
             default: break
@@ -177,6 +190,7 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
             }
         }
         self.groups = groups
+        transactionEndSequences = transactionEnds
         suppressedEventIDs = suppressed
         pendingAmendmentID = pending
         awaitingRejoinID = awaiting
@@ -186,7 +200,8 @@ nonisolated struct RouteBoundaryJournalProjection: Sendable {
             switch $0.payload {
             case .pendingRouteAmendmentConfirmed, .pendingRouteAmendmentReplaced,
                  .pendingRouteAmendmentCancelled, .routeAmendmentActivated, .routeAmendmentRejoined: true
-            case .reachUndone(let target): groups[target] != nil
+            case .waypointReached: linkedCancellations[$0.id] != nil
+            case .reachUndone(let target): groups[target] != nil || linkedCancellations[target] != nil
             default: false
             }
         }

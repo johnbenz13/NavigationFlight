@@ -36,6 +36,10 @@ struct RootView: View {
     private let shouldSimulateRecordingDegradation: Bool
     private let debugRecordingStatus: RecordingStatus?
     private let debugFlightsActiveRecordingID: UUID?
+    @State private var hasLoadedDebugDebrief = true
+#if DEBUG
+    private let debugDebriefStore: (any FlightRecordingStore)?
+#endif
 
     init(settingsController: SettingsController, chartSnapshotStore: ChartSnapshotStore, chartUpdates: AIPChartUpdates) {
         self.settingsController = settingsController
@@ -187,7 +191,11 @@ struct RootView: View {
         )
         let recordingStore: any FlightRecordingStore
 #if DEBUG
-        if let flightsState = environment["NAVIGATION_FLIGHT_UI_TEST_FLIGHTS_STATE"] {
+        if environment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_DEBRIEF"] != nil {
+            recordingStore = InMemoryFlightRecordingStore()
+            debugFlightsActiveRecordingID = nil
+            _hasLoadedDebugDebrief = State(initialValue: false)
+        } else if let flightsState = environment["NAVIGATION_FLIGHT_UI_TEST_FLIGHTS_STATE"] {
             let fixture = Self.makeFlightsFixture(
                 state: flightsState,
                 sourceData: environment["NAVIGATION_FLIGHT_UI_TEST_PLAN"].flatMap {
@@ -293,6 +301,9 @@ struct RootView: View {
         recordingStore = DiskFlightRecordingStore(rootDirectory: recordingDirectory)
         debugFlightsActiveRecordingID = nil
 #endif
+#if DEBUG
+        debugDebriefStore = environment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_DEBRIEF"] != nil ? recordingStore : nil
+#endif
         let draftDirectory = libraryDirectory.deletingLastPathComponent()
             .appending(path: libraryDirectory.lastPathComponent + "-amendment-drafts", directoryHint: .isDirectory)
 #if DEBUG
@@ -338,7 +349,7 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if !settingsController.isReady || !hasLoadedChartSnapshot {
+            if !settingsController.isReady || !hasLoadedChartSnapshot || !hasLoadedDebugDebrief {
                 ProgressView("Loading…")
             } else if flightRecoveryCoordinator.state == .none {
                 appShell
@@ -401,6 +412,19 @@ struct RootView: View {
         }
 #endif
         .task {
+#if DEBUG
+            if let debugDebriefStore, !hasLoadedDebugDebrief {
+                do {
+                    let environment = ProcessInfo.processInfo.environment
+                    guard let encoded = environment["NAVIGATION_FLIGHT_UI_TEST_PLAN"],
+                          let template = Data(base64Encoded: encoded) else { throw DebriefAmendmentFixture.Failure.invalidTemplate }
+                    try await DebriefAmendmentFixture.populate(store: debugDebriefStore, template: template,
+                        track: environment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_DEBRIEF"] ?? "full",
+                        longLabels: environment["NAVIGATION_FLIGHT_UI_TEST_DEBRIEF_LONG_CONTENT"] == "1")
+                    hasLoadedDebugDebrief = true
+                } catch { preconditionFailure("Debrief amendment fixture failed: \(error)") }
+            }
+#endif
             await settingsController.bootstrap()
             if flightRecoveryCoordinator.state == .loading {
                 await flightRecoveryCoordinator.bootstrap()

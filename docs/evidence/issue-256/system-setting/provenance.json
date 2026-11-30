@@ -1,0 +1,14 @@
+{
+  "device": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+  "setting": "REDUCE_MOTION=1",
+  "files": {
+    "reduce-motion-on.png": {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/511C696A-1D6C-438C-A11E-ED2C01C39B46/DeviceInteractionSynthesize/Issue 256 Motion Resize-09_26_33_135-screenshot.png",
+      "sha256": "dcb00e44593433c22ee442c8ffceca0067f91893185bce479f6b634e80a3728b"
+    },
+    "reduce-motion-on-hierarchy.txt": {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/511C696A-1D6C-438C-A11E-ED2C01C39B46/DeviceInteractionSynthesize/Issue 256 Motion Resize-09_26_33_135-hierarchy.txt",
+      "sha256": "e97ae9c108b36b88310df2616d3757da6015787220daa5dc1123a8a5bcb37674"
+    }
+  }
+}

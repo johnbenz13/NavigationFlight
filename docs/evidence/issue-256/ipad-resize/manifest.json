@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "4A8A30C7-BA05-40D6-A22B-BB306D0F8243.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue256-zero-analysis_0_4FE8C0F4-6C10-43A3-92E1-F3E1247F69FD.png",
+        "timestamp" : 1796024642.129
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "8FFA1FDF-FAD5-4A8E-A163-5646E170EBFE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue256-zero-selected-rejoin_0_268BA37B-AC1C-4B58-B302-8D9EB43C0016.png",
+        "timestamp" : 1796024639.777
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "DA005CE4-ED65-4835-8B6D-9325E53611DA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue256-resize-after_0_7A2526CF-288C-4647-8C7F-99F6250BBBB9.png",
+        "timestamp" : 1796024615.871
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "D12E1F76-701A-4844-B98F-5D0425AE2EF2.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue256-window-bounds_0_A544EFA1-A887-48F2-83A1-89CAB37DEB06.txt",
+        "timestamp" : 1796024614.629
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "D0D3933F-4CB8-4B03-BB02-4718318BC679.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "issue256-resize-before_0_046AFB65-FBB0-48B3-8668-F9114E50BA8E.png",
+        "timestamp" : 1796024610.232
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testAmendmentDebriefLiveResize()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testAmendmentDebriefLiveResize"
+  }
+]

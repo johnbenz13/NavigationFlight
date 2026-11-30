@@ -485,3 +485,12 @@ The original detailed design contains 31 visually inspected frames and design no
 ## Delivery state
 
 Product, main-screen direction, and detailed design are approved. The [technical design](../technical/IN-FLIGHT-ROUTE-AMENDMENT-TECHNICAL-DESIGN.md) is approved, including the planned-wind selector deferral and the cancellation-plus-reach transaction. The shortened-leg and explicit-report details reflect the latest clarification. The [approved delivery plan](IN-FLIGHT-ROUTE-AMENDMENT_DELIVERY-PLAN.md) records the GitHub publication.
+
+
+## Debrief delivery continuation · issue #256
+
+The [approved FA-09/FA-10 specification](https://github.com/johnbenz13/NavigationFlight/blob/46de2ac82d85a04efababed1f82253546667eac5/docs/features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md), [technical agreement](https://github.com/johnbenz13/NavigationFlight/blob/e0bd553c9928f11b08722f6eac8af9f46d78087a/docs/reconciliations/2026-11-29-flying-amendments/proposed/technical-agreement.md), and [C06/C07 rules](https://www.figma.com/design/xWhkbk6rNMsqXG8oSLUoLQ?node-id=23-24) govern this scoped continuation. They supersede the historical two-amendment console and action-only full-map placeholder for this delivery.
+
+Debrief retains confirmation, pending replacement/cancellation, departure, rejoin, linked Undo and re-report as distinct history. Selection resolves accepted geometry by sequence and stable source/operation/stop identities. Original and retained route portions are blue; bypassed intervals grey dashed; accepted replacement legs teal; observed GPS cyan. Known route remains inspectable with no usable GPS, without inventing track, measured telemetry or correlated action positions. Invalid route evidence remains unavailable rather than silently showing the imported route as an amendment. See the [Debrief technical continuation](../technical/FLIGHT-EVIDENCE-EXPORT-AND-DEBRIEF_TECHNICAL.md#amendment-route-history-continuation--issue-256) and [acceptance ledger](../evidence/issue-256/README.md).
+
+Diagnostic bundle/export implementation and successive independent amendments remain outside #256. Human visual acceptance and merge remain separate decisions.

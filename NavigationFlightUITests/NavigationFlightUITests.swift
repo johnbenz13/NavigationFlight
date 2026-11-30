@@ -1368,6 +1368,198 @@ final class NavigationFlightUITests: XCTestCase {
     }
 
     @MainActor
+    func testAmendmentDebriefFullTrack() throws { try verifyAmendmentDebrief(track: "full") }
+
+    @MainActor
+    func testAmendmentDebriefNoTrack() throws { try verifyAmendmentDebrief(track: "zero") }
+
+    @MainActor
+    func testAmendmentDebriefGappedTrack() throws { try verifyAmendmentDebrief(track: "gapped") }
+
+    @MainActor
+    func testAmendmentDebriefPoorTrack() throws { try verifyAmendmentDebrief(track: "poor") }
+
+    @MainActor
+    func testAmendmentDebriefLandscape() throws {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        try verifyAmendmentDebrief(track: "full")
+        try verifyAmendmentDebrief(track: "zero")
+    }
+
+    @MainActor
+    func testAmendmentDebriefSupportedText() throws {
+        try verifyAmendmentDebrief(track: "zero", textSize: "UICTContentSizeCategoryAccessibilityM")
+    }
+
+    @MainActor
+    func testAmendmentDebriefMaximumSupportedText() throws {
+        try verifyAmendmentDebrief(track: "zero", textSize: "UICTContentSizeCategoryAccessibilityXXXL")
+    }
+
+    @MainActor
+    func testAmendmentDebriefReducedMotion() throws {
+        XCTAssertTrue(UIAccessibility.isReduceMotionEnabled, "Run on the exact simulator with system Reduce Motion enabled")
+        try verifyAmendmentDebrief(track: "full")
+    }
+
+    @MainActor
+    func testAmendmentDebriefLiveResize() throws {
+        try verifyAmendmentDebrief(track: "zero", liveResize: true)
+    }
+
+    @MainActor
+    private func verifyAmendmentDebrief(track: String, textSize: String? = nil, liveResize: Bool = false) throws {
+        let app = launchFlights(state: "populated", planData: try fixtureData(named: "representative-v7", directory: "V7/Official"),
+                                preferredContentSizeCategory: textSize, amendmentTrack: track, debriefLongContent: textSize != nil)
+        defer { app.terminate() }
+        openFlightDetail(id: "25600000-0000-0000-0000-000000000064", in: app)
+        app.buttons["flight-detail.debrief"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["flight-debrief"].waitForExistence(timeout: 5))
+        let page = app.scrollViews["flight-debrief"].firstMatch
+        let events = app.scrollViews["flight-debrief.events"].firstMatch
+        if liveResize {
+            let before = page.frame
+            let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            let grabber = springboard.descendants(matching: .any).matching(identifier: "resize-grabber").firstMatch
+            XCTAssertTrue(grabber.waitForExistence(timeout: 3))
+            captureEvidence("issue256-resize-before")
+            // Query the system-owned handle without activating Home. The
+            // device-interaction wrapper activates SpringBoard and loses it.
+            let screen = CGRect(origin: .zero, size: XCUIScreen.main.screenshot().image.size)
+            let grows = before.width < 600
+            let targetX = grows ? min(screen.maxX - 10, before.maxX + 220) : before.maxX - 220
+            let targetY = grows ? min(screen.maxY - 10, before.maxY + 150) : before.maxY - 150
+            let destination = page.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: targetX - before.minX, dy: targetY - before.minY))
+            grabber.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                .press(forDuration: 0.5, thenDragTo: destination)
+            let resized = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                abs(page.frame.width - before.width) > 100
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [resized], timeout: 5), .completed)
+            let geometry = XCTAttachment(string: "Before: \(before)\nAfter: \(page.frame)")
+            geometry.name = "issue256-window-bounds"
+            geometry.lifetime = .keepAlways
+            add(geometry)
+            captureEvidence("issue256-resize-after")
+        }
+        func scrollPage(up: Bool) {
+            if !up {
+                // Prefer an observed console title in a moved/narrow window.
+                // A map-edge estimate can still land inside MapLibre.
+                for title in ["Replay console", "Flight parameters", "Actions & phases"] {
+                    let label = app.staticTexts[title].firstMatch
+                    if label.isHittable {
+                        let distance = min(350, page.frame.maxY - 90 - label.frame.midY)
+                        if distance > 40 {
+                            let start = label.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)),
+                                        withVelocity: .slow, thenHoldForDuration: 0.1)
+                            return
+                        }
+                    }
+                }
+            }
+            // Start outside MapLibre. On phone the header pushes the console
+            // below the viewport; first scroll from the visible header instead.
+            let bounds = page.frame
+            let mapElement = app.descendants(matching: .any)["flight-debrief.map-section"]
+            guard mapElement.exists else {
+                // SwiftUI omits far-offscreen AX elements at maximum text size.
+                page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.8 : 0.3))
+                    .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.2 : 0.8)))
+                return
+            }
+            let map = mapElement.frame
+            let bottom = bounds.maxY - 110
+            let y = map.maxY + 30 < bottom ? max(bounds.minY + 150, map.maxY + 30)
+                : max(bounds.minY + 150, min(map.minY - 30, bottom))
+            let start = page.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: bounds.width - 35, dy: y - bounds.minY))
+            let end = page.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: bounds.width - 35, dy: up ? 130 : min(bounds.height - 110, y - bounds.minY + 350)))
+            start.press(forDuration: 0.05, thenDragTo: end)
+        }
+        func reveal(_ control: XCUIElement) {
+            for _ in 0..<24 where !control.isHittable { scrollPage(up: true) }
+            if !control.isHittable {
+                let hierarchy = XCTAttachment(string: app.debugDescription)
+                hierarchy.name = "issue256-reveal-failure"
+                hierarchy.lifetime = .keepAlways
+                add(hierarchy)
+                captureEvidence("issue256-reveal-failure")
+            }
+            XCTAssertTrue(control.isHittable)
+        }
+        let replay = app.buttons["flight-debrief.play-pause"]
+        reveal(replay)
+        replay.tap()
+        XCTAssertTrue(replay.label.contains("Pause"))
+        replay.tap()
+        app.buttons["flight-debrief.rate"].tap()
+        app.buttons["×5"].tap()
+        XCTAssertTrue(app.buttons["flight-debrief.rate"].label.contains("×5"))
+        for suffix in ["7D", "87", "8C", "91"] {
+            let action = app.buttons["flight-debrief.event.25600000-0000-0000-0000-0000000000" + suffix]
+            reveal(events)
+            for _ in 0..<20 where !action.isHittable { events.swipeLeft() }
+            XCTAssertTrue(action.isHittable)
+            action.tap()
+            XCTAssertEqual(action.value as? String, "Selected")
+        }
+        if textSize != nil { captureEvidence("issue256-text-actions") }
+        let fit = app.buttons["flight-debrief.fit-full-flight"]
+        reveal(fit)
+        fit.tap()
+        for _ in 0..<24 where !app.buttons["flight-debrief.orientation"].isHittable { scrollPage(up: false) }
+        if !app.buttons["flight-debrief.orientation"].isHittable {
+            let hierarchy = XCTAttachment(string: app.debugDescription)
+            hierarchy.name = "issue256-return-to-map-failure"
+            hierarchy.lifetime = .keepAlways
+            add(hierarchy)
+            captureEvidence("issue256-return-to-map-failure")
+        }
+        XCTAssertTrue(app.buttons["flight-debrief.orientation"].isHittable)
+        XCTAssertTrue(app.buttons["flight-debrief.free-look"].isHittable)
+        let legend = app.descendants(matching: .any)["flight-debrief.route-legend"]
+        XCTAssertTrue(legend.exists)
+        XCTAssertTrue(app.staticTexts["Bypassed"].exists)
+        XCTAssertTrue(app.staticTexts["Amended"].exists)
+        if track == "zero" || track == "poor" {
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'No usable GPS track'")).firstMatch.exists)
+            XCTAssertFalse(app.buttons["flight-debrief.recenter"].isEnabled)
+        } else {
+            app.buttons["flight-debrief.orientation"].tap()
+            app.buttons["flight-debrief.orientation"].tap()
+            app.buttons["flight-debrief.free-look"].tap()
+            reveal(fit)
+            fit.tap()
+            for _ in 0..<24 where !app.buttons["flight-debrief.orientation"].isHittable { scrollPage(up: false) }
+        }
+        captureEvidence("issue256-" + track + "-selected-rejoin")
+        if textSize != nil {
+            // Long planned labels can be inspected by panning clear of the
+            // retained selection card; route labels never become aircraft data.
+            let map = app.descendants(matching: .any)["flight-debrief.map-section"]
+            map.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.6))
+                .press(forDuration: 0.05, thenDragTo: map.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.45)),
+                       withVelocity: .slow, thenHoldForDuration: 0.5)
+            captureEvidence("issue256-long-boundaries-panned")
+        }
+        let analysis = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Show analysis'")).firstMatch
+        reveal(analysis)
+        analysis.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["flight-debrief.analysis"].exists
+            || app.staticTexts["Flight parameters"].exists)
+        captureEvidence("issue256-" + track + "-analysis")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["flight-detail.status"].waitForExistence(timeout: 3))
+        app.buttons["flight-detail.export"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["flight-export.choice"].waitForExistence(timeout: 3))
+    }
+
+    @MainActor
     func testCompletedFlightDebriefSynchronizesHistoricalControlsAndExits() throws {
         let app = launchFlights(state: "populated", planData: try debriefPlanData())
         openFlightDetail(id: "03000000-0000-0000-0000-000000000003", in: app)
@@ -1473,15 +1665,16 @@ final class NavigationFlightUITests: XCTestCase {
         ).firstMatch
         XCTAssertTrue(noPositionMessage.waitForExistence(timeout: 5))
         XCTAssertTrue(noPositionApp.staticTexts["Actions & phases"].exists)
-        XCTAssertFalse(noPositionApp.buttons["flight-debrief.orientation"].exists)
-        XCTAssertFalse(noPositionApp.buttons["flight-debrief.recenter"].exists)
-        XCTAssertFalse(noPositionApp.buttons["flight-debrief.free-look"].exists)
-        XCTAssertFalse(noPositionApp.buttons["flight-debrief.fit-full-flight"].exists)
+        XCTAssertTrue(noPositionApp.buttons["flight-debrief.orientation"].exists)
+        XCTAssertTrue(noPositionApp.buttons["flight-debrief.recenter"].exists)
+        XCTAssertTrue(noPositionApp.buttons["flight-debrief.free-look"].exists)
+        XCTAssertTrue(noPositionApp.buttons["flight-debrief.fit-full-flight"].exists)
         XCTAssertFalse(
             noPositionApp.buttons.matching(
                 NSPredicate(format: "identifier BEGINSWITH 'flight-debrief.map-event.'")
             ).firstMatch.exists
         )
+        XCTAssertFalse(noPositionApp.buttons["flight-debrief.recenter"].isEnabled)
         noPositionApp.terminate()
 
         let unreliableCourseApp = launchFlights(
@@ -6712,7 +6905,9 @@ final class NavigationFlightUITests: XCTestCase {
         deletionFailure: Bool = false,
         debriefHasNoPosition: Bool = false,
         debriefHasShortDuration: Bool = false,
-        debriefHasUnreliableCourse: Bool = false
+        debriefHasUnreliableCourse: Bool = false,
+        amendmentTrack: String? = nil,
+        debriefLongContent: Bool = false
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = UUID().uuidString
@@ -6729,6 +6924,12 @@ final class NavigationFlightUITests: XCTestCase {
         }
         if deletionFailure {
             app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_DELETE_FAILURE"] = "1"
+        }
+        if debriefLongContent {
+            app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_DEBRIEF_LONG_CONTENT"] = "1"
+        }
+        if let amendmentTrack {
+            app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_DEBRIEF"] = amendmentTrack
         }
         if debriefHasNoPosition {
             app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_DEBRIEF_NO_POSITION"] = "1"
@@ -6753,6 +6954,7 @@ final class NavigationFlightUITests: XCTestCase {
     private func openFlightDetail(id: String, in app: XCUIApplication) {
         let list = app.descendants(matching: .any)["flights.list"]
         XCTAssertTrue(list.waitForExistence(timeout: 5))
+        dismissCockpitSidebar(in: app)
         let row = app.descendants(matching: .any)["flights.row.\(id)"]
         for _ in 0..<5 where !row.isHittable {
             list.swipeUp()

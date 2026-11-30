@@ -1,0 +1,91 @@
+{
+  "exportedAt": "2026-11-30T18:35:48.673169+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.11.30_20-29-14-+0200.xcresult",
+  "resultInfoSHA256": "c1fcc692776ab1d0950476e328f6684a32576086adfb2e9bd3fea250f70fdc58",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+          "deviceName": "AP01-iPhone-16-Pro",
+          "modelName": "iPhone 16 Pro",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 1,
+        "passedTests": 7,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 1,
+    "finishTime": 1796063634.522,
+    "passedTests": 7,
+    "result": "Failed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796063354.741,
+    "statistics": [],
+    "testFailures": [
+      {
+        "failureText": "XCTAssertEqualWithAccuracy failed: (\"759.3333333333334\") is not equal to (\"755.6666666666666\") +/- (\"0.5\")",
+        "targetName": "NavigationFlightUITests",
+        "testIdentifier": 5,
+        "testIdentifierString": "NavigationFlightUITests/testPositionCheckReadinessFixturesPreserveManualNavigationAndHideGPSValues()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPositionCheckReadinessFixturesPreserveManualNavigationAndHideGPSValues",
+        "testName": "testPositionCheckReadinessFixturesPreserveManualNavigationAndHideGPSValues()"
+      }
+    ],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 8
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "5421a31dc1fb59b77fe029222781702b43b3937c",
+    "status": " M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Cockpit/PositionCheck/PositionCheckControl.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M docs/evidence/issue-262/README.md\n M docs/evidence/issue-262/source-hashes.json\n M docs/evidence/issue-262/source-patch-hashes.json\n M docs/features/SINGLE-COCKPIT-REPORT-ACTION_DESIGN-REVIEW.md\n M docs/features/SINGLE-COCKPIT-REPORT-ACTION_SPEC.md\n?? docs/evidence/issue-262/revision04-iphone/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testPendingAmendmentDepartureReachedOnlyRetainsOriginalDestination()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "B1A76F7D-D0F2-43AA-A29D-9027AE333C0F.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "262 departure reached only_0_05567DBD-E19F-42DB-8FB8-5C4C21E13A16.png",
+        "timestamp": 1796063449.685
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "8032d465c47756c9128fc2a2ef011e14628ed61d3d935967f81a61e8aa8f28aa"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPendingAmendmentDepartureReachedOnlyRetainsOriginalDestination()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "56DB1ECC-ABF6-4953-B403-1F94AC9FA5BC.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "262 departure amendment active_0_8A0985E8-7942-45C9-8FD9-C3AE7B6DB90C.png",
+        "timestamp": 1796063457.281
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "6e702ebd046ce26594dd25adb57f71a054ed9700058adfc7a912d99dcf7d5836"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import Testing
 struct SettingsTests {
     @Test("Foundation preferences round-trip without resetting the checklist", arguments: [
         PreferenceChange.showDriftLines(false), .progression(.manual),
+        .destinationReporting(.identifyThenReached), .destinationReporting(.reachedOnly),
         .recoveryWindow(.oneMinute), .recoveryWindow(.twoMinutes),
         .recoveryWindow(.fiveMinutes), .recoveryWindow(.tenMinutes)
     ])
@@ -120,6 +121,63 @@ struct SettingsTests {
         #expect(controller.preferences.startChecklist == .establishHeading)
         #expect(!controller.preferences.showDriftLines)
         #expect(await DiskSettingsStore(directory: directory).load().preferences == controller.preferences)
+    }
+
+    @Test("Destination reporting is a presentation projection of genuine identification")
+    func destinationReportingProjection() {
+        #expect(DestinationReportingMode.identifyThenReached.requiresIdentification(hasIdentification: false))
+        #expect(!DestinationReportingMode.identifyThenReached.requiresIdentification(hasIdentification: true))
+        #expect(!DestinationReportingMode.reachedOnly.requiresIdentification(hasIdentification: false))
+        #expect(!DestinationReportingMode.reachedOnly.requiresIdentification(hasIdentification: true))
+    }
+
+    @Test("Destination reporting failures preserve the effective mode through dismiss and retry")
+    func destinationReportingFailure() async throws {
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let controller = SettingsController(store: DiskSettingsStore(directory: directory, failNextSaves: 1))
+        await controller.bootstrap()
+        #expect(controller.preferences.destinationReporting == .identifyThenReached)
+        controller.change(.destinationReporting(.reachedOnly))
+        await controller.waitForPendingChanges()
+        #expect(controller.preferences.destinationReporting == .identifyThenReached)
+        #expect(controller.failedAttempt?.change == .destinationReporting(.reachedOnly))
+        controller.dismissFailure()
+        #expect(controller.failedAttempt == nil)
+        #expect(controller.preferences.destinationReporting == .identifyThenReached)
+        controller.change(.destinationReporting(.reachedOnly))
+        await controller.waitForPendingChanges()
+        #expect(controller.preferences.destinationReporting == .reachedOnly)
+        #expect(await DiskSettingsStore(directory: directory).load().preferences.destinationReporting == .reachedOnly)
+    }
+
+    @Test("Invalid destination reporting falls back independently", arguments: [
+        "invalid", "{\"version\":1,\"value\":\"unknown\"}", "{\"version\":99,\"value\":\"reachedOnly\"}"
+    ])
+    func destinationReportingFallback(_ invalid: String) async throws {
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = DiskSettingsStore(directory: directory)
+        try await store.save(.showDriftLines(false))
+        try Data(invalid.utf8).write(to: directory.appending(path: "cockpit.destinationReporting.json"))
+        let preferences = await store.load().preferences
+        #expect(preferences.destinationReporting == .identifyThenReached)
+        #expect(!preferences.showDriftLines)
+    }
+
+    @Test("A destination choice supersedes an older suspended failure without optimistic publication")
+    func destinationReportingSaveOrdering() async {
+        let store = SuspendedSettingsStore()
+        let controller = SettingsController(store: store)
+        await controller.bootstrap()
+        controller.change(.destinationReporting(.reachedOnly))
+        await store.waitUntilSuspended()
+        #expect(controller.preferences.destinationReporting == .identifyThenReached)
+        controller.change(.destinationReporting(.identifyThenReached))
+        await store.release()
+        await controller.waitForPendingChanges()
+        #expect(controller.preferences.destinationReporting == .identifyThenReached)
+        #expect(controller.failedAttempt == nil)
     }
 
     @Test("Presentation-only warning does not claim track loss")

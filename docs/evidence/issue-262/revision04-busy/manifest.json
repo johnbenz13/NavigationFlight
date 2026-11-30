@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "7B7EDADF-0C7D-4440-B2B6-EE9A5DD9561F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 start busy_0_9BA68232-6B3A-4393-8063-68336973AE60.png",
+        "timestamp" : 1796063626.968
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testSingleStartActionRetainsBusyCommitGuard()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testSingleStartActionRetainsBusyCommitGuard"
+  }
+]

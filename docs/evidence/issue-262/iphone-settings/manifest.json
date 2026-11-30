@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "C82E5DA0-DEAA-4CBA-A362-3499E54EFB2D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 selector reached only_0_D0CE943A-B4AD-4064-8A3F-3EDAF2CE55DC.png",
+        "timestamp" : 1796055750.208
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "A3E0069A-9CE8-473A-BAEF-1EF1F3E29D68.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 save failure_0_51B26427-37C4-4D5C-AF0E-5630D50E588E.png",
+        "timestamp" : 1796055740.892
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "6CCBEFA6-0148-4A3F-AF52-553441933EB4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 selector default_0_A5AE274F-7AA7-455D-9B60-67F8E3CD4410.png",
+        "timestamp" : 1796055738.173
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "95B3D1C8-BDDE-461A-981F-D0088FB3D31B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 Settings_0_EB344B30-EE0E-43A3-A917-E7DBAAFC7BD9.png",
+        "timestamp" : 1796055736.235
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testDestinationReportingSaveFailureRetryAndPersistedChoice()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testDestinationReportingSaveFailureRetryAndPersistedChoice"
+  }
+]

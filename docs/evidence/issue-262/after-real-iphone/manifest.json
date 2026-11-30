@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "77210B67-584F-40FD-AECB-84C4D981E538.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 real identified_0_599F8154-7D61-4EA7-A2E4-E15A659D6FCC.png",
+        "timestamp" : 1796055515.237
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B6CDE7B9-047B-4D22-B233-514A643B9D1D.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 real sequential portrait geometry_0_FB02FEEF-F7B3-4555-9C2B-B3C7DCE7B0A9.txt",
+        "timestamp" : 1796055512.372
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "975C1A49-A932-4334-B581-2CF5DEC8637D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 real sequential portrait_0_B640DA4C-37F9-477C-ACA5-15A0673FAD7C.png",
+        "timestamp" : 1796055512.058
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "7B5BEBFB-78AE-44BA-8418-8B36162C713E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 real ready_0_4AAD6BD2-51A9-498E-BCA4-A586982261A3.png",
+        "timestamp" : 1796055503.203
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence"
+  }
+]

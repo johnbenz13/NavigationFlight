@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "AEA170E4-289B-4756-AC89-7D47453C9017.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 real identified landscape_0_15BDDF94-C213-4C29-8270-FCFD9E9F95D1.png",
+        "timestamp" : 1796056558.084
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "100C70C2-87A2-411F-8F29-3C871B2BA2E6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 real reached only landscape_0_D205EEB7-FF8B-4204-81F1-F86339B866EF.png",
+        "timestamp" : 1796056547.606
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testReachedOnlyLandscapeKeepsSurroundingGeometry()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testReachedOnlyLandscapeKeepsSurroundingGeometry"
+  }
+]

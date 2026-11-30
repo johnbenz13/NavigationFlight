@@ -7,9 +7,12 @@ Setup agreed with John on 2026-11-14. Existing repository policies remain author
 NavigationFlight is a native iPhone/iPad app. Use the device and orientation baseline in
 [the product/Figma workflow](../workflows/PRODUCT-SPEC-FIGMA-WORKFLOW.md#1-establish-the-behavioral-baseline):
 iPad Pro 11-inch portrait first, iPad landscape and iPhone 16 Pro portrait next.
-iPhone landscape is excluded. Other supported iPhone sizes, Dynamic Type, VoiceOver,
-Reduce Motion, and window resizing are coverage branches; record what is actually
-observed. This review introduces no new localization or device-support policy.
+iPhone landscape is excluded. Other supported iPhone sizes, Reduce Motion and
+window resizing are coverage branches; record what is actually observed. Apply
+the current [AGENTS.md accessibility scope](../../AGENTS.md#accessibility-scope):
+default system text size only across the app; Larger Text coverage is excluded,
+and screen-reader scope follows the owner's separate decision. This review
+introduces no new localization or device-support policy.
 
 ## Authority and destinations
 

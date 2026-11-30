@@ -1,0 +1,62 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "5C52E540-CFDF-4BD9-A12F-AF6E5E119BCB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 real identified_0_B657C439-ED74-4E86-A945-AC2B5BF709A4.png",
+        "timestamp" : 1796055397.454
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "67DA131C-EC4C-4D6A-83CC-DEE42D4C0A61.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 real sequential landscape geometry_0_2E474B97-382C-4DC5-93EB-CAC00E0D66F1.txt",
+        "timestamp" : 1796055393.678
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "9CDEAF25-3803-42D6-A0B1-CF088656CA9D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 real sequential landscape_0_192C6B85-5D57-4005-B6FB-8B68EA8D6A4A.png",
+        "timestamp" : 1796055392.956
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "BF9B437B-C012-4540-BA79-375E99E227AE.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 real sequential portrait geometry_0_4F9F3377-A08D-4475-9CF7-6BC99F9F7698.txt",
+        "timestamp" : 1796055389.645
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "CDE0586E-5CDA-4CDC-9B06-110A5FE59D20.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 real sequential portrait_0_BB257242-594E-4A21-AC8F-C1256AB97903.png",
+        "timestamp" : 1796055389.138
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "FED05637-AD68-408F-8FD0-8D6CC795D580.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 real ready_0_FEF02510-9A87-4CC6-98BD-6C547054107F.png",
+        "timestamp" : 1796055380.723
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence"
+  }
+]

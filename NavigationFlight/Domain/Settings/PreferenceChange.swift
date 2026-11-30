@@ -6,6 +6,7 @@ nonisolated enum PreferenceChange: Equatable, Sendable {
     case progression(AppPreferences.Progression)
     case recoveryWindow(AppPreferences.RecoveryWindow)
     case routeAmendmentMode(RouteAmendmentMode)
+    case destinationReporting(DestinationReportingMode)
 
     var key: String {
         switch self {
@@ -14,6 +15,7 @@ nonisolated enum PreferenceChange: Equatable, Sendable {
         case .progression: "cockpit.progression"
         case .recoveryWindow: "recording.recoveryWindowSeconds"
         case .routeAmendmentMode: "cockpit.routeAmendmentMode"
+        case .destinationReporting: "cockpit.destinationReporting"
         }
     }
 }

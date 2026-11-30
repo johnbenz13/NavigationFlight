@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "8FD91E1F-95DB-43E9-9A3E-37BA9981DD1E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - 209-actual-departure-active_0_6DABBD75-90D6-4EB7-95E2-73363208BAE9.png",
+        "timestamp" : 1796063800.699
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "0DB7F5FF-F932-4EFD-81E9-DFF6DC399AC0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 departure identified_0_DFCE0592-CB9B-48DC-AD07-CC86CD4ECFEA.png",
+        "timestamp" : 1796063796.23
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "88DF09F2-F751-4400-8DC3-FF5CC5EF72F0.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 waypoint-reached alignment_0_348DC2F1-883E-4CCF-8881-312B3BA10F0E.txt",
+        "timestamp" : 1796063794.955
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "870AF4AB-E273-4AA8-B3E5-60AEBCA4EEA5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 departure before identification_0_B6883D74-9B77-4C9F-8952-8C6034E6B74F.png",
+        "timestamp" : 1796063791.943
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPendingAmendmentDepartureUsesNormalReportControls()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPendingAmendmentDepartureUsesNormalReportControls"
+  }
+]

@@ -1,0 +1,7 @@
+[
+  {
+    "name": "262 real sequential portrait geometry_0_FB02FEEF-F7B3-4555-9C2B-B3C7DCE7B0A9.txt",
+    "test": "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence()",
+    "frames": "aviation-map: (0.0, 62.0, 402.0, 403.0)\ncockpit-heading: (12.0, 494.0, 106.0, 47.0)\ncockpit-time: (205.0, 494.0, 115.66665649414062, 47.0)\ncockpit-eta: (12.0, 549.0, 93.0, 47.0)\ncockpit-altitude: (205.0, 549.0, 85.0, 47.0)\nplanned-frequencies: not exposed\nposition-check: not exposed"
+  }
+]

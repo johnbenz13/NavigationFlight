@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "19478665-B1FB-4878-8C76-125D39E7C5A0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 completed preference change_0_6BA7118A-B64F-496B-9895-4D8DBEDF0C7F.png",
+        "timestamp" : 1796063417.857
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCompletedDestinationDoesNotReopenWhenPreferenceChanges()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompletedDestinationDoesNotReopenWhenPreferenceChanges"
+  }
+]

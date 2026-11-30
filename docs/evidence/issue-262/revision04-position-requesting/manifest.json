@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "DB491A0C-20B4-45B8-8E68-7909CC12627B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 Position Check requesting_0_FF0470F2-5EB6-47DA-AF83-23D1B3A1346D.png",
+        "timestamp" : 1796063505.14
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "5A868070-B409-4443-B16F-086AE982E49E.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 waypoint-identified alignment_0_17B868F4-5F19-4C1A-806B-4EFF464A72FC.txt",
+        "timestamp" : 1796063503.933
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPositionCheckAcquisitionCanBeCancelled()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPositionCheckAcquisitionCanBeCancelled"
+  }
+]

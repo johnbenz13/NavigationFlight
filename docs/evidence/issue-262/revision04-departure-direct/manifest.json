@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "56DB1ECC-ABF6-4953-B403-1F94AC9FA5BC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 departure amendment active_0_8A0985E8-7942-45C9-8FD9-C3AE7B6DB90C.png",
+        "timestamp" : 1796063457.281
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B1A76F7D-D0F2-43AA-A29D-9027AE333C0F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 departure reached only_0_05567DBD-E19F-42DB-8FB8-5C4C21E13A16.png",
+        "timestamp" : 1796063449.685
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "E0EAD305-F24E-44A5-B03A-2A4D73AA09CD.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 waypoint-reached alignment_0_1101FF9B-5836-4794-AE3B-0F530D2B35A2.txt",
+        "timestamp" : 1796063448.431
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "6F792757-A609-4734-9C9A-816D38CDF329.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 departure sequential_0_A76145E7-8179-428F-A667-4EEBD2E8F477.png",
+        "timestamp" : 1796063436.516
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPendingAmendmentDepartureReachedOnlyRetainsOriginalDestination()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPendingAmendmentDepartureReachedOnlyRetainsOriginalDestination"
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "8FBE2C7F-6B02-4279-A5B8-4952E9A10509.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue267 Shadow Share Portrait_0_5184D38A-10B8-4C65-A903-600C62CABF99.png",
+        "timestamp" : 1796153550.159
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "6FD432F0-46B9-4C65-AED0-02EDA3A7C15F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue267 Shadow Export Portrait_0_82DDD745-C9F8-4CA2-B224-65D945F09AD6.png",
+        "timestamp" : 1796153542.423
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "998B34B2-7480-459B-834D-FE8E87B22B47.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue267 Shadow Active Portrait_0_7471442A-F7F6-4D03-A258-90B9967B82DD.png",
+        "timestamp" : 1796153539.049
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testArrivalShadowDiagnosticsStartStopAndExport()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testArrivalShadowDiagnosticsStartStopAndExport"
+  }
+]

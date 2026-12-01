@@ -30,14 +30,20 @@ final class CoreMotionSupplementalSensorSource: NSObject, SupplementalSensorSour
 
         if CMAltimeter.isRelativeAltitudeAvailable() {
             altimeter.startRelativeAltitudeUpdates(to: .main) { [weak self] data, error in
+                // Capture receipt before the additional actor hop. A delayed reading keeps
+                // its original Core Motion timestamp instead of becoming fresh at delivery.
+                let receivedAt = Date()
+                let receiptUptime = ProcessInfo.processInfo.systemUptime
+                let event = data.flatMap {
+                    SupplementalSensorEvent.measuredBarometricAltitude(meters: $0.relativeAltitude.doubleValue,
+                        measurementUptimeSeconds: $0.timestamp, receivedAt: receivedAt,
+                        receiptUptimeSeconds: receiptUptime)
+                }
                 Task { @MainActor in
                     if let error {
                         self?.continuation?.finish(throwing: error)
-                    } else if let data {
-                        self?.continuation?.yield(.relativeBarometricAltitude(
-                            meters: data.relativeAltitude.doubleValue,
-                            observedAt: Date()
-                        ))
+                    } else if let event {
+                        self?.continuation?.yield(event)
                     }
                 }
             }

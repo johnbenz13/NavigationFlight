@@ -171,7 +171,7 @@ actor FlightRecordingEngine {
 
     func ingestSupplemental(_ event: SupplementalSensorEvent) {
         switch event {
-        case .relativeBarometricAltitude(let meters, let observedAt):
+        case .relativeBarometricAltitude(let meters, let observedAt, _):
             guard meters.isFinite, observedAt.timeIntervalSinceReferenceDate.isFinite else { return }
             latestRelativeBarometricAltitude = (meters, observedAt)
         case .deviceHeading(let degrees, let accuracyDegrees, let observedAt):

@@ -4,6 +4,7 @@ actor AircraftLocationService {
     enum MonitoringScope: Hashable, Sendable {
         case positionCheck
         case recording
+        case arrivalShadow
     }
 
     private let source: any AircraftLocationSource
@@ -31,10 +32,11 @@ actor AircraftLocationService {
 
     func startMonitoring(scope: MonitoringScope) async {
         let wasInserted = monitoringScopes.insert(scope).inserted
+        if scope == .arrivalShadow, wasInserted { await source.beginShadowActivity() }
         if scope == .recording, wasInserted {
             await source.beginRecordingActivity()
         }
-        guard acquisitionTask == nil else { return }
+        guard monitoringScopes.contains(scope), acquisitionTask == nil else { return }
         publish(.acquiring)
         let acquisitionID = UUID()
         self.acquisitionID = acquisitionID
@@ -59,6 +61,7 @@ actor AircraftLocationService {
 
     func stopMonitoring(scope: MonitoringScope) async {
         let wasRemoved = monitoringScopes.remove(scope) != nil
+        if scope == .arrivalShadow, wasRemoved { await source.endShadowActivity() }
         if scope == .recording, wasRemoved {
             await source.endRecordingActivity()
         }
@@ -86,11 +89,11 @@ actor AircraftLocationService {
         }
     }
 
-    func recordingUpdates() -> AsyncStream<LocationSourceEvent> {
+    func recordingUpdates(bufferLimit: Int? = nil) -> AsyncStream<LocationSourceEvent> {
         let id = UUID()
         let (stream, continuation) = AsyncStream.makeStream(
             of: LocationSourceEvent.self,
-            bufferingPolicy: .bufferingNewest(256)
+            bufferingPolicy: .bufferingNewest(bufferLimit ?? 256)
         )
         recordingContinuations[id] = continuation
         continuation.onTermination = { [weak self] _ in

@@ -9,9 +9,30 @@ nonisolated final class CoreLocationAircraftLocationSource: AircraftLocationSour
     @MainActor private var serviceSession: CLServiceSession?
     @MainActor private var backgroundActivitySession: CLBackgroundActivitySession?
 
+    @MainActor private var shadowServiceSession: CLServiceSession?
+    @MainActor private var shadowBackgroundSession: CLBackgroundActivitySession?
+
+    func beginShadowActivity() async {
+        await MainActor.run {
+            shadowServiceSession = CLServiceSession(authorization: .whenInUse)
+            shadowBackgroundSession = CLBackgroundActivitySession()
+        }
+    }
+
+    func endShadowActivity() async {
+        await MainActor.run {
+            shadowServiceSession?.invalidate()
+            shadowBackgroundSession?.invalidate()
+            shadowServiceSession = nil
+            shadowBackgroundSession = nil
+        }
+    }
+
     func updates() -> AsyncThrowingStream<LocationSourceEvent, Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
+                var sequence: UInt64 = 0
+                let acquisitionID = UUID()
                 do {
                     let authorization = await authorizationEvent()
                     continuation.yield(.authorization(authorization))
@@ -23,9 +44,13 @@ nonisolated final class CoreLocationAircraftLocationSource: AircraftLocationSour
                             let authorization = await authorizationEvent()
                             continuation.yield(.authorization(authorization))
                         } else if let location = update.location {
-                            continuation.yield(
-                                .sample(Self.sample(from: location), receivedAt: .now)
-                            )
+                            let receivedAt = Date.now
+                            var sample = Self.sample(from: location)
+                            sample.receiptUptimeSeconds = ProcessInfo.processInfo.systemUptime
+                            sequence += 1
+                            sample.sourceObservationSequence = sequence
+                            sample.sourceAcquisitionIdentifier = acquisitionID
+                            continuation.yield(.sample(sample, receivedAt: receivedAt))
                         } else {
                             continuation.yield(.signalLost)
                         }

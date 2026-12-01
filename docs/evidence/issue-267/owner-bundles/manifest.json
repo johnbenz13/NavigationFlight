@@ -1,0 +1,47 @@
+{
+  "authorization": "Owner supplied all six attachments and requested repository storage and references on 2026-12-01. Originals preserved byte-for-byte; precise tracks, timestamps, identifiers and embedded flight plans are retained. No independent publication authorized.",
+  "bundles": [
+    {
+      "file": "LLHZ-LLIB-via-Jerusalem-20261116T113924Z-c00d451a.nflightbundle",
+      "sha256": "74c0e5a329d5090885aec183cf7fb9918955abff677f1e4ec0710bc4240c3f28",
+      "bytes": 2899674,
+      "samples": 5676,
+      "segments": 1
+    },
+    {
+      "file": "LLHZ-LLIB-via-Jerusalem-20261123T114732Z-983e966c.nflightbundle",
+      "sha256": "1876ee7459f9f7167dcf61f696c9842a188f8208d6a3332f44411eb4ba9e15cf",
+      "bytes": 2775870,
+      "samples": 5467,
+      "segments": 1
+    },
+    {
+      "file": "LLHZ-LLMZ-20261117T102109Z-22d5e3c1.nflightbundle",
+      "sha256": "690311aec1b63c334de7447cc0c50d3f35b73d8b55b6fe4f0dba59236280ba51",
+      "bytes": 1998415,
+      "samples": 3824,
+      "segments": 1
+    },
+    {
+      "file": "LLIB-LLHZ-20261116T132427Z-5c71e15a.nflightbundle",
+      "sha256": "f3f896ef1a13f497a2629b1f9dc1034d8dc3d595147ceb05615748800987d461",
+      "bytes": 1310405,
+      "samples": 3240,
+      "segments": 1
+    },
+    {
+      "file": "LLIB-LLHZ-20261123T133538Z-d59423d4.nflightbundle",
+      "sha256": "215ae7547d56d7fb8abf629d3f691653af6e37276f4e127dc4ee71c07980a76b",
+      "bytes": 1315462,
+      "samples": 3247,
+      "segments": 1
+    },
+    {
+      "file": "LLMZ-LLHZ-20261117T130856Z-02b42024.nflightbundle",
+      "sha256": "6399ade7563f43827ead6ce60478b1bf4d3ee61e06088b75526f9fb0cd9c93e4",
+      "bytes": 5521592,
+      "samples": 10520,
+      "segments": 934
+    }
+  ]
+}

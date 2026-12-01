@@ -4,6 +4,24 @@ import Testing
 
 @Suite("Aircraft location service")
 struct AircraftLocationServiceTests {
+    @Test("Shadow location scope survives production recording stop and ends independently")
+    func shadowScopeIsIndependent() async {
+        let source = ControllableAircraftLocationSource()
+        let service = AircraftLocationService(source: source)
+        var updates = await service.recordingUpdates().makeAsyncIterator()
+        await service.startMonitoring(scope: .recording)
+        await service.startMonitoring(scope: .arrivalShadow)
+        await source.waitForStreamCount(1)
+        await service.stopMonitoring(scope: .recording)
+        await source.send(.signalLost)
+        #expect(await updates.next() == .signalLost)
+        #expect(await source.recordingActivityEndCount == 1)
+        #expect(await source.shadowActivityEndCount == 0)
+        await service.stopMonitoring(scope: .arrivalShadow)
+        #expect(await source.shadowActivityStartCount == 1)
+        #expect(await source.shadowActivityEndCount == 1)
+    }
+
     @Test("Denied authorization remains a structured permission cause")
     func deniedAuthorizationIsPublished() async {
         let source = ControllableAircraftLocationSource()
@@ -152,6 +170,10 @@ private actor ControllableAircraftLocationSource: AircraftLocationSource {
     private var pendingEvents: [LocationSourceEvent] = []
     private(set) var streamCount = 0
     private(set) var authorizationRequestCount = 0
+    private(set) var shadowActivityStartCount = 0
+    private(set) var shadowActivityEndCount = 0
+    func beginShadowActivity() { shadowActivityStartCount += 1 }
+    func endShadowActivity() { shadowActivityEndCount += 1 }
     private(set) var recordingActivityStartCount = 0
     private(set) var recordingActivityEndCount = 0
     private var streamWaiters: [(Int, CheckedContinuation<Void, Never>)] = []

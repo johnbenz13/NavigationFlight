@@ -13,6 +13,8 @@ final class FlightRecordingCoordinator {
         case undoExpired
     }
 
+    let arrivalShadow: ArrivalShadowController
+
     private let store: any FlightRecordingStore
     private let detectorPolicy: PhysicalFlightDetectionPolicy
     private let monotonicNow: @MainActor @Sendable () -> Duration
@@ -90,8 +92,10 @@ final class FlightRecordingCoordinator {
         },
         wallClockNow: @escaping @MainActor @Sendable () -> Date = Date.init,
         recoveryCheckpointInterval: TimeInterval = 30,
-        supplementalSensorSource: (any SupplementalSensorSource)? = nil
+        supplementalSensorSource: (any SupplementalSensorSource)? = nil,
+        arrivalShadowDirectory: URL? = nil
     ) {
+        self.arrivalShadow = ArrivalShadowController(directory: arrivalShadowDirectory)
         self.store = store
         self.detectorPolicy = detectorPolicy
         self.monotonicNow = monotonicNow
@@ -129,6 +133,7 @@ final class FlightRecordingCoordinator {
         context: RecordingCockpitContext? = nil
     ) async {
         await arm(flight: flight, flightPlanSnapshot: flightPlanSnapshot, context: context)
+        await arrivalShadow.configure(flightID: flight.id, hub: locationHub, productionPolicy: .init(policy: detectorPolicy))
         locationConsumptionTask?.cancel()
         let updates = await locationHub.recordingUpdates()
         await locationHub.startMonitoring(scope: .recording)
@@ -142,6 +147,7 @@ final class FlightRecordingCoordinator {
     }
 
     func restore(_ recovered: RecoveredFlight) async {
+        await arrivalShadow.configure(flightID: nil, hub: nil)
         locationConsumptionTask?.cancel()
         locationConsumptionTask = nil
         recordingLocationHub = nil
@@ -174,6 +180,7 @@ final class FlightRecordingCoordinator {
     }
 
     func disarm() async {
+        await arrivalShadow.configure(flightID: nil, hub: nil)
         recoveryCheckpointTask?.cancel()
         recoveryCheckpointTask = nil
         locationConsumptionTask?.cancel()
@@ -196,10 +203,11 @@ final class FlightRecordingCoordinator {
             return
         }
         let updates = supplementalSensorSource.updates()
-        supplementalConsumptionTask = Task {
+        supplementalConsumptionTask = Task { [weak self] in
             do {
                 for try await event in updates {
                     if Task.isCancelled { return }
+                    self?.arrivalShadow.ingestSupplemental(event)
                     await engine.ingestSupplemental(event)
                 }
             } catch is CancellationError {
@@ -240,6 +248,7 @@ final class FlightRecordingCoordinator {
             status = .physicalPhaseCorrected
             return
         case .closed(let recording):
+            arrivalShadow.productionClosed(recording.closure, flightID: recording.flightID)
             recoveryCheckpointTask?.cancel()
             recoveryCheckpointTask = nil
             publishedRecording = recording
@@ -340,6 +349,8 @@ final class FlightRecordingCoordinator {
         status = committed.recording?.closure?.outcome == .complete
             ? .closedComplete
             : .closedIncomplete
+        arrivalShadow.productionClosed(committed.recording?.closure, flightID: committed.flight.id)
+        await arrivalShadow.stop(reason: "Pilot ended recording", expectedFlightID: committed.flight.id)
         await stopRecordingLocationCapture()
     }
 
@@ -389,6 +400,7 @@ final class FlightRecordingCoordinator {
             recoveryCheckpointTask?.cancel()
             recoveryCheckpointTask = nil
             status = .closedComplete
+            arrivalShadow.productionClosed(transition.recording.closure, flightID: transition.recording.flightID)
             await stopRecordingLocationCapture()
         } else {
             status = .navigationCompleteRecordingContinues
@@ -413,6 +425,7 @@ final class FlightRecordingCoordinator {
         }
         publishedFlight = committed.flight
         publishedRecording = committed.recording
+        if committed.recording.closure != nil { arrivalShadow.productionClosed(committed.recording.closure, flightID: committed.recording.flightID) }
         switch command {
         case .startLeg, .confirmPendingAmendment, .managePendingAmendment, .startAmendmentNow,
              .identifyDestination, .reachIdentificationPoint, .reachCurrentWaypoint,
@@ -507,6 +520,7 @@ final class FlightRecordingCoordinator {
         }
         recoveryCheckpointTask?.cancel()
         recoveryCheckpointTask = nil
+        await arrivalShadow.configure(flightID: nil, hub: nil)
         engine = nil
         publishedFlight = nil
         publishedRecording = nil
@@ -562,6 +576,7 @@ final class FlightRecordingCoordinator {
                 return
             }
             publishedRecording = closed
+            arrivalShadow.productionClosed(closed.closure, flightID: closed.flightID)
             status = .closedIncomplete
             recoveryCheckpointTask?.cancel()
             recoveryCheckpointTask = nil

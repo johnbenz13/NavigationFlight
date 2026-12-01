@@ -1,6 +1,9 @@
 import Foundation
 
 nonisolated struct AircraftLocationSample: Equatable, Sendable {
+    var sourceObservationSequence: UInt64? = nil
+    var sourceAcquisitionIdentifier: UUID? = nil
+    var receiptUptimeSeconds: Double? = nil
     let coordinate: WGS84Coordinate
     let observedAt: Date
     let horizontalAccuracyMeters: Double
@@ -76,9 +79,23 @@ nonisolated protocol AircraftLocationSource: Sendable {
     func requestWhenInUseAuthorization() async
     func beginRecordingActivity() async
     func endRecordingActivity() async
+    func beginShadowActivity() async
+    func endShadowActivity() async
 }
 
 nonisolated extension AircraftLocationSource {
     func beginRecordingActivity() async {}
     func endRecordingActivity() async {}
+    func beginShadowActivity() async {}
+    func endShadowActivity() async {}
+}
+
+nonisolated extension AircraftLocationSample {
+    var measurementOnly: Self {
+        var value = self
+        value.receiptUptimeSeconds = nil
+        value.sourceObservationSequence = nil
+        value.sourceAcquisitionIdentifier = nil
+        return value
+    }
 }

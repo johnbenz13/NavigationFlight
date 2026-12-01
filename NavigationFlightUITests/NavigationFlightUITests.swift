@@ -10,6 +10,52 @@ import XCTest
 final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
+    func testArrivalShadowDiagnosticsStartStopAndExport() throws {
+        try verifyArrivalShadowDiagnostics()
+    }
+
+    @MainActor
+    func testArrivalShadowDiagnosticsLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape coverage")
+        try verifyArrivalShadowDiagnostics(landscape: true)
+    }
+
+    @MainActor
+    private func verifyArrivalShadowDiagnostics(landscape: Bool = false) throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchCockpit(planData: try crossingAmendmentPlanData(), positionCheckState: "ready")
+        startAmendmentFixture(in: app)
+        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
+        tab(named: "More", in: app).tap()
+        let settings = app.buttons["more-settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 5))
+        settings.tap()
+        let diagnostics = app.buttons["settings-arrival-diagnostics"]
+        XCTAssertTrue(diagnostics.waitForExistence(timeout: 5))
+        if !diagnostics.isHittable { app.swipeUp() }
+        diagnostics.tap()
+        let start = app.buttons["arrival-shadow-start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        XCTAssertTrue(start.isEnabled)
+        start.tap()
+        let stop = app.buttons["arrival-shadow-stop"]
+        XCTAssertTrue(stop.waitForExistence(timeout: 5))
+        XCTAssertTrue(stop.isHittable)
+        captureEvidence(landscape ? "Issue267 Shadow Active Landscape" : "Issue267 Shadow Active Portrait")
+        stop.tap()
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        let export = app.buttons["arrival-shadow-export"].firstMatch
+        for _ in 0..<3 where !export.isHittable { app.swipeUp() }
+        XCTAssertTrue(export.exists)
+        XCTAssertTrue(export.isHittable)
+        captureEvidence(landscape ? "Issue267 Shadow Export Landscape" : "Issue267 Shadow Export Portrait")
+        export.tap()
+        XCTAssertTrue(app.buttons["Copy"].waitForExistence(timeout: 5) || app.otherElements["ActivityListView"].exists)
+        captureEvidence(landscape ? "Issue267 Shadow Share Landscape" : "Issue267 Shadow Share Portrait")
+    }
+
+    @MainActor
     func testArmReadyAmendmentAndRetryPreserveTimer() throws {
         try verifyPreparationArm()
     }

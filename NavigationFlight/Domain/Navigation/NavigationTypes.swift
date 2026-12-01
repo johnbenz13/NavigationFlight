@@ -1,10 +1,5 @@
 import Foundation
 
-struct WGS84Coordinate: Codable, Equatable, Sendable {
-    let latitudeDegrees: Double
-    let longitudeDegrees: Double
-}
-
 struct AltitudeFeet: Codable, Equatable, Sendable {
     let value: Double
 }

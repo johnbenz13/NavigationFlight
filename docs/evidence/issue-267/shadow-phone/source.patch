@@ -1,0 +1,1032 @@
+diff --git a/GLOSSARY.md b/GLOSSARY.md
+index 06a2fa5..528c04d 100644
+--- a/GLOSSARY.md
++++ b/GLOSSARY.md
+@@ -93,3 +93,17 @@ The pilot's updated heading for regaining or maintaining the intended track.
+ An application-computed value revealed only when the pilot explicitly requests
+ a cross-check after committing a result. It never overwrites or automatically
+ applies a pilot-authored revision.
++
++## Arrival detection development evidence
++
++**Shadow capture**:
++An explicit, bounded, local diagnostic subscription that records observations and
++experimental detector decisions for a loaded Flight without issuing recording
++closure or navigation commands. A shadow stop is a diagnostic result, not a durable
++Flight ending. See [next-flight procedure](docs/technical/FLIGHT-COMPLETION-NEXT-FLIGHT.md).
++
++**Retained episode versus pending support**:
++A completed, time-bounded evidence episode (such as established airborne or descent
++history) remains historical evidence through a capture interruption. Pending landing
++or stop support must restart after invalid, stale, conflicting or gapped evidence;
++retained history never contributes elapsed time across that interruption.
+diff --git a/NavigationFlight/App/RootView.swift b/NavigationFlight/App/RootView.swift
+index 2926d5c..e51b648 100644
+--- a/NavigationFlight/App/RootView.swift
++++ b/NavigationFlight/App/RootView.swift
+@@ -352,7 +352,10 @@ struct RootView: View {
+         _flightRecordingCoordinator = State(
+             initialValue: FlightRecordingCoordinator(
+                 store: recordingStore,
+-                supplementalSensorSource: CoreMotionSupplementalSensorSource.shared
++                supplementalSensorSource: CoreMotionSupplementalSensorSource.shared,
++                arrivalShadowDirectory: ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"].map {
++                    URL.temporaryDirectory.appending(path: "\($0)-arrival-shadow", directoryHint: .isDirectory)
++                }
+             )
+         )
+         flightRecordingLibrary = FlightRecordingLibrary(store: recordingStore)
+@@ -545,7 +548,7 @@ struct RootView: View {
+                             appState.selectAppSection(.charts)
+                         }
+                     case .settings:
+-                        SettingsFeatureView(controller: settingsController, onBackToMore: { moreDestination = .root })
++                        SettingsFeatureView(controller: settingsController, arrivalShadow: flightRecordingCoordinator.arrivalShadow, onBackToMore: { moreDestination = .root })
+                     }
+                 }
+                 .modifier(AppTabEnvironment(placement: $tabBarPlacement, contentTextSize: dynamicTypeSize))
+diff --git a/NavigationFlight/Data/Location/AircraftLocationService.swift b/NavigationFlight/Data/Location/AircraftLocationService.swift
+index 31f4ee3..c4103db 100644
+--- a/NavigationFlight/Data/Location/AircraftLocationService.swift
++++ b/NavigationFlight/Data/Location/AircraftLocationService.swift
+@@ -4,6 +4,7 @@ actor AircraftLocationService {
+     enum MonitoringScope: Hashable, Sendable {
+         case positionCheck
+         case recording
++        case arrivalShadow
+     }
+ 
+     private let source: any AircraftLocationSource
+@@ -31,6 +32,7 @@ actor AircraftLocationService {
+ 
+     func startMonitoring(scope: MonitoringScope) async {
+         let wasInserted = monitoringScopes.insert(scope).inserted
++        if scope == .arrivalShadow, wasInserted { await source.beginShadowActivity() }
+         if scope == .recording, wasInserted {
+             await source.beginRecordingActivity()
+         }
+@@ -59,6 +61,7 @@ actor AircraftLocationService {
+ 
+     func stopMonitoring(scope: MonitoringScope) async {
+         let wasRemoved = monitoringScopes.remove(scope) != nil
++        if scope == .arrivalShadow, wasRemoved { await source.endShadowActivity() }
+         if scope == .recording, wasRemoved {
+             await source.endRecordingActivity()
+         }
+@@ -86,11 +89,11 @@ actor AircraftLocationService {
+         }
+     }
+ 
+-    func recordingUpdates() -> AsyncStream<LocationSourceEvent> {
++    func recordingUpdates(bufferLimit: Int? = nil) -> AsyncStream<LocationSourceEvent> {
+         let id = UUID()
+         let (stream, continuation) = AsyncStream.makeStream(
+             of: LocationSourceEvent.self,
+-            bufferingPolicy: .bufferingNewest(256)
++            bufferingPolicy: .bufferingNewest(bufferLimit ?? 256)
+         )
+         recordingContinuations[id] = continuation
+         continuation.onTermination = { [weak self] _ in
+diff --git a/NavigationFlight/Data/Location/CoreLocationAircraftLocationSource.swift b/NavigationFlight/Data/Location/CoreLocationAircraftLocationSource.swift
+index 2e2c715..6bccf02 100644
+--- a/NavigationFlight/Data/Location/CoreLocationAircraftLocationSource.swift
++++ b/NavigationFlight/Data/Location/CoreLocationAircraftLocationSource.swift
+@@ -9,6 +9,25 @@ nonisolated final class CoreLocationAircraftLocationSource: AircraftLocationSour
+     @MainActor private var serviceSession: CLServiceSession?
+     @MainActor private var backgroundActivitySession: CLBackgroundActivitySession?
+ 
++    @MainActor private var shadowServiceSession: CLServiceSession?
++    @MainActor private var shadowBackgroundSession: CLBackgroundActivitySession?
++
++    func beginShadowActivity() async {
++        await MainActor.run {
++            shadowServiceSession = CLServiceSession(authorization: .whenInUse)
++            shadowBackgroundSession = CLBackgroundActivitySession()
++        }
++    }
++
++    func endShadowActivity() async {
++        await MainActor.run {
++            shadowServiceSession?.invalidate()
++            shadowBackgroundSession?.invalidate()
++            shadowServiceSession = nil
++            shadowBackgroundSession = nil
++        }
++    }
++
+     func updates() -> AsyncThrowingStream<LocationSourceEvent, Error> {
+         AsyncThrowingStream { continuation in
+             let task = Task {
+@@ -23,9 +42,10 @@ nonisolated final class CoreLocationAircraftLocationSource: AircraftLocationSour
+                             let authorization = await authorizationEvent()
+                             continuation.yield(.authorization(authorization))
+                         } else if let location = update.location {
+-                            continuation.yield(
+-                                .sample(Self.sample(from: location), receivedAt: .now)
+-                            )
++                            let receivedAt = Date.now
++                            var sample = Self.sample(from: location)
++                            sample.receiptUptimeSeconds = ProcessInfo.processInfo.systemUptime
++                            continuation.yield(.sample(sample, receivedAt: receivedAt))
+                         } else {
+                             continuation.yield(.signalLost)
+                         }
+diff --git a/NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift b/NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift
+index c639403..33dbdad 100644
+--- a/NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift
++++ b/NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift
+@@ -166,8 +166,8 @@ nonisolated struct RecordedFlightEventEnvelopeDTO: Codable {
+ }
+ 
+ nonisolated struct RecordedTrackBatchEnvelopeDTO: Codable {
+-    static let currentPayloadVersion = 2
+-    static let supportedPayloadVersions = 1...2
++    static let currentPayloadVersion = 3
++    static let supportedPayloadVersions = 1...3
+ 
+     let payloadVersion: Int
+     let batch: RecordedTrackBatchDTO
+@@ -217,6 +217,9 @@ nonisolated struct RecordedTrackSampleDTO: Codable {
+     let latitudeDegrees: Double
+     let longitudeDegrees: Double
+     let observedAt: Date
++    // Payload v3 retains the original subsecond fix time without changing legacy
++    // ISO-8601/checksum representations. Missing in v1/v2 means unknown precision.
++    let observedAtReferenceSeconds: Double?
+     let horizontalAccuracyMeters: Double
+     let altitudeMeters: Double?
+     let verticalAccuracyMeters: Double?
+@@ -232,6 +235,7 @@ nonisolated struct RecordedTrackSampleDTO: Codable {
+         latitudeDegrees = sample.coordinate.latitudeDegrees
+         longitudeDegrees = sample.coordinate.longitudeDegrees
+         observedAt = sample.observedAt
++        observedAtReferenceSeconds = sample.observedAt.timeIntervalSinceReferenceDate
+         horizontalAccuracyMeters = sample.horizontalAccuracyMeters
+         altitudeMeters = sample.altitudeMeters
+         verticalAccuracyMeters = sample.verticalAccuracyMeters
+@@ -250,7 +254,7 @@ nonisolated struct RecordedTrackSampleDTO: Codable {
+                 latitudeDegrees: latitudeDegrees,
+                 longitudeDegrees: longitudeDegrees
+             ),
+-            observedAt: observedAt,
++            observedAt: observedAtReferenceSeconds.map(Date.init(timeIntervalSinceReferenceDate:)) ?? observedAt,
+             horizontalAccuracyMeters: horizontalAccuracyMeters,
+             altitudeMeters: altitudeMeters,
+             verticalAccuracyMeters: verticalAccuracyMeters,
+diff --git a/NavigationFlight/Domain/Location/AircraftLocationSample.swift b/NavigationFlight/Domain/Location/AircraftLocationSample.swift
+index d64def1..4df99c2 100644
+--- a/NavigationFlight/Domain/Location/AircraftLocationSample.swift
++++ b/NavigationFlight/Domain/Location/AircraftLocationSample.swift
+@@ -1,6 +1,7 @@
+ import Foundation
+ 
+ nonisolated struct AircraftLocationSample: Equatable, Sendable {
++    var receiptUptimeSeconds: Double? = nil
+     let coordinate: WGS84Coordinate
+     let observedAt: Date
+     let horizontalAccuracyMeters: Double
+@@ -76,9 +77,21 @@ nonisolated protocol AircraftLocationSource: Sendable {
+     func requestWhenInUseAuthorization() async
+     func beginRecordingActivity() async
+     func endRecordingActivity() async
++    func beginShadowActivity() async
++    func endShadowActivity() async
+ }
+ 
+ nonisolated extension AircraftLocationSource {
+     func beginRecordingActivity() async {}
+     func endRecordingActivity() async {}
++    func beginShadowActivity() async {}
++    func endShadowActivity() async {}
++}
++
++nonisolated extension AircraftLocationSample {
++    var measurementOnly: Self {
++        var value = self
++        value.receiptUptimeSeconds = nil
++        return value
++    }
+ }
+diff --git a/NavigationFlight/Domain/Navigation/NavigationTypes.swift b/NavigationFlight/Domain/Navigation/NavigationTypes.swift
+index fda9433..5231db7 100644
+--- a/NavigationFlight/Domain/Navigation/NavigationTypes.swift
++++ b/NavigationFlight/Domain/Navigation/NavigationTypes.swift
+@@ -1,10 +1,5 @@
+ import Foundation
+ 
+-struct WGS84Coordinate: Codable, Equatable, Sendable {
+-    let latitudeDegrees: Double
+-    let longitudeDegrees: Double
+-}
+-
+ struct AltitudeFeet: Codable, Equatable, Sendable {
+     let value: Double
+ }
+diff --git a/NavigationFlight/Domain/Recording/ArrivalDetectionExperiment.swift b/NavigationFlight/Domain/Recording/ArrivalDetectionExperiment.swift
+index 55c8ab1..47976f2 100644
+--- a/NavigationFlight/Domain/Recording/ArrivalDetectionExperiment.swift
++++ b/NavigationFlight/Domain/Recording/ArrivalDetectionExperiment.swift
+@@ -34,11 +34,22 @@ nonisolated struct ArrivalExperimentPolicy: Codable, Equatable, Sendable {
+     var decelerationMinimumReduction = 12.0
+     var decelerationMinimumInterval = 10.0
+     var decelerationMaximumInterval = 120.0
++    var requiresApproach = false
++    var descentTrend = -0.75
++    var descentDuration = 10.0
++    var descentMinimumDrop = 20.0
++    var descentMaximumAge = 180.0
++    var decelerationEpisodeMaximumAge = 120.0
+ 
+     static let original = Self(version: "arrival-v2-candidate-1", requiresDeceleration: false)
+     static let deceleration1 = Self(
+         version: "arrival-v2-candidate-1-deceleration-1", requiresDeceleration: true
+     )
++    static var sequence2: Self {
++        var policy = Self(version: "arrival-v2-sequence-2", requiresDeceleration: true)
++        policy.requiresApproach = true
++        return policy
++    }
+ }
+ 
+ /// Opt-in experimental seam; it cannot close or modify a recording.
+@@ -58,6 +69,7 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
+     enum Reason: String, Equatable, Sendable {
+         case accepted, chronology, stale, quality, gap, expired, insufficientTrend
+         case barometerDisagreement, verticalMotion, noArrivalSequence, arrival, stationary, stopped
++        case conflictingTimestamp, retransmission, boundary, insufficientApproach, denseObservation
+     }
+ 
+     struct Trend: Equatable, Sendable {
+@@ -72,6 +84,23 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
+     private(set) var gpsTrend: Trend?
+     private(set) var barometerTrend: Trend?
+     private(set) var decelerationSupported = false
++    private(set) var lastResetReason: Reason?
++    private var boundaryCorrections: [PhysicalFlightDetector.Event] = []
++    private(set) var landingSupportSeconds = 0.0
++    private(set) var stopSupportSeconds = 0.0
++    private(set) var highSpeedSupportSeconds = 0.0
++    private var lastInputSample: AircraftLocationSample?
++    private var descentStartedAt: Date?
++    private var descentStartAltitude: Double?
++    private var descentConfirmedAt: Date?
++    private var decelerationConfirmedAt: Date?
++    private struct HighEpisode: Equatable, Sendable {
++        let start: Date
++        let end: Date
++        let lowerMedian: Double
++    }
++    private var highEpisode: HighEpisode?
++    private let entryPolicy: PhysicalFlightDetectionPolicy
+     private var entryDetector: PhysicalFlightDetector
+     private var history: [Observation] = []
+     private var lastObservedAt: Date?
+@@ -86,13 +115,27 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
+ 
+     init(policy: ArrivalExperimentPolicy, entryPolicy: PhysicalFlightDetectionPolicy = .production) {
+         self.policy = policy
++        self.entryPolicy = entryPolicy
+         entryDetector = PhysicalFlightDetector(policy: entryPolicy)
+     }
+ 
+     mutating func process(_ observation: Observation) -> [PhysicalFlightDetector.Event] {
++        lastResetReason = nil
++        boundaryCorrections = []
++        let events = processObservation(observation)
++        return boundaryCorrections + events
++    }
++
++    private mutating func processObservation(_ observation: Observation) -> [PhysicalFlightDetector.Event] {
+         let sample = observation.sample
++        if policy.requiresApproach, sample.observedAt == lastObservedAt {
++            let duplicateReason: Reason = sample.measurementOnly == lastInputSample?.measurementOnly ? .retransmission : .conflictingTimestamp
++            lastReceiptTime = max(lastReceiptTime ?? observation.monotonicTime, observation.monotonicTime)
++            return reject(duplicateReason)
++        }
+         let previousReceipt = lastReceiptTime
+         let previousObservation = lastObservedAt
++        lastInputSample = sample
+         // Keep high-water marks even for rejected data: a reordered batch cannot
+         // turn its next duplicate into new support or rewind the runtime clock.
+         lastReceiptTime = max(lastReceiptTime ?? observation.monotonicTime, observation.monotonicTime)
+@@ -109,12 +152,13 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
+         if let previousObservation, let previousReceipt,
+            sample.observedAt.timeIntervalSince(previousObservation) > policy.maximumGap
+             || seconds(observation.monotonicTime - previousReceipt) > policy.maximumGap {
+-            _ = reject(.gap)
++            boundaryCorrections = reject(.gap)
+         }
+         // Dense batches cannot fill a vertical or speed support window.
+         if let last = history.last,
+            floor(sample.observedAt.timeIntervalSinceReferenceDate / policy.binSeconds)
+             == floor(last.sample.observedAt.timeIntervalSinceReferenceDate / policy.binSeconds) {
++            reason = .denseObservation
+             return []
+         }
+         history.append(observation)
+@@ -132,6 +176,17 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
+             return events
+         }
+ 
++        if policy.requiresApproach {
++            let window = history.filter { sample.observedAt.timeIntervalSince($0.sample.observedAt) <= policy.flightDuration }
++            if let first = window.first, let last = window.last,
++               last.sample.observedAt.timeIntervalSince(first.sample.observedAt) >= policy.flightDuration,
++               window.allSatisfy({ lowerSpeed($0) >= policy.flightSpeed }),
++               let lowerMedian = median(window.map(lowerSpeed)) {
++                highEpisode = .init(start: first.sample.observedAt, end: last.sample.observedAt, lowerMedian: lowerMedian)
++                flightConfirmedAt = sample.observedAt
++                highSpeedSupportSeconds = sample.observedAt.timeIntervalSince(first.sample.observedAt)
++            }
++        }
+         gpsTrend = trend(at: sample.observedAt, barometer: false)
+         barometerTrend = trend(at: sample.observedAt, barometer: true)
+         guard let gpsTrend else { return resetDurations(.insufficientTrend) }
+@@ -141,6 +196,11 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
+             if climbStartedAt == nil { climbStartedAt = sample.observedAt }
+             if let climbStartedAt, sample.observedAt.timeIntervalSince(climbStartedAt) >= policy.climbDuration {
+                 flightConfirmedAt = nil
++                highEpisode = nil
++                descentConfirmedAt = nil
++                decelerationConfirmedAt = nil
++                descentStartedAt = nil
++                descentStartAltitude = nil
+                 flightStartedAt = nil
+                 history.removeAll()
+                 let previous = state
+@@ -152,6 +212,22 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
+             climbStartedAt = nil
+         }
+ 
++        if policy.requiresApproach {
++            if gpsTrend.slope <= policy.descentTrend {
++                if descentStartedAt == nil {
++                    descentStartedAt = sample.observedAt
++                    descentStartAltitude = sample.altitudeMeters
++                }
++                if let descentStartedAt, let altitude = sample.altitudeMeters, let descentStartAltitude,
++                   sample.observedAt.timeIntervalSince(descentStartedAt) >= policy.descentDuration,
++                   descentStartAltitude - altitude >= policy.descentMinimumDrop {
++                    descentConfirmedAt = sample.observedAt
++                }
++            } else {
++                descentStartedAt = nil
++                descentStartAltitude = nil
++            }
++        }
+         let speed = sample.groundSpeedMetersPerSecond ?? 0
+         let accuracy = sample.speedAccuracyMetersPerSecond ?? 0
+         if speed - accuracy >= policy.flightSpeed {
+@@ -160,6 +236,7 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
+                 flightConfirmedAt = sample.observedAt
+             }
+             let previous = state
++            if policy.requiresApproach { decelerationConfirmedAt = nil }
+             state = .airborne
+             _ = resetDurations(.noArrivalSequence)
+             return previous == .airborne ? [] : [.correction(previous: previous, corrected: .airborne)]
+@@ -177,7 +254,20 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
+             return resetDurations(.barometerDisagreement)
+         }
+         if state == .airborne {
+-            decelerationSupported = deceleration(at: sample.observedAt)
++            if policy.requiresApproach {
++                guard let descentConfirmedAt,
++                      sample.observedAt.timeIntervalSince(descentConfirmedAt) <= policy.descentMaximumAge else {
++                    return resetDurations(.insufficientApproach)
++                }
++                if deceleration(at: sample.observedAt), decelerationConfirmedAt == nil {
++                    decelerationConfirmedAt = sample.observedAt
++                }
++                decelerationSupported = decelerationConfirmedAt.map {
++                    sample.observedAt.timeIntervalSince($0) <= policy.decelerationEpisodeMaximumAge
++                } ?? false
++            } else {
++                decelerationSupported = deceleration(at: sample.observedAt)
++            }
+             guard let flightConfirmedAt,
+                   sample.observedAt.timeIntervalSince(flightConfirmedAt) <= policy.flightMaximumAge,
+                   speed + accuracy <= policy.arrivalSpeed,
+@@ -185,6 +275,7 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
+                 return resetDurations(.noArrivalSequence)
+             }
+             if landingStartedAt == nil { landingStartedAt = sample.observedAt }
++            landingSupportSeconds = landingStartedAt.map { sample.observedAt.timeIntervalSince($0) } ?? 0
+             guard let landingStartedAt,
+                   sample.observedAt.timeIntervalSince(landingStartedAt) >= policy.arrivalDuration else { return [] }
+             state = .landedAwaitingStop
+@@ -201,6 +292,7 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
+             stopStartedAt = sample.observedAt
+             stopAnchor = sample.coordinate
+         }
++        stopSupportSeconds = stopStartedAt.map { sample.observedAt.timeIntervalSince($0) } ?? 0
+         guard let stopStartedAt, sample.observedAt.timeIntervalSince(stopStartedAt) > policy.stopDuration else { return [] }
+         guard state != .stopped else { return [] }
+         state = .stopped
+@@ -217,10 +309,23 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
+         return reject(.expired)
+     }
+ 
++    mutating func interrupt() -> [PhysicalFlightDetector.Event] {
++        reject(.boundary)
++    }
++
+     private mutating func reject(_ reason: Reason) -> [PhysicalFlightDetector.Event] {
++        lastResetReason = reason
+         history.removeAll()
+         flightStartedAt = nil
+-        flightConfirmedAt = nil
++        if !policy.requiresApproach { flightConfirmedAt = nil }
++        descentStartedAt = nil
++        descentStartAltitude = nil
++        decelerationConfirmedAt = nil
++        highSpeedSupportSeconds = 0
++        if state == .preparing || state == .groundMovement {
++            entryDetector = PhysicalFlightDetector(policy: entryPolicy)
++            state = .preparing
++        }
+         climbStartedAt = nil
+         gpsTrend = nil
+         barometerTrend = nil
+@@ -231,6 +336,8 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
+ 
+     private mutating func resetDurations(_ reason: Reason) -> [PhysicalFlightDetector.Event] {
+         self.reason = reason
++        landingSupportSeconds = 0
++        stopSupportSeconds = 0
+         landingStartedAt = nil
+         stopStartedAt = nil
+         stopAnchor = nil
+@@ -288,6 +395,14 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
+         let lowMid = lowFirst.sample.observedAt.addingTimeInterval(
+             lowLast.sample.observedAt.timeIntervalSince(lowFirst.sample.observedAt) / 2
+         )
++        if policy.requiresApproach {
++            guard let highEpisode, highEpisode.end < lowFirst.sample.observedAt else { return false }
++            let midpoint = highEpisode.start.addingTimeInterval(highEpisode.end.timeIntervalSince(highEpisode.start) / 2)
++            let interval = lowMid.timeIntervalSince(midpoint)
++            return interval >= policy.decelerationMinimumInterval
++                && interval <= policy.decelerationMaximumInterval
++                && highEpisode.lowerMedian - lowMedian >= policy.decelerationMinimumReduction
++        }
+         for end in history where end.sample.observedAt < lowFirst.sample.observedAt {
+             let high = history.filter {
+                 let age = end.sample.observedAt.timeIntervalSince($0.sample.observedAt)
+diff --git a/NavigationFlight/Domain/Recording/FlightRecording.swift b/NavigationFlight/Domain/Recording/FlightRecording.swift
+index 3bec569..51c4bdd 100644
+--- a/NavigationFlight/Domain/Recording/FlightRecording.swift
++++ b/NavigationFlight/Domain/Recording/FlightRecording.swift
+@@ -19,15 +19,6 @@ nonisolated struct RecordedFlightPlanSnapshot: Equatable, Sendable {
+     }
+ }
+ 
+-nonisolated enum PhysicalFlightState: String, Equatable, Sendable {
+-    case preparing
+-    case groundMovement
+-    case airborne
+-    case landedAwaitingStop
+-    case stopped
+-    case unavailable
+-}
+-
+ nonisolated enum RecordedNavigationState: Equatable, Sendable {
+     case ready
+     case active
+diff --git a/NavigationFlight/Domain/Recording/PhysicalFlightDetector.swift b/NavigationFlight/Domain/Recording/PhysicalFlightDetector.swift
+index 49e38c8..7154ccf 100644
+--- a/NavigationFlight/Domain/Recording/PhysicalFlightDetector.swift
++++ b/NavigationFlight/Domain/Recording/PhysicalFlightDetector.swift
+@@ -101,6 +101,20 @@ nonisolated struct PhysicalFlightDetector: Equatable, Sendable {
+         }
+     }
+ 
++    /// Replay/capture boundary: keep historical physical state, discard unsupported timers.
++    mutating func interruptEvidence() {
++        groundMovementCandidateStartedAt = nil
++        groundMovementLastCredibleAt = nil
++        airborneLaunchCandidateStartedAt = nil
++        takeoffCandidateStartedAt = nil
++        takeoffLastCredibleAt = nil
++        contradictionCandidateStartedAt = nil
++        landingCandidateStartedAt = nil
++        landingLastCredibleAt = nil
++        stoppedCandidateStartedAt = nil
++        stoppedLastCredibleAt = nil
++    }
++
+     private mutating func processPreparing(
+         _ sample: AircraftLocationSample,
+         monotonicTime: Duration
+@@ -292,3 +306,12 @@ nonisolated struct PhysicalFlightDetector: Equatable, Sendable {
+         return speed + speedAccuracy <= policy.stoppedSpeedMetersPerSecond
+     }
+ }
++
++nonisolated extension PhysicalFlightDetector.Event {
++    var diagnosticDescription: String {
++        switch self {
++        case .correction(let previous, let corrected): "correction: \(previous.rawValue) -> \(corrected.rawValue)"
++        default: String(describing: self)
++        }
++    }
++}
+diff --git a/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift b/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
+index 438fcea..a2cfa47 100644
+--- a/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
++++ b/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
+@@ -13,6 +13,8 @@ final class FlightRecordingCoordinator {
+         case undoExpired
+     }
+ 
++    let arrivalShadow: ArrivalShadowController
++
+     private let store: any FlightRecordingStore
+     private let detectorPolicy: PhysicalFlightDetectionPolicy
+     private let monotonicNow: @MainActor @Sendable () -> Duration
+@@ -90,8 +92,10 @@ final class FlightRecordingCoordinator {
+         },
+         wallClockNow: @escaping @MainActor @Sendable () -> Date = Date.init,
+         recoveryCheckpointInterval: TimeInterval = 30,
+-        supplementalSensorSource: (any SupplementalSensorSource)? = nil
++        supplementalSensorSource: (any SupplementalSensorSource)? = nil,
++        arrivalShadowDirectory: URL? = nil
+     ) {
++        self.arrivalShadow = ArrivalShadowController(directory: arrivalShadowDirectory)
+         self.store = store
+         self.detectorPolicy = detectorPolicy
+         self.monotonicNow = monotonicNow
+@@ -129,6 +133,7 @@ final class FlightRecordingCoordinator {
+         context: RecordingCockpitContext? = nil
+     ) async {
+         await arm(flight: flight, flightPlanSnapshot: flightPlanSnapshot, context: context)
++        await arrivalShadow.configure(flightID: flight.id, hub: locationHub)
+         locationConsumptionTask?.cancel()
+         let updates = await locationHub.recordingUpdates()
+         await locationHub.startMonitoring(scope: .recording)
+@@ -142,6 +147,7 @@ final class FlightRecordingCoordinator {
+     }
+ 
+     func restore(_ recovered: RecoveredFlight) async {
++        await arrivalShadow.configure(flightID: nil, hub: nil)
+         locationConsumptionTask?.cancel()
+         locationConsumptionTask = nil
+         recordingLocationHub = nil
+@@ -174,6 +180,7 @@ final class FlightRecordingCoordinator {
+     }
+ 
+     func disarm() async {
++        await arrivalShadow.configure(flightID: nil, hub: nil)
+         recoveryCheckpointTask?.cancel()
+         recoveryCheckpointTask = nil
+         locationConsumptionTask?.cancel()
+@@ -196,10 +203,11 @@ final class FlightRecordingCoordinator {
+             return
+         }
+         let updates = supplementalSensorSource.updates()
+-        supplementalConsumptionTask = Task {
++        supplementalConsumptionTask = Task { [weak self] in
+             do {
+                 for try await event in updates {
+                     if Task.isCancelled { return }
++                    self?.arrivalShadow.ingestSupplemental(event)
+                     await engine.ingestSupplemental(event)
+                 }
+             } catch is CancellationError {
+@@ -240,6 +248,7 @@ final class FlightRecordingCoordinator {
+             status = .physicalPhaseCorrected
+             return
+         case .closed(let recording):
++            arrivalShadow.productionClosed(recording.closure)
+             recoveryCheckpointTask?.cancel()
+             recoveryCheckpointTask = nil
+             publishedRecording = recording
+@@ -340,6 +349,8 @@ final class FlightRecordingCoordinator {
+         status = committed.recording?.closure?.outcome == .complete
+             ? .closedComplete
+             : .closedIncomplete
++        arrivalShadow.productionClosed(committed.recording?.closure)
++        await arrivalShadow.stop(reason: "Pilot ended recording")
+         await stopRecordingLocationCapture()
+     }
+ 
+@@ -389,6 +400,7 @@ final class FlightRecordingCoordinator {
+             recoveryCheckpointTask?.cancel()
+             recoveryCheckpointTask = nil
+             status = .closedComplete
++            arrivalShadow.productionClosed(transition.recording.closure)
+             await stopRecordingLocationCapture()
+         } else {
+             status = .navigationCompleteRecordingContinues
+@@ -507,6 +519,7 @@ final class FlightRecordingCoordinator {
+         }
+         recoveryCheckpointTask?.cancel()
+         recoveryCheckpointTask = nil
++        await arrivalShadow.configure(flightID: nil, hub: nil)
+         engine = nil
+         publishedFlight = nil
+         publishedRecording = nil
+diff --git a/NavigationFlight/Features/Settings/SettingsFeatureView.swift b/NavigationFlight/Features/Settings/SettingsFeatureView.swift
+index 24d18ea..632f15a 100644
+--- a/NavigationFlight/Features/Settings/SettingsFeatureView.swift
++++ b/NavigationFlight/Features/Settings/SettingsFeatureView.swift
+@@ -2,6 +2,7 @@ import SwiftUI
+ 
+ struct SettingsFeatureView: View {
+     let controller: SettingsController
++    var arrivalShadow: ArrivalShadowController? = nil
+     var onBackToMore: (() -> Void)? = nil
+     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+     @State private var path: [String] = []
+@@ -103,6 +104,14 @@ struct SettingsFeatureView: View {
+                         .accessibilityValue(controller.preferences.undoDuration.title)
+                         .accessibilityIdentifier("settings-undo-duration")
+                     }
++#if DEBUG
++                    if let arrivalShadow {
++                        NavigationLink("Arrival Diagnostics") {
++                            ArrivalShadowView(controller: arrivalShadow)
++                        }
++                        .accessibilityIdentifier("settings-arrival-diagnostics")
++                    }
++#endif
+                     Text("Changes save automatically. An available Undo keeps its original deadline.")
+                         .font(.footnote).foregroundStyle(.secondary)
+                 }
+diff --git a/NavigationFlightTests/AircraftLocationServiceTests.swift b/NavigationFlightTests/AircraftLocationServiceTests.swift
+index 8f89a94..2b003cc 100644
+--- a/NavigationFlightTests/AircraftLocationServiceTests.swift
++++ b/NavigationFlightTests/AircraftLocationServiceTests.swift
+@@ -4,6 +4,24 @@ import Testing
+ 
+ @Suite("Aircraft location service")
+ struct AircraftLocationServiceTests {
++    @Test("Shadow location scope survives production recording stop and ends independently")
++    func shadowScopeIsIndependent() async {
++        let source = ControllableAircraftLocationSource()
++        let service = AircraftLocationService(source: source)
++        var updates = await service.recordingUpdates().makeAsyncIterator()
++        await service.startMonitoring(scope: .recording)
++        await service.startMonitoring(scope: .arrivalShadow)
++        await source.waitForStreamCount(1)
++        await service.stopMonitoring(scope: .recording)
++        await source.send(.signalLost)
++        #expect(await updates.next() == .signalLost)
++        #expect(await source.recordingActivityEndCount == 1)
++        #expect(await source.shadowActivityEndCount == 0)
++        await service.stopMonitoring(scope: .arrivalShadow)
++        #expect(await source.shadowActivityStartCount == 1)
++        #expect(await source.shadowActivityEndCount == 1)
++    }
++
+     @Test("Denied authorization remains a structured permission cause")
+     func deniedAuthorizationIsPublished() async {
+         let source = ControllableAircraftLocationSource()
+@@ -152,6 +170,10 @@ private actor ControllableAircraftLocationSource: AircraftLocationSource {
+     private var pendingEvents: [LocationSourceEvent] = []
+     private(set) var streamCount = 0
+     private(set) var authorizationRequestCount = 0
++    private(set) var shadowActivityStartCount = 0
++    private(set) var shadowActivityEndCount = 0
++    func beginShadowActivity() { shadowActivityStartCount += 1 }
++    func endShadowActivity() { shadowActivityEndCount += 1 }
+     private(set) var recordingActivityStartCount = 0
+     private(set) var recordingActivityEndCount = 0
+     private var streamWaiters: [(Int, CheckedContinuation<Void, Never>)] = []
+diff --git a/NavigationFlightTests/ArrivalDetectionExperimentTests.swift b/NavigationFlightTests/ArrivalDetectionExperimentTests.swift
+index 6e6ad33..ab101cf 100644
+--- a/NavigationFlightTests/ArrivalDetectionExperimentTests.swift
++++ b/NavigationFlightTests/ArrivalDetectionExperimentTests.swift
+@@ -16,15 +16,18 @@ struct ArrivalDetectionExperimentTests {
+         #expect(detector.state == .stopped)
+     }
+ 
+-    @Test("Increasing headwind to stationary groundspeed must not identify an airborne landing")
+-    func increasingHeadwindMustNotLand() {
++    @Test("Owner-excluded extreme headwind remains a documented failure diagnostic")
++    func excludedExtremeHeadwindDiagnostic() {
+         var detector = ArrivalDetectionExperiment(policy: .deceleration1)
+         // Constant true airspeed 45 m/s; headwind increases from 10 to 45 m/s
+         // during t=61...90. Altitude stays 500 m; positions integrate GPS speed.
+         // The same device observations are compatible with an arrival rollout.
+         let events = runArrival(&detector, altitude: 500)
+-        #expect(!events.contains { $0.1 == .landingDetected })
+-        #expect(!events.contains { $0.1 == .sustainedStopDetected })
++        // Owner decision in ARRIVAL-REVIEW supersedes this case's blocking
++        // status only. Original failed expectations are retained in the initial
++        // evidence JSON; this explicitly characterizes the observed limitation.
++        #expect(events.contains { $0.1 == .landingDetected })
++        #expect(events.contains { $0.1 == .sustainedStopDetected })
+     }
+ 
+     @Test("Original and clarified experimental policies remain independently reproducible")
+diff --git a/NavigationFlightTests/DiskFlightRecordingStoreTests.swift b/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+index 3b2597c..733b0b2 100644
+--- a/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
++++ b/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+@@ -34,7 +34,7 @@ struct DiskFlightRecordingStoreTests {
+         #expect(snapshot.trackSegments == [RecordedTrackSegment(id: segmentID, samples: [first, second])])
+     }
+ 
+-    @Test("Track payload version two round-trips optional supplemental evidence")
++    @Test("Track payload version three round-trips optional supplemental evidence")
+     func supplementalTrackPayloadRoundTrip() throws {
+         let sample = recordedSample(at: Date(timeIntervalSince1970: 100), latitude: 32)
+             .addingSupplemental(
+@@ -48,12 +48,30 @@ struct DiskFlightRecordingStoreTests {
+         let decoded = try FlightRecordingCoding.decoder.decode(RecordedTrackBatchEnvelopeDTO.self, from: encoded)
+         let restored = try decoded.domain().samples[0]
+ 
+-        #expect(decoded.payloadVersion == 2)
++        #expect(decoded.payloadVersion == 3)
+         #expect(restored.barometricAltitudeMeters == 123)
+         #expect(restored.deviceHeadingDegrees == 271)
+         #expect(restored.deviceHeadingAccuracyDegrees == 4)
+     }
+ 
++    @Test("Disk track payload preserves conflicting fixes at distinct subsecond timestamps")
++    func preciseTrackTimestamps() async throws {
++        let root = temporaryDirectory()
++        let seed = try makeSeed()
++        let store = DiskFlightRecordingStore(rootDirectory: root)
++        try await store.create(seed)
++        let time = seed.recording.startedAt
++        let samples = [recordedSample(at: time.addingTimeInterval(0.1), latitude: 32),
++                       recordedSample(at: time.addingTimeInterval(0.9), latitude: 32.001)]
++        try await store.appendTrackBatch(.init(recordingID: seed.recording.id, segmentID: UUID(), samples: samples))
++        let restored = try await store.readSnapshot(id: seed.recording.id)
++        #expect(restored.trackSegments.flatMap(\.samples) == samples)
++        // Reproduce why legacy ISO-8601 storage can create conflicting equal times.
++        let legacy = try FlightRecordingCoding.encoder.encode(samples.map(\.observedAt))
++        let dates = try FlightRecordingCoding.decoder.decode([Date].self, from: legacy)
++        #expect(dates[0] == dates[1])
++    }
++
+     @Test("Legacy track samples decode with supplemental evidence unavailable")
+     func legacyTrackSampleMigration() throws {
+         let dto = RecordedTrackSampleDTO(sample: recordedSample(at: Date(timeIntervalSince1970: 100), latitude: 32))
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index 28e33ca..a3825b3 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -9,6 +9,52 @@ import XCTest
+ 
+ final class NavigationFlightUITests: XCTestCase {
+ 
++    @MainActor
++    func testArrivalShadowDiagnosticsStartStopAndExport() throws {
++        try verifyArrivalShadowDiagnostics()
++    }
++
++    @MainActor
++    func testArrivalShadowDiagnosticsLandscape() throws {
++        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape coverage")
++        try verifyArrivalShadowDiagnostics(landscape: true)
++    }
++
++    @MainActor
++    private func verifyArrivalShadowDiagnostics(landscape: Bool = false) throws {
++        defer { XCUIDevice.shared.orientation = .portrait }
++        XCUIDevice.shared.orientation = .portrait
++        let app = launchCockpit(planData: try crossingAmendmentPlanData(), positionCheckState: "ready")
++        startAmendmentFixture(in: app)
++        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
++        tab(named: "More", in: app).tap()
++        let settings = app.buttons["more-settings"]
++        XCTAssertTrue(settings.waitForExistence(timeout: 5))
++        settings.tap()
++        let diagnostics = app.buttons["settings-arrival-diagnostics"]
++        XCTAssertTrue(diagnostics.waitForExistence(timeout: 5))
++        if !diagnostics.isHittable { app.swipeUp() }
++        diagnostics.tap()
++        let start = app.buttons["arrival-shadow-start"]
++        XCTAssertTrue(start.waitForExistence(timeout: 5))
++        XCTAssertTrue(start.isEnabled)
++        start.tap()
++        let stop = app.buttons["arrival-shadow-stop"]
++        XCTAssertTrue(stop.waitForExistence(timeout: 5))
++        XCTAssertTrue(stop.isHittable)
++        captureEvidence(landscape ? "Issue267 Shadow Active Landscape" : "Issue267 Shadow Active Portrait")
++        stop.tap()
++        XCTAssertTrue(start.waitForExistence(timeout: 5))
++        let export = app.buttons["arrival-shadow-export"].firstMatch
++        for _ in 0..<3 where !export.isHittable { app.swipeUp() }
++        XCTAssertTrue(export.exists)
++        XCTAssertTrue(export.isHittable)
++        captureEvidence(landscape ? "Issue267 Shadow Export Landscape" : "Issue267 Shadow Export Portrait")
++        export.tap()
++        XCTAssertTrue(app.buttons["Copy"].waitForExistence(timeout: 5) || app.otherElements["ActivityListView"].exists)
++        captureEvidence(landscape ? "Issue267 Shadow Share Landscape" : "Issue267 Shadow Share Portrait")
++    }
++
+     @MainActor
+     func testArmReadyAmendmentAndRetryPreserveTimer() throws {
+         try verifyPreparationArm()
+diff --git a/docs/evidence/issue-267/owner-bundle-replay-snippet.txt b/docs/evidence/issue-267/owner-bundle-replay-snippet.txt
+new file mode 100644
+index 0000000..278f17b
+--- /dev/null
++++ b/docs/evidence/issue-267/owner-bundle-replay-snippet.txt
+@@ -0,0 +1,64 @@
++import FlightEvidenceCore
++
++let root = URL(fileURLWithPath: "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-267/owner-bundles")
++let output = URL(fileURLWithPath: "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-267/owner-bundle-replay.json")
++let format = ISO8601DateFormatter()
++format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
++var results: [[String: Any]] = []
++for url in try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil).filter({ $0.pathExtension == "nflightbundle" }).sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
++    let bundle = try DiagnosticBundleCodec().decode(Data(contentsOf: url))
++    let rows = bundle.trackSegments.flatMap { segment in segment.samples.map { (segment.identifier, $0) } }.enumerated().sorted {
++        $0.element.1.observedAt == $1.element.1.observedAt ? $0.offset < $1.offset : $0.element.1.observedAt < $1.element.1.observedAt
++    }.map(\.element)
++    guard let start = rows.first?.1.observedAt else { continue }
++    for mode in ["raw-gps", "distinct-time-gps", "distinct-time-recorded-barometer"] {
++        var d = ArrivalDetectionExperiment(policy: .deceleration1)
++        var previousSegment: UUID?
++        var previousDate: Date?
++        var counts: [String: Int] = [:]
++        var transitions: [[String: String]] = []
++        var skipped = 0
++        var resets = 0
++        for (segment, s) in rows {
++            if let previousSegment, previousSegment != segment {
++                // Conservative harness boundary: restart this experimental detector.
++                // This loses pre-boundary airborne context; it is not the delivered replay API.
++                d = ArrivalDetectionExperiment(policy: .deceleration1)
++                previousDate = nil
++                resets += 1
++            }
++            previousSegment = segment
++            if mode != "raw-gps", previousDate == s.observedAt {
++                skipped += 1
++                continue
++            }
++            previousDate = s.observedAt
++            let sample = AircraftLocationSample(coordinate: .init(latitudeDegrees: s.latitudeDegrees, longitudeDegrees: s.longitudeDegrees), observedAt: s.observedAt, horizontalAccuracyMeters: s.horizontalAccuracyMeters, altitudeMeters: s.altitudeMeters, verticalAccuracyMeters: s.verticalAccuracyMeters, trueCourseDegrees: s.courseDegrees, courseAccuracyDegrees: s.courseAccuracyDegrees, groundSpeedMetersPerSecond: s.groundSpeedMetersPerSecond, speedAccuracyMetersPerSecond: s.speedAccuracyMetersPerSecond)
++            let elapsed = s.observedAt.timeIntervalSince(start)
++            var observation = ArrivalDetectionExperiment.Observation(sample: sample, receivedAt: s.observedAt, monotonicTime: .nanoseconds(Int64(elapsed * 1e9)))
++            if mode == "distinct-time-recorded-barometer", let altitude = s.barometricAltitudeMeters {
++                // Only vertical trend is used; a constant GPS anchor does not change slope.
++                // Original supplemental association time is not exported, so contemporaneity is assumed.
++                observation.barometer = .init(relativeAltitudeMeters: altitude, observedAt: s.observedAt)
++            }
++            for event in d.process(observation) {
++                transitions.append(["timeUTC": format.string(from: s.observedAt), "segment": segment.uuidString, "event": String(describing: event)])
++            }
++            counts[d.reason.rawValue, default: 0] += 1
++        }
++        let result: [String: Any] = ["file": url.lastPathComponent, "mode": mode, "samples": rows.count, "skippedEqualTimestamps": skipped, "segmentRestarts": resets, "reasonCounts": counts, "transitions": transitions, "finalState": String(describing: d.state)]
++        results.append(result)
++        print(url.lastPathComponent, mode, transitions.map { "\($0["timeUTC"]!) \($0["event"]!)" }, "skipped", skipped, "restarts", resets)
++    }
++}
++let report: [String: Any] = [
++    "policy": "arrival-v2-candidate-1-deceleration-1",
++    "sourceRevision": "6205ff8",
++    "receiptClock": "Reconstructed: receivedAt = observedAt; monotonic time = observedAt minus earliest sample. Actual receipt clocks unavailable.",
++    "boundaries": "Stable global timestamp ordering retains segment IDs. Restart experimental detector on each segment change, losing airborne history. Multi-segment absence of detections is inconclusive.",
++    "duplicateSensitivity": "Raw mode passes all observations. Distinct-time modes keep first source-order observation per timestamp within uninterrupted segment runs, regardless of equality; diagnostic counterfactual, not authorized production semantics.",
++    "barometer": "Exported GPS-anchored altitude supplied only for trend. Association time assumed; not independent local-ground evidence.",
++    "limits": "No padded samples, closure mutation or activation. Schema validated with DiagnosticBundleCodec. These are development replays, not independent ground truth, live receipt/freshness validation or completed issue acceptance.",
++    "results": results
++]
++try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys]).write(to: output)
+diff --git a/docs/evidence/issue-267/owner-bundles/README.md b/docs/evidence/issue-267/owner-bundles/README.md
+new file mode 100644
+index 0000000..d3f9469
+--- /dev/null
++++ b/docs/evidence/issue-267/owner-bundles/README.md
+@@ -0,0 +1,34 @@
++# Owner-authorized landing detector development corpus
++
++On 1 December 2026 John supplied these six bundles again and explicitly requested
++that they be saved in the repository and referenced for the coding agent. These
++are the original JSON diagnostic exports, preserved byte-for-byte. The redundant
++second `.nflightbundle` filename extension was removed; contents are unchanged.
++All six SHA-256 hashes match the earlier research inventory at commit `8975c183`.
++
++The files retain precise coordinates, timestamps, identifiers, sensor readings and
++embedded Flight Plans. They are intentionally unsanitized original development
++evidence under this specific owner storage request. This request supplies the
++previously missing opt-in for local inspection/replay; it is not an instruction to
++push or independently publish the files. They are outside app/test resource targets.
++
++Use [manifest.json](manifest.json) for exact filenames, sizes and SHA-256 values.
++Total: 15,821,418 bytes; 31,974 samples. Verify hashes before replay. Keep originals
++immutable; store derived observations/results separately.
++
++| Flight | Date | Samples | Segments | Development interpretation |
++| --- | --- | --- | --- | --- |
++| Herzliya → Rosh Pina via Jerusalem | 16 Nov | 5,676 | 1 | Probable parking around 15:06 local; missed by historical detector. |
++| Herzliya → Rosh Pina via Jerusalem | 23 Nov | 5,467 | 1 | Probable parking around 15:11:46 local; missed by historical detector. |
++| Herzliya → Masada | 17 Nov | 3,824 | 1 | Separate short pauses; final low-speed tail only 61 s. |
++| Rosh Pina → Herzliya | 16 Nov | 3,240 | 1 | Probable parking around 16:15:16–16:18:27; GPS-only. |
++| Rosh Pina → Herzliya | 23 Nov | 3,247 | 1 | Owner-confirmed go-around; final low-speed tail only 60 s; GPS-only. |
++| Masada → Herzliya | 17 Nov | 10,520 | 934 | Possible go-around; probable parking 16:23–16:33; later possible device carriage and degraded capture. |
++
++These labels are retrospective and approximate. Historical landing/closure events
++are detector outputs, not ground truth. This exposed corpus is development data,
++not a held-out performance benchmark. Never extend truncated tails or bridge gaps.
++
++Read the [technical review and implementation handoff](../../../technical/FLIGHT-COMPLETION-ARRIVAL-REVIEW.md)
++before changing detector policy. Full earlier owner annotations remain in the
++[published research inventory](https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/technical/FLIGHT-COMPLETION-OWNER-BUNDLE-INSPECTION.md).
+diff --git a/docs/technical/FLIGHT-COMPLETION-ARRIVAL-EXPERIMENT.md b/docs/technical/FLIGHT-COMPLETION-ARRIVAL-EXPERIMENT.md
+index 9789f64..615e788 100644
+--- a/docs/technical/FLIGHT-COMPLETION-ARRIVAL-EXPERIMENT.md
++++ b/docs/technical/FLIGHT-COMPLETION-ARRIVAL-EXPERIMENT.md
+@@ -1,10 +1,79 @@
+ # FC-T01 — arrival experiment
+ 
++Follow-up (2026-12-01): the owner supplied and authorized repository storage of
++all six original research bundles and requested a concrete path for the coding
++agent. Read the [technical review and implementation handoff](FLIGHT-COMPLETION-ARRIVAL-REVIEW.md)
++and its new replay evidence before resuming work. The ledger below describes the
++original checkpoint; its statements that owner inputs were unavailable and replay
++work was paused are historical. Policy promotion and production activation remain
++blocked; diagnostic replay and further investigation have now resumed.
++
+ Issue: [#267](https://github.com/johnbenz13/NavigationFlight/issues/267).
+ Authority: [approved technical contract](https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/technical/FLIGHT-COMPLETION-AND-DETECTED-PHASES-TECHNICAL-DESIGN.md),
+ [product](https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/features/FLIGHT-COMPLETION-AND-DETECTED-PHASES_SPEC.md),
+ and [owner clarification](FLIGHT-COMPLETION-DECELERATION-CLARIFICATION.md).
+ 
++## Current implementation contract — sequence-2 and bounded shadow
++
++Owner authority: the latest handoff in [arrival review](FLIGHT-COMPLETION-ARRIVAL-REVIEW.md).
++Earlier pause/results below are historical. The extreme constant-altitude wind case
++is a retained diagnostic limitation, not blocking acceptance. Realistic negatives
++remain blocking. No production candidate activation, commit or push is authorized.
++
++Before implementation, the new named `arrival-v2-sequence-2` policy is specified:
++
++- Preserve legacy policies for comparison. Require an established airborne context,
++  a supported recent GPS descent (trend at most -0.75 m/s for at least 10 s,
++  including at least 20 m of observed altitude decrease), then deceleration and
++  settled low-speed evidence. Descent evidence expires after 180 s. Credible climb
++  at least 0.75 m/s for 5 s cancels it; flight-like renewed speed cancels pending
++  landing/stop. Descent is supporting evidence, never a contact assertion.
++- Retain a completed high-speed episode (at least 10 s, speed lower bounds at least
++  20 m/s) as bounded historical evidence. Compare its conservative median lower
++  speed with a new 10 s low-speed window; minimum drop 12 m/s, maximum midpoint
++  interval 120 s. Once deceleration qualifies, its episode is valid for 120 s;
++  low-speed/settled confirmation still requires a separate continuous 30 s.
++- Invalid/conflicting/reordered/stale observations and boundaries reset *all pending
++  durations*, trend/deceleration windows and current stop authority. They add no
++  support. Historical airborne, completed high-speed and descent episodes remain
++  facts, with their original expiry deadlines; a new low-speed/trend window must
++  be independently re-established. Explicit climb/motion vetoes can invalidate
++  them. This versioned distinction reconciles the old broad reset rule with the
++  owner-requested preservation of historical airborne context. No first/last fix
++  is selected from a conflicting group. Identical retransmission is also rejected
++  and resets pending support under the conservative contract.
++- Exact >120 s stationary stop remains: fixed 15 m anchor, speed upper bound at
++  most 1.5 m/s, settled GPS and supported optional barometer. Movement, quality
++  failure, gaps and freshness expiry revoke current eligibility. Separate pauses
++  never accumulate. No callback-free tick can confirm stop.
++
++Next-flight capture contract (specified before changing capture lifetime):
++
++- Development-only native diagnostics, explicit opt-in per loaded Flight, off by
++  default. Shadow has its own read-only subscription and candidate; it cannot
++  issue engine commands, write historical events, close or reopen recordings.
++- Production recording/closure is unchanged. Its automatic closure may end its
++  own capture; the opted-in sidecar continues for up to **10 minutes after that
++  closure**, allowing several minutes after parking. Absolute session maximum
++  **4 hours**, at most **30,000 observations / 32 MiB per file**. Stop when any
++  bound is reached. Never stop from a shadow Landing/stop transition.
++- Native **Stop shadow capture** control works even after production closure.
++  Manual End Recording, Flight replacement/disarm, consent withdrawal or process
++  teardown stops shadow immediately. No extra in-flight action is required.
++- Precise track is private local evidence. Sidecar in app Documents, excluded from
++  backup; no network/upload. Explicit file sharing only. Flush at most every 5 s
++  and on meaningful transitions/stop; limit to 3 recent sessions. Interrupted
++  sessions retain complete NDJSON rows and are not resumed/rearmed at relaunch.
++  Loss of callbacks is recorded by freshness ticks; no invented observations.
++- Portable sidecar schema **1**, independently versioned from `.nflightbundle` v1.
++  Header stores full policy. Each raw observation stores original observed date
++  as numeric seconds, receipt wall/monotonic clocks, sequence, segment, accuracy,
++  sensor value/association timestamps. Meaningful transition/reset/availability
++  rows carry state/reason/window durations; repeat per-sample durable state events
++  are avoided. Replay explicitly supports legacy reconstructed clocks and exact
++  live-shadow clocks. Export includes the sidecar separately from historical
++  production bundle; no reinterpretation of closed outcomes.
++
+ ## Policy specified before implementation
+ 
+ `arrival-v2-candidate-1-deceleration-1` preserves the original experimental arrival
+diff --git a/docs/technical/FLIGHT-COMPLETION-DECELERATION-CLARIFICATION.md b/docs/technical/FLIGHT-COMPLETION-DECELERATION-CLARIFICATION.md
+index ef70653..4315118 100644
+--- a/docs/technical/FLIGHT-COMPLETION-DECELERATION-CLARIFICATION.md
++++ b/docs/technical/FLIGHT-COMPLETION-DECELERATION-CLARIFICATION.md
+@@ -3,6 +3,10 @@
+ Date: 2026-12-01. Applies to [issue #267](https://github.com/johnbenz13/NavigationFlight/issues/267)
+ and the [approved technical direction](https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/technical/FLIGHT-COMPLETION-AND-DETECTED-PHASES-TECHNICAL-DESIGN.md).
+ 
++## Latest owner decision — realistic acceptance and shadow evaluation
++
++The owner-approved handoff in [arrival review](FLIGHT-COMPLETION-ARRIVAL-REVIEW.md#latest-owner-approved-handoff--supersedes-the-earlier-pause-below) supersedes the earlier blocking status **only** for the perfectly level 45 m/s airspeed / eventual 45 m/s headwind synthetic case. Retain its input and original failure as a diagnostic limitation, with an explicit characterization test. It is no longer a blocking acceptance negative. All realistic adverse-sequence checks, strict stop continuity and independent production activation gates remain. The six originals are authorized for local replay and repository storage, not independent publication. Current work is uncommitted and unpushed.
++
+ ## Decision
+ 
+ Yes: the #267 implementer may define, document and evaluate an explicit experimental

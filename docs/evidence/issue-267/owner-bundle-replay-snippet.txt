@@ -1,0 +1,64 @@
+import FlightEvidenceCore
+
+let root = URL(fileURLWithPath: "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-267/owner-bundles")
+let output = URL(fileURLWithPath: "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-267/owner-bundle-replay.json")
+let format = ISO8601DateFormatter()
+format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+var results: [[String: Any]] = []
+for url in try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil).filter({ $0.pathExtension == "nflightbundle" }).sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+    let bundle = try DiagnosticBundleCodec().decode(Data(contentsOf: url))
+    let rows = bundle.trackSegments.flatMap { segment in segment.samples.map { (segment.identifier, $0) } }.enumerated().sorted {
+        $0.element.1.observedAt == $1.element.1.observedAt ? $0.offset < $1.offset : $0.element.1.observedAt < $1.element.1.observedAt
+    }.map(\.element)
+    guard let start = rows.first?.1.observedAt else { continue }
+    for mode in ["raw-gps", "distinct-time-gps", "distinct-time-recorded-barometer"] {
+        var d = ArrivalDetectionExperiment(policy: .deceleration1)
+        var previousSegment: UUID?
+        var previousDate: Date?
+        var counts: [String: Int] = [:]
+        var transitions: [[String: String]] = []
+        var skipped = 0
+        var resets = 0
+        for (segment, s) in rows {
+            if let previousSegment, previousSegment != segment {
+                // Conservative harness boundary: restart this experimental detector.
+                // This loses pre-boundary airborne context; it is not the delivered replay API.
+                d = ArrivalDetectionExperiment(policy: .deceleration1)
+                previousDate = nil
+                resets += 1
+            }
+            previousSegment = segment
+            if mode != "raw-gps", previousDate == s.observedAt {
+                skipped += 1
+                continue
+            }
+            previousDate = s.observedAt
+            let sample = AircraftLocationSample(coordinate: .init(latitudeDegrees: s.latitudeDegrees, longitudeDegrees: s.longitudeDegrees), observedAt: s.observedAt, horizontalAccuracyMeters: s.horizontalAccuracyMeters, altitudeMeters: s.altitudeMeters, verticalAccuracyMeters: s.verticalAccuracyMeters, trueCourseDegrees: s.courseDegrees, courseAccuracyDegrees: s.courseAccuracyDegrees, groundSpeedMetersPerSecond: s.groundSpeedMetersPerSecond, speedAccuracyMetersPerSecond: s.speedAccuracyMetersPerSecond)
+            let elapsed = s.observedAt.timeIntervalSince(start)
+            var observation = ArrivalDetectionExperiment.Observation(sample: sample, receivedAt: s.observedAt, monotonicTime: .nanoseconds(Int64(elapsed * 1e9)))
+            if mode == "distinct-time-recorded-barometer", let altitude = s.barometricAltitudeMeters {
+                // Only vertical trend is used; a constant GPS anchor does not change slope.
+                // Original supplemental association time is not exported, so contemporaneity is assumed.
+                observation.barometer = .init(relativeAltitudeMeters: altitude, observedAt: s.observedAt)
+            }
+            for event in d.process(observation) {
+                transitions.append(["timeUTC": format.string(from: s.observedAt), "segment": segment.uuidString, "event": String(describing: event)])
+            }
+            counts[d.reason.rawValue, default: 0] += 1
+        }
+        let result: [String: Any] = ["file": url.lastPathComponent, "mode": mode, "samples": rows.count, "skippedEqualTimestamps": skipped, "segmentRestarts": resets, "reasonCounts": counts, "transitions": transitions, "finalState": String(describing: d.state)]
+        results.append(result)
+        print(url.lastPathComponent, mode, transitions.map { "\($0["timeUTC"]!) \($0["event"]!)" }, "skipped", skipped, "restarts", resets)
+    }
+}
+let report: [String: Any] = [
+    "policy": "arrival-v2-candidate-1-deceleration-1",
+    "sourceRevision": "6205ff8",
+    "receiptClock": "Reconstructed: receivedAt = observedAt; monotonic time = observedAt minus earliest sample. Actual receipt clocks unavailable.",
+    "boundaries": "Stable global timestamp ordering retains segment IDs. Restart experimental detector on each segment change, losing airborne history. Multi-segment absence of detections is inconclusive.",
+    "duplicateSensitivity": "Raw mode passes all observations. Distinct-time modes keep first source-order observation per timestamp within uninterrupted segment runs, regardless of equality; diagnostic counterfactual, not authorized production semantics.",
+    "barometer": "Exported GPS-anchored altitude supplied only for trend. Association time assumed; not independent local-ground evidence.",
+    "limits": "No padded samples, closure mutation or activation. Schema validated with DiagnosticBundleCodec. These are development replays, not independent ground truth, live receipt/freshness validation or completed issue acceptance.",
+    "results": results
+]
+try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys]).write(to: output)

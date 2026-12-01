@@ -17,3 +17,6 @@ docs/evidence/issue-256/**/source.patch whitespace=-blank-at-eol
 # Retain exact source provenance and original Xcode logs for compact Undo.
 docs/verification/compact-undo/**/source.patch whitespace=-blank-at-eol
 docs/verification/compact-undo/logs/*.txt whitespace=-blank-at-eol
+
+# Retain exact unified-diff context in landing-detector acceptance provenance.
+docs/evidence/issue-267/**/source.patch whitespace=-blank-at-eol

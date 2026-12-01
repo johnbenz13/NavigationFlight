@@ -486,3 +486,16 @@ John approved the enriched seven-ticket breakdown and GitHub publication. The
 to issues #267–#273 and verified native blockers. Issue-hosted contract snapshots
 are reachable; immutable source publication remains pending separate Git
 authorization. Implementation and automatic-ending release are not approved.
+
+## Published approved baseline — 2026-12-01
+
+- [Product immutable contract](https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/features/FLIGHT-COMPLETION-AND-DETECTED-PHASES_SPEC.md)
+- [Technical immutable contract](https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/technical/FLIGHT-COMPLETION-AND-DETECTED-PHASES-TECHNICAL-DESIGN.md)
+- [Design immutable contract](https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/features/FLIGHT-COMPLETION-DESIGN-COVERAGE.md)
+- [Research immutable contract](https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/technical/FLIGHT-PHASE-DETECTION-RESEARCH.md)
+
+Planning artifacts are committed and pushed; issue-hosted snapshots are historical.
+The approved Figma index links to this specification revision. This resolves the
+earlier pending-source-link gate. #267 has no native prerequisite issues and is
+ready for implementation; dependent tickets and release gates remain unchanged.
+No implementation work has started.

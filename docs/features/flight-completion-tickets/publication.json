@@ -34,10 +34,10 @@
     }
   },
   "contracts": {
-    "product": "https://github.com/johnbenz13/NavigationFlight/issues/267#issuecomment-7310309920",
-    "technical": "https://github.com/johnbenz13/NavigationFlight/issues/267#issuecomment-7310310444",
-    "design": "https://github.com/johnbenz13/NavigationFlight/issues/267#issuecomment-7310310982",
-    "research": "https://github.com/johnbenz13/NavigationFlight/issues/267#issuecomment-7310311447"
+    "product": "https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/features/FLIGHT-COMPLETION-AND-DETECTED-PHASES_SPEC.md",
+    "technical": "https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/technical/FLIGHT-COMPLETION-AND-DETECTED-PHASES-TECHNICAL-DESIGN.md",
+    "design": "https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/features/FLIGHT-COMPLETION-DESIGN-COVERAGE.md",
+    "research": "https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/technical/FLIGHT-PHASE-DETECTION-RESEARCH.md"
   },
   "nativeBlockers": {
     "FC-T01": [],
@@ -66,6 +66,26 @@
       "FC-T06"
     ]
   },
-  "immutableGitPermalinks": null,
-  "implementationApproved": false
+  "immutableGitPermalinks": {
+    "product": "https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/features/FLIGHT-COMPLETION-AND-DETECTED-PHASES_SPEC.md",
+    "technical": "https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/technical/FLIGHT-COMPLETION-AND-DETECTED-PHASES-TECHNICAL-DESIGN.md",
+    "design": "https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/features/FLIGHT-COMPLETION-DESIGN-COVERAGE.md",
+    "research": "https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/technical/FLIGHT-PHASE-DETECTION-RESEARCH.md"
+  },
+  "implementationApproved": false,
+  "historicalIssueSnapshots": {
+    "product": "https://github.com/johnbenz13/NavigationFlight/issues/267#issuecomment-7310309920",
+    "technical": "https://github.com/johnbenz13/NavigationFlight/issues/267#issuecomment-7310310444",
+    "design": "https://github.com/johnbenz13/NavigationFlight/issues/267#issuecomment-7310310982",
+    "research": "https://github.com/johnbenz13/NavigationFlight/issues/267#issuecomment-7310311447"
+  },
+  "planningCommit": "8975c1832f916c3b0a68ff84d22104eb1f48f351",
+  "figmaSpecPairing": {
+    "node": "22:700",
+    "specUrl": "https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/features/FLIGHT-COMPLETION-AND-DETECTED-PHASES_SPEC.md",
+    "verified": true
+  },
+  "readyIssues": [
+    267
+  ]
 }

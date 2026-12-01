@@ -1,7 +1,7 @@
 # [FC-T02] Show live detected phases and sensor availability
 
 Status: breakdown and GitHub publication approved by John, 2026-12-01.
-Published issue: https://github.com/johnbenz13/NavigationFlight/issues/268. Immutable Git contract linkage remains pending.
+Published issue: https://github.com/johnbenz13/NavigationFlight/issues/268. Immutable contract linkage and approved Figma pairing completed at revision 8975c1832f916c3b0a68ff84d22104eb1f48f351.
 Product, Direction 02 revision 02 and technical direction approved by John.
 Implementation approval: **not granted**. No tests/builds/simulator runs performed.
 
@@ -78,3 +78,13 @@ Use `needs-triage` while blocked; `ready-for-agent` only after specification,
 publication and ticket blockers are resolved, or `ready-for-human` for evidence
 collection/owner judgment. Readiness does not authorize coding. Publication must
 preserve real native blockers, falling back to explicit issue links if unsupported.
+
+
+## Completed source-publication handoff
+
+- [Product immutable contract](https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/features/FLIGHT-COMPLETION-AND-DETECTED-PHASES_SPEC.md)
+- [Technical immutable contract](https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/technical/FLIGHT-COMPLETION-AND-DETECTED-PHASES-TECHNICAL-DESIGN.md)
+- [Design immutable contract](https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/features/FLIGHT-COMPLETION-DESIGN-COVERAGE.md)
+- [Research immutable contract](https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/technical/FLIGHT-PHASE-DETECTION-RESEARCH.md)
+
+Figma index 22:700 is paired with this product-spec revision. Native ticket blockers remain; this ticket is not marked ready.

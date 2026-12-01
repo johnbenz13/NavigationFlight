@@ -116,3 +116,12 @@ FC-T07 also remains blocked by held-out evidence and owner release acceptance.
 Earlier publication-gate instructions above are retained as the approved procedure;
 owner breakdown approval and tracker publication are now satisfied. #149/#180 were
 read for overlap; neither was modified or closed.
+
+## Source-publication handoff completed — 2026-12-01
+
+Owner authorized scoped planning commit and push. Approved artifacts published in
+commit `8975c1832f916c3b0a68ff84d22104eb1f48f351`; all seven issue bodies now cite immutable contracts, and the
+Figma approved index links to that product revision. Earlier pending-link statements
+above are historical; this checkpoint supersedes them. #267 has no native blockers
+and is ready for implementation; #268–#273 retain their dependencies/evidence gates.
+No implementation, PR, merge or release was performed.

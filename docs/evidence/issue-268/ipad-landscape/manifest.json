@@ -1,0 +1,134 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "5046EFF7-F28A-4453-A59A-F96CA251A014.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 13 Unknown landscape_0_A70A7A3A-C5BA-4CCB-930D-D4ACD745A456.png",
+        "timestamp" : 1796166298.939
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "5ECFF55D-74A1-477D-B43E-5051BB7E5C4B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 12 Unknown landscape_0_5EDBDBCE-5812-44E0-9A0F-E0A83C0EC306.png",
+        "timestamp" : 1796166291.245
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "9ABAC64F-FE57-47CC-AE05-4D7530EC5072.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 11 Unknown landscape_0_31D8204D-E3B8-42BA-8566-F68680223FDE.png",
+        "timestamp" : 1796166283.619
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "ACAB6733-34F9-4709-81B4-0AAC22A3931D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 10 Unknown landscape_0_11449E9F-83A3-4AB7-ADAC-8F9A69BD4303.png",
+        "timestamp" : 1796166275.794
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "3BF5E02C-46F9-42AE-A677-D0D86DFABC58.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 9 Climbing landscape_0_9954C94C-8C8B-4587-B2CD-30A63E5EF68D.png",
+        "timestamp" : 1796166268.093
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "0E5DB127-8FDB-47F7-B644-C985C71FFEE6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 8 Unknown landscape_0_F1654513-5FB5-492D-9D15-32549A69E1F2.png",
+        "timestamp" : 1796166260.358
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "277B9C73-6500-4A2E-95C5-06E3F40AF497.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 7 Stopped landscape_0_A8AFED0A-8665-482F-A8B2-96B66CA8185C.png",
+        "timestamp" : 1796166252.578
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "A9C23FDE-16D2-4590-96EB-86ACE7574C18.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 6 Landing landscape_0_6AD24032-62C8-42BC-9FFE-A06C05B0E3E6.png",
+        "timestamp" : 1796166244.884
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "78A6C238-0B85-497D-BFD5-A1063A48F8F4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 5 Descending landscape_0_A057AD6A-344F-449A-A572-7C9C6754B5AF.png",
+        "timestamp" : 1796166237.159
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "4D4B5BF0-69EF-4A00-AC67-83B500D310FD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 4 Cruising landscape_0_FC3C1C60-F6FC-4CA8-99D6-47D8A8C37080.png",
+        "timestamp" : 1796166229.428
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "97358B23-5ECC-42F1-A1FD-0AE4374F1DE6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 3 Climbing landscape_0_23AE8081-B8A4-48D8-8010-06FCE3C63792.png",
+        "timestamp" : 1796166221.747
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "03BABF25-A490-4F98-B2FC-FFFCA89B59F2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 2 Takeoff landscape_0_C9B4B265-FA4F-4856-817A-C36359219278.png",
+        "timestamp" : 1796166214.082
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "AB6A941C-26B9-4566-BD69-0CC210B5416E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 1 Taxiing landscape_0_5236DE41-E1B6-497D-8607-EC3E0755DC16.png",
+        "timestamp" : 1796166206.434
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "4C1F3E2C-95E3-4DF8-B3B7-4991FBB1BB96.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 0 Preparing landscape_0_4BC0408B-6C84-45D1-BF34-91E329EC2AFD.png",
+        "timestamp" : 1796166198.798
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPhaseDisclosureMatrixLandscape()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPhaseDisclosureMatrixLandscape"
+  }
+]

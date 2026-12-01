@@ -20,3 +20,6 @@ docs/verification/compact-undo/logs/*.txt whitespace=-blank-at-eol
 
 # Retain exact unified-diff context in landing-detector acceptance provenance.
 docs/evidence/issue-267/**/source.patch whitespace=-blank-at-eol
+
+# Retain exact unified-diff context in live-phase acceptance provenance.
+docs/evidence/issue-268/**/source.patch whitespace=-blank-at-eol

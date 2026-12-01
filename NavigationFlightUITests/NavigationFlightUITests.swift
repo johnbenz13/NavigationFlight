@@ -10,6 +10,105 @@ import XCTest
 final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
+    func testPhaseDisclosureMatrix() throws {
+        try verifyPhaseDisclosureMatrix()
+    }
+
+    @MainActor
+    func testPhaseDisclosureMatrixLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape coverage")
+        try verifyPhaseDisclosureMatrix(landscape: true)
+    }
+
+    @MainActor
+    func testPhaseDisclosureCompactAdaptation() throws {
+        try verifyPhaseDisclosureMatrix(compact: true)
+    }
+
+    @MainActor
+    private func verifyPhaseDisclosureMatrix(landscape: Bool = false, compact: Bool = false) throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready",
+                                fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_PHASE_DISCLOSURE": compact ? "compact" : "matrix"])
+        startAmendmentFixture(in: app)
+        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
+        let names = ["Preparing", "Taxiing", "Takeoff", "Climbing", "Cruising", "Descending", "Landing", "Stopped", "Unknown",
+                     "Climbing", "Unknown", "Unknown", "Unknown", "Unknown"]
+        for index in compact ? [5, 9, 13] : Array(names.indices) {
+            let name = names[index]
+            let status = app.buttons["recording-status"]
+            XCTAssertTrue(status.waitForExistence(timeout: 5))
+            status.tap()
+            let phase = app.staticTexts["recording-phase"]
+            XCTAssertTrue(phase.waitForExistence(timeout: 3))
+            XCTAssertTrue(NSPredicate(format: "label == %@", "Detected phase · \(name)")
+                .evaluate(with: phase))
+            let availability = app.staticTexts["recording-availability"]
+            XCTAssertTrue(availability.exists)
+            let expected = index == 9 ? "GPS receiving · Optional sensors unavailable"
+                : index == 11 ? "GPS unavailable · Recording continues"
+                : index == 12 ? "GPS stale · Recording continues"
+                : index == 13 ? "Recording interrupted" : "GPS receiving · Recording active"
+            XCTAssertEqual(availability.label, expected)
+            let advisory = app.staticTexts["recording-advisory"]
+            XCTAssertTrue(advisory.exists)
+            if [6, 7, 8, 9, 10, 11, 13].contains(index) || (index == 5 && app.frame.width < 600) {
+                XCTAssertGreaterThan(advisory.frame.height, 25, "Long advisory must wrap instead of truncating")
+            }
+            captureEvidence("Issue 268 state \(index) \(name) \(landscape ? "landscape" : "portrait")")
+            let end = app.buttons["end-recording"]
+            XCTAssertTrue(end.isHittable)
+            XCTAssertGreaterThanOrEqual(end.frame.height, 44)
+            XCTAssertGreaterThanOrEqual(end.frame.minX, 0)
+            XCTAssertLessThanOrEqual(end.frame.maxX, app.frame.maxX)
+            XCTAssertGreaterThanOrEqual(end.frame.minY, app.frame.minY)
+            XCTAssertLessThanOrEqual(end.frame.maxY, app.frame.maxY)
+            // A real native cancellation returns to the cockpit; the next loop
+            // must reopen Recording successfully after that transition.
+            end.tap()
+            let confirmation = app.alerts["End Recording?"]
+            XCTAssertTrue(confirmation.waitForExistence(timeout: 3))
+            confirmation.buttons["Keep Recording"].tap()
+            XCTAssertFalse(app.alerts.firstMatch.exists)
+        }
+        XCTAssertTrue(app.buttons["position-check"].exists || app.buttons.matching(NSPredicate(format: "label CONTAINS 'Position Check'")).firstMatch.exists)
+        let mapTools = app.buttons["Map tools"].firstMatch
+        if !mapTools.exists {
+            // Active compact chrome intentionally auto-hides. A real map tap
+            // reveals it again; this is the behavior being preserved.
+            let map = app.descendants(matching: .any)["aviation-map"].firstMatch
+            XCTAssertTrue(map.exists)
+            map.coordinate(withNormalizedOffset: .init(dx: 0.05, dy: 0.15)).tap()
+        }
+        XCTAssertTrue(mapTools.waitForExistence(timeout: 3))
+        mapTools.tap()
+        XCTAssertTrue(app.buttons["map-tools-inspect-flight-plan"].waitForExistence(timeout: 3))
+    }
+
+    @MainActor
+    func testPhaseExpiresWithoutGPSCallbackAndReopens() throws {
+        let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready",
+                                fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_PHASE_DISCLOSURE": "expiry"])
+        startAmendmentFixture(in: app)
+        app.buttons["recording-status"].tap()
+        let phase = app.staticTexts["recording-phase"]
+        XCTAssertTrue(phase.waitForExistence(timeout: 3))
+        XCTAssertEqual(phase.label, "Detected phase · Preparing")
+        expectation(for: NSPredicate(format: "label == %@", "Detected phase · Unknown"), evaluatedWith: phase)
+        waitForExpectations(timeout: 10)
+        XCTAssertEqual(app.staticTexts["recording-availability"].label, "GPS stale · Recording continues")
+        captureEvidence("Issue 268 expired phase")
+        app.buttons["end-recording"].tap()
+        let confirmation = app.alerts["End Recording?"]
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 3))
+        confirmation.buttons["Keep Recording"].tap()
+        app.buttons["recording-status"].tap()
+        XCTAssertTrue(phase.waitForExistence(timeout: 3))
+        XCTAssertEqual(phase.label, "Detected phase · Unknown")
+    }
+
+    @MainActor
     func testArrivalShadowDiagnosticsStartStopAndExport() throws {
         try verifyArrivalShadowDiagnostics()
     }
@@ -2939,8 +3038,10 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertTrue(navigationComplete.waitForExistence(timeout: 3))
         navigationComplete.tap()
         XCTAssertEqual(recordingStatus.label, "Navigation Complete · Recording Continues")
+        captureEvidence("Issue 268 navigation complete recording continues")
 
         recordingStatus.tap()
+        captureEvidence("Issue 268 navigation complete disclosure")
         XCTAssertTrue(endRecording.waitForExistence(timeout: 3))
         endRecording.tap()
         XCTAssertTrue(confirmation.waitForExistence(timeout: 3))

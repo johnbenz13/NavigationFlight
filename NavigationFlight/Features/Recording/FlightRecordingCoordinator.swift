@@ -28,6 +28,9 @@ final class FlightRecordingCoordinator {
     private var recordingLocationHub: AircraftLocationService?
     private var recoveryCheckpointTask: Task<Void, Never>?
     private var supplementalConsumptionTask: Task<Void, Never>?
+    private var phaseFreshnessTask: Task<Void, Never>?
+    private var captureGeneration = UUID()
+    private(set) var phaseSnapshot = FlightPhaseSnapshot.unknown
 
     private(set) var presentationWriteFailed = false
     private(set) var status = RecordingStatus.ready
@@ -80,7 +83,8 @@ final class FlightRecordingCoordinator {
         return FlightRecordingEngineSnapshot(
             flight: publishedFlight,
             recording: publishedRecording,
-            storageDegradations: storageDegradations
+            storageDegradations: storageDegradations,
+            phase: phaseSnapshot
         )
     }
 
@@ -106,6 +110,8 @@ final class FlightRecordingCoordinator {
 
     func arm(flight: Flight, flightPlanSnapshot: RecordedFlightPlanSnapshot, context: RecordingCockpitContext? = nil) async {
         guard publishedFlight?.id != flight.id || engine == nil else { return }
+        invalidatePhaseCapture()
+        let generation = captureGeneration
         let candidate = FlightRecordingEngine(
             store: store,
             flight: flight,
@@ -114,6 +120,7 @@ final class FlightRecordingCoordinator {
             initialCockpitContext: context
         )
         await candidate.arm()
+        guard generation == captureGeneration, !Task.isCancelled else { return }
         engine = candidate
         pendingBoundaryUndo = nil
         pendingRouteBoundaryReport = nil
@@ -124,6 +131,7 @@ final class FlightRecordingCoordinator {
         presentationWriteFailed = false
         lastError = nil
         startSupplementalCapture()
+        startPhaseFreshness()
     }
 
     func arm(
@@ -133,20 +141,28 @@ final class FlightRecordingCoordinator {
         context: RecordingCockpitContext? = nil
     ) async {
         await arm(flight: flight, flightPlanSnapshot: flightPlanSnapshot, context: context)
+        guard publishedFlight?.id == flight.id, let expectedEngine = engine else { return }
+        let generation = captureGeneration
         await arrivalShadow.configure(flightID: flight.id, hub: locationHub, productionPolicy: .init(policy: detectorPolicy))
+        guard captureGeneration == generation, engine === expectedEngine, !Task.isCancelled else { return }
         locationConsumptionTask?.cancel()
         let updates = await locationHub.recordingUpdates()
+        guard captureGeneration == generation, engine === expectedEngine, !Task.isCancelled else { return }
         await locationHub.startMonitoring(scope: .recording)
+        guard captureGeneration == generation, engine === expectedEngine, !Task.isCancelled else { return }
         recordingLocationHub = locationHub
         locationConsumptionTask = Task { [weak self] in
             for await event in updates {
                 if Task.isCancelled { return }
-                await self?.handleLocationEvent(event)
+                guard let self, self.captureGeneration == generation, self.engine === expectedEngine else { return }
+                await self.handleLocationEvent(event)
             }
         }
     }
 
     func restore(_ recovered: RecoveredFlight) async {
+        invalidatePhaseCapture()
+        let generation = captureGeneration
         await arrivalShadow.configure(flightID: nil, hub: nil)
         locationConsumptionTask?.cancel()
         locationConsumptionTask = nil
@@ -166,6 +182,7 @@ final class FlightRecordingCoordinator {
             recoveredCockpitContext: recovered.cockpitContext
         )
         await candidate.arm()
+        guard generation == captureGeneration, !Task.isCancelled else { return }
         engine = candidate
         publishedFlight = recovered.flight
         pendingBoundaryUndo = nil
@@ -177,9 +194,12 @@ final class FlightRecordingCoordinator {
         presentationWriteFailed = false
         status = Self.status(for: recovered.recording, degradations: degradations)
         lastError = nil
+        startSupplementalCapture()
+        startPhaseFreshness()
     }
 
     func disarm() async {
+        invalidatePhaseCapture()
         await arrivalShadow.configure(flightID: nil, hub: nil)
         recoveryCheckpointTask?.cancel()
         recoveryCheckpointTask = nil
@@ -207,7 +227,8 @@ final class FlightRecordingCoordinator {
             do {
                 for try await event in updates {
                     if Task.isCancelled { return }
-                    self?.arrivalShadow.ingestSupplemental(event)
+                    guard let self, self.engine === engine else { return }
+                    self.arrivalShadow.ingestSupplemental(event)
                     await engine.ingestSupplemental(event)
                 }
             } catch is CancellationError {
@@ -226,7 +247,12 @@ final class FlightRecordingCoordinator {
 
     func handleLocationEvent(_ event: LocationSourceEvent) async {
         guard let engine else { return }
+        let generation = captureGeneration
         let outcome = await engine.ingest(event, monotonicTime: monotonicNow())
+        guard self.engine === engine, generation == captureGeneration, !Task.isCancelled else { return }
+        let phase = await engine.phaseSnapshot(at: monotonicNow())
+        guard self.engine === engine, generation == captureGeneration, !Task.isCancelled else { return }
+        phaseSnapshot = phase
         if case .promoted(let recording, let partial) = outcome {
             publishedRecording = recording
             startRecoveryCheckpointing()
@@ -277,6 +303,40 @@ final class FlightRecordingCoordinator {
     }
 
 #if DEBUG
+    private var phaseFixtureIndex = 0
+
+    func advancePhaseDisclosureFixture() async {
+        let environment = ProcessInfo.processInfo.environment
+        guard environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] != nil,
+              let mode = environment["NAVIGATION_FLIGHT_UI_TEST_PHASE_DISCLOSURE"],
+              let engine else { return }
+        let generation = captureGeneration
+        if mode == "expiry" {
+            if phaseFixtureIndex == 0 {
+                let date = wallClockNow()
+                let sample = AircraftLocationSample(
+                    coordinate: .init(latitudeDegrees: 32, longitudeDegrees: 34.8),
+                    observedAt: date, horizontalAccuracyMeters: 3, altitudeMeters: 100,
+                    verticalAccuracyMeters: 5, trueCourseDegrees: nil, courseAccuracyDegrees: nil,
+                    groundSpeedMetersPerSecond: 0, speedAccuracyMetersPerSecond: 0.2
+                )
+                await handleLocationEvent(.sample(sample, receivedAt: date))
+            }
+        } else {
+            let (snapshot, status) = PhaseDisclosureFixture.state(
+                index: mode == "compact" ? [5, 9, 13][phaseFixtureIndex % 3] : phaseFixtureIndex % 14,
+                receivedAt: monotonicNow()
+            )
+            await engine.installPhaseForTesting(snapshot)
+            guard self.engine === engine, generation == captureGeneration, !Task.isCancelled else { return }
+            phaseSnapshot = snapshot
+            self.status = status
+        }
+        phaseFixtureIndex += 1
+    }
+#endif
+
+#if DEBUG
     func overrideStatusForTesting(_ status: RecordingStatus) {
         self.status = status
     }
@@ -322,6 +382,10 @@ final class FlightRecordingCoordinator {
             engine = candidateEngine
             publishedFlight = transition.flight
             publishedRecording = transition.recording
+            // An armed Flight already owns its supplemental stream. Replacing it
+            // during Start Leg would unnecessarily stop and restart that source.
+            if supplementalConsumptionTask == nil { startSupplementalCapture() }
+            startPhaseFreshness()
             let stored = try? await store.readSnapshot(id: transition.recording.id)
             status = stored?.trackSegments.isEmpty == false ? .recording : .recordingGPSUnavailable
             return transition
@@ -355,6 +419,9 @@ final class FlightRecordingCoordinator {
     }
 
     private func stopRecordingLocationCapture() async {
+        invalidatePhaseCapture()
+        supplementalConsumptionTask?.cancel()
+        supplementalConsumptionTask = nil
         locationConsumptionTask?.cancel()
         locationConsumptionTask = nil
         if let recordingLocationHub {
@@ -518,6 +585,11 @@ final class FlightRecordingCoordinator {
                 forcedOutcome: .incomplete
             )
         }
+        invalidatePhaseCapture()
+        locationConsumptionTask?.cancel()
+        locationConsumptionTask = nil
+        supplementalConsumptionTask?.cancel()
+        supplementalConsumptionTask = nil
         recoveryCheckpointTask?.cancel()
         recoveryCheckpointTask = nil
         await arrivalShadow.configure(flightID: nil, hub: nil)
@@ -527,6 +599,36 @@ final class FlightRecordingCoordinator {
         storageDegradations = []
         status = .ready
         lastError = nil
+    }
+
+    private func invalidatePhaseCapture() {
+        captureGeneration = UUID()
+        phaseFreshnessTask?.cancel()
+        phaseFreshnessTask = nil
+        phaseSnapshot = .unknown
+    }
+
+    /// Injected monotonic clock also makes callback-free expiry deterministic in tests.
+    func refreshPhase() async {
+        guard let engine else { return }
+        let generation = captureGeneration
+        let phase = await engine.phaseSnapshot(at: monotonicNow())
+        guard self.engine === engine, generation == captureGeneration, !Task.isCancelled else { return }
+        phaseSnapshot = phase
+    }
+
+    private func startPhaseFreshness() {
+        phaseFreshnessTask?.cancel()
+        guard engine != nil, publishedRecording?.closure == nil else { return }
+        let generation = captureGeneration
+        phaseFreshnessTask = Task { [weak self] in
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .seconds(1)) }
+                catch { return }
+                guard let self, self.captureGeneration == generation, !Task.isCancelled else { return }
+                await self.refreshPhase()
+            }
+        }
     }
 
     private func startRecoveryCheckpointing() {

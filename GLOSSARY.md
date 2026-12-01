@@ -94,6 +94,14 @@ An application-computed value revealed only when the pilot explicitly requests
 a cross-check after committing a result. It never overwrites or automatically
 applies a pilot-authored revision.
 
+**Detected Phase**:
+A current advisory interpretation of supported physical-flight observations,
+separate from GPS availability, recording health and navigation completion.
+_Avoid_: Flight status, completion confidence
+
+**Landing**:
+The detected touchdown/rollout context; airborne descent remains Descending.
+
 ## Arrival detection development evidence
 
 **Shadow capture**:

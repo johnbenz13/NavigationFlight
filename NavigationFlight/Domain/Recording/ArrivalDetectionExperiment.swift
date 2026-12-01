@@ -1,6 +1,6 @@
 import Foundation
 
-/// Replay-only policies. Neither policy is selected by the recording engine.
+/// Experimental observer/replay policies; never selected for durable closure.
 nonisolated struct ArrivalExperimentPolicy: Codable, Equatable, Sendable {
     let version: String
     let requiresDeceleration: Bool
@@ -61,7 +61,7 @@ nonisolated struct ArrivalExperimentPolicy: Codable, Equatable, Sendable {
 
 }
 
-/// Opt-in experimental seam; it cannot close or modify a recording.
+/// Experimental observation seam; it cannot close or modify a recording.
 nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
     struct Barometer: Equatable, Sendable {
         let relativeAltitudeMeters: Double
@@ -436,6 +436,11 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
             }
             return observation.sample.altitudeMeters.map { (time, $0) }
         }.sorted { $0.0 < $1.0 }
+        return Self.robustTrend(points: points, policy: policy)
+    }
+
+    /// Shared bounded robust fit for arrival evidence and independent advisory phases.
+    static func robustTrend(points: [(Double, Double)], policy: ArrivalExperimentPolicy) -> Trend? {
         guard points.count >= policy.trendMinimumCount,
               let first = points.first, let last = points.last,
               last.0 - first.0 >= policy.trendMinimumSpan else { return nil }
@@ -445,8 +450,8 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
                 slopes.append((last.1 - first.1) / (last.0 - first.0))
             }
         }
-        guard let slope = median(slopes), let intercept = median(points.map { $0.1 - slope * $0.0 }),
-              let residual = median(points.map { abs($0.1 - slope * $0.0 - intercept) }),
+        guard let slope = Self.median(slopes), let intercept = Self.median(points.map { $0.1 - slope * $0.0 }),
+              let residual = Self.median(points.map { abs($0.1 - slope * $0.0 - intercept) }),
               slope.isFinite, intercept.isFinite, residual.isFinite else { return nil }
         return Trend(slope: slope, medianAbsoluteResidual: residual)
     }
@@ -513,7 +518,9 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
         (value.sample.groundSpeedMetersPerSecond ?? 0) - (value.sample.speedAccuracyMetersPerSecond ?? 0)
     }
 
-    private func median(_ values: [Double]) -> Double? {
+    private func median(_ values: [Double]) -> Double? { Self.median(values) }
+
+    private static func median(_ values: [Double]) -> Double? {
         guard !values.isEmpty else { return nil }
         let sorted = values.sorted()
         let middle = sorted.count / 2

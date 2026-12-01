@@ -1,0 +1,1251 @@
+diff --git a/GLOSSARY.md b/GLOSSARY.md
+index ad2221e..c7a6758 100644
+--- a/GLOSSARY.md
++++ b/GLOSSARY.md
+@@ -94,6 +94,14 @@ An application-computed value revealed only when the pilot explicitly requests
+ a cross-check after committing a result. It never overwrites or automatically
+ applies a pilot-authored revision.
+ 
++**Detected Phase**:
++A current advisory interpretation of supported physical-flight observations,
++separate from GPS availability, recording health and navigation completion.
++_Avoid_: Flight status, completion confidence
++
++**Landing**:
++The detected touchdown/rollout context; airborne descent remains Descending.
++
+ ## Arrival detection development evidence
+ 
+ **Shadow capture**:
+diff --git a/NavigationFlight/App/PhaseDisclosureFixture.swift b/NavigationFlight/App/PhaseDisclosureFixture.swift
+new file mode 100644
+index 0000000..44a5ba9
+--- /dev/null
++++ b/NavigationFlight/App/PhaseDisclosureFixture.swift
+@@ -0,0 +1,25 @@
++#if DEBUG
++import Foundation
++
++/// Synthetic disclosure states only. No private recordings or production controls.
++nonisolated enum PhaseDisclosureFixture {
++    static func state(index: Int, receivedAt: Duration) -> (FlightPhaseSnapshot, RecordingStatus) {
++        let phases = DetectedFlightPhase.allCases
++        var snapshot = FlightPhaseSnapshot(
++            phase: phases[index % phases.count], gps: .receiving,
++            observedAt: Date(timeIntervalSince1970: 1_800_000_000),
++            receivedAt: receivedAt, barometerAvailable: true
++        )
++        var status = RecordingStatus.recording
++        switch index {
++        case 9: snapshot.phase = .climbing; snapshot.barometerAvailable = false
++        case 10: snapshot.phase = .unknown // Conflicting supported sensor evidence.
++        case 11: snapshot.phase = .unknown; snapshot.gps = .unavailable
++        case 12: snapshot.phase = .unknown; snapshot.gps = .stale
++        case 13: snapshot.phase = .unknown; status = .recordingDegraded
++        default: break
++        }
++        return (snapshot, status)
++    }
++}
++#endif
+diff --git a/NavigationFlight/Domain/Recording/ArrivalDetectionExperiment.swift b/NavigationFlight/Domain/Recording/ArrivalDetectionExperiment.swift
+index e8e95d6..d66a20d 100644
+--- a/NavigationFlight/Domain/Recording/ArrivalDetectionExperiment.swift
++++ b/NavigationFlight/Domain/Recording/ArrivalDetectionExperiment.swift
+@@ -1,6 +1,6 @@
+ import Foundation
+ 
+-/// Replay-only policies. Neither policy is selected by the recording engine.
++/// Experimental observer/replay policies; never selected for durable closure.
+ nonisolated struct ArrivalExperimentPolicy: Codable, Equatable, Sendable {
+     let version: String
+     let requiresDeceleration: Bool
+@@ -61,7 +61,7 @@ nonisolated struct ArrivalExperimentPolicy: Codable, Equatable, Sendable {
+ 
+ }
+ 
+-/// Opt-in experimental seam; it cannot close or modify a recording.
++/// Experimental observation seam; it cannot close or modify a recording.
+ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
+     struct Barometer: Equatable, Sendable {
+         let relativeAltitudeMeters: Double
+@@ -436,6 +436,11 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
+             }
+             return observation.sample.altitudeMeters.map { (time, $0) }
+         }.sorted { $0.0 < $1.0 }
++        return Self.robustTrend(points: points, policy: policy)
++    }
++
++    /// Shared bounded robust fit for arrival evidence and independent advisory phases.
++    static func robustTrend(points: [(Double, Double)], policy: ArrivalExperimentPolicy) -> Trend? {
+         guard points.count >= policy.trendMinimumCount,
+               let first = points.first, let last = points.last,
+               last.0 - first.0 >= policy.trendMinimumSpan else { return nil }
+@@ -445,8 +450,8 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
+                 slopes.append((last.1 - first.1) / (last.0 - first.0))
+             }
+         }
+-        guard let slope = median(slopes), let intercept = median(points.map { $0.1 - slope * $0.0 }),
+-              let residual = median(points.map { abs($0.1 - slope * $0.0 - intercept) }),
++        guard let slope = Self.median(slopes), let intercept = Self.median(points.map { $0.1 - slope * $0.0 }),
++              let residual = Self.median(points.map { abs($0.1 - slope * $0.0 - intercept) }),
+               slope.isFinite, intercept.isFinite, residual.isFinite else { return nil }
+         return Trend(slope: slope, medianAbsoluteResidual: residual)
+     }
+@@ -513,7 +518,9 @@ nonisolated struct ArrivalDetectionExperiment: Equatable, Sendable {
+         (value.sample.groundSpeedMetersPerSecond ?? 0) - (value.sample.speedAccuracyMetersPerSecond ?? 0)
+     }
+ 
+-    private func median(_ values: [Double]) -> Double? {
++    private func median(_ values: [Double]) -> Double? { Self.median(values) }
++
++    private static func median(_ values: [Double]) -> Double? {
+         guard !values.isEmpty else { return nil }
+         let sorted = values.sorted()
+         let middle = sorted.count / 2
+diff --git a/NavigationFlight/Domain/Recording/DetectedFlightPhase.swift b/NavigationFlight/Domain/Recording/DetectedFlightPhase.swift
+new file mode 100644
+index 0000000..764ee88
+--- /dev/null
++++ b/NavigationFlight/Domain/Recording/DetectedFlightPhase.swift
+@@ -0,0 +1,20 @@
++import Foundation
++
++/// Advisory only: never supplies durable closure or navigation authority.
++nonisolated enum DetectedFlightPhase: String, CaseIterable, Equatable, Sendable {
++    case preparing, taxiing, takeoff, climbing, cruising, descending, landing, stopped, unknown
++}
++
++nonisolated struct FlightPhaseSnapshot: Equatable, Sendable {
++    enum GPSAvailability: Equatable, Sendable {
++        case receiving, unavailable, stale
++    }
++
++    var phase: DetectedFlightPhase = .unknown
++    var gps: GPSAvailability = .unavailable
++    var observedAt: Date?
++    var receivedAt: Duration?
++    var barometerAvailable = false
++
++    static let unknown = Self()
++}
+diff --git a/NavigationFlight/Domain/Recording/FlightPhaseDetector.swift b/NavigationFlight/Domain/Recording/FlightPhaseDetector.swift
+new file mode 100644
+index 0000000..ef8375f
+--- /dev/null
++++ b/NavigationFlight/Domain/Recording/FlightPhaseDetector.swift
+@@ -0,0 +1,136 @@
++import Foundation
++
++/// Uses the delivered arrival candidate as an advisory observer, never as a recording owner.
++nonisolated struct FlightPhaseDetector: Equatable, Sendable {
++    private var arrival: ArrivalDetectionExperiment
++    private var history: [ArrivalDetectionExperiment.Observation] = []
++    private var candidate: DetectedFlightPhase?
++    private var candidateSince: Date?
++    private(set) var snapshot = FlightPhaseSnapshot.unknown
++    private let policy = ArrivalExperimentPolicy.sequence3
++
++    init(entryPolicy: PhysicalFlightDetectionPolicy = .production) {
++        arrival = ArrivalDetectionExperiment(policy: .sequence3, entryPolicy: entryPolicy)
++    }
++
++    mutating func process(_ observation: ArrivalDetectionExperiment.Observation) {
++        let events = arrival.process(observation)
++        if arrival.lastResetReason != nil {
++            resetTrend()
++            snapshot.phase = .unknown
++        }
++        guard arrival.currentEvidenceAvailable else {
++            snapshot.phase = .unknown
++            snapshot.gps = arrival.reason == .stale ? .stale : .receiving
++            snapshot.observedAt = observation.sample.observedAt
++            if arrival.reason == .quality {
++                // A fresh but inaccurate fix is not callback silence. Its phase
++                // is Unknown while GPS availability still reports receiving.
++                snapshot.receivedAt = observation.monotonicTime
++                snapshot.barometerAvailable = false
++            }
++            return
++        }
++        guard arrival.reason != .denseObservation else { return }
++        let date = observation.sample.observedAt
++        history.append(observation)
++        let cutoff = date.addingTimeInterval(-policy.trendWindow)
++        history.removeAll { $0.sample.observedAt < cutoff }
++        snapshot.observedAt = date
++        snapshot.receivedAt = observation.monotonicTime
++        snapshot.gps = .receiving
++        snapshot.barometerAvailable = observation.barometer.map {
++            $0.relativeAltitudeMeters.isFinite && abs($0.observedAt.timeIntervalSince(date)) <= policy.barometerAssociationAge
++        } ?? false
++
++        switch arrival.state {
++        case .preparing: snapshot.phase = .preparing
++        case .groundMovement: snapshot.phase = .taxiing
++        case .landedAwaitingStop:
++            // Failure to establish a stationary stop does not revoke qualified
++            // rollout. Conflicting/unsupported vertical evidence still does.
++            snapshot.phase = [.accepted, .arrival, .stationary, .stopped].contains(arrival.reason)
++                && arrival.gpsTrend != nil ? .landing : .unknown
++        case .stopped: snapshot.phase = .stopped
++        case .unavailable: snapshot.phase = .unknown
++        case .airborne:
++            if events.contains(.takeoffDetected) { snapshot.phase = .takeoff }
++            updateAirbornePhase(at: date)
++        }
++    }
++
++    mutating func advanceTime(_ time: Duration) {
++        _ = arrival.advanceTime(time)
++        guard let received = snapshot.receivedAt else { return }
++        if time < received || time - received > .seconds(policy.maximumFixAge) {
++            snapshot.phase = .unknown
++            snapshot.gps = .stale
++            snapshot.barometerAvailable = false
++            resetTrend()
++        }
++    }
++
++    mutating func interrupt() {
++        _ = arrival.interrupt()
++        snapshot = .unknown
++        resetTrend()
++    }
++
++#if DEBUG
++    mutating func installSnapshotForTesting(_ snapshot: FlightPhaseSnapshot) {
++        self.snapshot = snapshot
++        resetTrend()
++    }
++#endif
++
++    private mutating func resetTrend() {
++        history.removeAll()
++        candidate = nil
++        candidateSince = nil
++    }
++
++    private mutating func updateAirbornePhase(at date: Date) {
++        let points = history.compactMap { observation -> (Double, Double)? in
++            observation.sample.altitudeMeters.map { (observation.sample.observedAt.timeIntervalSince(date), $0) }
++        }
++        guard let gps = ArrivalDetectionExperiment.robustTrend(points: points, policy: policy) else {
++            if snapshot.phase != .takeoff { snapshot.phase = .unknown }
++            candidate = nil
++            candidateSince = nil
++            return
++        }
++        var sensorBins = Set<Double>()
++        let barometerPoints = history.compactMap { observation -> (Double, Double)? in
++            guard let value = observation.barometer, value.relativeAltitudeMeters.isFinite,
++                  abs(value.observedAt.timeIntervalSince(observation.sample.observedAt)) <= policy.barometerAssociationAge,
++                  value.observedAt <= date,
++                  date.timeIntervalSince(value.observedAt) <= policy.trendWindow,
++                  sensorBins.insert(floor(value.observedAt.timeIntervalSinceReferenceDate)).inserted else { return nil }
++            return (value.observedAt.timeIntervalSince(date), value.relativeAltitudeMeters)
++        }.sorted { $0.0 < $1.0 }
++        let barometer = ArrivalDetectionExperiment.robustTrend(points: barometerPoints, policy: policy)
++        guard gps.medianAbsoluteResidual <= policy.settledResidual,
++              barometer.map({ abs($0.slope - gps.slope) <= policy.maximumTrendDisagreement }) ?? true else {
++            snapshot.phase = .unknown
++            candidate = nil
++            candidateSince = nil
++            return
++        }
++        let next: DetectedFlightPhase?
++        if gps.slope >= 0.75 { next = .climbing }
++        else if gps.slope <= -0.75 { next = .descending }
++        else if abs(gps.slope) <= 0.3 { next = .cruising }
++        else { next = nil }
++        guard let next else {
++            candidate = nil
++            candidateSince = nil
++            return // Fresh supported deadband retains the last advisory phase.
++        }
++        if candidate != next {
++            candidate = next
++            candidateSince = date
++        }
++        let duration = next == .cruising ? 20.0 : 10.0
++        if let candidateSince, date.timeIntervalSince(candidateSince) >= duration { snapshot.phase = next }
++    }
++}
+diff --git a/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift b/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift
+index 7f73099..4057af3 100644
+--- a/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift
++++ b/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift
+@@ -66,6 +66,7 @@ nonisolated struct FlightRecordingEngineSnapshot: Equatable, Sendable {
+     let flight: Flight
+     let recording: FlightRecording?
+     let storageDegradations: Set<RecordingStorageDegradation>
++    var phase: FlightPhaseSnapshot = .unknown
+ }
+ 
+ nonisolated enum FlightRecordingLocationOutcome: Equatable, Sendable {
+@@ -97,6 +98,7 @@ actor FlightRecordingEngine {
+     private let flightPlanSnapshot: RecordedFlightPlanSnapshot
+     private let detectorPolicySnapshot: PhysicalFlightDetectionPolicySnapshot
+     private var detector: PhysicalFlightDetector
++    private var phaseDetector = FlightPhaseDetector()
+     private var flight: Flight
+     private var unresolvedRouteWrite: (transaction: FlightRouteTransaction, transition: CommittedNavigationTransition)?
+     private var lastRouteTransition: CommittedNavigationTransition?
+@@ -130,6 +132,7 @@ actor FlightRecordingEngine {
+         self.flightPlanSnapshot = flightPlanSnapshot
+         detectorPolicySnapshot = PhysicalFlightDetectionPolicySnapshot(policy: detectorPolicy)
+         detector = PhysicalFlightDetector(policy: detectorPolicySnapshot.policy)
++        phaseDetector = FlightPhaseDetector(entryPolicy: detectorPolicySnapshot.policy)
+     }
+ 
+     init(
+@@ -151,6 +154,7 @@ actor FlightRecordingEngine {
+             ?? PhysicalFlightDetectionPolicySnapshot(policy: detectorPolicy)
+         self.detectorPolicySnapshot = restoredPolicy
+         detector = PhysicalFlightDetector(policy: restoredPolicy.policy)
++        phaseDetector = FlightPhaseDetector(entryPolicy: restoredPolicy.policy)
+         segmentNeedsReopening = true
+     }
+ 
+@@ -159,6 +163,7 @@ actor FlightRecordingEngine {
+     }
+ 
+     func disarm() {
++        phaseDetector.interrupt()
+         isArmed = false
+         rollingBuffer.removeAll()
+         deliveredSamples.removeAll()
+@@ -182,10 +187,35 @@ actor FlightRecordingEngine {
+         }
+     }
+ 
++#if DEBUG
++    func installPhaseForTesting(_ snapshot: FlightPhaseSnapshot) {
++        phaseDetector.installSnapshotForTesting(snapshot)
++    }
++#endif
++
++    func phaseSnapshot(at time: Duration) -> FlightPhaseSnapshot {
++        phaseDetector.advanceTime(time)
++        return phaseDetector.snapshot
++    }
++
+     func ingest(_ event: LocationSourceEvent, monotonicTime: Duration) async -> FlightRecordingLocationOutcome {
+         await acquireMutation()
+         defer { releaseMutation() }
+-        guard isArmed else { return .none }
++        guard isArmed, !Task.isCancelled else { return .none }
++        // Advisory processing precedes persistence and accepts invalid observations only
++        // to revoke their current phase. It cannot change the durable detector policy.
++        switch event {
++        case .sample(let sample, let receivedAt):
++            phaseDetector.process(.init(
++                sample: sample, receivedAt: receivedAt, monotonicTime: monotonicTime,
++                barometer: latestRelativeBarometricAltitude.map {
++                    .init(relativeAltitudeMeters: $0.meters, observedAt: $0.observedAt)
++                }
++            ))
++        case .servicesDisabled, .signalLost, .authorization(.denied), .authorization(.restricted):
++            phaseDetector.interrupt()
++        case .authorization(.notDetermined), .authorization(.whenInUse): break
++        }
+         let routeWriteUnresolved = unresolvedRouteWrite != nil
+         switch event {
+         case .sample(let sourceSample, _):
+@@ -1399,7 +1429,8 @@ actor FlightRecordingEngine {
+         FlightRecordingEngineSnapshot(
+             flight: flight,
+             recording: recording,
+-            storageDegradations: storageDegradations
++            storageDegradations: storageDegradations,
++            phase: phaseDetector.snapshot
+         )
+     }
+ }
+diff --git a/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift b/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
+index 3fd2e38..a26ad2e 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
+@@ -286,6 +286,9 @@ struct CockpitFeatureView: View {
+                         progressionNotice: progressionNotice,
+                         positionCheck: positionCheck,
+                         recordingStatus: RecordingStatusPresentation(status: recordingCoordinator.effectiveStatus),
++                        recordingPhase: [.ready, .prepared, .closedComplete, .closedIncomplete].contains(recordingCoordinator.effectiveStatus)
++                            ? nil : FlightPhasePresentation(snapshot: recordingCoordinator.phaseSnapshot,
++                                                            status: recordingCoordinator.effectiveStatus),
+                         isRecordingCommitInFlight: recordingCoordinator.isCommitting,
+                         isNavigationCompletionCommitted: recordingCoordinator.isNavigationCompletionCommitted,
+                         positionCheckMapRestoration: positionCheckCoordinator.pendingMapRestoration,
+@@ -312,6 +315,11 @@ struct CockpitFeatureView: View {
+                         onRouteAmendment: updateAmendmentDraft,
+                         onPositionCheckAction: handlePositionCheckAction,
+                         onEndRecording: { isEndRecordingConfirmationPresented = true },
++                        onRecordingDisclosure: {
++#if DEBUG
++                            Task { await recordingCoordinator.advancePhaseDisclosureFixture() }
++#endif
++                        },
+                         onNavigationComplete: completeNavigation,
+                         onStartLeg: startLeg,
+                         onIdentifyDestination: {
+diff --git a/NavigationFlight/Features/Cockpit/CockpitView.swift b/NavigationFlight/Features/Cockpit/CockpitView.swift
+index 6a4cb00..a9b1b60 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitView.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitView.swift
+@@ -195,6 +195,7 @@ struct CockpitView: View {
+     var progressionNotice: CockpitProgressionNotice? = nil
+     var positionCheck: PositionCheckPresentation? = nil
+     var recordingStatus: RecordingStatusPresentation? = nil
++    var recordingPhase: FlightPhasePresentation? = nil
+     var isRecordingCommitInFlight = false
+     var isNavigationCompletionCommitted = false
+     var positionCheckMapRestoration: PositionCheckMapRestorationCommand? = nil
+@@ -227,6 +228,7 @@ struct CockpitView: View {
+     var onRouteAmendment: (RouteAmendmentDraft.Intent) -> Void = { _ in }
+     var onPositionCheckAction: (PositionCheckControlAction, CockpitRestoration) async -> Void = { _, _ in }
+     var onEndRecording: () -> Void = {}
++    var onRecordingDisclosure: () -> Void = {}
+     var onNavigationComplete: () -> Void = {}
+     let onStartLeg: () -> Void
+     let onIdentifyDestination: () -> Void
+@@ -1513,6 +1515,7 @@ struct CockpitView: View {
+     private var recordingStatusControl: some View {
+         if let recordingStatus {
+             Button {
++                onRecordingDisclosure()
+                 isRecordingStatusPresented = true
+             } label: {
+                 HStack(spacing: 5) {
+@@ -1532,7 +1535,7 @@ struct CockpitView: View {
+             .accessibilityLabel(recordingStatus.title)
+             .accessibilityHint(recordingStatus.detail)
+             .accessibilityIdentifier("recording-status")
+-            .popover(isPresented: $isRecordingStatusPresented) {
++            .popover(isPresented: $isRecordingStatusPresented, arrowEdge: horizontalSizeClass == .compact ? .bottom : nil) {
+                 recordingStatusDetails(recordingStatus)
+                     .presentationCompactAdaptation(.popover)
+             }
+@@ -1542,24 +1545,25 @@ struct CockpitView: View {
+     private func recordingStatusDetails(
+         _ recordingStatus: RecordingStatusPresentation
+     ) -> some View {
+-        VStack(alignment: .leading, spacing: 12) {
+-            Label(recordingStatus.title, systemImage: recordingStatus.systemImage)
+-                .font(.headline)
+-                .foregroundStyle(recordingStatusColor(recordingStatus.tone))
+-            Text(recordingStatus.detail)
+-                .font(.subheadline)
+-                .foregroundStyle(.secondary)
+-            if recordingStatus.showsEndRecordingAction {
+-                Button("End Recording…", role: .destructive) {
++        Group {
++            if let recordingPhase {
++                RecordingDisclosureView(phase: recordingPhase, status: recordingStatus) {
+                     isRecordingStatusPresented = false
+                     onEndRecording()
+                 }
+-                .accessibilityHint("Opens confirmation to close the recording as incomplete")
+-                .accessibilityIdentifier("end-recording")
++            } else {
++                VStack(alignment: .leading, spacing: 12) {
++                    Label(recordingStatus.title, systemImage: recordingStatus.systemImage)
++                        .font(.headline)
++                        .foregroundStyle(recordingStatusColor(recordingStatus.tone))
++                    Text(recordingStatus.detail)
++                        .font(.subheadline)
++                        .foregroundStyle(.secondary)
++                }
++                .padding()
++                .frame(idealWidth: 300, alignment: .leading)
+             }
+         }
+-        .padding()
+-        .frame(idealWidth: 300, alignment: .leading)
+     }
+ 
+     private func recordingStatusColor(_ tone: RecordingStatusPresentation.Tone) -> Color {
+diff --git a/NavigationFlight/Features/Recording/FlightPhasePresentation.swift b/NavigationFlight/Features/Recording/FlightPhasePresentation.swift
+new file mode 100644
+index 0000000..f7f6eb2
+--- /dev/null
++++ b/NavigationFlight/Features/Recording/FlightPhasePresentation.swift
+@@ -0,0 +1,66 @@
++import Foundation
++
++nonisolated struct FlightPhasePresentation: Equatable, Sendable {
++    let phase: DetectedFlightPhase
++    let availability: LocalizedStringResource
++    let advisory: LocalizedStringResource
++    let compactAdvisory: LocalizedStringResource
++
++    init(snapshot: FlightPhaseSnapshot, status: RecordingStatus) {
++        phase = snapshot.phase
++        switch status {
++        case .recordingDegraded, .recordingLowStorage, .checklistPersistenceFailed:
++            availability = "Recording interrupted"
++            advisory = "Recording needs attention. No automatic completion is declared."
++        default:
++            switch snapshot.gps {
++            case .unavailable:
++                availability = "GPS unavailable · Recording continues"
++                advisory = "Current phase cannot be established. Map and charts remain available."
++            case .stale:
++                availability = "GPS stale · Recording continues"
++                advisory = "Last phase is not presented as current."
++            case .receiving:
++                availability = snapshot.barometerAvailable
++                    ? "GPS receiving · Recording active"
++                    : "GPS receiving · Optional sensors unavailable"
++                advisory = snapshot.phase == .stopped && status == .navigationCompleteRecordingContinues
++                    ? "Advisory detection. Navigation remains under your control."
++                    : !snapshot.barometerAvailable && snapshot.phase != .unknown
++                        ? "Other evidence supports this advisory phase. Terrain and barometer are optional."
++                        : Self.advisory(for: snapshot.phase)
++            }
++        }
++        compactAdvisory = advisory == Self.advisory(for: .descending)
++            ? "Descent is not proof of landing. Map and charts remain available."
++            : advisory
++    }
++
++    var title: LocalizedStringResource {
++        switch phase {
++        case .preparing: "Detected phase · Preparing"
++        case .taxiing: "Detected phase · Taxiing"
++        case .takeoff: "Detected phase · Takeoff"
++        case .climbing: "Detected phase · Climbing"
++        case .cruising: "Detected phase · Cruising"
++        case .descending: "Detected phase · Descending"
++        case .landing: "Detected phase · Landing"
++        case .stopped: "Detected phase · Stopped"
++        case .unknown: "Detected phase · Unknown"
++        }
++    }
++
++    private static func advisory(for phase: DetectedFlightPhase) -> LocalizedStringResource {
++        switch phase {
++        case .preparing: "Waiting for credible flight movement."
++        case .taxiing: "Ground movement detected."
++        case .takeoff: "Takeoff detected from sustained evidence."
++        case .climbing: "Sustained climb detected."
++        case .cruising: "Sustained level airborne movement detected."
++        case .descending: "Descent detected. Landing is not yet established."
++        case .landing: "Touchdown / rollout detected. Recording continues until sustained stop."
++        case .stopped: "Landing and stop detected. Navigation is awaiting confirmation."
++        case .unknown: "Current phase cannot be established. Map and charts remain available."
++        }
++    }
++}
+diff --git a/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift b/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
+index 82b6a0c..39ad3a7 100644
+--- a/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
++++ b/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
+@@ -28,6 +28,9 @@ final class FlightRecordingCoordinator {
+     private var recordingLocationHub: AircraftLocationService?
+     private var recoveryCheckpointTask: Task<Void, Never>?
+     private var supplementalConsumptionTask: Task<Void, Never>?
++    private var phaseFreshnessTask: Task<Void, Never>?
++    private var captureGeneration = UUID()
++    private(set) var phaseSnapshot = FlightPhaseSnapshot.unknown
+ 
+     private(set) var presentationWriteFailed = false
+     private(set) var status = RecordingStatus.ready
+@@ -80,7 +83,8 @@ final class FlightRecordingCoordinator {
+         return FlightRecordingEngineSnapshot(
+             flight: publishedFlight,
+             recording: publishedRecording,
+-            storageDegradations: storageDegradations
++            storageDegradations: storageDegradations,
++            phase: phaseSnapshot
+         )
+     }
+ 
+@@ -106,6 +110,8 @@ final class FlightRecordingCoordinator {
+ 
+     func arm(flight: Flight, flightPlanSnapshot: RecordedFlightPlanSnapshot, context: RecordingCockpitContext? = nil) async {
+         guard publishedFlight?.id != flight.id || engine == nil else { return }
++        invalidatePhaseCapture()
++        let generation = captureGeneration
+         let candidate = FlightRecordingEngine(
+             store: store,
+             flight: flight,
+@@ -114,6 +120,7 @@ final class FlightRecordingCoordinator {
+             initialCockpitContext: context
+         )
+         await candidate.arm()
++        guard generation == captureGeneration, !Task.isCancelled else { return }
+         engine = candidate
+         pendingBoundaryUndo = nil
+         pendingRouteBoundaryReport = nil
+@@ -124,6 +131,7 @@ final class FlightRecordingCoordinator {
+         presentationWriteFailed = false
+         lastError = nil
+         startSupplementalCapture()
++        startPhaseFreshness()
+     }
+ 
+     func arm(
+@@ -133,20 +141,28 @@ final class FlightRecordingCoordinator {
+         context: RecordingCockpitContext? = nil
+     ) async {
+         await arm(flight: flight, flightPlanSnapshot: flightPlanSnapshot, context: context)
++        guard publishedFlight?.id == flight.id, let expectedEngine = engine else { return }
++        let generation = captureGeneration
+         await arrivalShadow.configure(flightID: flight.id, hub: locationHub, productionPolicy: .init(policy: detectorPolicy))
++        guard captureGeneration == generation, engine === expectedEngine, !Task.isCancelled else { return }
+         locationConsumptionTask?.cancel()
+         let updates = await locationHub.recordingUpdates()
++        guard captureGeneration == generation, engine === expectedEngine, !Task.isCancelled else { return }
+         await locationHub.startMonitoring(scope: .recording)
++        guard captureGeneration == generation, engine === expectedEngine, !Task.isCancelled else { return }
+         recordingLocationHub = locationHub
+         locationConsumptionTask = Task { [weak self] in
+             for await event in updates {
+                 if Task.isCancelled { return }
+-                await self?.handleLocationEvent(event)
++                guard let self, self.captureGeneration == generation, self.engine === expectedEngine else { return }
++                await self.handleLocationEvent(event)
+             }
+         }
+     }
+ 
+     func restore(_ recovered: RecoveredFlight) async {
++        invalidatePhaseCapture()
++        let generation = captureGeneration
+         await arrivalShadow.configure(flightID: nil, hub: nil)
+         locationConsumptionTask?.cancel()
+         locationConsumptionTask = nil
+@@ -166,6 +182,7 @@ final class FlightRecordingCoordinator {
+             recoveredCockpitContext: recovered.cockpitContext
+         )
+         await candidate.arm()
++        guard generation == captureGeneration, !Task.isCancelled else { return }
+         engine = candidate
+         publishedFlight = recovered.flight
+         pendingBoundaryUndo = nil
+@@ -177,9 +194,12 @@ final class FlightRecordingCoordinator {
+         presentationWriteFailed = false
+         status = Self.status(for: recovered.recording, degradations: degradations)
+         lastError = nil
++        startSupplementalCapture()
++        startPhaseFreshness()
+     }
+ 
+     func disarm() async {
++        invalidatePhaseCapture()
+         await arrivalShadow.configure(flightID: nil, hub: nil)
+         recoveryCheckpointTask?.cancel()
+         recoveryCheckpointTask = nil
+@@ -207,7 +227,8 @@ final class FlightRecordingCoordinator {
+             do {
+                 for try await event in updates {
+                     if Task.isCancelled { return }
+-                    self?.arrivalShadow.ingestSupplemental(event)
++                    guard let self, self.engine === engine else { return }
++                    self.arrivalShadow.ingestSupplemental(event)
+                     await engine.ingestSupplemental(event)
+                 }
+             } catch is CancellationError {
+@@ -226,7 +247,12 @@ final class FlightRecordingCoordinator {
+ 
+     func handleLocationEvent(_ event: LocationSourceEvent) async {
+         guard let engine else { return }
++        let generation = captureGeneration
+         let outcome = await engine.ingest(event, monotonicTime: monotonicNow())
++        guard self.engine === engine, generation == captureGeneration, !Task.isCancelled else { return }
++        let phase = await engine.phaseSnapshot(at: monotonicNow())
++        guard self.engine === engine, generation == captureGeneration, !Task.isCancelled else { return }
++        phaseSnapshot = phase
+         if case .promoted(let recording, let partial) = outcome {
+             publishedRecording = recording
+             startRecoveryCheckpointing()
+@@ -276,6 +302,40 @@ final class FlightRecordingCoordinator {
+         }
+     }
+ 
++#if DEBUG
++    private var phaseFixtureIndex = 0
++
++    func advancePhaseDisclosureFixture() async {
++        let environment = ProcessInfo.processInfo.environment
++        guard environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] != nil,
++              let mode = environment["NAVIGATION_FLIGHT_UI_TEST_PHASE_DISCLOSURE"],
++              let engine else { return }
++        let generation = captureGeneration
++        if mode == "expiry" {
++            if phaseFixtureIndex == 0 {
++                let date = wallClockNow()
++                let sample = AircraftLocationSample(
++                    coordinate: .init(latitudeDegrees: 32, longitudeDegrees: 34.8),
++                    observedAt: date, horizontalAccuracyMeters: 3, altitudeMeters: 100,
++                    verticalAccuracyMeters: 5, trueCourseDegrees: nil, courseAccuracyDegrees: nil,
++                    groundSpeedMetersPerSecond: 0, speedAccuracyMetersPerSecond: 0.2
++                )
++                await handleLocationEvent(.sample(sample, receivedAt: date))
++            }
++        } else {
++            let (snapshot, status) = PhaseDisclosureFixture.state(
++                index: mode == "compact" ? [5, 9, 13][phaseFixtureIndex % 3] : phaseFixtureIndex % 14,
++                receivedAt: monotonicNow()
++            )
++            await engine.installPhaseForTesting(snapshot)
++            guard self.engine === engine, generation == captureGeneration, !Task.isCancelled else { return }
++            phaseSnapshot = snapshot
++            self.status = status
++        }
++        phaseFixtureIndex += 1
++    }
++#endif
++
+ #if DEBUG
+     func overrideStatusForTesting(_ status: RecordingStatus) {
+         self.status = status
+@@ -322,6 +382,10 @@ final class FlightRecordingCoordinator {
+             engine = candidateEngine
+             publishedFlight = transition.flight
+             publishedRecording = transition.recording
++            // An armed Flight already owns its supplemental stream. Replacing it
++            // during Start Leg would unnecessarily stop and restart that source.
++            if supplementalConsumptionTask == nil { startSupplementalCapture() }
++            startPhaseFreshness()
+             let stored = try? await store.readSnapshot(id: transition.recording.id)
+             status = stored?.trackSegments.isEmpty == false ? .recording : .recordingGPSUnavailable
+             return transition
+@@ -355,6 +419,9 @@ final class FlightRecordingCoordinator {
+     }
+ 
+     private func stopRecordingLocationCapture() async {
++        invalidatePhaseCapture()
++        supplementalConsumptionTask?.cancel()
++        supplementalConsumptionTask = nil
+         locationConsumptionTask?.cancel()
+         locationConsumptionTask = nil
+         if let recordingLocationHub {
+@@ -518,6 +585,11 @@ final class FlightRecordingCoordinator {
+                 forcedOutcome: .incomplete
+             )
+         }
++        invalidatePhaseCapture()
++        locationConsumptionTask?.cancel()
++        locationConsumptionTask = nil
++        supplementalConsumptionTask?.cancel()
++        supplementalConsumptionTask = nil
+         recoveryCheckpointTask?.cancel()
+         recoveryCheckpointTask = nil
+         await arrivalShadow.configure(flightID: nil, hub: nil)
+@@ -529,6 +601,36 @@ final class FlightRecordingCoordinator {
+         lastError = nil
+     }
+ 
++    private func invalidatePhaseCapture() {
++        captureGeneration = UUID()
++        phaseFreshnessTask?.cancel()
++        phaseFreshnessTask = nil
++        phaseSnapshot = .unknown
++    }
++
++    /// Injected monotonic clock also makes callback-free expiry deterministic in tests.
++    func refreshPhase() async {
++        guard let engine else { return }
++        let generation = captureGeneration
++        let phase = await engine.phaseSnapshot(at: monotonicNow())
++        guard self.engine === engine, generation == captureGeneration, !Task.isCancelled else { return }
++        phaseSnapshot = phase
++    }
++
++    private func startPhaseFreshness() {
++        phaseFreshnessTask?.cancel()
++        guard engine != nil, publishedRecording?.closure == nil else { return }
++        let generation = captureGeneration
++        phaseFreshnessTask = Task { [weak self] in
++            while !Task.isCancelled {
++                do { try await Task.sleep(for: .seconds(1)) }
++                catch { return }
++                guard let self, self.captureGeneration == generation, !Task.isCancelled else { return }
++                await self.refreshPhase()
++            }
++        }
++    }
++
+     private func startRecoveryCheckpointing() {
+         recoveryCheckpointTask?.cancel()
+         guard let recording = publishedRecording, recording.closure == nil else { return }
+diff --git a/NavigationFlight/Features/Recording/RecordingDisclosureView.swift b/NavigationFlight/Features/Recording/RecordingDisclosureView.swift
+new file mode 100644
+index 0000000..38a56d2
+--- /dev/null
++++ b/NavigationFlight/Features/Recording/RecordingDisclosureView.swift
+@@ -0,0 +1,62 @@
++import SwiftUI
++
++struct RecordingDisclosureView: View {
++    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
++    let phase: FlightPhasePresentation
++    let status: RecordingStatusPresentation
++    let onEndFlight: () -> Void
++
++    var body: some View {
++        VStack(alignment: .leading, spacing: 8) {
++            Text("Recording")
++                .font(.title2.bold())
++            Text(phase.title)
++                .font(.body)
++                .foregroundStyle(phaseColor)
++                .accessibilityIdentifier("recording-phase")
++            Text(phase.availability)
++                .font(.footnote)
++                .accessibilityIdentifier("recording-availability")
++            Text(horizontalSizeClass == .compact ? phase.compactAdvisory : phase.advisory)
++                .font(.footnote)
++                .accessibilityIdentifier("recording-advisory")
++            if status.tone != .neutral {
++                Text(status.detail)
++                    .font(.footnote)
++            }
++            if status.showsEndRecordingAction {
++                Button(action: onEndFlight) {
++                    Text("End Flight…")
++                        .frame(maxWidth: .infinity)
++                }
++                .buttonStyle(.bordered)
++                .controlSize(.large)
++                .buttonBorderShape(.capsule)
++                .tint(.primary)
++                .accessibilityHint("Opens confirmation to end recording")
++                .accessibilityIdentifier("end-recording")
++            }
++        }
++        .foregroundStyle(.primary)
++        .lineLimit(nil)
++        .fixedSize(horizontal: false, vertical: true)
++        .padding(.horizontal, 16)
++        .padding(.top, 16)
++        .padding(.bottom, 22)
++        .frame(idealWidth: 350, alignment: .leading)
++    }
++
++    /// Approved 15:315 phase palette; color is advisory, never GPS health/confidence.
++    private var phaseColor: Color {
++        switch phase.phase {
++        case .preparing, .stopped: Color(red: 49 / 255, green: 90 / 255, blue: 131 / 255)
++        case .taxiing: Color(red: 23 / 255, green: 107 / 255, blue: 160 / 255)
++        case .takeoff: Color(red: 40 / 255, green: 84 / 255, blue: 170 / 255)
++        case .climbing: Color(red: 46 / 255, green: 117 / 255, blue: 75 / 255)
++        case .cruising: Color(red: 23 / 255, green: 107 / 255, blue: 58 / 255)
++        case .descending: Color(red: 82 / 255, green: 112 / 255, blue: 43 / 255)
++        case .landing: Color(red: 147 / 255, green: 96 / 255, blue: 0)
++        case .unknown: Color(red: 98 / 255, green: 102 / 255, blue: 109 / 255)
++        }
++    }
++}
+diff --git a/NavigationFlightTests/ArrivalSequenceTests.swift b/NavigationFlightTests/ArrivalSequenceTests.swift
+index 33c8273..d5a65b4 100644
+--- a/NavigationFlightTests/ArrivalSequenceTests.swift
++++ b/NavigationFlightTests/ArrivalSequenceTests.swift
+@@ -332,7 +332,7 @@ struct ArrivalSequenceTests {
+         }
+     }
+ 
+-    private func arrival(_ time: Int, offset: Int = 0, ground: Double = 100, positionOffset: Double = 0) -> ArrivalDetectionExperiment.Observation {
++    func arrival(_ time: Int, offset: Int = 0, ground: Double = 100, positionOffset: Double = 0) -> ArrivalDetectionExperiment.Observation {
+         let altitude = time <= 60 ? ground + 300 : time < 180 ? ground + Double(180 - time) * 2.5 : ground
+         let speed: Double
+         let position: Double
+diff --git a/NavigationFlightTests/FlightPhaseDetectorTests.swift b/NavigationFlightTests/FlightPhaseDetectorTests.swift
+new file mode 100644
+index 0000000..3bc9551
+--- /dev/null
++++ b/NavigationFlightTests/FlightPhaseDetectorTests.swift
+@@ -0,0 +1,141 @@
++import Foundation
++import Testing
++@testable import NavigationFlight
++
++@Suite("Advisory phases — independent of closure")
++struct FlightPhaseDetectorTests {
++    @Test("GPS-only airborne trends require support and hysteresis", arguments: [1.0, 0.0, -1.0])
++    func supportedTrends(slope: Double) {
++        var detector = FlightPhaseDetector()
++        for time in 0..<55 {
++            detector.process(fix(time, slope: slope))
++        }
++        #expect(detector.snapshot.phase == .unknown)
++        for time in 55...70 { detector.process(fix(time, slope: slope)) }
++        #expect(detector.snapshot.phase == (slope > 0 ? .climbing : slope < 0 ? .descending : .cruising))
++        #expect(!detector.snapshot.barometerAvailable)
++        #expect(detector.snapshot.gps == .receiving)
++    }
++
++    @Test("Ground entry, qualified takeoff and landing vocabulary")
++    func phases() {
++        var detector = FlightPhaseDetector()
++        detector.process(fix(0, speed: 0))
++        #expect(detector.snapshot.phase == .preparing)
++        for time in 1...22 { detector.process(fix(time, speed: 4)) }
++        #expect(detector.snapshot.phase == .taxiing)
++        for time in 23...34 { detector.process(fix(time, speed: 35, slope: 3)) }
++        #expect(detector.snapshot.phase == .takeoff)
++
++        var arrival = FlightPhaseDetector()
++        var seen = Set<DetectedFlightPhase>()
++        for time in 0...420 {
++            arrival.process(ArrivalSequenceTests().arrival(time))
++            seen.insert(arrival.snapshot.phase)
++            if time < 180 { #expect(arrival.snapshot.phase != .landing) }
++        }
++        #expect(seen.contains(.descending))
++        #expect(seen.contains(.landing))
++        #expect(arrival.snapshot.phase == .stopped)
++    }
++
++    @Test("Qualified rollout stays Landing while moving; a gap revokes unsupported Takeoff")
++    func rolloutAndTakeoffGap() {
++        var detector = FlightPhaseDetector()
++        var landed = false
++        for time in 0...370 {
++            detector.process(ArrivalSequenceTests().arrival(time))
++            if detector.snapshot.phase == .landing { landed = true }
++            if landed { #expect(detector.snapshot.phase == .landing || detector.snapshot.phase == .stopped) }
++        }
++        #expect(landed)
++        var takeoff = FlightPhaseDetector()
++        for time in 0...22 { takeoff.process(fix(time, speed: 4)) }
++        for time in 23...34 { takeoff.process(fix(time, speed: 35, slope: 3)) }
++        #expect(takeoff.snapshot.phase == .takeoff)
++        takeoff.process(fix(40, speed: 35, slope: 3))
++        #expect(takeoff.snapshot.phase == .unknown)
++    }
++
++    @Test("Callback silence expires independently at the freshness boundary")
++    func expiry() {
++        var detector = FlightPhaseDetector()
++        for time in 0...70 { detector.process(fix(time, slope: 1)) }
++        detector.advanceTime(.seconds(75))
++        #expect(detector.snapshot.phase == .climbing)
++        detector.advanceTime(.seconds(75.001))
++        #expect(detector.snapshot.phase == .unknown)
++        #expect(detector.snapshot.gps == .stale)
++        detector.process(fix(76, slope: 1))
++        #expect(detector.snapshot.phase == .unknown)
++        #expect(detector.snapshot.gps == .receiving)
++    }
++
++    @Test("Fresh conflicting barometer blocks phase; stale/absent barometer does not", arguments: ["absent", "fresh", "stale", "conflicting"])
++    func barometer(mode: String) {
++        var detector = FlightPhaseDetector()
++        for time in 0...75 {
++            var value = fix(time, slope: 1)
++            if mode != "absent" {
++                value.barometer = .init(relativeAltitudeMeters: Double(time) * (mode == "conflicting" ? -1 : 1),
++                                        observedAt: value.sample.observedAt.addingTimeInterval(mode == "stale" ? -10 : 0))
++            }
++            detector.process(value)
++        }
++        #expect(detector.snapshot.phase == (mode == "conflicting" ? .unknown : .climbing))
++    }
++
++    @Test("Invalid, reordered and interrupted evidence revokes phase", arguments: ["quality", "stale", "reordered", "interrupt"])
++    func revoked(mode: String) {
++        var detector = FlightPhaseDetector()
++        for time in 0...70 { detector.process(fix(time, slope: -1)) }
++        #expect(detector.snapshot.phase == .descending)
++        switch mode {
++        case "interrupt": detector.interrupt()
++        case "stale":
++            let value = fix(71)
++            detector.process(.init(sample: value.sample, receivedAt: value.receivedAt.addingTimeInterval(6), monotonicTime: .seconds(71)))
++        case "reordered": detector.process(fix(69))
++        default: detector.process(fix(71, speed: -1))
++        }
++        #expect(detector.snapshot.phase == .unknown)
++        if mode == "quality" {
++            for time in 72...80 {
++                detector.process(fix(time, speed: -1))
++                detector.advanceTime(.seconds(time))
++                #expect(detector.snapshot.gps == .receiving)
++                #expect(detector.snapshot.phase == .unknown)
++            }
++            detector.advanceTime(.seconds(86))
++            #expect(detector.snapshot.gps == .stale)
++        }
++    }
++
++    @Test("Presentation keeps recording failure separate from fresh phase")
++    func presentation() {
++        let snapshot = FlightPhaseSnapshot(phase: .climbing, gps: .receiving)
++        let projection = FlightPhasePresentation(snapshot: snapshot, status: .recordingDegraded)
++        #expect(projection.phase == .climbing)
++        #expect(projection.availability == "Recording interrupted")
++        let stale = FlightPhasePresentation(snapshot: .init(gps: .stale), status: .navigationCompleteRecordingContinues)
++        #expect(stale.title == "Detected phase · Unknown")
++        #expect(stale.availability == "GPS stale · Recording continues")
++        let stopped = FlightPhasePresentation(snapshot: .init(phase: .stopped, gps: .receiving),
++                                               status: .navigationCompleteRecordingContinues)
++        #expect(stopped.advisory == "Advisory detection. Navigation remains under your control.")
++        let descending = FlightPhasePresentation(snapshot: .init(phase: .descending, gps: .receiving, barometerAvailable: true), status: .recording)
++        #expect(descending.compactAdvisory == "Descent is not proof of landing. Map and charts remain available.")
++        let optional = FlightPhasePresentation(snapshot: .init(phase: .climbing, gps: .receiving), status: .recording)
++        #expect(optional.advisory == "Other evidence supports this advisory phase. Terrain and barometer are optional.")
++    }
++
++    private func fix(_ time: Int, speed: Double = 35, slope: Double = 0) -> ArrivalDetectionExperiment.Observation {
++        let date = Date(timeIntervalSince1970: Double(time))
++        return .init(sample: .init(coordinate: .init(latitudeDegrees: 32, longitudeDegrees: 34.8),
++                                  observedAt: date, horizontalAccuracyMeters: 3,
++                                  altitudeMeters: 500 + Double(time) * slope, verticalAccuracyMeters: 5,
++                                  trueCourseDegrees: nil, courseAccuracyDegrees: nil,
++                                  groundSpeedMetersPerSecond: speed, speedAccuracyMetersPerSecond: 0.2),
++                     receivedAt: date, monotonicTime: .seconds(time))
++    }
++}
+diff --git a/NavigationFlightTests/FlightRecordingCoordinatorTests.swift b/NavigationFlightTests/FlightRecordingCoordinatorTests.swift
+index f2367cc..5da7688 100644
+--- a/NavigationFlightTests/FlightRecordingCoordinatorTests.swift
++++ b/NavigationFlightTests/FlightRecordingCoordinatorTests.swift
+@@ -459,6 +459,54 @@ struct FlightRecordingCoordinatorTests {
+         #expect(presentation.detail == "New GPS track samples are paused. Saved evidence is preserved and navigation actions continue to be recorded when possible.")
+     }
+ 
++    @Test("Phase expires without callbacks; Flight replacement and disarm revoke publication")
++    func phaseLifecycle() async {
++        let fixture = makeFixture()
++        let clock = ManualMonotonicClock()
++        let coordinator = FlightRecordingCoordinator(store: InMemoryFlightRecordingStore(), monotonicNow: clock.now)
++        await coordinator.arm(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot)
++        await coordinator.handleLocationEvent(.sample(sample(speed: 0, altitude: 100, at: fixture.startedAt), receivedAt: fixture.startedAt))
++        #expect(coordinator.phaseSnapshot.phase == .preparing)
++        clock.advance(by: .seconds(6))
++        await coordinator.refreshPhase()
++        #expect(coordinator.phaseSnapshot.phase == .unknown)
++        #expect(coordinator.phaseSnapshot.gps == .stale)
++        let next = makeFixture()
++        await coordinator.arm(flight: next.flight, flightPlanSnapshot: next.snapshot)
++        #expect(coordinator.phaseSnapshot == .unknown)
++        await coordinator.disarm()
++        await coordinator.refreshPhase()
++        #expect(coordinator.phaseSnapshot == .unknown)
++        #expect(coordinator.status == .ready)
++    }
++
++    @Test("Suspended old capture cannot publish after cancellation or Flight replacement", arguments: ["cancel", "replace", "disarm"])
++    func staleCapturePublication(action: String) async {
++        let old = makeFixture()
++        let next = makeFixture()
++        let store = ControlledFlightRecordingStore()
++        let clock = ManualMonotonicClock()
++        let coordinator = FlightRecordingCoordinator(store: store, detectorPolicy: .fixture, monotonicNow: clock.now)
++        await coordinator.arm(flight: old.flight, flightPlanSnapshot: old.snapshot)
++        await coordinator.handleLocationEvent(.sample(sample(speed: 35, altitude: 500, at: old.startedAt), receivedAt: old.startedAt))
++        clock.advance(by: .seconds(8))
++        let task = Task {
++            await coordinator.handleLocationEvent(.sample(sample(speed: 35, altitude: 500, at: old.startedAt.addingTimeInterval(8)),
++                                                           receivedAt: old.startedAt.addingTimeInterval(8)))
++        }
++        await store.waitForCreateStart()
++        if action == "replace" { await coordinator.arm(flight: next.flight, flightPlanSnapshot: next.snapshot) }
++        else if action == "disarm" { await coordinator.disarm() }
++        else { task.cancel() }
++        let before = coordinator.phaseSnapshot
++        await store.releaseCreate()
++        await task.value
++        #expect(coordinator.phaseSnapshot == before)
++        #expect(coordinator.activeRecordingID == nil)
++        #expect(coordinator.status == (action == "disarm" ? .ready : .prepared))
++        await coordinator.disarm()
++    }
++
+     private func makeFixture() -> (flight: Flight, snapshot: RecordedFlightPlanSnapshot, startedAt: Date) {
+         let planID = UUID()
+         let legID = UUID()
+diff --git a/NavigationFlightTests/FlightRecordingEngineTests.swift b/NavigationFlightTests/FlightRecordingEngineTests.swift
+index 8f429dc..f61fe5b 100644
+--- a/NavigationFlightTests/FlightRecordingEngineTests.swift
++++ b/NavigationFlightTests/FlightRecordingEngineTests.swift
+@@ -739,7 +739,7 @@ struct FlightRecordingEngineTests {
+     }
+ }
+ 
+-private actor ControlledFlightRecordingStore: FlightRecordingStore {
++actor ControlledFlightRecordingStore: FlightRecordingStore {
+     private var createStarted = false
+     private var createWaiters: [CheckedContinuation<Void, Never>] = []
+     private var createRelease: CheckedContinuation<Void, Never>?
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index a3825b3..558a4e3 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -9,6 +9,105 @@ import XCTest
+ 
+ final class NavigationFlightUITests: XCTestCase {
+ 
++    @MainActor
++    func testPhaseDisclosureMatrix() throws {
++        try verifyPhaseDisclosureMatrix()
++    }
++
++    @MainActor
++    func testPhaseDisclosureMatrixLandscape() throws {
++        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape coverage")
++        try verifyPhaseDisclosureMatrix(landscape: true)
++    }
++
++    @MainActor
++    func testPhaseDisclosureCompactAdaptation() throws {
++        try verifyPhaseDisclosureMatrix(compact: true)
++    }
++
++    @MainActor
++    private func verifyPhaseDisclosureMatrix(landscape: Bool = false, compact: Bool = false) throws {
++        defer { XCUIDevice.shared.orientation = .portrait }
++        XCUIDevice.shared.orientation = .portrait
++        let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready",
++                                fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_PHASE_DISCLOSURE": compact ? "compact" : "matrix"])
++        startAmendmentFixture(in: app)
++        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
++        let names = ["Preparing", "Taxiing", "Takeoff", "Climbing", "Cruising", "Descending", "Landing", "Stopped", "Unknown",
++                     "Climbing", "Unknown", "Unknown", "Unknown", "Unknown"]
++        for index in compact ? [5, 9, 13] : Array(names.indices) {
++            let name = names[index]
++            let status = app.buttons["recording-status"]
++            XCTAssertTrue(status.waitForExistence(timeout: 5))
++            status.tap()
++            let phase = app.staticTexts["recording-phase"]
++            XCTAssertTrue(phase.waitForExistence(timeout: 3))
++            XCTAssertTrue(NSPredicate(format: "label == %@", "Detected phase · \(name)")
++                .evaluate(with: phase))
++            let availability = app.staticTexts["recording-availability"]
++            XCTAssertTrue(availability.exists)
++            let expected = index == 9 ? "GPS receiving · Optional sensors unavailable"
++                : index == 11 ? "GPS unavailable · Recording continues"
++                : index == 12 ? "GPS stale · Recording continues"
++                : index == 13 ? "Recording interrupted" : "GPS receiving · Recording active"
++            XCTAssertEqual(availability.label, expected)
++            let advisory = app.staticTexts["recording-advisory"]
++            XCTAssertTrue(advisory.exists)
++            if [6, 7, 8, 9, 10, 11, 13].contains(index) || (index == 5 && app.frame.width < 600) {
++                XCTAssertGreaterThan(advisory.frame.height, 25, "Long advisory must wrap instead of truncating")
++            }
++            captureEvidence("Issue 268 state \(index) \(name) \(landscape ? "landscape" : "portrait")")
++            let end = app.buttons["end-recording"]
++            XCTAssertTrue(end.isHittable)
++            XCTAssertGreaterThanOrEqual(end.frame.height, 44)
++            XCTAssertGreaterThanOrEqual(end.frame.minX, 0)
++            XCTAssertLessThanOrEqual(end.frame.maxX, app.frame.maxX)
++            XCTAssertGreaterThanOrEqual(end.frame.minY, app.frame.minY)
++            XCTAssertLessThanOrEqual(end.frame.maxY, app.frame.maxY)
++            // A real native cancellation returns to the cockpit; the next loop
++            // must reopen Recording successfully after that transition.
++            end.tap()
++            let confirmation = app.alerts["End Recording?"]
++            XCTAssertTrue(confirmation.waitForExistence(timeout: 3))
++            confirmation.buttons["Keep Recording"].tap()
++            XCTAssertFalse(app.alerts.firstMatch.exists)
++        }
++        XCTAssertTrue(app.buttons["position-check"].exists || app.buttons.matching(NSPredicate(format: "label CONTAINS 'Position Check'")).firstMatch.exists)
++        let mapTools = app.buttons["Map tools"].firstMatch
++        if !mapTools.exists {
++            // Active compact chrome intentionally auto-hides. A real map tap
++            // reveals it again; this is the behavior being preserved.
++            let map = app.descendants(matching: .any)["aviation-map"].firstMatch
++            XCTAssertTrue(map.exists)
++            map.coordinate(withNormalizedOffset: .init(dx: 0.25, dy: 0.5)).tap()
++        }
++        XCTAssertTrue(mapTools.waitForExistence(timeout: 3))
++        mapTools.tap()
++        XCTAssertTrue(app.buttons["map-tools-inspect-flight-plan"].waitForExistence(timeout: 3))
++    }
++
++    @MainActor
++    func testPhaseExpiresWithoutGPSCallbackAndReopens() throws {
++        let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready",
++                                fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_PHASE_DISCLOSURE": "expiry"])
++        startAmendmentFixture(in: app)
++        app.buttons["recording-status"].tap()
++        let phase = app.staticTexts["recording-phase"]
++        XCTAssertTrue(phase.waitForExistence(timeout: 3))
++        XCTAssertEqual(phase.label, "Detected phase · Preparing")
++        expectation(for: NSPredicate(format: "label == %@", "Detected phase · Unknown"), evaluatedWith: phase)
++        waitForExpectations(timeout: 10)
++        XCTAssertEqual(app.staticTexts["recording-availability"].label, "GPS stale · Recording continues")
++        captureEvidence("Issue 268 expired phase")
++        app.buttons["end-recording"].tap()
++        let confirmation = app.alerts["End Recording?"]
++        XCTAssertTrue(confirmation.waitForExistence(timeout: 3))
++        confirmation.buttons["Keep Recording"].tap()
++        app.buttons["recording-status"].tap()
++        XCTAssertTrue(phase.waitForExistence(timeout: 3))
++        XCTAssertEqual(phase.label, "Detected phase · Unknown")
++    }
++
+     @MainActor
+     func testArrivalShadowDiagnosticsStartStopAndExport() throws {
+         try verifyArrivalShadowDiagnostics()
+@@ -2939,8 +3038,10 @@ final class NavigationFlightUITests: XCTestCase {
+         XCTAssertTrue(navigationComplete.waitForExistence(timeout: 3))
+         navigationComplete.tap()
+         XCTAssertEqual(recordingStatus.label, "Navigation Complete · Recording Continues")
++        captureEvidence("Issue 268 navigation complete recording continues")
+ 
+         recordingStatus.tap()
++        captureEvidence("Issue 268 navigation complete disclosure")
+         XCTAssertTrue(endRecording.waitForExistence(timeout: 3))
+         endRecording.tap()
+         XCTAssertTrue(confirmation.waitForExistence(timeout: 3))
+diff --git a/docs/evidence/issue-268/README.md b/docs/evidence/issue-268/README.md
+new file mode 100644
+index 0000000..f2ff744
+--- /dev/null
++++ b/docs/evidence/issue-268/README.md
+@@ -0,0 +1,52 @@
++# Issue #268 — live detected phases and sensor availability
++
++Base: `51392d2fed7629deb1cce712702075ef95db83a6`. Branch:
++`feature/live-detected-phases-and-sensor-availability`.
++
++Approved product/technical/design authority: planning commit
++`8975c1832f916c3b0a68ff84d22104eb1f48f351`, as linked by #268. These
++documents are on the published planning branch, not current main; read using
++their immutable commit. Reuse #267's delivered candidate without activating it
++for durable closure. Production activation remains #273.
++
++Owner clarification in this implementation conversation: Stopped retains
++**End Flight…** until #269; do not implement Complete Navigation here.
++
++## Acceptance matrix and visual contract
++
++| Criterion / state | Observable result / fixture | Authority | Verification |
++| --- | --- | --- | --- |
++| Synthetic disclosure | Inject phase/quality times, absent/conflicting barometer, no GPS, stale and interrupted; reopen details | FC-012/026; 15:315 | Pending |
++| Every phase | Preparing, Taxiing, Takeoff, Climbing, Cruising, Descending, Landing, Stopped, Unknown; explicit labels and palette | FC-019/026; 15:315 | Pending |
++| Freshness | Callback silence expires to Unknown; optional absence alone does not; Navigation Complete preserves capture/cockpit | FC-001/006/022/026; 14:384 | Pending |
++| Lifecycle | Flight replacement/disarm cancels old capture/expiry publication; no new owner/walking classifier | Approved technical design: Observations and time / Module ownership | Pending |
++| Interaction / preservation | Tap, dismiss, reopen, End Flight cancellation then next interaction; map/header/console/Charts/Position Check | FC-016; 14:455, 17:676; current cockpit authority | Pending |
++
++Exact Figma file: `Jom8coZgiTyf3Wq2uyp6dq`. Retrieved and directly inspected
++14:455 (iPad expanded), 15:315 (all phases/availability), 17:676 (390 pt),
++14:384 (GPS gap/navigation complete), 22:700 (approved index/rules).
++
++Disclosure contract measured from design context: 350 pt ideal outer width,
++16 pt horizontal/top inset, 22 pt bottom inset, 8 pt vertical spacing;
++Title2 bold Recording, Body regular phase, Footnote availability/advisory text.
++Use native popover material/chrome and bordered secondary action at least 44 pt.
++Native placement is adaptive; keep current cockpit geometry outside disclosure.
++Phase colors: Preparing/Stopped #315A83, Taxiing #176BA0, Takeoff #2854AA,
++Climbing #2E754B, Cruising #176B3A, Descending #52702B, Landing #936000,
++Unknown neutral gray (retrieve exact component before implementation).
++
++Devices/settings: iPad Pro 11 portrait (834 pt), landscape; iPhone 16 Pro
++portrait (402 pt); 390/440 pt compact adaptation and affected window resizing.
++Default text size only. Legibility, contrast, 44 pt actions and Reduce Motion;
++no iPhone landscape, Larger Text or new screen-reader gates.
++
++## Verification ledger
++
++| Revision / inputs | Check | Result / artifact |
++| --- | --- | --- |
++| Base; clean working tree | #267 closed and links #274; #274 merged to main; merge ancestor; fresh fetch/pull; refs 0/0 | Passed; branch created |
++| Base; initial normal sandbox | Git fetch | Tooling permission failure on FETCH_HEAD; elevated retry passed; no application rerun |
++| Approved Figma nodes above | Current design context/screenshots | Inspected; runtime comparison pending |
++
++Human visual/product acceptance remains pending. No runtime pass is implied by
++the approved Figma inspection. Keep this file as the single matrix and ledger.

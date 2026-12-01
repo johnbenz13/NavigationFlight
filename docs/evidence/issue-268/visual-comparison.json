@@ -1,0 +1,437 @@
+{
+  "note": "Supplementary state/artifact pairings for the single acceptance matrix. All originals directly inspected; interrupted-detail addition is explicitly recorded for human review. Stopped End Flight action follows owner clarification until #269.",
+  "states": [
+    {
+      "state": 0,
+      "deviceEvidence": "ipad-portrait",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-319",
+      "screenshot": "ipad-portrait/4706B25B-3475-42BE-8EB4-32D7C71C3389.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 1,
+      "deviceEvidence": "ipad-portrait",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-334",
+      "screenshot": "ipad-portrait/F66CEADC-6790-43DE-9E3E-E7CAFF55FC01.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 2,
+      "deviceEvidence": "ipad-portrait",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-349",
+      "screenshot": "ipad-portrait/31ECC73B-2ACE-4AD0-B95E-CE2B62364E36.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 3,
+      "deviceEvidence": "ipad-portrait",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-365",
+      "screenshot": "ipad-portrait/37B85B3F-555F-45F2-9691-F66A6C6C09BF.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 4,
+      "deviceEvidence": "ipad-portrait",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-380",
+      "screenshot": "ipad-portrait/CA9CADF9-40FA-4E62-8C69-ABEB24FD5239.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 5,
+      "deviceEvidence": "ipad-portrait",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-395",
+      "screenshot": "ipad-portrait/9CA7CFC5-9BF9-40F1-9376-2DA93014045D.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 6,
+      "deviceEvidence": "ipad-portrait",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-411",
+      "screenshot": "ipad-portrait/08854350-9820-4FCA-B48A-28E70389765B.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 7,
+      "deviceEvidence": "ipad-portrait",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-426",
+      "screenshot": "ipad-portrait/F2617C1C-3D59-4F61-AB60-EFCAD272DCDA.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 8,
+      "deviceEvidence": "ipad-portrait",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-441",
+      "screenshot": "ipad-portrait/54F41F97-7573-4327-A751-B45291838537.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 9,
+      "deviceEvidence": "ipad-portrait",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-472",
+      "screenshot": "ipad-portrait/CBE5359E-890B-444C-869F-0B491FE2F240.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 10,
+      "deviceEvidence": "ipad-portrait",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-441",
+      "screenshot": "ipad-portrait/C6B34075-A970-4B00-8C4F-DD2F2FF52FF9.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 11,
+      "deviceEvidence": "ipad-portrait",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=14-384",
+      "screenshot": "ipad-portrait/6608643D-5504-4F52-9DFD-D651A5780908.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 12,
+      "deviceEvidence": "ipad-portrait",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-457",
+      "screenshot": "ipad-portrait/C56FEAFE-EA97-49F0-B8E9-947EEDDB6523.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 13,
+      "deviceEvidence": "ipad-portrait",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-487",
+      "screenshot": "ipad-portrait/6F704848-E4E7-4FC4-887D-9DB930D5839B.png",
+      "result": "discrepant",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Existing recording-error detail retained as an additional wrapped paragraph; human review pending.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 0,
+      "deviceEvidence": "ipad-landscape",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-319",
+      "screenshot": "ipad-landscape/4C1F3E2C-95E3-4DF8-B3B7-4991FBB1BB96.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 1,
+      "deviceEvidence": "ipad-landscape",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-334",
+      "screenshot": "ipad-landscape/AB6A941C-26B9-4566-BD69-0CC210B5416E.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 2,
+      "deviceEvidence": "ipad-landscape",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-349",
+      "screenshot": "ipad-landscape/03BABF25-A490-4F98-B2FC-FFFCA89B59F2.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 3,
+      "deviceEvidence": "ipad-landscape",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-365",
+      "screenshot": "ipad-landscape/97358B23-5ECC-42F1-A1FD-0AE4374F1DE6.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 4,
+      "deviceEvidence": "ipad-landscape",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-380",
+      "screenshot": "ipad-landscape/4D4B5BF0-69EF-4A00-AC67-83B500D310FD.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 5,
+      "deviceEvidence": "ipad-landscape",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-395",
+      "screenshot": "ipad-landscape/78A6C238-0B85-497D-BFD5-A1063A48F8F4.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 6,
+      "deviceEvidence": "ipad-landscape",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-411",
+      "screenshot": "ipad-landscape/A9C23FDE-16D2-4590-96EB-86ACE7574C18.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 7,
+      "deviceEvidence": "ipad-landscape",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-426",
+      "screenshot": "ipad-landscape/277B9C73-6500-4A2E-95C5-06E3F40AF497.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 8,
+      "deviceEvidence": "ipad-landscape",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-441",
+      "screenshot": "ipad-landscape/0E5DB127-8FDB-47F7-B644-C985C71FFEE6.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 9,
+      "deviceEvidence": "ipad-landscape",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-472",
+      "screenshot": "ipad-landscape/3BF5E02C-46F9-42AE-A677-D0D86DFABC58.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 10,
+      "deviceEvidence": "ipad-landscape",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-441",
+      "screenshot": "ipad-landscape/ACAB6733-34F9-4709-81B4-0AAC22A3931D.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 11,
+      "deviceEvidence": "ipad-landscape",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=14-384",
+      "screenshot": "ipad-landscape/9ABAC64F-FE57-47CC-AE05-4D7530EC5072.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 12,
+      "deviceEvidence": "ipad-landscape",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-457",
+      "screenshot": "ipad-landscape/5ECFF55D-74A1-477D-B43E-5051BB7E5C4B.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 13,
+      "deviceEvidence": "ipad-landscape",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-487",
+      "screenshot": "ipad-landscape/5046EFF7-F28A-4453-A59A-F96CA251A014.png",
+      "result": "discrepant",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Existing recording-error detail retained as an additional wrapped paragraph; human review pending.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 0,
+      "deviceEvidence": "iphone-402",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-319",
+      "screenshot": "iphone-402/BA756FD4-20CC-4F3B-8A27-2443F56F301A.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 1,
+      "deviceEvidence": "iphone-402",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-334",
+      "screenshot": "iphone-402/B4B8FE54-F97C-471B-8801-BD62C5778D5B.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 2,
+      "deviceEvidence": "iphone-402",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-349",
+      "screenshot": "iphone-402/7B0F0DB2-42ED-479C-98CA-9F2D54D94172.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 3,
+      "deviceEvidence": "iphone-402",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-365",
+      "screenshot": "iphone-402/F2496172-917F-4113-B9FF-81372FBC3893.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 4,
+      "deviceEvidence": "iphone-402",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-380",
+      "screenshot": "iphone-402/5B3460DA-76EF-4E48-920D-94124540F7AB.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 5,
+      "deviceEvidence": "iphone-402",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-395",
+      "screenshot": "iphone-402/4EBDC3F6-81FD-457C-BC27-5CA2034E3D57.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 6,
+      "deviceEvidence": "iphone-402",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-411",
+      "screenshot": "iphone-402/4FA7E9DF-1722-4A4F-A7D8-F79157CE55A9.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 7,
+      "deviceEvidence": "iphone-402",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-426",
+      "screenshot": "iphone-402/26794619-1F06-4711-9EB2-386A418EE09C.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 8,
+      "deviceEvidence": "iphone-402",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-441",
+      "screenshot": "iphone-402/39845787-B3C8-4E35-B1EF-474BD4C90016.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 9,
+      "deviceEvidence": "iphone-402",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-472",
+      "screenshot": "iphone-402/2689E844-012A-40F5-AFF2-F606DDD88874.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 10,
+      "deviceEvidence": "iphone-402",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-441",
+      "screenshot": "iphone-402/66066C81-D05B-4224-96FA-977F048CE10A.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 11,
+      "deviceEvidence": "iphone-402",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=14-384",
+      "screenshot": "iphone-402/8F047D5D-A3C1-4395-A34A-E82824F75DD7.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 12,
+      "deviceEvidence": "iphone-402",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-457",
+      "screenshot": "iphone-402/71F9BE12-9C5B-455E-B90E-2502B2EABCC2.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 13,
+      "deviceEvidence": "iphone-402",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-487",
+      "screenshot": "iphone-402/E5AFAF49-4BA7-47CF-8A45-58436C75A3C4.png",
+      "result": "discrepant",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Existing recording-error detail retained as an additional wrapped paragraph; human review pending.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 5,
+      "deviceEvidence": "iphone-390",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-395",
+      "screenshot": "iphone-390/2A8FDF31-681F-470C-BC74-5BBDE713AE58.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 9,
+      "deviceEvidence": "iphone-390",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-472",
+      "screenshot": "iphone-390/FFBDA07B-8275-4EAE-B6B4-BCAC7415AE8F.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 13,
+      "deviceEvidence": "iphone-390",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-487",
+      "screenshot": "iphone-390/F6DEF3CA-0497-429E-B129-80618894C5C3.png",
+      "result": "discrepant",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Existing recording-error detail retained as an additional wrapped paragraph; human review pending.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 5,
+      "deviceEvidence": "iphone-440",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-395",
+      "screenshot": "iphone-440/8467352B-74F4-4BC8-8516-1D209AE69E58.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 9,
+      "deviceEvidence": "iphone-440",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-472",
+      "screenshot": "iphone-440/C882B01B-1040-4B04-8491-8DD5EFF5F829.png",
+      "result": "matched",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Approved text/palette, wrapped content and native action; native material/font metrics/arrow placement allowed by ticket.",
+      "ownerAcceptance": "pending"
+    },
+    {
+      "state": 13,
+      "deviceEvidence": "iphone-440",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-487",
+      "screenshot": "iphone-440/5B532236-741F-4AD9-A48D-CB66E5B564C8.png",
+      "result": "discrepant",
+      "comparison": "Bounded native-equivalent comparison; not pixel equality or owner acceptance. Existing recording-error detail retained as an additional wrapped paragraph; human review pending.",
+      "ownerAcceptance": "pending"
+    }
+  ]
+}

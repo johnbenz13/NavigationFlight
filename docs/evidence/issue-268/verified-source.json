@@ -1,0 +1,26 @@
+{
+  "base": "51392d2fed7629deb1cce712702075ef95db83a6",
+  "note": "Final changed Swift source hashes. Application source matches final device tests; only the map-background test coordinate changed after the iPad/402 pt runs. Export provenance records source at export time.",
+  "files": {
+    "NavigationFlight/App/PhaseDisclosureFixture.swift": "f8dd54f3fe4a7b7cd1fab8a43c9364e5882228c5ce7688e1a82e652a6188623d",
+    "NavigationFlight/Domain/Recording/ArrivalDetectionExperiment.swift": "b348dd5f016fe4ae523a8bab4e3fe79ead2b8bdb32539698074a01ce6ee7bdff",
+    "NavigationFlight/Domain/Recording/DetectedFlightPhase.swift": "c9647efd11f9211cb8aba8d99020c671f84801426ad1022d306b09bc00982327",
+    "NavigationFlight/Domain/Recording/FlightPhaseDetector.swift": "c21bc3bab4081d52de5cbe5fad0932f6ab18561f367dff9a8d2bae157d647174",
+    "NavigationFlight/Domain/Recording/FlightRecordingEngine.swift": "aa49222dc03d0b481312471c212cc6c0242365d448778c58dc03a78ee4c58458",
+    "NavigationFlight/Features/Cockpit/CockpitFeatureView.swift": "8e55be81412c506fa45fcb9434a1cbbe02a52fba0c85d5e601ad43df603d6b5b",
+    "NavigationFlight/Features/Cockpit/CockpitView.swift": "b91bd5491769dd568a4e869ec8609cb82a275dbb402323df280896dc7f29ff6a",
+    "NavigationFlight/Features/Recording/FlightPhasePresentation.swift": "2316d93d938aa0a8d32c27bc5dbd1cf4a5b57314478023c4c6a7c7995567d8c9",
+    "NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift": "0f849951823feb95ca5f0f893ba24f35b2695f04a9c7007fd1eea779e935f365",
+    "NavigationFlight/Features/Recording/RecordingDisclosureView.swift": "30b14e915a15199a6beac7828e012a471df472508228fc6c410e42ed2a9596c3",
+    "NavigationFlightTests/ArrivalSequenceTests.swift": "e7c30aae45faabddbb13547fae75672c6218055b64c971dd0f96862b5c658f3f",
+    "NavigationFlightTests/FlightPhaseDetectorTests.swift": "30ccb983def0ebb929fceddd39528195bcb9513a77019a9375c0f32f02d9ee74",
+    "NavigationFlightTests/FlightRecordingCoordinatorTests.swift": "0763a49eafc780015fdccfc15552fd92c5ba8cbcc29718d8b7a1d33ec39eb786",
+    "NavigationFlightTests/FlightRecordingEngineTests.swift": "de42fb1c3b6ed825d4e9b1ded24e345df26fae6e73ef1c098dea026b6640a4d6",
+    "NavigationFlightUITests/NavigationFlightUITests.swift": "1490311c8c7261d79e2860f5001ec6a138923683bd0c49dceedf9e73a20a58b7"
+  },
+  "appPath": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Build/Products/Debug-iphonesimulator/NavigationFlight.app",
+  "appCodeSHA256": {
+    "NavigationFlight": "075f2a03210aa59ac7aa2aefca94eb23d35e2d8ff1eefe26d4619f7fac0216af",
+    "NavigationFlight.debug.dylib": "693f9bb50d44363c479e154d1c3c9bcc4c1460a362689caaeeaa381ae861913d"
+  }
+}

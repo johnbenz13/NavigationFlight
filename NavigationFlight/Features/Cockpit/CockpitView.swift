@@ -195,6 +195,7 @@ struct CockpitView: View {
     var progressionNotice: CockpitProgressionNotice? = nil
     var positionCheck: PositionCheckPresentation? = nil
     var recordingStatus: RecordingStatusPresentation? = nil
+    var recordingPhase: FlightPhasePresentation? = nil
     var isRecordingCommitInFlight = false
     var isNavigationCompletionCommitted = false
     var positionCheckMapRestoration: PositionCheckMapRestorationCommand? = nil
@@ -227,6 +228,7 @@ struct CockpitView: View {
     var onRouteAmendment: (RouteAmendmentDraft.Intent) -> Void = { _ in }
     var onPositionCheckAction: (PositionCheckControlAction, CockpitRestoration) async -> Void = { _, _ in }
     var onEndRecording: () -> Void = {}
+    var onRecordingDisclosure: () -> Void = {}
     var onNavigationComplete: () -> Void = {}
     let onStartLeg: () -> Void
     let onIdentifyDestination: () -> Void
@@ -1513,6 +1515,7 @@ struct CockpitView: View {
     private var recordingStatusControl: some View {
         if let recordingStatus {
             Button {
+                onRecordingDisclosure()
                 isRecordingStatusPresented = true
             } label: {
                 HStack(spacing: 5) {
@@ -1532,7 +1535,7 @@ struct CockpitView: View {
             .accessibilityLabel(recordingStatus.title)
             .accessibilityHint(recordingStatus.detail)
             .accessibilityIdentifier("recording-status")
-            .popover(isPresented: $isRecordingStatusPresented) {
+            .popover(isPresented: $isRecordingStatusPresented, arrowEdge: horizontalSizeClass == .compact ? .bottom : nil) {
                 recordingStatusDetails(recordingStatus)
                     .presentationCompactAdaptation(.popover)
             }
@@ -1542,24 +1545,25 @@ struct CockpitView: View {
     private func recordingStatusDetails(
         _ recordingStatus: RecordingStatusPresentation
     ) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label(recordingStatus.title, systemImage: recordingStatus.systemImage)
-                .font(.headline)
-                .foregroundStyle(recordingStatusColor(recordingStatus.tone))
-            Text(recordingStatus.detail)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            if recordingStatus.showsEndRecordingAction {
-                Button("End Recording…", role: .destructive) {
+        Group {
+            if let recordingPhase {
+                RecordingDisclosureView(phase: recordingPhase, status: recordingStatus) {
                     isRecordingStatusPresented = false
                     onEndRecording()
                 }
-                .accessibilityHint("Opens confirmation to close the recording as incomplete")
-                .accessibilityIdentifier("end-recording")
+            } else {
+                VStack(alignment: .leading, spacing: 12) {
+                    Label(recordingStatus.title, systemImage: recordingStatus.systemImage)
+                        .font(.headline)
+                        .foregroundStyle(recordingStatusColor(recordingStatus.tone))
+                    Text(recordingStatus.detail)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .padding()
+                .frame(idealWidth: 300, alignment: .leading)
             }
         }
-        .padding()
-        .frame(idealWidth: 300, alignment: .leading)
     }
 
     private func recordingStatusColor(_ tone: RecordingStatusPresentation.Tone) -> Color {

@@ -19,15 +19,6 @@ nonisolated struct RecordedFlightPlanSnapshot: Equatable, Sendable {
     }
 }
 
-nonisolated enum PhysicalFlightState: String, Equatable, Sendable {
-    case preparing
-    case groundMovement
-    case airborne
-    case landedAwaitingStop
-    case stopped
-    case unavailable
-}
-
 nonisolated enum RecordedNavigationState: Equatable, Sendable {
     case ready
     case active

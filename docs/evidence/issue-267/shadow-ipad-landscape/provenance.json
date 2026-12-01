@@ -1,0 +1,98 @@
+{
+  "exportedAt": "2026-12-01T19:34:54.946702+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.12.01_21-31-07-+0200.xcresult",
+  "resultInfoSHA256": "d50be3ea9704839034a23bd2622dead7173921800656e3a1ca1265681f8b0d40",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 2,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796153550.505,
+    "passedTests": 2,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796153467.816,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 2
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "6205ff88dbfcf41897823da88010ce3174fae501",
+    "status": " M GLOSSARY.md\n M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Location/AircraftLocationService.swift\n M NavigationFlight/Data/Location/CoreLocationAircraftLocationSource.swift\n M NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift\n M NavigationFlight/Domain/Location/AircraftLocationSample.swift\n M NavigationFlight/Domain/Navigation/NavigationTypes.swift\n M NavigationFlight/Domain/Recording/ArrivalDetectionExperiment.swift\n M NavigationFlight/Domain/Recording/FlightRecording.swift\n M NavigationFlight/Domain/Recording/PhysicalFlightDetector.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\n M NavigationFlight/Features/Settings/SettingsFeatureView.swift\n M NavigationFlightTests/AircraftLocationServiceTests.swift\n M NavigationFlightTests/ArrivalDetectionExperimentTests.swift\n M NavigationFlightTests/DiskFlightRecordingStoreTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\nA  docs/evidence/issue-267/owner-bundle-replay-snippet.txt\nA  docs/evidence/issue-267/owner-bundles/README.md\n M docs/technical/FLIGHT-COMPLETION-ARRIVAL-EXPERIMENT.md\n M docs/technical/FLIGHT-COMPLETION-DECELERATION-CLARIFICATION.md\n?? FlightEvidenceCore/Sources/FlightEvidenceCore/ArrivalShadowEvidence.swift\n?? FlightEvidenceCore/Tests/FlightEvidenceCoreTests/ArrivalShadowCodecTests.swift\n?? NavigationFlight/Domain/Navigation/WGS84Coordinate.swift\n?? NavigationFlight/Domain/Recording/ArrivalReplay.swift\n?? NavigationFlight/Domain/Recording/ArrivalShadowReplay.swift\n?? NavigationFlight/Domain/Recording/PhysicalFlightState.swift\n?? NavigationFlight/Features/Recording/ArrivalShadowController.swift\n?? NavigationFlight/Features/Recording/ArrivalShadowView.swift\n?? NavigationFlightTests/ArrivalReplayTests.swift\n?? NavigationFlightTests/ArrivalSequenceTests.swift\n?? NavigationFlightTests/ArrivalShadowTests.swift\n?? Tools/\n?? docs/evidence/issue-267/owner-bundle-inventory.json\n?? docs/evidence/issue-267/owner-bundle-replay.json\n?? docs/evidence/issue-267/owner-bundles/LLHZ-LLIB-via-Jerusalem-20261116T113924Z-c00d451a.nflightbundle\n?? docs/evidence/issue-267/owner-bundles/LLHZ-LLIB-via-Jerusalem-20261123T114732Z-983e966c.nflightbundle\n?? docs/evidence/issue-267/owner-bundles/LLHZ-LLMZ-20261117T102109Z-22d5e3c1.nflightbundle\n?? docs/evidence/issue-267/owner-bundles/LLIB-LLHZ-20261116T132427Z-5c71e15a.nflightbundle\n?? docs/evidence/issue-267/owner-bundles/LLIB-LLHZ-20261123T133538Z-d59423d4.nflightbundle\n?? docs/evidence/issue-267/owner-bundles/LLMZ-LLHZ-20261117T130856Z-02b42024.nflightbundle\n?? docs/evidence/issue-267/owner-bundles/manifest.json\n?? docs/evidence/issue-267/shadow-ipad-portrait/\n?? docs/evidence/issue-267/shadow-phone/\n?? docs/technical/FLIGHT-COMPLETION-ARRIVAL-REVIEW.md\n?? docs/technical/FLIGHT-COMPLETION-NEXT-FLIGHT.md\n?? scripts/replay-arrival.sh\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testArrivalShadowDiagnosticsLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "CC757BD4-D8AC-4CEA-861E-703230D63EE6.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Issue267 Shadow Active Landscape_0_999F2323-926F-4729-AFD9-B3A517D26AE4.png",
+        "timestamp": 1796153505.123
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "a6bbff2b04e608d82ab007384972a11da43238885231ed98b1bde6fce2796fdd"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testArrivalShadowDiagnosticsLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "0404A039-B16F-4A57-918D-4BFE7000E787.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Issue267 Shadow Export Landscape_0_EE64ED9C-81F9-4B84-A332-5A1B1E7A408C.png",
+        "timestamp": 1796153508.551
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "bc48ffaa29a64d282ea84a848b5d6da44d6f6637b26f1c7361e3198ed41f20ec"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testArrivalShadowDiagnosticsLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "3B76D88F-7258-49D5-8CF0-1C59F9E1FD49.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Issue267 Shadow Share Landscape_0_CD9E8019-825D-4D03-AE3A-1D58D583785D.png",
+        "timestamp": 1796153515.756
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "61bd260bad093110ef461294e76fba109f2738136cfa30cd29ebfa2a1766c259"
+    }
+  ]
+}

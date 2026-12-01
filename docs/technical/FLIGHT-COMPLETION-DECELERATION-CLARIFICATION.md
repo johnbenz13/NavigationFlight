@@ -3,6 +3,15 @@
 Date: 2026-12-01. Applies to [issue #267](https://github.com/johnbenz13/NavigationFlight/issues/267)
 and the [approved technical direction](https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/technical/FLIGHT-COMPLETION-AND-DETECTED-PHASES-TECHNICAL-DESIGN.md).
 
+## Latest owner decision — realistic acceptance and shadow evaluation
+
+Delivery update: following the local verification report, John explicitly
+authorized commit, push and an external-agent review handoff on draft PR #274.
+The uncommitted/unpushed status below describes the preceding checkpoint.
+Production activation, merge, closure and acceptance remain separate decisions.
+
+The owner-approved handoff in [arrival review](FLIGHT-COMPLETION-ARRIVAL-REVIEW.md#latest-owner-approved-handoff--supersedes-the-earlier-pause-below) supersedes the earlier blocking status **only** for the perfectly level 45 m/s airspeed / eventual 45 m/s headwind synthetic case. Retain its input and original failure as a diagnostic limitation, with an explicit characterization test. It is no longer a blocking acceptance negative. All realistic adverse-sequence checks, strict stop continuity and independent production activation gates remain. The six originals are authorized for local replay and repository storage, not independent publication. Current work is uncommitted and unpushed.
+
 ## Decision
 
 Yes: the #267 implementer may define, document and evaluate an explicit experimental

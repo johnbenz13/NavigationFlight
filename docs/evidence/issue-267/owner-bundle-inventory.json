@@ -1,0 +1,104 @@
+[
+  {
+    "file": "LLHZ-LLIB-via-Jerusalem-20261116T113924Z-c00d451a.nflightbundle",
+    "samples": 5676,
+    "segments": 1,
+    "repeatedTimestampGroups": 44,
+    "extraEqualTimestampSamples": 44,
+    "conflictingGPSGroups": 44,
+    "adjacentGapsOver3Seconds": 0,
+    "barometerSamples": 5676,
+    "recordedClosure": {
+      "cause": "manual",
+      "closedAt": "2026-11-16T13:13:59.000Z",
+      "elapsedNanoseconds": 5674810719609,
+      "landingEvidenceAvailable": false,
+      "outcome": "incomplete"
+    }
+  },
+  {
+    "file": "LLHZ-LLIB-via-Jerusalem-20261123T114732Z-983e966c.nflightbundle",
+    "samples": 5467,
+    "segments": 1,
+    "repeatedTimestampGroups": 41,
+    "extraEqualTimestampSamples": 41,
+    "conflictingGPSGroups": 39,
+    "adjacentGapsOver3Seconds": 0,
+    "barometerSamples": 5467,
+    "recordedClosure": {
+      "cause": "manual",
+      "closedAt": "2026-11-23T13:18:39.000Z",
+      "elapsedNanoseconds": 5466021594882,
+      "landingEvidenceAvailable": false,
+      "outcome": "incomplete"
+    }
+  },
+  {
+    "file": "LLHZ-LLMZ-20261117T102109Z-22d5e3c1.nflightbundle",
+    "samples": 3824,
+    "segments": 1,
+    "repeatedTimestampGroups": 21,
+    "extraEqualTimestampSamples": 21,
+    "conflictingGPSGroups": 21,
+    "adjacentGapsOver3Seconds": 0,
+    "barometerSamples": 3824,
+    "recordedClosure": {
+      "cause": "automatic",
+      "closedAt": "2026-11-17T11:24:52.000Z",
+      "elapsedNanoseconds": 3823000890135,
+      "landingEvidenceAvailable": true,
+      "outcome": "complete"
+    }
+  },
+  {
+    "file": "LLIB-LLHZ-20261116T132427Z-5c71e15a.nflightbundle",
+    "samples": 3240,
+    "segments": 1,
+    "repeatedTimestampGroups": 31,
+    "extraEqualTimestampSamples": 31,
+    "conflictingGPSGroups": 31,
+    "adjacentGapsOver3Seconds": 0,
+    "barometerSamples": 0,
+    "recordedClosure": {
+      "cause": "automatic",
+      "closedAt": "2026-11-16T14:18:27.000Z",
+      "elapsedNanoseconds": 3239000427722,
+      "landingEvidenceAvailable": true,
+      "outcome": "complete"
+    }
+  },
+  {
+    "file": "LLIB-LLHZ-20261123T133538Z-d59423d4.nflightbundle",
+    "samples": 3247,
+    "segments": 1,
+    "repeatedTimestampGroups": 28,
+    "extraEqualTimestampSamples": 28,
+    "conflictingGPSGroups": 28,
+    "adjacentGapsOver3Seconds": 0,
+    "barometerSamples": 0,
+    "recordedClosure": {
+      "cause": "automatic",
+      "closedAt": "2026-11-23T14:29:45.000Z",
+      "elapsedNanoseconds": 3247000206708,
+      "landingEvidenceAvailable": true,
+      "outcome": "complete"
+    }
+  },
+  {
+    "file": "LLMZ-LLHZ-20261117T130856Z-02b42024.nflightbundle",
+    "samples": 10520,
+    "segments": 934,
+    "repeatedTimestampGroups": 966,
+    "extraEqualTimestampSamples": 967,
+    "conflictingGPSGroups": 961,
+    "adjacentGapsOver3Seconds": 938,
+    "barometerSamples": 10513,
+    "recordedClosure": {
+      "cause": "recoveryExpired",
+      "closedAt": "2026-11-19T05:44:04.000Z",
+      "elapsedNanoseconds": 146108000000000,
+      "landingEvidenceAvailable": false,
+      "outcome": "incomplete"
+    }
+  }
+]

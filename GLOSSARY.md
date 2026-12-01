@@ -93,3 +93,10 @@ The pilot's updated heading for regaining or maintaining the intended track.
 An application-computed value revealed only when the pilot explicitly requests
 a cross-check after committing a result. It never overwrites or automatically
 applies a pilot-authored revision.
+
+## Arrival detection development evidence
+
+**Shadow capture**:
+An explicitly enabled, bounded collection of observations and experimental detector
+results for a loaded Flight. Its results are diagnostic evidence and cannot confirm
+navigation or end the Flight.

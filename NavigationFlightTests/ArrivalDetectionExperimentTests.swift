@@ -16,15 +16,18 @@ struct ArrivalDetectionExperimentTests {
         #expect(detector.state == .stopped)
     }
 
-    @Test("Increasing headwind to stationary groundspeed must not identify an airborne landing")
-    func increasingHeadwindMustNotLand() {
+    @Test("Owner-excluded extreme headwind remains a documented failure diagnostic")
+    func excludedExtremeHeadwindDiagnostic() {
         var detector = ArrivalDetectionExperiment(policy: .deceleration1)
         // Constant true airspeed 45 m/s; headwind increases from 10 to 45 m/s
         // during t=61...90. Altitude stays 500 m; positions integrate GPS speed.
         // The same device observations are compatible with an arrival rollout.
         let events = runArrival(&detector, altitude: 500)
-        #expect(!events.contains { $0.1 == .landingDetected })
-        #expect(!events.contains { $0.1 == .sustainedStopDetected })
+        // Owner decision in ARRIVAL-REVIEW supersedes this case's blocking
+        // status only. Original failed expectations are retained in the initial
+        // evidence JSON; this explicitly characterizes the observed limitation.
+        #expect(events.contains { $0.1 == .landingDetected })
+        #expect(events.contains { $0.1 == .sustainedStopDetected })
     }
 
     @Test("Original and clarified experimental policies remain independently reproducible")

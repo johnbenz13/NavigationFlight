@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "A4B228C8-2175-4A89-A973-EB5075F30C80.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue267 Shadow Share Portrait_0_5137A2CF-552F-41C4-A1AE-DC9A6D934C21.png",
+        "timestamp" : 1796153419.576
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "835EA179-1C37-4DF2-AFAA-14520F534920.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue267 Shadow Export Portrait_0_1C1A45FE-FCC7-46DB-A316-603BB1974166.png",
+        "timestamp" : 1796153412.107
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "6A00EE5D-6D1B-4CE5-BD86-148F5E770096.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue267 Shadow Active Portrait_0_AB45E63D-6FD2-4899-ADC9-F08612948B68.png",
+        "timestamp" : 1796153405.234
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testArrivalShadowDiagnosticsStartStopAndExport()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testArrivalShadowDiagnosticsStartStopAndExport"
+  }
+]

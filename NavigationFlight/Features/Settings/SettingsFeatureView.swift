@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsFeatureView: View {
     let controller: SettingsController
+    var arrivalShadow: ArrivalShadowController? = nil
     var onBackToMore: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var path: [String] = []
@@ -103,6 +104,14 @@ struct SettingsFeatureView: View {
                         .accessibilityValue(controller.preferences.undoDuration.title)
                         .accessibilityIdentifier("settings-undo-duration")
                     }
+#if DEBUG
+                    if let arrivalShadow {
+                        NavigationLink("Arrival Diagnostics") {
+                            ArrivalShadowView(controller: arrivalShadow)
+                        }
+                        .accessibilityIdentifier("settings-arrival-diagnostics")
+                    }
+#endif
                     Text("Changes save automatically. An available Undo keeps its original deadline.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }

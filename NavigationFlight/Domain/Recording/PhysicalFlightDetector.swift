@@ -101,6 +101,20 @@ nonisolated struct PhysicalFlightDetector: Equatable, Sendable {
         }
     }
 
+    /// Replay/capture boundary: keep historical physical state, discard unsupported timers.
+    mutating func interruptEvidence() {
+        groundMovementCandidateStartedAt = nil
+        groundMovementLastCredibleAt = nil
+        airborneLaunchCandidateStartedAt = nil
+        takeoffCandidateStartedAt = nil
+        takeoffLastCredibleAt = nil
+        contradictionCandidateStartedAt = nil
+        landingCandidateStartedAt = nil
+        landingLastCredibleAt = nil
+        stoppedCandidateStartedAt = nil
+        stoppedLastCredibleAt = nil
+    }
+
     private mutating func processPreparing(
         _ sample: AircraftLocationSample,
         monotonicTime: Duration
@@ -290,5 +304,14 @@ nonisolated struct PhysicalFlightDetector: Equatable, Sendable {
               let speedAccuracy = sample.speedAccuracyMetersPerSecond,
               speedAccuracy <= policy.maximumSpeedAccuracyMetersPerSecond else { return false }
         return speed + speedAccuracy <= policy.stoppedSpeedMetersPerSecond
+    }
+}
+
+nonisolated extension PhysicalFlightDetector.Event {
+    var diagnosticDescription: String {
+        switch self {
+        case .correction(let previous, let corrected): "correction: \(previous.rawValue) -> \(corrected.rawValue)"
+        default: String(describing: self)
+        }
     }
 }

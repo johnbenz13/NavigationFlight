@@ -352,7 +352,10 @@ struct RootView: View {
         _flightRecordingCoordinator = State(
             initialValue: FlightRecordingCoordinator(
                 store: recordingStore,
-                supplementalSensorSource: CoreMotionSupplementalSensorSource.shared
+                supplementalSensorSource: CoreMotionSupplementalSensorSource.shared,
+                arrivalShadowDirectory: ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"].map {
+                    URL.temporaryDirectory.appending(path: "\($0)-arrival-shadow", directoryHint: .isDirectory)
+                }
             )
         )
         flightRecordingLibrary = FlightRecordingLibrary(store: recordingStore)
@@ -545,7 +548,7 @@ struct RootView: View {
                             appState.selectAppSection(.charts)
                         }
                     case .settings:
-                        SettingsFeatureView(controller: settingsController, onBackToMore: { moreDestination = .root })
+                        SettingsFeatureView(controller: settingsController, arrivalShadow: flightRecordingCoordinator.arrivalShadow, onBackToMore: { moreDestination = .root })
                     }
                 }
                 .modifier(AppTabEnvironment(placement: $tabBarPlacement, contentTextSize: dynamicTypeSize))

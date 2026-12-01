@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Synchronization
 import Testing
@@ -34,7 +35,7 @@ struct DiskFlightRecordingStoreTests {
         #expect(snapshot.trackSegments == [RecordedTrackSegment(id: segmentID, samples: [first, second])])
     }
 
-    @Test("Track payload version two round-trips optional supplemental evidence")
+    @Test("Track payload version three round-trips optional supplemental evidence")
     func supplementalTrackPayloadRoundTrip() throws {
         let sample = recordedSample(at: Date(timeIntervalSince1970: 100), latitude: 32)
             .addingSupplemental(
@@ -48,10 +49,46 @@ struct DiskFlightRecordingStoreTests {
         let decoded = try FlightRecordingCoding.decoder.decode(RecordedTrackBatchEnvelopeDTO.self, from: encoded)
         let restored = try decoded.domain().samples[0]
 
-        #expect(decoded.payloadVersion == 2)
+        #expect(decoded.payloadVersion == 3)
         #expect(restored.barometricAltitudeMeters == 123)
         #expect(restored.deviceHeadingDegrees == 271)
         #expect(restored.deviceHeadingAccuracyDegrees == 4)
+    }
+
+    @Test("Disk track payload preserves conflicting fixes at distinct subsecond timestamps")
+    func preciseTrackTimestamps() async throws {
+        let root = temporaryDirectory()
+        let seed = try makeSeed()
+        let store = DiskFlightRecordingStore(rootDirectory: root)
+        try await store.create(seed)
+        let time = seed.recording.startedAt
+        let samples = [recordedSample(at: time.addingTimeInterval(0.1), latitude: 32),
+                       recordedSample(at: time.addingTimeInterval(0.9), latitude: 32.001)]
+        try await store.appendTrackBatch(.init(recordingID: seed.recording.id, segmentID: UUID(), samples: samples))
+        let restored = try await store.readSnapshot(id: seed.recording.id)
+        #expect(restored.trackSegments.flatMap(\.samples) == samples)
+        // Reproduce why legacy ISO-8601 storage can create conflicting equal times.
+        let legacy = try FlightRecordingCoding.encoder.encode(samples.map(\.observedAt))
+        let dates = try FlightRecordingCoding.decoder.decode([Date].self, from: legacy)
+        #expect(dates[0] == dates[1])
+    }
+
+    @Test("A legacy v2 track envelope keeps its original checksum representation")
+    func legacyTrackChecksum() throws {
+        let sample = recordedSample(at: Date(timeIntervalSince1970: 100), latitude: 32)
+        let envelope = try RecordedTrackBatchEnvelopeDTO(batch: .init(recordingID: UUID(), segmentID: UUID(), samples: [sample]))
+        var object = try #require(JSONSerialization.jsonObject(with: FlightRecordingCoding.encoder.encode(envelope)) as? [String: Any])
+        var batch = try #require(object["batch"] as? [String: Any])
+        var samples = try #require(batch["samples"] as? [[String: Any]])
+        samples[0].removeValue(forKey: "observedAtReferenceSeconds")
+        batch["samples"] = samples
+        let legacyBatch = try FlightRecordingCoding.decoder.decode(RecordedTrackBatchDTO.self, from: JSONSerialization.data(withJSONObject: batch))
+        let canonical = try FlightRecordingCoding.encoder.encode(legacyBatch)
+        object["batch"] = batch
+        object["payloadVersion"] = 2
+        object["checksum"] = SHA256.hash(data: canonical).map { String(format: "%02x", $0) }.joined()
+        let decoded = try FlightRecordingCoding.decoder.decode(RecordedTrackBatchEnvelopeDTO.self, from: JSONSerialization.data(withJSONObject: object))
+        #expect(try decoded.domain().samples == [sample])
     }
 
     @Test("Legacy track samples decode with supplemental evidence unavailable")

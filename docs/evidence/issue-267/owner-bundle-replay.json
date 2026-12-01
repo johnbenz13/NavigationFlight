@@ -1,0 +1,689 @@
+{
+  "barometer" : "Exported GPS-anchored altitude supplied only for trend. Association time assumed; not independent local-ground evidence.",
+  "boundaries" : "Stable global timestamp ordering retains segment IDs. Restart experimental detector on each segment change, losing airborne history. Multi-segment absence of detections is inconclusive.",
+  "duplicateSensitivity" : "Raw mode passes all observations. Distinct-time modes keep first source-order observation per timestamp within uninterrupted segment runs, regardless of equality; diagnostic counterfactual, not authorized production semantics.",
+  "limits" : "No padded samples, closure mutation or activation. Schema validated with DiagnosticBundleCodec. These are development replays, not independent ground truth, live receipt\/freshness validation or completed issue acceptance.",
+  "policy" : "arrival-v2-candidate-1-deceleration-1",
+  "receiptClock" : "Reconstructed: receivedAt = observedAt; monotonic time = observedAt minus earliest sample. Actual receipt clocks unavailable.",
+  "results" : [
+    {
+      "file" : "LLHZ-LLIB-via-Jerusalem-20261116T113924Z-c00d451a.nflightbundle",
+      "finalState" : "airborne",
+      "mode" : "raw-gps",
+      "reasonCounts" : {
+        "accepted" : 59,
+        "chronology" : 44,
+        "insufficientTrend" : 2214,
+        "noArrivalSequence" : 3320,
+        "verticalMotion" : 39
+      },
+      "samples" : 5676,
+      "segmentRestarts" : 0,
+      "skippedEqualTimestamps" : 0,
+      "transitions" : [
+        {
+          "event" : "partialStartDetected",
+          "segment" : "B21C55B0-F631-4A4B-9193-5C8A08F4C29D",
+          "timeUTC" : "2026-11-16T11:40:22.000Z"
+        }
+      ]
+    },
+    {
+      "file" : "LLHZ-LLIB-via-Jerusalem-20261116T113924Z-c00d451a.nflightbundle",
+      "finalState" : "stopped",
+      "mode" : "distinct-time-gps",
+      "reasonCounts" : {
+        "accepted" : 507,
+        "arrival" : 1,
+        "insufficientTrend" : 581,
+        "noArrivalSequence" : 4374,
+        "stationary" : 120,
+        "stopped" : 1,
+        "verticalMotion" : 48
+      },
+      "samples" : 5676,
+      "segmentRestarts" : 0,
+      "skippedEqualTimestamps" : 44,
+      "transitions" : [
+        {
+          "event" : "partialStartDetected",
+          "segment" : "B21C55B0-F631-4A4B-9193-5C8A08F4C29D",
+          "timeUTC" : "2026-11-16T11:40:22.000Z"
+        },
+        {
+          "event" : "landingDetected",
+          "segment" : "B21C55B0-F631-4A4B-9193-5C8A08F4C29D",
+          "timeUTC" : "2026-11-16T13:04:58.000Z"
+        },
+        {
+          "event" : "sustainedStopDetected",
+          "segment" : "B21C55B0-F631-4A4B-9193-5C8A08F4C29D",
+          "timeUTC" : "2026-11-16T13:12:03.000Z"
+        }
+      ]
+    },
+    {
+      "file" : "LLHZ-LLIB-via-Jerusalem-20261116T113924Z-c00d451a.nflightbundle",
+      "finalState" : "stopped",
+      "mode" : "distinct-time-recorded-barometer",
+      "reasonCounts" : {
+        "accepted" : 507,
+        "arrival" : 1,
+        "insufficientTrend" : 581,
+        "noArrivalSequence" : 4374,
+        "stationary" : 120,
+        "stopped" : 1,
+        "verticalMotion" : 48
+      },
+      "samples" : 5676,
+      "segmentRestarts" : 0,
+      "skippedEqualTimestamps" : 44,
+      "transitions" : [
+        {
+          "event" : "partialStartDetected",
+          "segment" : "B21C55B0-F631-4A4B-9193-5C8A08F4C29D",
+          "timeUTC" : "2026-11-16T11:40:22.000Z"
+        },
+        {
+          "event" : "landingDetected",
+          "segment" : "B21C55B0-F631-4A4B-9193-5C8A08F4C29D",
+          "timeUTC" : "2026-11-16T13:04:58.000Z"
+        },
+        {
+          "event" : "sustainedStopDetected",
+          "segment" : "B21C55B0-F631-4A4B-9193-5C8A08F4C29D",
+          "timeUTC" : "2026-11-16T13:12:03.000Z"
+        }
+      ]
+    },
+    {
+      "file" : "LLHZ-LLIB-via-Jerusalem-20261123T114732Z-983e966c.nflightbundle",
+      "finalState" : "airborne",
+      "mode" : "raw-gps",
+      "reasonCounts" : {
+        "accepted" : 94,
+        "chronology" : 41,
+        "insufficientTrend" : 2003,
+        "noArrivalSequence" : 3284,
+        "quality" : 9,
+        "verticalMotion" : 36
+      },
+      "samples" : 5467,
+      "segmentRestarts" : 0,
+      "skippedEqualTimestamps" : 0,
+      "transitions" : [
+        {
+          "event" : "partialStartDetected",
+          "segment" : "EC29DDA6-5EC4-4FD0-8453-C3E96C9077B9",
+          "timeUTC" : "2026-11-23T11:49:06.000Z"
+        }
+      ]
+    },
+    {
+      "file" : "LLHZ-LLIB-via-Jerusalem-20261123T114732Z-983e966c.nflightbundle",
+      "finalState" : "landedAwaitingStop",
+      "mode" : "distinct-time-gps",
+      "reasonCounts" : {
+        "accepted" : 533,
+        "arrival" : 1,
+        "insufficientTrend" : 631,
+        "noArrivalSequence" : 4151,
+        "quality" : 9,
+        "stationary" : 60,
+        "stopped" : 1,
+        "verticalMotion" : 40
+      },
+      "samples" : 5467,
+      "segmentRestarts" : 0,
+      "skippedEqualTimestamps" : 41,
+      "transitions" : [
+        {
+          "event" : "partialStartDetected",
+          "segment" : "EC29DDA6-5EC4-4FD0-8453-C3E96C9077B9",
+          "timeUTC" : "2026-11-23T11:49:06.000Z"
+        },
+        {
+          "event" : "landingDetected",
+          "segment" : "EC29DDA6-5EC4-4FD0-8453-C3E96C9077B9",
+          "timeUTC" : "2026-11-23T13:10:47.000Z"
+        },
+        {
+          "event" : "sustainedStopDetected",
+          "segment" : "EC29DDA6-5EC4-4FD0-8453-C3E96C9077B9",
+          "timeUTC" : "2026-11-23T13:15:47.000Z"
+        },
+        {
+          "event" : "correction(previous: NavigationFlight.PhysicalFlightState.stopped, corrected: NavigationFlight.PhysicalFlightState.landedAwaitingStop)",
+          "segment" : "EC29DDA6-5EC4-4FD0-8453-C3E96C9077B9",
+          "timeUTC" : "2026-11-23T13:17:59.000Z"
+        }
+      ]
+    },
+    {
+      "file" : "LLHZ-LLIB-via-Jerusalem-20261123T114732Z-983e966c.nflightbundle",
+      "finalState" : "landedAwaitingStop",
+      "mode" : "distinct-time-recorded-barometer",
+      "reasonCounts" : {
+        "accepted" : 533,
+        "arrival" : 1,
+        "insufficientTrend" : 631,
+        "noArrivalSequence" : 4151,
+        "quality" : 9,
+        "stationary" : 60,
+        "stopped" : 1,
+        "verticalMotion" : 40
+      },
+      "samples" : 5467,
+      "segmentRestarts" : 0,
+      "skippedEqualTimestamps" : 41,
+      "transitions" : [
+        {
+          "event" : "partialStartDetected",
+          "segment" : "EC29DDA6-5EC4-4FD0-8453-C3E96C9077B9",
+          "timeUTC" : "2026-11-23T11:49:06.000Z"
+        },
+        {
+          "event" : "landingDetected",
+          "segment" : "EC29DDA6-5EC4-4FD0-8453-C3E96C9077B9",
+          "timeUTC" : "2026-11-23T13:10:47.000Z"
+        },
+        {
+          "event" : "sustainedStopDetected",
+          "segment" : "EC29DDA6-5EC4-4FD0-8453-C3E96C9077B9",
+          "timeUTC" : "2026-11-23T13:15:47.000Z"
+        },
+        {
+          "event" : "correction(previous: NavigationFlight.PhysicalFlightState.stopped, corrected: NavigationFlight.PhysicalFlightState.landedAwaitingStop)",
+          "segment" : "EC29DDA6-5EC4-4FD0-8453-C3E96C9077B9",
+          "timeUTC" : "2026-11-23T13:17:59.000Z"
+        }
+      ]
+    },
+    {
+      "file" : "LLHZ-LLMZ-20261117T102109Z-22d5e3c1.nflightbundle",
+      "finalState" : "landedAwaitingStop",
+      "mode" : "raw-gps",
+      "reasonCounts" : {
+        "accepted" : 292,
+        "arrival" : 1,
+        "chronology" : 21,
+        "insufficientTrend" : 1245,
+        "noArrivalSequence" : 2062,
+        "stationary" : 163,
+        "verticalMotion" : 40
+      },
+      "samples" : 3824,
+      "segmentRestarts" : 0,
+      "skippedEqualTimestamps" : 0,
+      "transitions" : [
+        {
+          "event" : "partialStartDetected",
+          "segment" : "78C75465-7CC2-456A-BE4E-698B6B7FC858",
+          "timeUTC" : "2026-11-17T10:23:02.000Z"
+        },
+        {
+          "event" : "landingDetected",
+          "segment" : "78C75465-7CC2-456A-BE4E-698B6B7FC858",
+          "timeUTC" : "2026-11-17T11:19:41.000Z"
+        }
+      ]
+    },
+    {
+      "file" : "LLHZ-LLMZ-20261117T102109Z-22d5e3c1.nflightbundle",
+      "finalState" : "landedAwaitingStop",
+      "mode" : "distinct-time-gps",
+      "reasonCounts" : {
+        "accepted" : 292,
+        "arrival" : 1,
+        "insufficientTrend" : 627,
+        "noArrivalSequence" : 2678,
+        "stationary" : 163,
+        "verticalMotion" : 42
+      },
+      "samples" : 3824,
+      "segmentRestarts" : 0,
+      "skippedEqualTimestamps" : 21,
+      "transitions" : [
+        {
+          "event" : "partialStartDetected",
+          "segment" : "78C75465-7CC2-456A-BE4E-698B6B7FC858",
+          "timeUTC" : "2026-11-17T10:23:02.000Z"
+        },
+        {
+          "event" : "landingDetected",
+          "segment" : "78C75465-7CC2-456A-BE4E-698B6B7FC858",
+          "timeUTC" : "2026-11-17T11:19:41.000Z"
+        }
+      ]
+    },
+    {
+      "file" : "LLHZ-LLMZ-20261117T102109Z-22d5e3c1.nflightbundle",
+      "finalState" : "landedAwaitingStop",
+      "mode" : "distinct-time-recorded-barometer",
+      "reasonCounts" : {
+        "accepted" : 292,
+        "arrival" : 1,
+        "insufficientTrend" : 627,
+        "noArrivalSequence" : 2678,
+        "stationary" : 163,
+        "verticalMotion" : 42
+      },
+      "samples" : 3824,
+      "segmentRestarts" : 0,
+      "skippedEqualTimestamps" : 21,
+      "transitions" : [
+        {
+          "event" : "partialStartDetected",
+          "segment" : "78C75465-7CC2-456A-BE4E-698B6B7FC858",
+          "timeUTC" : "2026-11-17T10:23:02.000Z"
+        },
+        {
+          "event" : "landingDetected",
+          "segment" : "78C75465-7CC2-456A-BE4E-698B6B7FC858",
+          "timeUTC" : "2026-11-17T11:19:41.000Z"
+        }
+      ]
+    },
+    {
+      "file" : "LLIB-LLHZ-20261116T132427Z-5c71e15a.nflightbundle",
+      "finalState" : "airborne",
+      "mode" : "raw-gps",
+      "reasonCounts" : {
+        "accepted" : 119,
+        "chronology" : 31,
+        "insufficientTrend" : 1403,
+        "noArrivalSequence" : 1679,
+        "verticalMotion" : 8
+      },
+      "samples" : 3240,
+      "segmentRestarts" : 0,
+      "skippedEqualTimestamps" : 0,
+      "transitions" : [
+        {
+          "event" : "partialStartDetected",
+          "segment" : "0E75D546-8C03-4293-BE25-E10D4BE41441",
+          "timeUTC" : "2026-11-16T13:26:26.000Z"
+        }
+      ]
+    },
+    {
+      "file" : "LLIB-LLHZ-20261116T132427Z-5c71e15a.nflightbundle",
+      "finalState" : "landedAwaitingStop",
+      "mode" : "distinct-time-gps",
+      "reasonCounts" : {
+        "accepted" : 321,
+        "arrival" : 1,
+        "insufficientTrend" : 313,
+        "noArrivalSequence" : 2406,
+        "stationary" : 131,
+        "verticalMotion" : 37
+      },
+      "samples" : 3240,
+      "segmentRestarts" : 0,
+      "skippedEqualTimestamps" : 31,
+      "transitions" : [
+        {
+          "event" : "partialStartDetected",
+          "segment" : "0E75D546-8C03-4293-BE25-E10D4BE41441",
+          "timeUTC" : "2026-11-16T13:26:26.000Z"
+        },
+        {
+          "event" : "landingDetected",
+          "segment" : "0E75D546-8C03-4293-BE25-E10D4BE41441",
+          "timeUTC" : "2026-11-16T14:13:21.000Z"
+        }
+      ]
+    },
+    {
+      "file" : "LLIB-LLHZ-20261116T132427Z-5c71e15a.nflightbundle",
+      "finalState" : "landedAwaitingStop",
+      "mode" : "distinct-time-recorded-barometer",
+      "reasonCounts" : {
+        "accepted" : 321,
+        "arrival" : 1,
+        "insufficientTrend" : 313,
+        "noArrivalSequence" : 2406,
+        "stationary" : 131,
+        "verticalMotion" : 37
+      },
+      "samples" : 3240,
+      "segmentRestarts" : 0,
+      "skippedEqualTimestamps" : 31,
+      "transitions" : [
+        {
+          "event" : "partialStartDetected",
+          "segment" : "0E75D546-8C03-4293-BE25-E10D4BE41441",
+          "timeUTC" : "2026-11-16T13:26:26.000Z"
+        },
+        {
+          "event" : "landingDetected",
+          "segment" : "0E75D546-8C03-4293-BE25-E10D4BE41441",
+          "timeUTC" : "2026-11-16T14:13:21.000Z"
+        }
+      ]
+    },
+    {
+      "file" : "LLIB-LLHZ-20261123T133538Z-d59423d4.nflightbundle",
+      "finalState" : "airborne",
+      "mode" : "raw-gps",
+      "reasonCounts" : {
+        "accepted" : 142,
+        "chronology" : 28,
+        "insufficientTrend" : 1336,
+        "noArrivalSequence" : 1706,
+        "verticalMotion" : 35
+      },
+      "samples" : 3247,
+      "segmentRestarts" : 0,
+      "skippedEqualTimestamps" : 0,
+      "transitions" : [
+        {
+          "event" : "partialStartDetected",
+          "segment" : "8B424C6F-3E02-4726-A02D-33460E1EFA75",
+          "timeUTC" : "2026-11-23T13:37:37.000Z"
+        }
+      ]
+    },
+    {
+      "file" : "LLIB-LLHZ-20261123T133538Z-d59423d4.nflightbundle",
+      "finalState" : "landedAwaitingStop",
+      "mode" : "distinct-time-gps",
+      "reasonCounts" : {
+        "accepted" : 231,
+        "arrival" : 1,
+        "insufficientTrend" : 315,
+        "noArrivalSequence" : 2545,
+        "stationary" : 91,
+        "verticalMotion" : 36
+      },
+      "samples" : 3247,
+      "segmentRestarts" : 0,
+      "skippedEqualTimestamps" : 28,
+      "transitions" : [
+        {
+          "event" : "partialStartDetected",
+          "segment" : "8B424C6F-3E02-4726-A02D-33460E1EFA75",
+          "timeUTC" : "2026-11-23T13:37:37.000Z"
+        },
+        {
+          "event" : "landingDetected",
+          "segment" : "8B424C6F-3E02-4726-A02D-33460E1EFA75",
+          "timeUTC" : "2026-11-23T14:27:09.000Z"
+        }
+      ]
+    },
+    {
+      "file" : "LLIB-LLHZ-20261123T133538Z-d59423d4.nflightbundle",
+      "finalState" : "landedAwaitingStop",
+      "mode" : "distinct-time-recorded-barometer",
+      "reasonCounts" : {
+        "accepted" : 231,
+        "arrival" : 1,
+        "insufficientTrend" : 315,
+        "noArrivalSequence" : 2545,
+        "stationary" : 91,
+        "verticalMotion" : 36
+      },
+      "samples" : 3247,
+      "segmentRestarts" : 0,
+      "skippedEqualTimestamps" : 28,
+      "transitions" : [
+        {
+          "event" : "partialStartDetected",
+          "segment" : "8B424C6F-3E02-4726-A02D-33460E1EFA75",
+          "timeUTC" : "2026-11-23T13:37:37.000Z"
+        },
+        {
+          "event" : "landingDetected",
+          "segment" : "8B424C6F-3E02-4726-A02D-33460E1EFA75",
+          "timeUTC" : "2026-11-23T14:27:09.000Z"
+        }
+      ]
+    },
+    {
+      "file" : "LLMZ-LLHZ-20261117T130856Z-02b42024.nflightbundle",
+      "finalState" : "preparing",
+      "mode" : "raw-gps",
+      "reasonCounts" : {
+        "accepted" : 2984,
+        "chronology" : 964,
+        "insufficientTrend" : 2574,
+        "noArrivalSequence" : 2768,
+        "quality" : 1214,
+        "verticalMotion" : 16
+      },
+      "samples" : 10520,
+      "segmentRestarts" : 936,
+      "skippedEqualTimestamps" : 0,
+      "transitions" : [
+        {
+          "event" : "groundMovementBegan",
+          "segment" : "7D8DA33F-C43B-4615-9C68-9C358AE99702",
+          "timeUTC" : "2026-11-17T13:09:16.000Z"
+        },
+        {
+          "event" : "takeoffDetected",
+          "segment" : "7D8DA33F-C43B-4615-9C68-9C358AE99702",
+          "timeUTC" : "2026-11-17T13:10:55.000Z"
+        },
+        {
+          "event" : "groundMovementBegan",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T14:47:52.000Z"
+        },
+        {
+          "event" : "provisionalTimedOut",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T14:57:52.000Z"
+        },
+        {
+          "event" : "groundMovementBegan",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T15:00:56.000Z"
+        },
+        {
+          "event" : "provisionalTimedOut",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T15:10:56.000Z"
+        },
+        {
+          "event" : "groundMovementBegan",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T15:13:09.000Z"
+        },
+        {
+          "event" : "provisionalTimedOut",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T15:23:09.000Z"
+        },
+        {
+          "event" : "groundMovementBegan",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T15:25:32.000Z"
+        }
+      ]
+    },
+    {
+      "file" : "LLMZ-LLHZ-20261117T130856Z-02b42024.nflightbundle",
+      "finalState" : "preparing",
+      "mode" : "distinct-time-gps",
+      "reasonCounts" : {
+        "accepted" : 3646,
+        "arrival" : 1,
+        "insufficientTrend" : 1082,
+        "noArrivalSequence" : 3237,
+        "quality" : 1214,
+        "stationary" : 324,
+        "stopped" : 2,
+        "verticalMotion" : 50
+      },
+      "samples" : 10520,
+      "segmentRestarts" : 936,
+      "skippedEqualTimestamps" : 964,
+      "transitions" : [
+        {
+          "event" : "groundMovementBegan",
+          "segment" : "7D8DA33F-C43B-4615-9C68-9C358AE99702",
+          "timeUTC" : "2026-11-17T13:09:16.000Z"
+        },
+        {
+          "event" : "takeoffDetected",
+          "segment" : "7D8DA33F-C43B-4615-9C68-9C358AE99702",
+          "timeUTC" : "2026-11-17T13:10:55.000Z"
+        },
+        {
+          "event" : "landingDetected",
+          "segment" : "7D8DA33F-C43B-4615-9C68-9C358AE99702",
+          "timeUTC" : "2026-11-17T14:21:45.000Z"
+        },
+        {
+          "event" : "sustainedStopDetected",
+          "segment" : "7D8DA33F-C43B-4615-9C68-9C358AE99702",
+          "timeUTC" : "2026-11-17T14:25:29.000Z"
+        },
+        {
+          "event" : "correction(previous: NavigationFlight.PhysicalFlightState.stopped, corrected: NavigationFlight.PhysicalFlightState.landedAwaitingStop)",
+          "segment" : "7D8DA33F-C43B-4615-9C68-9C358AE99702",
+          "timeUTC" : "2026-11-17T14:25:35.000Z"
+        },
+        {
+          "event" : "sustainedStopDetected",
+          "segment" : "7D8DA33F-C43B-4615-9C68-9C358AE99702",
+          "timeUTC" : "2026-11-17T14:27:59.000Z"
+        },
+        {
+          "event" : "correction(previous: NavigationFlight.PhysicalFlightState.stopped, corrected: NavigationFlight.PhysicalFlightState.landedAwaitingStop)",
+          "segment" : "7D8DA33F-C43B-4615-9C68-9C358AE99702",
+          "timeUTC" : "2026-11-17T14:32:32.000Z"
+        },
+        {
+          "event" : "groundMovementBegan",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T14:47:52.000Z"
+        },
+        {
+          "event" : "provisionalTimedOut",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T14:57:52.000Z"
+        },
+        {
+          "event" : "groundMovementBegan",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T15:00:56.000Z"
+        },
+        {
+          "event" : "provisionalTimedOut",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T15:10:56.000Z"
+        },
+        {
+          "event" : "groundMovementBegan",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T15:13:09.000Z"
+        },
+        {
+          "event" : "provisionalTimedOut",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T15:23:09.000Z"
+        },
+        {
+          "event" : "groundMovementBegan",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T15:25:32.000Z"
+        }
+      ]
+    },
+    {
+      "file" : "LLMZ-LLHZ-20261117T130856Z-02b42024.nflightbundle",
+      "finalState" : "preparing",
+      "mode" : "distinct-time-recorded-barometer",
+      "reasonCounts" : {
+        "accepted" : 3646,
+        "arrival" : 1,
+        "barometerDisagreement" : 2,
+        "insufficientTrend" : 1126,
+        "noArrivalSequence" : 3192,
+        "quality" : 1214,
+        "stationary" : 322,
+        "stopped" : 2,
+        "verticalMotion" : 51
+      },
+      "samples" : 10520,
+      "segmentRestarts" : 936,
+      "skippedEqualTimestamps" : 964,
+      "transitions" : [
+        {
+          "event" : "groundMovementBegan",
+          "segment" : "7D8DA33F-C43B-4615-9C68-9C358AE99702",
+          "timeUTC" : "2026-11-17T13:09:16.000Z"
+        },
+        {
+          "event" : "takeoffDetected",
+          "segment" : "7D8DA33F-C43B-4615-9C68-9C358AE99702",
+          "timeUTC" : "2026-11-17T13:10:55.000Z"
+        },
+        {
+          "event" : "landingDetected",
+          "segment" : "7D8DA33F-C43B-4615-9C68-9C358AE99702",
+          "timeUTC" : "2026-11-17T14:21:47.000Z"
+        },
+        {
+          "event" : "sustainedStopDetected",
+          "segment" : "7D8DA33F-C43B-4615-9C68-9C358AE99702",
+          "timeUTC" : "2026-11-17T14:25:29.000Z"
+        },
+        {
+          "event" : "correction(previous: NavigationFlight.PhysicalFlightState.stopped, corrected: NavigationFlight.PhysicalFlightState.landedAwaitingStop)",
+          "segment" : "7D8DA33F-C43B-4615-9C68-9C358AE99702",
+          "timeUTC" : "2026-11-17T14:25:35.000Z"
+        },
+        {
+          "event" : "sustainedStopDetected",
+          "segment" : "7D8DA33F-C43B-4615-9C68-9C358AE99702",
+          "timeUTC" : "2026-11-17T14:27:59.000Z"
+        },
+        {
+          "event" : "correction(previous: NavigationFlight.PhysicalFlightState.stopped, corrected: NavigationFlight.PhysicalFlightState.landedAwaitingStop)",
+          "segment" : "7D8DA33F-C43B-4615-9C68-9C358AE99702",
+          "timeUTC" : "2026-11-17T14:32:32.000Z"
+        },
+        {
+          "event" : "groundMovementBegan",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T14:47:52.000Z"
+        },
+        {
+          "event" : "provisionalTimedOut",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T14:57:52.000Z"
+        },
+        {
+          "event" : "groundMovementBegan",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T15:00:56.000Z"
+        },
+        {
+          "event" : "provisionalTimedOut",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T15:10:56.000Z"
+        },
+        {
+          "event" : "groundMovementBegan",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T15:13:09.000Z"
+        },
+        {
+          "event" : "provisionalTimedOut",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T15:23:09.000Z"
+        },
+        {
+          "event" : "groundMovementBegan",
+          "segment" : "EA303C90-AC48-451F-A088-432B6DD9D2A3",
+          "timeUTC" : "2026-11-17T15:25:32.000Z"
+        }
+      ]
+    }
+  ],
+  "sourceRevision" : "6205ff8"
+}

@@ -166,8 +166,8 @@ nonisolated struct RecordedFlightEventEnvelopeDTO: Codable {
 }
 
 nonisolated struct RecordedTrackBatchEnvelopeDTO: Codable {
-    static let currentPayloadVersion = 2
-    static let supportedPayloadVersions = 1...2
+    static let currentPayloadVersion = 3
+    static let supportedPayloadVersions = 1...3
 
     let payloadVersion: Int
     let batch: RecordedTrackBatchDTO
@@ -217,6 +217,9 @@ nonisolated struct RecordedTrackSampleDTO: Codable {
     let latitudeDegrees: Double
     let longitudeDegrees: Double
     let observedAt: Date
+    // Payload v3 retains the original subsecond fix time without changing legacy
+    // ISO-8601/checksum representations. Missing in v1/v2 means unknown precision.
+    let observedAtReferenceSeconds: Double?
     let horizontalAccuracyMeters: Double
     let altitudeMeters: Double?
     let verticalAccuracyMeters: Double?
@@ -232,6 +235,7 @@ nonisolated struct RecordedTrackSampleDTO: Codable {
         latitudeDegrees = sample.coordinate.latitudeDegrees
         longitudeDegrees = sample.coordinate.longitudeDegrees
         observedAt = sample.observedAt
+        observedAtReferenceSeconds = sample.observedAt.timeIntervalSinceReferenceDate
         horizontalAccuracyMeters = sample.horizontalAccuracyMeters
         altitudeMeters = sample.altitudeMeters
         verticalAccuracyMeters = sample.verticalAccuracyMeters
@@ -250,7 +254,7 @@ nonisolated struct RecordedTrackSampleDTO: Codable {
                 latitudeDegrees: latitudeDegrees,
                 longitudeDegrees: longitudeDegrees
             ),
-            observedAt: observedAt,
+            observedAt: observedAtReferenceSeconds.map(Date.init(timeIntervalSinceReferenceDate:)) ?? observedAt,
             horizontalAccuracyMeters: horizontalAccuracyMeters,
             altitudeMeters: altitudeMeters,
             verticalAccuracyMeters: verticalAccuracyMeters,

@@ -1,0 +1,104 @@
+{
+  "baselineStatus" : "Captured production policy, read-only comparison; no retrospective closure changes.",
+  "baselineTransitions" : [
+
+  ],
+  "clockStatus" : "Original observation, receipt wall and source monotonic clocks retained; no legacy clock reconstruction.",
+  "completeRows" : 3,
+  "counts" : {
+    "accepted" : 1
+  },
+  "discardedTornTail" : false,
+  "policy" : {
+    "arrivalDuration" : 30,
+    "arrivalSpeed" : 8,
+    "barometerAssociationAge" : 5,
+    "binSeconds" : 1,
+    "climbDuration" : 5,
+    "climbTrend" : 0.75,
+    "decelerationEpisodeMaximumAge" : 120,
+    "decelerationMaximumInterval" : 120,
+    "decelerationMinimumCount" : 10,
+    "decelerationMinimumInterval" : 10,
+    "decelerationMinimumReduction" : 12,
+    "decelerationWindow" : 10,
+    "descentDuration" : 10,
+    "descentMaximumAge" : 180,
+    "descentMinimumDrop" : 20,
+    "descentTrend" : -0.75,
+    "flightDuration" : 10,
+    "flightMaximumAge" : 300,
+    "flightSpeed" : 20,
+    "futureTolerance" : 1,
+    "maximumFixAge" : 5,
+    "maximumGap" : 3,
+    "maximumHorizontalAccuracy" : 25,
+    "maximumSpeedAccuracy" : 3,
+    "maximumTrendDisagreement" : 0.75,
+    "maximumVerticalAccuracy" : 15,
+    "requiresApproach" : true,
+    "requiresDeceleration" : true,
+    "settledResidual" : 5,
+    "settledTrend" : 0.5,
+    "slopeMinimumSeparation" : 10,
+    "stationaryRadius" : 15,
+    "stationarySpeed" : 1.5,
+    "stopDuration" : 120,
+    "trendMinimumCount" : 30,
+    "trendMinimumSpan" : 45,
+    "trendWindow" : 60,
+    "version" : "arrival-v2-sequence-2"
+  },
+  "productionClosureMarkers" : [
+
+  ],
+  "retainedProductionPolicy" : {
+    "policy" : {
+      "airborneLaunchWindow" : [
+        0,
+        15000000000000000000
+      ],
+      "candidateInterruptionTolerance" : [
+        0,
+        3000000000000000000
+      ],
+      "groundMovementSpeedMetersPerSecond" : 3,
+      "groundMovementWindow" : [
+        1,
+        1553255926290448384
+      ],
+      "landingAltitudeToleranceMeters" : 45,
+      "landingSpeedMetersPerSecond" : 15,
+      "landingWindow" : [
+        1,
+        11553255926290448384
+      ],
+      "maximumHorizontalAccuracyMeters" : 50,
+      "maximumSpeedAccuracyMetersPerSecond" : 3,
+      "provisionalTimeout" : [
+        32,
+        9704189641294348288
+      ],
+      "stoppedSpeedMetersPerSecond" : 1.5,
+      "stoppedWindow" : [
+        3,
+        4659767778871345152
+      ],
+      "takeoffAltitudeGainMeters" : 30,
+      "takeoffSpeedMetersPerSecond" : 25,
+      "takeoffWindow" : [
+        0,
+        10000000000000000000
+      ]
+    },
+    "version" : "1"
+  },
+  "schemaVersion" : 1,
+  "sourceDecisions" : [
+
+  ],
+  "terminalState" : "preparing",
+  "transitions" : [
+
+  ]
+}

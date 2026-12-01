@@ -1,0 +1,67 @@
+{
+  "revisionBase": "e5baf3d",
+  "policy": "arrival-v2-candidate-1-deceleration-1",
+  "device": "AP01-iPhone-16-Pro, iOS 27.2",
+  "counts": {
+    "expectedFailures": 0,
+    "failed": 1,
+    "notRun": 0,
+    "passed": 6,
+    "skipped": 0,
+    "total": 7
+  },
+  "results": [
+    {
+      "displayName": "Increasing headwind to stationary groundspeed must not identify an airborne landing",
+      "errorMessages": [
+        "NavigationFlight/NavigationFlightTests/ArrivalDetectionExperimentTests.swift:26 ArrivalDetectionExperimentTests/increasingHeadwindMustNotLand(): Expectation failed: !events.contains { $0.1 == .landingDetected }\nevents.contains { $0.1 == .landingDetected } → <not evaluated>",
+        "NavigationFlight/NavigationFlightTests/ArrivalDetectionExperimentTests.swift:27 ArrivalDetectionExperimentTests/increasingHeadwindMustNotLand(): Expectation failed: !events.contains { $0.1 == .sustainedStopDetected }\nevents.contains { $0.1 == .sustainedStopDetected } → <not evaluated>"
+      ],
+      "identifier": "ArrivalDetectionExperimentTests/increasingHeadwindMustNotLand()",
+      "state": "Failed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Normal arrival separates landing confirmation and strictly greater than 120 second stop",
+      "errorMessages": [],
+      "identifier": "ArrivalDetectionExperimentTests/normalArrivalTiming()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Original and clarified experimental policies remain independently reproducible",
+      "errorMessages": [],
+      "identifier": "ArrivalDetectionExperimentTests/policyRoundTrip()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Low speed without preceding flight-like evidence never lands",
+      "errorMessages": [],
+      "identifier": "ArrivalDetectionExperimentTests/slowLevelFlight()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Pre-takeoff holding never creates landing or stop evidence",
+      "errorMessages": [],
+      "identifier": "ArrivalDetectionExperimentTests/holding()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Expired evidence revokes stop authority without another location callback",
+      "errorMessages": [],
+      "identifier": "ArrivalDetectionExperimentTests/expiry()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Supported conflicting barometer prevents landing",
+      "errorMessages": [],
+      "identifier": "ArrivalDetectionExperimentTests/barometerDisagreement()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    }
+  ]
+}

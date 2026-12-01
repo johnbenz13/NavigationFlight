@@ -1,0 +1,91 @@
+{
+  "revisionBase": "e5baf3d",
+  "device": "AP01-iPhone-16-Pro, iOS 27.2",
+  "counts": {
+    "expectedFailures": 0,
+    "failed": 0,
+    "notRun": 0,
+    "passed": 11,
+    "skipped": 0,
+    "total": 11
+  },
+  "results": [
+    {
+      "displayName": "Ground movement requires a sustained candidate window",
+      "errorMessages": [],
+      "identifier": "PhysicalFlightDetectorTests/sustainedGroundMovementStartsProvisionalCapture()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Interrupted movement and poor accuracy cancel the candidate",
+      "errorMessages": [],
+      "identifier": "PhysicalFlightDetectorTests/movementCandidateCancellation()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "A brief interruption inside hysteresis does not restart movement evidence",
+      "errorMessages": [],
+      "identifier": "PhysicalFlightDetectorTests/briefTaxiStopUsesHysteresis()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Holding short, drift, and noisy altitude do not promote",
+      "errorMessages": [],
+      "identifier": "PhysicalFlightDetectorTests/representativeNegativeFixtures()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "A single takeoff-speed spike never promotes a recording",
+      "errorMessages": [],
+      "identifier": "PhysicalFlightDetectorTests/takeoffSpikeIsRejected()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Sustained speed and altitude gain detect takeoff",
+      "errorMessages": [],
+      "identifier": "PhysicalFlightDetectorTests/sustainedTakeoffPromotes()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Landing requires sustained low-speed evidence near the departure elevation",
+      "errorMessages": [],
+      "identifier": "PhysicalFlightDetectorTests/sustainedLandingEvidence()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "A stopped Flight requires sustained credible stationary evidence after landing",
+      "errorMessages": [],
+      "identifier": "PhysicalFlightDetectorTests/sustainedPostLandingStop()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Contradictory sustained evidence emits a correction without erasing takeoff",
+      "errorMessages": [],
+      "identifier": "PhysicalFlightDetectorTests/contradictionEmitsCorrection()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Stationary provisional capture is discarded only after its conservative timeout",
+      "errorMessages": [],
+      "identifier": "PhysicalFlightDetectorTests/provisionalTimeout()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Sustained airborne evidence at launch creates an explicit partial start",
+      "errorMessages": [],
+      "identifier": "PhysicalFlightDetectorTests/airborneLaunchCreatesPartialStart()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    }
+  ]
+}

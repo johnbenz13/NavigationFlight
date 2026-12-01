@@ -119,7 +119,11 @@ nonisolated enum ArrivalReplay {
                     if unavailable { unknownSeconds += delta }
                     else if delta > policy.maximumFixAge { unknownSeconds += delta - policy.maximumFixAge }
                     if delta > policy.maximumFixAge {
-                        _ = detector.advanceTime(.seconds(max(0, lastDate.timeIntervalSince(start)) + policy.maximumFixAge + 0.001))
+                        let expiry = lastDate.addingTimeInterval(policy.maximumFixAge + 0.001)
+                        let expiryEvents = detector.advanceTime(.seconds(max(0, expiry.timeIntervalSince(start))))
+                        transitions += expiryEvents.map {
+                            .init(observedAt: expiry, segment: segment.identifier, sourceIndex: index, event: $0.diagnosticDescription)
+                        }
                     }
                 }
                 var observation = ArrivalDetectionExperiment.Observation(sample: location(sample), receivedAt: sample.observedAt, monotonicTime: .seconds(elapsed))

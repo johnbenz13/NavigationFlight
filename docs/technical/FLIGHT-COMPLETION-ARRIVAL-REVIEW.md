@@ -1,5 +1,40 @@
 # Arrival experiment technical review and implementation handoff
 
+## Follow-up review disposition — aircraft performance and diagnostic fixes
+
+John challenged review finding R1's classification as a realistic light-aircraft
+negative and requested fixes for R2/R3. R1 is withdrawn as a qualified blocking
+finding: the probe specified 7 m/s groundspeed but no aircraft model/configuration,
+mass, airspeed, density altitude or wind. It proves an observation-level ambiguity,
+not representative Cessna/Piper performance or measured risk. Keep it as an
+unqualified diagnostic; establish a documented aircraft/operating envelope before
+using it as acceptance evidence. Existing approved realistic negatives remain.
+
+Future airborne fixtures must state model/variant and source POH/performance data,
+configuration/mass, airspeed type (IAS/CAS/TAS), altitude and wind vector separately
+from the derived ground track. Stall performance cannot be compared directly with
+GPS groundspeed. For example, the manufacturer publishes Skyhawk stall performance
+in KCAS, not groundspeed ([Cessna performance](https://cessna.txtav.com/en/piston/cessna-skyhawk));
+Piper's Archer LX brochure explicitly labels its published performance assumptions
+([manufacturer brochure](https://www.piper.com/wp-content/uploads/2026/01/2026_Archer_LX_Brochure.pdf)).
+These summaries do not replace the applicable aircraft's POH and do not establish
+a universal detector threshold or a weather-frequency claim. No detector policy
+was changed in response to R1.
+
+R2 correction: shadow and legacy replay now retain expiry/interruption transition
+events, including stop revocation and subsequent reacquisition. Shadow interruption
+markers retain their actual correction events. Boundary transitions use the marker
+wall date; legacy callback-free expiry uses an explicitly reconstructed expiry date.
+
+R3 correction: Core Motion measurement uptime is captured alongside callback receipt
+wall time/uptime before the additional actor hop. Measurement wall date is an estimate
+mapped from those anchors, not the callback date relabelled as observation time.
+The sidecar stores all three clocks in schema 2. Schema 1 remains readable and replay
+explicitly discloses unavailable original barometer clocks. Delayed observations
+remain stale under the existing association gate. Production landing policy and
+recording-closure selection remain unchanged; no physical-device timing claim follows
+from injected-clock tests.
+
 ## Latest owner-approved handoff — supersedes the earlier pause below
 
 Target coding session: `01a2318a-785a-7883-bdc2-a9594caaaddc`.

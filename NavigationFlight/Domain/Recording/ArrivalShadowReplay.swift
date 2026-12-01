@@ -8,6 +8,7 @@ nonisolated enum ArrivalShadowReplay {
         let schemaVersion: Int
         let policy: ArrivalExperimentPolicy
         let clockStatus: String
+        let barometerTimingStatus: String
         let completeRows: Int
         let discardedTornTail: Bool
         let baselineStatus: String
@@ -41,20 +42,36 @@ nonisolated enum ArrivalShadowReplay {
         var baselineTransitions: [ArrivalReplay.Transition] = []
         var detector = ArrivalDetectionExperiment(policy: policy, entryPolicy: production?.policy ?? .production)
         var lastSequence: UInt64?
+        var lastSegment: UUID?
         var counts: [String: Int] = [:]
         var transitions: [ArrivalReplay.Transition] = []
         var exactClocks = true
+        var hasBarometer = false
+        var hasUnknownBarometerTiming = false
         for (index, row) in rows.enumerated() {
             guard row.flightIdentifier == header.flightIdentifier else { throw DiagnosticBundleCodecError.invalidEventOrder }
-            if row.kind == .interruption { _ = detector.interrupt(); baseline.interruptEvidence() }
+            var boundaryEvents: [PhysicalFlightDetector.Event] = []
+            if row.kind == .interruption {
+                boundaryEvents = detector.interrupt()
+                baseline.interruptEvidence()
+            }
             if row.kind == .decision, row.reason == "expired", let time = row.monotonicSeconds {
-                _ = detector.advanceTime(.seconds(time))
+                boundaryEvents = detector.advanceTime(.seconds(time))
+            }
+            if !boundaryEvents.isEmpty {
+                // Schema-1 decision rows may omit segment metadata; retain the last
+                // observed segment rather than inventing an identity or losing the event.
+                guard let segment = row.segmentIdentifier ?? lastSegment else { throw DiagnosticBundleCodecError.invalidEventOrder }
+                transitions += boundaryEvents.map {
+                    .init(observedAt: row.wallClock, segment: segment, sourceIndex: index, event: $0.diagnosticDescription)
+                }
             }
             guard row.kind == .observation, let sample = row.sample,
                   let sequence = row.sequence, let segment = row.segmentIdentifier,
                   let receipt = row.sourceReceiptMonotonicSeconds ?? row.monotonicSeconds else { continue }
             guard lastSequence.map({ sequence > $0 }) ?? true else { throw DiagnosticBundleCodecError.invalidEventOrder }
             lastSequence = sequence
+            lastSegment = segment
             if row.sourceReceiptMonotonicSeconds == nil { exactClocks = false }
             var location = ArrivalReplay.location(sample)
             if let original = row.originalFixReferenceSeconds {
@@ -65,6 +82,8 @@ nonisolated enum ArrivalShadowReplay {
             }
             var observation = ArrivalDetectionExperiment.Observation(sample: location, receivedAt: row.wallClock, monotonicTime: .seconds(receipt))
             if let value = sample.barometricAltitudeMeters, let date = row.barometerObservedAt {
+                hasBarometer = true
+                if row.barometerMeasurementUptimeSeconds == nil { hasUnknownBarometerTiming = true }
                 observation.barometer = .init(relativeAltitudeMeters: value, observedAt: date)
             }
             baselineTransitions += baseline.process(location, monotonicTime: .seconds(receipt)).map {
@@ -77,6 +96,9 @@ nonisolated enum ArrivalShadowReplay {
         }
         return Result(schemaVersion: 1, policy: policy,
             clockStatus: exactClocks ? "Original observation, receipt wall and source monotonic clocks retained; no legacy clock reconstruction." : "Some source receipt uptimes missing; consumption uptime fallback is explicit, not source-clock proof.",
+            barometerTimingStatus: !hasBarometer ? "No associated barometer readings." : hasUnknownBarometerTiming
+                ? "Some barometer measurement clocks unavailable; stored association dates may be callback times (legacy schema 1)."
+                : "Original barometer measurement uptime and callback receipt clocks retained; observation wall dates are estimates mapped from those anchors.",
             completeRows: rows.count, discardedTornTail: torn,
             baselineStatus: production == nil ? "Retained production policy unavailable; comparison uses current defaults." : "Captured production policy, read-only comparison; no retrospective closure changes.",
             retainedProductionPolicy: production, baselineTransitions: baselineTransitions, counts: counts, transitions: transitions,

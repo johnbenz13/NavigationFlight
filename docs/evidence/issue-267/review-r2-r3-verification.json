@@ -1,0 +1,57 @@
+{
+  "baseline": "21726a1c5e72eb9200a9ebe0ff89aed3fbcff520",
+  "state": "R2/R3 fixes verified; owner explicitly authorized commit and push. R1 withdrawn as a qualified blocking finding pending aircraft-performance basis. No detector-policy changes.",
+  "sourceSHA256": {
+    "FlightEvidenceCore/Sources/FlightEvidenceCore/ArrivalShadowEvidence.swift": "15e13650392c69d36b3864db2a8c62f7ad917cc73e8cf39670295ed2ce4ac5bc",
+    "FlightEvidenceCore/Tests/FlightEvidenceCoreTests/ArrivalShadowCodecTests.swift": "a74a7746aeb075094f516b002deb7af5720086eadfbe44fc655ddc250e51d7a1",
+    "NavigationFlight/Data/Recording/CoreMotionSupplementalSensorSource.swift": "fc1b2f2bfbcd7737387f0665835ae334f4719e19b11d2a4040ec34187bac34ab",
+    "NavigationFlight/Domain/Recording/ArrivalReplay.swift": "3c4b435116367cbd871d127547c3e2e817c3acc51a606919272fab7206822710",
+    "NavigationFlight/Domain/Recording/ArrivalShadowReplay.swift": "b185876fded7c77c7216ed9222a277cd1c77d75f58ef2b0ce955b78685138e10",
+    "NavigationFlight/Domain/Recording/FlightRecordingEngine.swift": "fcc51cdaf6fccfca352884d8a8261151b106fb6be556a827feaaa0f9d6ba4e42",
+    "NavigationFlight/Domain/Recording/SupplementalSensorSource.swift": "03a0804bbf1201069e410d4f0551772167ee9566eb8446e0e83d093d8e8a8e79",
+    "NavigationFlight/Features/Recording/ArrivalShadowController.swift": "c8b68ec21e0767562b24adf43d32d97f3c9eaa180d0be0dd7bb6475f166187fa",
+    "NavigationFlightTests/ArrivalReplayTests.swift": "217d778a76b37593c4b0ce4014df26ecca3ea5e6ddcd7598d71506f6823a3a0f",
+    "NavigationFlightTests/ArrivalShadowTests.swift": "0c48693ef2282a8a438ee7b88304b080fd057724b8813b30975c90d9be69ec6d"
+  },
+  "redRegression": {
+    "suite": "ArrivalShadowTests",
+    "passed": 5,
+    "failed": 2,
+    "cause": "Missing expiry/interruption correction events in replay"
+  },
+  "applicationTests": {
+    "uniquePassed": 69,
+    "failed": 0,
+    "suites": [
+      "ArrivalShadowTests",
+      "ArrivalSequenceTests",
+      "FlightRecordingEngineTests",
+      "ArrivalReplayTests"
+    ],
+    "finalReplaySubsetRerun": {
+      "passed": 11,
+      "failed": 0,
+      "note": "Overlaps the 69 checks; includes schema-1 segment fallback."
+    }
+  },
+  "portableCodecTests": {
+    "passed": 12,
+    "failed": 0,
+    "log": "/tmp/arrival-r2-r3-codec-tests.log"
+  },
+  "build": {
+    "passed": true,
+    "log": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/96BB6F92-780E-4FBA-8AA4-280A4EEFADB4/BuildProject/BuildProject-Log-20261201-234901.txt"
+  },
+  "replay": {
+    "ownerReport": "/tmp/arrival-r2-r3-owner-final.json",
+    "combinations": 48,
+    "expiryReport": "/tmp/arrival-r2-r3-expiry.json",
+    "expiryCorrection": "correction: stopped -> landedAwaitingStop"
+  },
+  "limits": [
+    "Injected-clock/source-adapter tests do not establish physical-device delayed/background behavior.",
+    "No UI behavior change or simulator UI rerun.",
+    "Earlier committed reports remain historical; new report paths identify this follow-up."
+  ]
+}

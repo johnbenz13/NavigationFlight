@@ -9,8 +9,8 @@ struct ArrivalShadowCodecTests {
         row.policyJSON = "{\"version\":\"synthetic\"}"
         row.monotonicSeconds = 99.125
         #expect(try codec.decodeLine(codec.encode(row)) == row)
-        row.schemaVersion = 2
-        #expect(throws: DiagnosticBundleCodecError.unsupportedSchemaVersion(2)) { try codec.encode(row) }
+        row.schemaVersion = 3
+        #expect(throws: DiagnosticBundleCodecError.unsupportedSchemaVersion(3)) { try codec.encode(row) }
     }
     @Test func missingReceiptClockCannotSilentlySkipAnObservation() throws {
         var row = ArrivalShadowRecord(kind: .observation, flightIdentifier: UUID(), wallClock: Date(timeIntervalSince1970: 100))
@@ -25,6 +25,26 @@ struct ArrivalShadowCodecTests {
         row.policyJSON = "{}"
         row.monotonicSeconds = 1e100
         #expect(throws: DiagnosticBundleCodecError.invalidMeasurement) { try ArrivalShadowCodec().encode(row) }
+    }
+
+    @Test func barometerClocksRoundTripAndLegacyRemainsReadable() throws {
+        let codec = ArrivalShadowCodec()
+        var row = ArrivalShadowRecord(kind: .header, flightIdentifier: UUID(), wallClock: Date(timeIntervalSince1970: 1000))
+        row.policyJSON = "{}"
+        row.barometerObservedAt = Date(timeIntervalSince1970: 990)
+        row.barometerMeasurementUptimeSeconds = 100
+        row.barometerReceiptUptimeSeconds = 110
+        row.barometerReceivedAt = row.wallClock
+        #expect(try codec.decodeLine(codec.encode(row)) == row)
+        row.barometerReceiptUptimeSeconds = 99
+        #expect(throws: DiagnosticBundleCodecError.invalidMeasurement) { try codec.encode(row) }
+        row.schemaVersion = 1
+        row.barometerMeasurementUptimeSeconds = nil
+        row.barometerReceiptUptimeSeconds = nil
+        row.barometerReceivedAt = nil
+        let legacy = try codec.decodeLine(codec.encode(row))
+        #expect(legacy.barometerMeasurementUptimeSeconds == nil)
+        #expect(legacy.barometerObservedAt == row.barometerObservedAt)
     }
 
 }

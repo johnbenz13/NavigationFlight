@@ -59,8 +59,13 @@ shadow. Loss of GPS does not manufacture stop evidence; interruptions remain gap
   latest unflushed rows or leave an incomplete final line. Replay explicitly reports
   and discards only an incomplete last line; corrupt complete rows fail validation.
   Interrupted evidence remains exportable on relaunch, without automatic resumption.
-- Sidecar schema 1 is separate from `.nflightbundle` schema 1 and from recording
-  track payload 3. Old diagnostic bundles remain readable unchanged.
+- New sidecars use schema 2, separate from `.nflightbundle` schema 1 and recording
+  track payload 3. The current reader accepts sidecar schemas 1 and 2; old readers
+  reject schema 2 rather than silently losing new timing fields. Original bundles
+  remain readable unchanged. Schema 2 retains barometer measurement uptime and
+  callback receipt wall time/uptime separately. The associated observation wall
+  date is estimated from those anchors. Schema 1 lacks those measurement clocks;
+  replay discloses that its association dates may have been callback dates.
 
 ## Export and annotate after the flight
 
@@ -115,8 +120,9 @@ receipt clocks/association times are unavailable and explicitly reconstructed.
 No first-per-time filtering or tail padding is performed.
 
 Shadow replay uses captured policy parameters, original fix dates, source/receipt
-clocks and actual barometer association dates; missing source clocks are explicitly
-reported as consumption-clock fallback. It retains production-closure markers and
-source decisions separately from recomputed transitions. Malformed complete rows,
+clocks and retained barometer association dates with explicit timing provenance;
+missing source clocks are reported as consumption-clock fallback. It retains
+production-closure markers and source decisions separately from recomputed
+transitions, including expiry/interruption stop revocations. Malformed complete rows,
 unknown schemas/policies or reordered sequence identities fail rather than becoming
 silent omissions.

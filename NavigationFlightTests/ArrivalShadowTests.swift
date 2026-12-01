@@ -141,6 +141,103 @@ struct ArrivalShadowTests {
         #expect(await source.endCount == 1)
     }
 
+    @Test("Replay retains stop revocation at expiry and interruption, including reacquisition", arguments: ["expiry", "interruption"])
+    func replayRevocation(boundary: String) throws {
+        let codec = ArrivalShadowCodec()
+        let flightID = UUID()
+        var segment = UUID()
+        var header = ArrivalShadowRecord(kind: .header, flightIdentifier: flightID, wallClock: clockDate(0))
+        header.policyJSON = String(decoding: try JSONEncoder().encode(ArrivalExperimentPolicy.sequence3), as: UTF8.self)
+        var data = try codec.encode(header)
+        var live = ArrivalDetectionExperiment(policy: .sequence3)
+        var expected: [String] = []
+        var position = 0.0
+        func observation(_ time: Int) -> ArrivalDetectionExperiment.Observation {
+            let altitude: Double = time <= 60 ? 400 : time < 180 ? 100 + Double(180 - time) * 2.5 : 100
+            let speed: Double = time <= 170 ? 35 : time <= 200 ? 35 - Double(time - 170) : time <= 245 ? 5 : max(0, 5 - Double(time - 245))
+            position += speed
+            let date = clockDate(Double(time))
+            return .init(sample: .init(coordinate: .init(latitudeDegrees: 32 + position / 111_195, longitudeDegrees: 34.8),
+                observedAt: date, horizontalAccuracyMeters: 3, altitudeMeters: altitude, verticalAccuracyMeters: 5,
+                trueCourseDegrees: 0, courseAccuracyDegrees: 1, groundSpeedMetersPerSecond: speed, speedAccuracyMetersPerSecond: 0.2),
+                receivedAt: date, monotonicTime: .seconds(time))
+        }
+        for time in Array(0...450) + Array(457...650) {
+            if time == 457 {
+                segment = UUID()
+                let events = boundary == "expiry" ? live.advanceTime(.seconds(456)) : live.interrupt()
+                #expect(events == [.correction(previous: .stopped, corrected: .landedAwaitingStop)])
+                expected += events.map(\.diagnosticDescription)
+                var row = ArrivalShadowRecord(kind: boundary == "expiry" ? .decision : .interruption,
+                    flightIdentifier: flightID, wallClock: clockDate(456))
+                row.monotonicSeconds = 456
+                // Legacy expiry decisions need not repeat the preceding segment ID.
+                row.segmentIdentifier = boundary == "expiry" ? nil : segment
+                row.state = live.state.rawValue
+                row.reason = live.reason.rawValue
+                row.events = events.map(\.diagnosticDescription)
+                data.append(try codec.encode(row))
+            }
+            let value = observation(time)
+            expected += live.process(value).map(\.diagnosticDescription)
+            var row = ArrivalShadowRecord(kind: .observation, flightIdentifier: flightID, wallClock: value.receivedAt)
+            row.monotonicSeconds = Double(time)
+            row.sourceReceiptMonotonicSeconds = Double(time)
+            row.sequence = UInt64(time + 1)
+            row.segmentIdentifier = segment
+            row.sample = .init(latitudeDegrees: value.sample.coordinate.latitudeDegrees, longitudeDegrees: 34.8,
+                observedAt: value.sample.observedAt, horizontalAccuracyMeters: 3, altitudeMeters: value.sample.altitudeMeters,
+                verticalAccuracyMeters: 5, groundSpeedMetersPerSecond: value.sample.groundSpeedMetersPerSecond,
+                speedAccuracyMetersPerSecond: 0.2, courseDegrees: 0, courseAccuracyDegrees: 1)
+            data.append(try codec.encode(row))
+        }
+        let replay = try ArrivalShadowReplay.replay(data)
+        #expect(replay.transitions.map(\.event) == expected)
+        #expect(replay.terminalState == live.state.rawValue)
+        #expect(replay.transitions.filter { $0.event == "sustainedStopDetected" }.count == 2)
+    }
+
+    @Test("Delayed barometer readings preserve measurement and receipt clocks and stay stale")
+    func delayedBarometerTiming() async throws {
+        let clock = Clock()
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let controller = ArrivalShadowController(directory: directory, uptime: { clock.time }, now: { clock.date })
+        await controller.configure(flightID: UUID(), hub: AircraftLocationService(source: ShadowSource()))
+        await controller.start()
+        var position = 0.0
+        for time in 0...450 {
+            clock.time = 100 + Double(time)
+            let sensor = try #require(SupplementalSensorEvent.measuredBarometricAltitude(
+                meters: -Double(time), measurementUptimeSeconds: clock.time - 10,
+                receivedAt: clock.date, receiptUptimeSeconds: clock.time))
+            controller.ingestSupplemental(sensor)
+            let altitude: Double = time <= 60 ? 400 : time < 180 ? 100 + Double(180 - time) * 2.5 : 100
+            let speed: Double = time <= 170 ? 35 : time <= 200 ? 35 - Double(time - 170) : time <= 245 ? 5 : max(0, 5 - Double(time - 245))
+            position += speed
+            var sample = AircraftLocationSample(coordinate: .init(latitudeDegrees: 32 + position / 111_195, longitudeDegrees: 34.8),
+                observedAt: clock.date, horizontalAccuracyMeters: 3, altitudeMeters: altitude, verticalAccuracyMeters: 5,
+                trueCourseDegrees: 0, courseAccuracyDegrees: 1, groundSpeedMetersPerSecond: speed, speedAccuracyMetersPerSecond: 0.2)
+            sample.receiptUptimeSeconds = clock.time
+            await controller.consume(.sample(sample, receivedAt: clock.date))
+        }
+        await controller.stop()
+        let data = try Data(contentsOf: #require(controller.files.first))
+        let rows = try data.split(separator: 0x0a).map { try ArrivalShadowCodec().decodeLine(Data($0)) }
+        let observation = try #require(rows.last { $0.kind == .observation })
+        #expect(observation.schemaVersion == 2)
+        #expect(observation.barometerMeasurementUptimeSeconds == 540)
+        #expect(observation.barometerReceiptUptimeSeconds == 550)
+        #expect(observation.barometerReceivedAt == clockDate(550))
+        #expect(observation.barometerObservedAt == clockDate(540))
+        let replay = try ArrivalShadowReplay.replay(data)
+        #expect(replay.barometerTimingStatus.contains("Original barometer measurement uptime"))
+        #expect(replay.counts["barometerDisagreement"] == nil)
+        // The delayed descending sensor stream is unavailable, not fresh conflicting evidence.
+        #expect(replay.transitions.contains { $0.event == "landingDetected" })
+        #expect(replay.transitions.contains { $0.event == "sustainedStopDetected" })
+    }
+
     private func clockDate(_ value: Double) -> Date { Date(timeIntervalSince1970: value) }
 }
 

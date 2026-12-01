@@ -3,7 +3,7 @@ import Foundation
 /// Independently versioned, local-only NDJSON sidecar. It is not a recording journal.
 public struct ArrivalShadowRecord: Codable, Equatable, Sendable {
     public enum Kind: String, Codable, Sendable { case header, observation, decision, interruption, productionClosed, stopped }
-    public var schemaVersion = 1
+    public var schemaVersion = 2
     public let kind: Kind
     public let flightIdentifier: UUID
     public var wallClock: Date
@@ -19,6 +19,9 @@ public struct ArrivalShadowRecord: Codable, Equatable, Sendable {
     public var deviceHeadingObservedAt: Date?
     public var productionPolicyJSON: String?
     public var barometerObservedAt: Date?
+    public var barometerMeasurementUptimeSeconds: Double?
+    public var barometerReceivedAt: Date?
+    public var barometerReceiptUptimeSeconds: Double?
     public var state: String?
     public var phase: String?
     public var reason: String?
@@ -64,11 +67,19 @@ public struct ArrivalShadowCodec: Sendable {
     }
 
     private func validate(_ row: ArrivalShadowRecord) throws {
-        guard row.schemaVersion == 1 else { throw DiagnosticBundleCodecError.unsupportedSchemaVersion(row.schemaVersion) }
+        guard (1...2).contains(row.schemaVersion) else { throw DiagnosticBundleCodecError.unsupportedSchemaVersion(row.schemaVersion) }
         guard row.wallClock.timeIntervalSinceReferenceDate.isFinite,
               row.monotonicSeconds.map({ $0.isFinite && $0 >= 0 && $0 < Double(Int64.max) }) ?? true,
               row.sourceReceiptMonotonicSeconds.map({ $0.isFinite && $0 >= 0 && $0 < Double(Int64.max) }) ?? true else {
             throw DiagnosticBundleCodecError.invalidMeasurement
+        }
+        if row.barometerMeasurementUptimeSeconds != nil || row.barometerReceivedAt != nil || row.barometerReceiptUptimeSeconds != nil {
+            guard let measurement = row.barometerMeasurementUptimeSeconds, measurement.isFinite, measurement >= 0,
+                  let receipt = row.barometerReceiptUptimeSeconds, receipt.isFinite, receipt >= measurement,
+                  let receivedAt = row.barometerReceivedAt, receivedAt.timeIntervalSinceReferenceDate.isFinite,
+                  let observedAt = row.barometerObservedAt, observedAt.timeIntervalSinceReferenceDate.isFinite else {
+                throw DiagnosticBundleCodecError.invalidMeasurement
+            }
         }
         if row.kind == .header, row.policyJSON == nil { throw DiagnosticBundleCodecError.invalidEventPayload(kind: "shadowHeader") }
         if row.kind == .observation, row.sample == nil || row.sequence == nil || row.segmentIdentifier == nil

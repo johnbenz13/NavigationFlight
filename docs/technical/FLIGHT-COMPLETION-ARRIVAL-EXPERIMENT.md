@@ -1,5 +1,24 @@
 # FC-T01 — arrival experiment
 
+Review follow-up: see the [latest review disposition](FLIGHT-COMPLETION-ARRIVAL-REVIEW.md#follow-up-review-disposition--aircraft-performance-and-diagnostic-fixes).
+R1's operating realism is unestablished; no new landing-policy requirement is
+introduced from that probe. R2/R3 fixes preserve replayed stop revocations and
+original barometer/receipt clocks. New shadow files use schema 2; schema 1 remains
+readable with explicit missing-clock provenance. Earlier committed source hashes,
+test counts and schema-1 reports below describe their original revisions, not these
+follow-up source changes.
+
+Follow-up verification: [R2/R3 evidence ledger](../evidence/issue-267/review-r2-r3-verification.json)
+identifies the changed source hashes and retained logs. The expiry/interruption
+regression first failed both parameter cases; after correction, 69 distinct focused
+application checks and 12 portable codec checks passed. The final replay subset
+was rerun (11 overlapping checks, not additional unique coverage) after adding
+legacy boundary-segment fallback. Final application build passed. The CLI expiry
+reproducer now includes the missing correction, and all 48 owner-bundle combinations
+were replayed from the follow-up source. These checks do not establish physical-device
+background timing or independent flight accuracy. John subsequently authorized
+committing and pushing these verified follow-up fixes to the existing PR branch.
+
 Follow-up (2026-12-01): the owner supplied and authorized repository storage of
 all six original research bundles and requested a concrete path for the coding
 agent. Read the [technical review and implementation handoff](FLIGHT-COMPLETION-ARRIVAL-REVIEW.md)

@@ -51,6 +51,7 @@ final class ArrivalShadowController {
     private var detector = ArrivalDetectionExperiment(policy: .sequence3)
     private var latestHeading: (degrees: Double, accuracy: Double?, observedAt: Date)?
     private var latestBarometer: ArrivalDetectionExperiment.Barometer?
+    private var latestBarometerTiming: SupplementalSensorEvent.BarometerTiming?
     private var generation = UUID()
     private var captureID = UUID()
 
@@ -99,6 +100,7 @@ final class ArrivalShadowController {
             handle = try FileHandle(forWritingTo: url)
             detector = ArrivalDetectionExperiment(policy: .sequence3, entryPolicy: capturedProductionPolicy.policy)
             latestBarometer = nil
+            latestBarometerTiming = nil
             latestHeading = nil
             sequence = 0
             bytes = 0
@@ -156,8 +158,9 @@ final class ArrivalShadowController {
     func ingestSupplemental(_ event: SupplementalSensorEvent) {
         guard isCapturing else { return }
         switch event {
-        case .relativeBarometricAltitude(let meters, let observedAt):
+        case .relativeBarometricAltitude(let meters, let observedAt, let timing):
             latestBarometer = .init(relativeAltitudeMeters: meters, observedAt: observedAt)
+            latestBarometerTiming = timing
         case .deviceHeading(let degrees, let accuracy, let observedAt):
             latestHeading = (degrees, accuracy, observedAt)
         }
@@ -247,6 +250,9 @@ final class ArrivalShadowController {
                     barometricAltitudeMeters: latestBarometer?.relativeAltitudeMeters,
                     deviceHeadingDegrees: latestHeading?.degrees, deviceHeadingAccuracyDegrees: latestHeading?.accuracy)
                 raw.barometerObservedAt = latestBarometer?.observedAt
+                raw.barometerMeasurementUptimeSeconds = latestBarometerTiming?.measurementUptimeSeconds
+                raw.barometerReceivedAt = latestBarometerTiming?.receivedAt
+                raw.barometerReceiptUptimeSeconds = latestBarometerTiming?.receiptUptimeSeconds
                 raw.deviceHeadingObservedAt = latestHeading?.observedAt
                 try append(raw)
                 if detector.reason != previousReason || detector.lastResetReason != previousReset || !events.isEmpty {
@@ -294,10 +300,12 @@ final class ArrivalShadowController {
     }
 
     private func interrupt(_ reason: String) throws {
-        _ = detector.interrupt()
+        let events = detector.interrupt()
         segment = UUID()
         var marker = row(.interruption)
         marker.reason = reason
+        marker.state = detector.state.rawValue
+        marker.events = events.map(\.diagnosticDescription)
         try append(marker, synchronize: true)
     }
 

@@ -1,0 +1,14 @@
+{
+  "approver": "John",
+  "date": "2026-12-01",
+  "statement": "I approve the technical direction, move to tickets",
+  "scope": "technical direction including experimental policy and evidence gates; not production validation or implementation",
+  "artifacts": {
+    "docs/features/FLIGHT-COMPLETION-AND-DETECTED-PHASES_SPEC.md": "6243f619a99b273e9bf13ba5cb05379e84678363320c8332856db82cfebdcdb7",
+    "docs/technical/FLIGHT-COMPLETION-AND-DETECTED-PHASES-TECHNICAL-DESIGN.md": "0323330e7cffd4da988cc0b3e46b546f2dd1db1457f4b9f70e2e44f534f7be9c"
+  },
+  "ticketBreakdownApproved": true,
+  "publicationPermalink": null,
+  "ticketPublicationApproved": true,
+  "publicationRecord": "publication.json"
+}

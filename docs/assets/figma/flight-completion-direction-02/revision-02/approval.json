@@ -1,0 +1,14 @@
+{
+  "approver": "John",
+  "date": "2026-12-01",
+  "statement": "I approve the design",
+  "iteration": "Direction 02 revision 02",
+  "figmaFile": "Jom8coZgiTyf3Wq2uyp6dq",
+  "indexNode": "22:700",
+  "behaviorSha256": "312fb7549a8815645620d666418b2e03a24d5a2ed3089a41c0755dc02901a3ac",
+  "specPublicationPermalink": null,
+  "publicationStatus": "Pending authorized commit/publication",
+  "implementationApproved": false,
+  "technicalDesignApproved": false,
+  "approvedIndexSha256": "f57269a3995aa783511444d5626ba732a558e61989857e9af42527f19e819012"
+}

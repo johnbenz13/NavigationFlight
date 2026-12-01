@@ -1,0 +1,80 @@
+# [FC-T04] Recover an unanswered completion reminder without extending its window
+
+Status: breakdown and GitHub publication approved by John, 2026-12-01.
+Published issue: https://github.com/johnbenz13/NavigationFlight/issues/270. Immutable Git contract linkage remains pending.
+Product, Direction 02 revision 02 and technical direction approved by John.
+Implementation approval: **not granted**. No tests/builds/simulator runs performed.
+
+## Outcome and scope
+
+A pilot returning after interruption sees the retained reminder or suppression state within the existing recovery window; expired unresolved recording remains Incomplete.
+
+Extend existing recovery projection to the committed candidate/reminder/suppression transaction. Resolve interrupted writes before publishing reminder state. Preserve captured recovery duration, checkpoint freshness, gate and expiry semantics. No new chart/editor preservation flow, modal acknowledgement or unlimited freshness.
+
+Requirements: FC-005, FC-006, FC-016, FC-018, FC-028.
+Blocking drafts: FC-T03.
+Related work: #149 truthful closure presentation; #180 comparative detector analysis
+(related contracts, not blanket prerequisites; reuse delivered capabilities rather
+than duplicating the broad analyzer). No source parent issue has been identified.
+
+## Authority and interfaces
+
+- [Product](../FLIGHT-COMPLETION-AND-DETECTED-PHASES_SPEC.md), including owner clarifications.
+- [Approved technical direction](../../technical/FLIGHT-COMPLETION-AND-DETECTED-PHASES-TECHNICAL-DESIGN.md).
+- [Trace annotations and input limits](../../technical/FLIGHT-COMPLETION-OWNER-BUNDLE-INSPECTION.md).
+- [Design inventory](../FLIGHT-COMPLETION-DESIGN-COVERAGE.md).
+- Inspected source baseline: `ada05ca4c302362136fd1c84aa887e9dc5bae7aa`.
+  Reconcile current source before editing; proposed interfaces are not claims of delivery.
+
+FlightRecordingEngine/store snapshot replay and FlightRecordingCoordinator recovery lifecycle; existing RootView recovery gate. Keep durable reminder state separate from transient popover/presentation state.
+
+## Visual contract and reproduction
+
+[retained reminder recovery](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-582), [expiry](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-592), [suppressed reminder](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=20-634). Existing gate [38:275](https://www.figma.com/design/ZrGA7ZuOACWtXA4mR7cwdc?node-id=38-275), Incomplete [42:38](https://www.figma.com/design/ZrGA7ZuOACWtXA4mR7cwdc?node-id=42-38), expiry [42:67](https://www.figma.com/design/ZrGA7ZuOACWtXA4mR7cwdc?node-id=42-67). DC-04/06/13/20.
+
+Use the existing app fixture infrastructure with a new deterministic synthetic
+scenario for this slice; inject times/state rather than private recordings. Exact
+launch argument names are implementation work, not existing commands. Primary:
+iPad Pro 11-inch portrait (834 pt design width), then iPad landscape and iPhone 16
+Pro portrait (402 pt), with 390/440 pt compact adaptation and window resizing when
+affected. Default system text size only; no iPhone landscape, Larger Text or new
+screen-reader gates. Preserve legibility, contrast, 44 pt actions and Reduce Motion.
+
+Reuse existing native buttons/popovers/confirmations, typography, metrics and map
+presentation. The Figma Apple-library instances are design references; use current
+app/native SwiftUI equivalents rather than copying generated code. Approved phase
+palette comes from the coverage document. Cockpit drawings locate changed regions;
+existing header, console, frequencies, controls and menu-based Charts remain the
+authority. No new map-only mode. Use the ticket-workflow pre-edit visual contract
+and rendered comparison gates. An uninspected or missing design target stays blocked.
+
+Design evidence inspected during planning: exact-node screenshots retained in
+`docs/assets/figma/flight-completion-direction-02/`, with `revision-02/` overriding
+older summary label/phase palette/state-board renders; reference the manifest and
+approval record. This is design evidence, not runtime validation. At implementation,
+retrieve current approved nodes and pair them with simulator screenshots.
+
+## Acceptance and verification contract
+
+- [ ] Synthetic recovery fixture checkpoints: pending reminder, suppressed candidate, partial completion write and expired window. Inject fixed dates rather than sleeping.
+- [ ] Recover inside the captured window with original evidence/confirmation provenance and suppression. Stale historical stop does not authorize a new automatic ending.
+- [ ] No response or opening Recording/summary refreshes recovery eligibility. Expiry produces durable Incomplete with no invented confirmation.
+- [ ] Crash/retry resolves one completion operation; missing/unsupported/corrupt packages follow existing recovery errors and retain cockpit/gate safety.
+- [ ] Add focused recovery/store/coordinator tests, build and simulator interruption/relaunch/expiry flows on relevant targets. Preserve existing end-as-Incomplete confirmation.
+
+## Delivery and readiness
+
+Update the product/technical delivery notes and relevant domain/glossary contracts
+when implemented, preserving approved-versus-delivered distinctions. Map acceptance
+criteria to evidence in a GitHub comment before completion. Human product/visual
+criteria stay unchecked until explicit owner acceptance. Close only after PR merge
+unless the owner chooses another closure point.
+
+Shared blocker before tracker handoff is complete: publish approved specification
+and technical artifacts at reachable immutable commit URLs and pair the Figma index
+with the approved-spec permalink. No commit/push permission is inferred. Local
+relative references must become reachable repository permalinks in published bodies.
+Use `needs-triage` while blocked; `ready-for-agent` only after specification,
+publication and ticket blockers are resolved, or `ready-for-human` for evidence
+collection/owner judgment. Readiness does not authorize coding. Publication must
+preserve real native blockers, falling back to explicit issue links if unsupported.

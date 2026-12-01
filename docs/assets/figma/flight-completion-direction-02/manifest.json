@@ -1,0 +1,122 @@
+[
+  {
+    "id": "12:35",
+    "name": "D02-01 \u00b7 Complete \u00b7 iPad portrait",
+    "file": "direction-02-01.png",
+    "sha256": "b70c4a160edfd63a6fcef49493d5ffc732cb3840876aaa94ee6138c3e03257da"
+  },
+  {
+    "id": "12:104",
+    "name": "D02-02 \u00b7 Complete \u00b7 iPad landscape",
+    "file": "direction-02-02.png",
+    "sha256": "91c70203c6ab82243e5af6fc8606e3b1d26a5f3cd7931fb753d5d4829c5a2244"
+  },
+  {
+    "id": "12:177",
+    "name": "D02-03 \u00b7 Complete \u00b7 iPhone 16 Pro",
+    "file": "direction-02-03.png",
+    "sha256": "ed9cab3c75a75551284b74ed6c75c7faa27d8a4522eb991d44067662058f5848"
+  },
+  {
+    "id": "12:258",
+    "name": "D02-04 \u00b7 Complete \u00b7 iPhone Pro Max width",
+    "file": "direction-02-04.png",
+    "sha256": "8c06d7e81f9bbdfeacf9d583504f05086044019b2b51db4ec3633b6cca1df7db"
+  },
+  {
+    "id": "12:339",
+    "name": "D02-05 \u00b7 Manual ending \u00b7 No recorded track",
+    "file": "direction-02-05.png",
+    "sha256": "dc106a596b3bec52a26fa4f1bdc71af025ded7d9f59e4dd0edee25b41dade9c0"
+  },
+  {
+    "id": "14:296",
+    "name": "D02-06 \u00b7 Reliable stop \u00b7 Forgotten completion",
+    "file": "direction-02-06.png",
+    "sha256": "1c828183242641c74335e9e8a4c915cf3ced34f290adb1425522ce662f00dc79"
+  },
+  {
+    "id": "14:384",
+    "name": "D02-07 \u00b7 Navigation complete \u00b7 GPS gap",
+    "file": "direction-02-07.png",
+    "sha256": "fa30d31c85eaaf53a819d71c461e38fda370c0c348af2701100b86d20512b2b3"
+  },
+  {
+    "id": "14:455",
+    "name": "D02-08 \u00b7 Expanded recording disclosure",
+    "file": "direction-02-08.png",
+    "sha256": "adf3fd1efe940f95fa4528bb2a484b0e26d23ec9012c5a0d386fe2692fe33d7c"
+  },
+  {
+    "id": "14:539",
+    "name": "D02-09 \u00b7 Reminder \u00b7 Compact portrait",
+    "file": "direction-02-09.png",
+    "sha256": "c9171e65dabc87a4acaa7f3d6d9de49c90d4297b19e27e6977c8f8bb24d45ffc"
+  },
+  {
+    "id": "14:588",
+    "name": "D02-10 \u00b7 Reminder \u00b7 iPad landscape",
+    "file": "direction-02-10.png",
+    "sha256": "3cc601a513c008536902f46af32d2f7ab61a2ef0e95936c10de9811c3de5903a"
+  },
+  {
+    "id": "15:315",
+    "name": "phase-matrix",
+    "file": "direction-02-11.png",
+    "sha256": "ae76ac1a73836d8b0ff2d25b85602c218b612e95550c14133c3f311f7eee856e"
+  },
+  {
+    "id": "15:502",
+    "name": "ending-states",
+    "file": "direction-02-12.png",
+    "sha256": "6c7b4cdf0ba03517e83aa252cb623eedf835b6ffe3705342747ecac17b4c1005"
+  },
+  {
+    "id": "15:606",
+    "name": "D02-13 \u00b7 Partial recorded track",
+    "file": "direction-02-13.png",
+    "sha256": "1d523a88aa85973b97159f721b466b561f4d4fb8196f304bab2079fbd9641328"
+  },
+  {
+    "id": "17:523",
+    "name": "D02-14 \u00b7 Completed cockpit \u00b7 Viewing charts only",
+    "file": "direction-02-14.png",
+    "sha256": "808048bec0b593fd7f104910e7702228fd535bb04071e0690b737c70282cce86"
+  },
+  {
+    "id": "17:607",
+    "name": "D02-15 \u00b7 Completed cockpit \u00b7 Continuation unavailable",
+    "file": "direction-02-15.png",
+    "sha256": "d6a8f16ea7a8ee280c493ae746784e4c08c856a7b098ee6ddb51e434e88b1be5"
+  },
+  {
+    "id": "17:676",
+    "name": "D02-16 \u00b7 Recording disclosure \u00b7 Narrow portrait",
+    "file": "direction-02-16.png",
+    "sha256": "c85cd6a4882c45e7e17f0e2f1d71672d9755cbe9cfa2a41145584a063c8ab2f8"
+  },
+  {
+    "id": "17:739",
+    "name": "D02-17 \u00b7 Open chart preserved after completion",
+    "file": "direction-02-17.png",
+    "sha256": "057fa689aee2755014c6bb14570c2b1e2475da7b4cd469d76af6135ad9feda32"
+  },
+  {
+    "id": "17:766",
+    "name": "completion-methods",
+    "file": "direction-02-18.png",
+    "sha256": "114cdbf1c879184dd1a4af61b41aea432c34b10c4b737f7fbd8f621e56bf17a1"
+  },
+  {
+    "id": "20:634",
+    "name": "D02-19 \u00b7 Keep Recording \u00b7 Reminder suppressed",
+    "file": "direction-02-19.png",
+    "sha256": "62a96fab0e1d742c2afab06e3c8848acd97dda5fee5a6d496b5099272da59894"
+  },
+  {
+    "id": "20:713",
+    "name": "D02-20 \u00b7 Same Flight resumed after correction",
+    "file": "direction-02-20.png",
+    "sha256": "a4e17de5052abaf6ffdce0bf9be33e061139bd4da994cd142f6e51e34bd52d35"
+  }
+]

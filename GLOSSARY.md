@@ -56,6 +56,18 @@ _Avoid_: Execution data
 The application's operational destination for executing the currently loaded
 Flight.
 
+**Navigation completion**:
+The pilot's explicit confirmation that navigation execution has ended. It is
+separate from the aircraft landing and stopping.
+
+**Physical flight ending**:
+Landing followed by sustained stop, established from reliable evidence or an
+explicit pilot confirmation of those conditions.
+
+**Detected phase**:
+An advisory interpretation of the aircraft's physical activity from available
+evidence, separate from pilot-reported navigation progress.
+
 ## Manual navigation
 
 **Manual-navigation primacy**:

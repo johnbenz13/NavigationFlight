@@ -1,0 +1,71 @@
+{
+  "approvedBy": "John",
+  "approvedOn": "2026-12-01",
+  "breakdownApproved": true,
+  "publicationApproved": true,
+  "issues": {
+    "FC-T01": {
+      "number": 267,
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/267"
+    },
+    "FC-T02": {
+      "number": 268,
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/268"
+    },
+    "FC-T03": {
+      "number": 269,
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/269"
+    },
+    "FC-T04": {
+      "number": 270,
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/270"
+    },
+    "FC-T05": {
+      "number": 271,
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/271"
+    },
+    "FC-T06": {
+      "number": 272,
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/272"
+    },
+    "FC-T07": {
+      "number": 273,
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/273"
+    }
+  },
+  "contracts": {
+    "product": "https://github.com/johnbenz13/NavigationFlight/issues/267#issuecomment-7310309920",
+    "technical": "https://github.com/johnbenz13/NavigationFlight/issues/267#issuecomment-7310310444",
+    "design": "https://github.com/johnbenz13/NavigationFlight/issues/267#issuecomment-7310310982",
+    "research": "https://github.com/johnbenz13/NavigationFlight/issues/267#issuecomment-7310311447"
+  },
+  "nativeBlockers": {
+    "FC-T01": [],
+    "FC-T02": [
+      "FC-T01"
+    ],
+    "FC-T03": [
+      "FC-T02"
+    ],
+    "FC-T04": [
+      "FC-T03"
+    ],
+    "FC-T05": [
+      "FC-T03"
+    ],
+    "FC-T06": [
+      "FC-T04",
+      "FC-T05"
+    ],
+    "FC-T07": [
+      "FC-T01",
+      "FC-T02",
+      "FC-T03",
+      "FC-T04",
+      "FC-T05",
+      "FC-T06"
+    ]
+  },
+  "immutableGitPermalinks": null,
+  "implementationApproved": false
+}

@@ -144,6 +144,31 @@ struct FlightCompletionRecoveryTests {
         #expect(recovery.state != .none)
     }
 
+    @Test("Reconciled completion evidence stays available without directory writes",
+           arguments: ["pending", "suppressed"])
+    func reconciledReadWithoutWrites(_ scenario: String) async throws {
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DiskFlightRecordingStore(rootDirectory: root)
+        try await CompletionRecoveryFixture.populateIfNeeded(store: store, sourceData: source(),
+                                                             scenario: scenario, now: now)
+        let original = try #require(await store.packages().first?.snapshot)
+        let directory = root.appending(path: original.recording.id.uuidString.lowercased())
+        let manifestURL = directory.appending(path: "manifest.json")
+        let manifest = try Data(contentsOf: manifestURL)
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: directory.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: directory.path) }
+        // Prove replacement is unavailable rather than assuming chmod has effect.
+        #expect(throws: (any Error).self) {
+            try Data().write(to: directory.appending(path: "unavailable-write.tmp"))
+        }
+        let reopened = DiskFlightRecordingStore(rootDirectory: root)
+        #expect(try await reopened.readSnapshot(id: original.recording.id) == original)
+        let available = try #require(await reopened.packages().first?.snapshot)
+        #expect(available == original)
+        #expect(try Data(contentsOf: manifestURL) == manifest)
+    }
+
     private func source() throws -> Data {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
         return try Data(contentsOf: root.appending(path: "Fixtures/FPLNav/V7/Official/representative-v7.fplnav"))

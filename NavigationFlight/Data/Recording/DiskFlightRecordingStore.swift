@@ -383,8 +383,14 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
         let temporary = directory.appending(path: ".completion-manifest-\(UUID()).tmp")
         defer { try? fileManager.removeItem(at: temporary) }
         var manifest = try FlightRecordingCoding.decoder.decode(FlightRecordingManifestDTO.self, from: Data(contentsOf: url))
-        manifest.closure = snapshot.recording.closure.map(FlightRecordingClosureDTO.init)
-        if snapshot.recording.navigationState == .complete { manifest.navigationState = "complete" }
+        let closure = snapshot.recording.closure.map(FlightRecordingClosureDTO.init)
+        let navigationState = snapshot.recording.navigationState == .complete ? "complete" : manifest.navigationState
+        // Consistent retained evidence must remain readable without directory writes.
+        // An interrupted journal commit still requires a durable manifest repair.
+        guard manifest.closure != closure || manifest.navigationState != navigationState ||
+                manifest.nextEventSequence != snapshot.recording.nextEventSequence else { return }
+        manifest.closure = closure
+        manifest.navigationState = navigationState
         manifest.nextEventSequence = snapshot.recording.nextEventSequence
         try writeAndSynchronize(FlightRecordingCoding.encoder.encode(manifest), to: temporary)
         try renameFile(temporary, to: url)

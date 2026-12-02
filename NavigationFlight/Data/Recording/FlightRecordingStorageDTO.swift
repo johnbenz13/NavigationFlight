@@ -105,7 +105,7 @@ nonisolated struct RecordedFlightPlanSnapshotDTO: Codable {
     }
 }
 
-nonisolated struct FlightRecordingClosureDTO: Codable {
+nonisolated struct FlightRecordingClosureDTO: Codable, Equatable {
     let outcome: String
     let cause: String
     let closedAt: Date

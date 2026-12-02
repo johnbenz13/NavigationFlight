@@ -142,6 +142,26 @@ complete**, and no acceptance, merge, release or closure is inferred.
 
 ## Live handoff
 
+### Review remediation R1 (2026-12-02)
+
+[Review finding](https://github.com/johnbenz13/NavigationFlight/pull/277#issuecomment-7349894277):
+fixed unnecessary manifest replacement on reconciled completion reads. The helper
+compares closure, navigation state and next sequence before writing; actual repair
+still propagates write errors. No UI, schema encoding or recovery authority changes.
+
+Verification ledger addition: BuildProject including test targets passed at
+17:16:18; [focused results](r1-tests.txt), 33/33 passed, zero failures/skips, at
+17:16:22 (`Test-NavigationFlight-2026.12.02_17-16-22-+0200.xcresult`). Includes
+pending/suppressed packages with POSIX 0555 directories, a proven failed attempted
+write, successful reopened reads/available classification and unchanged manifest
+bytes; all four interrupted completion barriers also passed. `git diff --check`
+passed. Existing rendered checks remain applicable to unchanged presentation code;
+no fresh visual match or installed-binary claim is made by this storage-only fix.
+Human visual acceptance and useful live resizing remain open in the matrix above.
+
+Approximate remediation effort: diagnosis 2 min, implementation 2 min,
+build/tests 1 min, evidence/delivery 2 min. No avoidable reruns.
+
 [Final binary provenance](device-handoff/final-build-provenance.json): Debug simulator
 build from `15:08:48`, executable SHA256
 `5b656ebed0bb740610a93d4a60b547bd3e1a9df3e87d7a3c7b518d04484d65b7`.

@@ -1,0 +1,134 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "E5AFAF49-4BA7-47CF-8A45-58436C75A3C4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 13 Unknown portrait_0_22C9F86E-31C0-4017-AFD0-DF2AAD2B2B41.png",
+        "timestamp" : 1796165922.934
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "71F9BE12-9C5B-455E-B90E-2502B2EABCC2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 12 Unknown portrait_0_0E87118F-5B56-4E05-9FD9-6F8DD71E0D58.png",
+        "timestamp" : 1796165915.426
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "8F047D5D-A3C1-4395-A34A-E82824F75DD7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 11 Unknown portrait_0_39639F51-5926-4409-BC3E-B893B3401827.png",
+        "timestamp" : 1796165908.065
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "66066C81-D05B-4224-96FA-977F048CE10A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 10 Unknown portrait_0_5EA8C6B7-AC69-4457-8BB8-E43696F9C9FF.png",
+        "timestamp" : 1796165900.59
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "2689E844-012A-40F5-AFF2-F606DDD88874.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 9 Climbing portrait_0_1E5D9626-4285-4D5E-B241-0BA60B1697C2.png",
+        "timestamp" : 1796165893.173
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "39845787-B3C8-4E35-B1EF-474BD4C90016.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 8 Unknown portrait_0_2D8C22BA-9D16-4CAE-A53F-5756BDAB37C2.png",
+        "timestamp" : 1796165885.741
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "26794619-1F06-4711-9EB2-386A418EE09C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 7 Stopped portrait_0_DB9803A3-A9E6-436C-90D2-D1DE4E15B4CC.png",
+        "timestamp" : 1796165878.351
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "4FA7E9DF-1722-4A4F-A7D8-F79157CE55A9.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 6 Landing portrait_0_860F911D-9B5A-4F65-8F9F-2B47D3D70FB0.png",
+        "timestamp" : 1796165870.925
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "4EBDC3F6-81FD-457C-BC27-5CA2034E3D57.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 5 Descending portrait_0_A7DDCA67-9A65-4058-A2F5-29755F0858BB.png",
+        "timestamp" : 1796165863.524
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "5B3460DA-76EF-4E48-920D-94124540F7AB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 4 Cruising portrait_0_F2A88F7C-EBC0-4C19-962F-9A07ABB59E00.png",
+        "timestamp" : 1796165856.004
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "F2496172-917F-4113-B9FF-81372FBC3893.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 3 Climbing portrait_0_748D91DE-EAAB-4980-A5A4-E83FE09EF56B.png",
+        "timestamp" : 1796165848.652
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "7B0F0DB2-42ED-479C-98CA-9F2D54D94172.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 2 Takeoff portrait_0_D2B2A416-A054-4FFD-878C-451D7F838190.png",
+        "timestamp" : 1796165841.209
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B4B8FE54-F97C-471B-8801-BD62C5778D5B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 1 Taxiing portrait_0_5EEB3D4A-1405-4CFD-BEF4-B0E78F1A6F2E.png",
+        "timestamp" : 1796165833.806
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "BA756FD4-20CC-4F3B-8A27-2443F56F301A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 0 Preparing portrait_0_5E38C376-1B5E-433B-B317-A3223414A790.png",
+        "timestamp" : 1796165826.342
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPhaseDisclosureMatrix()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPhaseDisclosureMatrix"
+  }
+]

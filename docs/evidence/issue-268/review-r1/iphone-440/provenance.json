@@ -1,0 +1,114 @@
+{
+  "exportedAt": "2026-12-02T04:55:09.359323+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.12.02_06-53-50-+0200.xcresult",
+  "resultInfoSHA256": "558dd4d318b56020cc944788f0ebb36ac8e5d9a0fcaad9514daf40013a2bcc70",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "B77B053C-411B-4CEB-95B1-2B39A572310F",
+          "deviceName": "iPhone 18 Pro Max",
+          "modelName": "iPhone 18 Pro Max",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796187292.573,
+    "passedTests": 1,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796187230.133,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "886cc23ebc0f6ad190be6c28b07dcd797e7af736",
+    "status": " M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Recording/FlightPhasePresentation.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\n M NavigationFlight/Features/Recording/RecordingDisclosureView.swift\n M NavigationFlight/Features/Recording/RecordingStatusPresentation.swift\n M NavigationFlightTests/FlightPhaseDetectorTests.swift\n M NavigationFlightTests/FlightRecordingCoordinatorTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M docs/evidence/issue-268/README.md\n M docs/features/LIVE-DETECTED-PHASES_DELIVERY.md\n?? docs/evidence/issue-268/review-r1/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testPreparedPhaseDisclosureBeforeStartLeg()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "6E6B733E-588D-4536-858E-5782D04030E2.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "R1 prepared Preparing portrait_0_858503A8-B2AA-4E60-9A5C-D6933DF1A807.png",
+        "timestamp": 1796187253.794
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1320,
+      "pixelHeight": 2868,
+      "sha256": "f434386a90f6e589a5131702f0f2ae7109873f168e486afa51b46caeaa5f55f5"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPreparedPhaseDisclosureBeforeStartLeg()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "42F2FC16-EFFC-4A31-89BA-0AF799376A9C.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "R1 prepared Taxiing portrait_0_66060F91-0D4A-4DD8-A305-16181E63E803.png",
+        "timestamp": 1796187278.214
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1320,
+      "pixelHeight": 2868,
+      "sha256": "343520730a04322914ff8916aa217c1bad4f7c542d63366cac2ef93625e1bfa1"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPreparedPhaseDisclosureBeforeStartLeg()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "9405DE5A-4465-4EA8-9297-A23659B6DAE4.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "R1 prepared expired portrait_0_A0A69E7F-02D5-48EC-BCEA-35366EACD177.png",
+        "timestamp": 1796187284.831
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1320,
+      "pixelHeight": 2868,
+      "sha256": "15a2498508ecbde9de26ce1be93b6635a0ce14925f0dd283d7e85024abe98aaa"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPreparedPhaseDisclosureBeforeStartLeg()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName": "iPhone 18 Pro Max",
+        "exportedFileName": "2B44E2C1-1732-4A71-80D9-0A3755E02440.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "R1 prepared reopened portrait_0_125377B7-AACD-487A-85F0-8AAF8BF41B03.png",
+        "timestamp": 1796187290.21
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1320,
+      "pixelHeight": 2868,
+      "sha256": "15a2498508ecbde9de26ce1be93b6635a0ce14925f0dd283d7e85024abe98aaa"
+    }
+  ]
+}

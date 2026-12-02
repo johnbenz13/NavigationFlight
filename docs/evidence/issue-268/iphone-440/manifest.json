@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "5B532236-741F-4AD9-A48D-CB66E5B564C8.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 13 Unknown portrait_0_D55891BA-B753-426A-A6D3-B4332D714505.png",
+        "timestamp" : 1796166623.817
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "C882B01B-1040-4B04-8491-8DD5EFF5F829.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 9 Climbing portrait_0_129B805E-09C5-486A-877F-D7F28DBD3A84.png",
+        "timestamp" : 1796166614.182
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "8467352B-74F4-4BC8-8516-1D209AE69E58.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 5 Descending portrait_0_2487C96C-B7F2-4354-B735-01DC0DA2A363.png",
+        "timestamp" : 1796166604.726
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPhaseDisclosureCompactAdaptation()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPhaseDisclosureCompactAdaptation"
+  }
+]

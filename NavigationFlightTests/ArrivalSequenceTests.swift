@@ -332,7 +332,7 @@ struct ArrivalSequenceTests {
         }
     }
 
-    private func arrival(_ time: Int, offset: Int = 0, ground: Double = 100, positionOffset: Double = 0) -> ArrivalDetectionExperiment.Observation {
+    func arrival(_ time: Int, offset: Int = 0, ground: Double = 100, positionOffset: Double = 0) -> ArrivalDetectionExperiment.Observation {
         let altitude = time <= 60 ? ground + 300 : time < 180 ? ground + Double(180 - time) * 2.5 : ground
         let speed: Double
         let position: Double

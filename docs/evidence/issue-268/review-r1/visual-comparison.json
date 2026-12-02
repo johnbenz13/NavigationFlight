@@ -1,0 +1,186 @@
+{
+  "reviewedBase": "886cc23ebc0f6ad190be6c28b07dcd797e7af736",
+  "figmaRetrieved": "15:315 current screenshot; inspected before edits",
+  "states": [
+    {
+      "state": "Preparing",
+      "device": "ipad-portrait",
+      "screenshot": "ipad-portrait/8DFF532E-3858-4333-A836-7666929A8403.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-319",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "Taxiing",
+      "device": "ipad-portrait",
+      "screenshot": "ipad-portrait/52128349-A31E-4D7C-9C4C-B46C8F646E5D.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-334",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "expired Unknown",
+      "device": "ipad-portrait",
+      "screenshot": "ipad-portrait/2D5F68E0-415C-46B7-A513-9EFE53E415D9.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-457",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "reopened Unknown",
+      "device": "ipad-portrait",
+      "screenshot": "ipad-portrait/49E5BE54-2000-4705-BCBD-E5224C2781F1.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-457",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "Preparing",
+      "device": "ipad-landscape",
+      "screenshot": "ipad-landscape/BAF14017-077D-44C0-9E50-A2900A018273.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-319",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "Taxiing",
+      "device": "ipad-landscape",
+      "screenshot": "ipad-landscape/CEE3EC02-26D4-42DC-8228-716FDC2D014A.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-334",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "expired Unknown",
+      "device": "ipad-landscape",
+      "screenshot": "ipad-landscape/4FD25A37-CCAF-4927-8B1B-41012BAC0AE1.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-457",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "reopened Unknown",
+      "device": "ipad-landscape",
+      "screenshot": "ipad-landscape/0BECC71A-BE38-42D7-9E54-58EE794305CD.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-457",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "Preparing",
+      "device": "iphone-402",
+      "screenshot": "iphone-402/B02E816E-7F2D-4B74-B9C0-3F5CB9D55A4F.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-319",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "Taxiing",
+      "device": "iphone-402",
+      "screenshot": "iphone-402/216C10CD-FBFC-4266-A0E4-90CD9C350FA5.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-334",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "expired Unknown",
+      "device": "iphone-402",
+      "screenshot": "iphone-402/42341D00-48E6-449B-8351-4A5B846D1770.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-457",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "reopened Unknown",
+      "device": "iphone-402",
+      "screenshot": "iphone-402/B98C4A98-E899-4610-BCCF-963C0537AD63.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-457",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "Preparing",
+      "device": "iphone-390",
+      "screenshot": "iphone-390/187C96C6-15E1-4B5B-91A0-08C554C7FFFA.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-319",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "Taxiing",
+      "device": "iphone-390",
+      "screenshot": "iphone-390/EB21A423-BCAB-4FBF-BE43-AEBF3B7CB97B.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-334",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "expired Unknown",
+      "device": "iphone-390",
+      "screenshot": "iphone-390/C985CF46-03DB-4FBF-AE09-84419A3A88A3.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-457",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "reopened Unknown",
+      "device": "iphone-390",
+      "screenshot": "iphone-390/FD180711-F40A-4291-A8DD-085E8740E7BF.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-457",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "Preparing",
+      "device": "iphone-440",
+      "screenshot": "iphone-440/6E6B733E-588D-4536-858E-5782D04030E2.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-319",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "Taxiing",
+      "device": "iphone-440",
+      "screenshot": "iphone-440/42F2FC16-EFFC-4A31-89BA-0AF799376A9C.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-334",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "expired Unknown",
+      "device": "iphone-440",
+      "screenshot": "iphone-440/9405DE5A-4465-4EA8-9297-A23659B6DAE4.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-457",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    },
+    {
+      "state": "reopened Unknown",
+      "device": "iphone-440",
+      "screenshot": "iphone-440/2B44E2C1-1732-4A71-80D9-0A3755E02440.png",
+      "figma": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-457",
+      "result": "matched",
+      "scope": "Bounded comparison of reused phase text/palette/native typography and spacing. Prepared heading, Sensing availability, buffer explanation and absent ending action follow R1 plus existing prepared authority; no dedicated prepared Figma frame or pixel-identical claim. All full-screen originals directly inspected.",
+      "ownerVisualAcceptance": "pending"
+    }
+  ]
+}

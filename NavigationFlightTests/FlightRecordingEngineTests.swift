@@ -739,7 +739,7 @@ struct FlightRecordingEngineTests {
     }
 }
 
-private actor ControlledFlightRecordingStore: FlightRecordingStore {
+actor ControlledFlightRecordingStore: FlightRecordingStore {
     private var createStarted = false
     private var createWaiters: [CheckedContinuation<Void, Never>] = []
     private var createRelease: CheckedContinuation<Void, Never>?

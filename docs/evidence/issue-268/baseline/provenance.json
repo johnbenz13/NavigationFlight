@@ -1,0 +1,17 @@
+{
+  "sourceRevision": "51392d2fed7629deb1cce712702075ef95db83a6",
+  "device": "AP01-iPad-11-Reference",
+  "deviceID": "07C2B017-8241-45BD-B859-E82C930C634F",
+  "orientation": "landscape",
+  "fixture": "representative-v7; disposable issue-268-baseline-20261202; Start then dismiss checklist then Recording",
+  "files": {
+    "baseline-screenshot.png": {
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/9778886E-CA92-4281-8D52-4B7E8911E6C6/DeviceInteractionSynthesize/Issue 268 Baseline-00_20_56_976-screenshot.png",
+      "sha256": "92e5f2ff512a99950c2a04b10decfaafadaf22830cf3db4c7804891ddc063557"
+    },
+    "baseline-hierarchy.txt": {
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/9778886E-CA92-4281-8D52-4B7E8911E6C6/DeviceInteractionSynthesize/Issue 268 Baseline-00_20_56_976-hierarchy.txt",
+      "sha256": "ec187ece28211171c3ad6a3e61ca75809f527748b1888fb2790ac87ec1da53ce"
+    }
+  }
+}

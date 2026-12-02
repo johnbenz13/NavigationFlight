@@ -1,0 +1,19 @@
+{
+  "base": "886cc23ebc0f6ad190be6c28b07dcd797e7af736",
+  "files": {
+    "NavigationFlight/Features/Cockpit/CockpitFeatureView.swift": "3a1e900fa93dfc83bada0578f2211e7543c6682574b30a36960b65bf2fb8de48",
+    "NavigationFlight/Features/Recording/FlightPhasePresentation.swift": "1413461759aa17142a86d0b6931d4d8e8598fb4b37b7ab5775da36e9763186f1",
+    "NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift": "83d45c5ea6c924b82b4b77b441845d9e92d13c6601d853bdf5a2a98d8c39cce3",
+    "NavigationFlight/Features/Recording/RecordingDisclosureView.swift": "fb9830f11b4dda25ec8ce78702161ecd1b016eaa29d7d59bda8d8120162478ad",
+    "NavigationFlight/Features/Recording/RecordingStatusPresentation.swift": "68c78f8fd68747122617341e796cd8a9decf385d91e7f012171a8e8b99d4fbff",
+    "NavigationFlightTests/FlightPhaseDetectorTests.swift": "1a13328c7e6627cca04d14de0f22eb7ef96138b8b88fbee24208f160a424e6c4",
+    "NavigationFlightTests/FlightRecordingCoordinatorTests.swift": "903e1767a3f9e22a8fe4c6add26518291623b3855da934af47086368ef40b04c",
+    "NavigationFlightUITests/NavigationFlightUITests.swift": "d2053838631cb530000e5a758b8a11ddbe1d80046b9e3c38995eb8378ef67321"
+  },
+  "note": "R1 Swift source unchanged through all test invocations and screenshot exports; docs/metadata edits after tests do not change executable inputs.",
+  "appPath": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Build/Products/Debug-iphonesimulator/NavigationFlight.app",
+  "codeSHA256": {
+    "NavigationFlight": "672612965b0fb731666aeb0d9663d987e1d60a09b70681e8025658725f7f284c",
+    "NavigationFlight.debug.dylib": "10d8983d052758cae51230eb5c62bcadf4799dfee3797d8523cddc79f671543e"
+  }
+}

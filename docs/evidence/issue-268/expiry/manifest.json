@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "C5CE0B2F-9956-4FE1-922F-E91D6FFB4684.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 expired phase_0_BA9C110F-6B41-4422-B5FE-6F896D8ED1BB.png",
+        "timestamp" : 1796165949.167
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPhaseExpiresWithoutGPSCallbackAndReopens()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPhaseExpiresWithoutGPSCallbackAndReopens"
+  }
+]

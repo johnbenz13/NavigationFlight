@@ -66,6 +66,7 @@ nonisolated struct FlightRecordingEngineSnapshot: Equatable, Sendable {
     let flight: Flight
     let recording: FlightRecording?
     let storageDegradations: Set<RecordingStorageDegradation>
+    var phase: FlightPhaseSnapshot = .unknown
 }
 
 nonisolated enum FlightRecordingLocationOutcome: Equatable, Sendable {
@@ -97,6 +98,7 @@ actor FlightRecordingEngine {
     private let flightPlanSnapshot: RecordedFlightPlanSnapshot
     private let detectorPolicySnapshot: PhysicalFlightDetectionPolicySnapshot
     private var detector: PhysicalFlightDetector
+    private var phaseDetector = FlightPhaseDetector()
     private var flight: Flight
     private var unresolvedRouteWrite: (transaction: FlightRouteTransaction, transition: CommittedNavigationTransition)?
     private var lastRouteTransition: CommittedNavigationTransition?
@@ -130,6 +132,7 @@ actor FlightRecordingEngine {
         self.flightPlanSnapshot = flightPlanSnapshot
         detectorPolicySnapshot = PhysicalFlightDetectionPolicySnapshot(policy: detectorPolicy)
         detector = PhysicalFlightDetector(policy: detectorPolicySnapshot.policy)
+        phaseDetector = FlightPhaseDetector(entryPolicy: detectorPolicySnapshot.policy)
     }
 
     init(
@@ -151,6 +154,7 @@ actor FlightRecordingEngine {
             ?? PhysicalFlightDetectionPolicySnapshot(policy: detectorPolicy)
         self.detectorPolicySnapshot = restoredPolicy
         detector = PhysicalFlightDetector(policy: restoredPolicy.policy)
+        phaseDetector = FlightPhaseDetector(entryPolicy: restoredPolicy.policy)
         segmentNeedsReopening = true
     }
 
@@ -159,6 +163,7 @@ actor FlightRecordingEngine {
     }
 
     func disarm() {
+        phaseDetector.interrupt()
         isArmed = false
         rollingBuffer.removeAll()
         deliveredSamples.removeAll()
@@ -182,10 +187,35 @@ actor FlightRecordingEngine {
         }
     }
 
+#if DEBUG
+    func installPhaseForTesting(_ snapshot: FlightPhaseSnapshot) {
+        phaseDetector.installSnapshotForTesting(snapshot)
+    }
+#endif
+
+    func phaseSnapshot(at time: Duration) -> FlightPhaseSnapshot {
+        phaseDetector.advanceTime(time)
+        return phaseDetector.snapshot
+    }
+
     func ingest(_ event: LocationSourceEvent, monotonicTime: Duration) async -> FlightRecordingLocationOutcome {
         await acquireMutation()
         defer { releaseMutation() }
-        guard isArmed else { return .none }
+        guard isArmed, !Task.isCancelled else { return .none }
+        // Advisory processing precedes persistence and accepts invalid observations only
+        // to revoke their current phase. It cannot change the durable detector policy.
+        switch event {
+        case .sample(let sample, let receivedAt):
+            phaseDetector.process(.init(
+                sample: sample, receivedAt: receivedAt, monotonicTime: monotonicTime,
+                barometer: latestRelativeBarometricAltitude.map {
+                    .init(relativeAltitudeMeters: $0.meters, observedAt: $0.observedAt)
+                }
+            ))
+        case .servicesDisabled, .signalLost, .authorization(.denied), .authorization(.restricted):
+            phaseDetector.interrupt()
+        case .authorization(.notDetermined), .authorization(.whenInUse): break
+        }
         let routeWriteUnresolved = unresolvedRouteWrite != nil
         switch event {
         case .sample(let sourceSample, _):
@@ -1399,7 +1429,8 @@ actor FlightRecordingEngine {
         FlightRecordingEngineSnapshot(
             flight: flight,
             recording: recording,
-            storageDegradations: storageDegradations
+            storageDegradations: storageDegradations,
+            phase: phaseDetector.snapshot
         )
     }
 }

@@ -1,0 +1,26 @@
+{
+  "device": "AP01-iPad-11-Reference",
+  "udid": "07C2B017-8241-45BD-B859-E82C930C634F",
+  "bundleID": "com.bensaidj.NavigationFlight",
+  "pidVerifiedAlive": 68013,
+  "configuration": "Debug simulator",
+  "libraryID": "issue-268-final-handoff-compact-20261202",
+  "phaseFixture": "compact",
+  "planFixture": "representative-v7",
+  "planSHA256": "3d301bef0e685555afc6de8c34827955cf366edf67abef22dd86ab18973b3e4d",
+  "reduceMotion": "ON; retained Settings screenshot/hierarchy",
+  "preview": "Fullscreen portrait834x1194; DeviceHub opened; owner selects device and View Screen. Host canvas selection unavailable.",
+  "files": {
+    "reduce-motion-on-hierarchy.txt": "654ccac22df1b55aee73356bca3115a5fc8b081ce828e98d5d05b2b5a255a1d6",
+    "resized-map-tools.png": "8c34d76622e667acbcb9aa6e0a32fcb4e297d5f48dbbf909c8ff06ba09ff3017",
+    "resized-descending.png": "03ff3639d085b69a86fde0557fb2a1a35f4e7183e1e2f68deca22cf57cb65f23",
+    "fullscreen-preview-hierarchy.txt": "67c1856aefc529890b4919252451d9c4e4c39517a1f1bb408e60fd49b19c9cf2",
+    "resized-descending-hierarchy.txt": "cb330124c45ad49d65e4a657698eb4238f73d141a252fcbeb805331fd80cbc31",
+    "resized-interrupted-hierarchy.txt": "1e056a7b876d94b7c9c8595c4a3dc7fde734b6ceacc77716b590f1412da16f5c",
+    "resized-map-tools-hierarchy.txt": "579e5ca8c7c0473fe6e66ea049e4cdfeeb10b7e57a02d92459659199718e3dfa",
+    "resized-interrupted.png": "e8a1188ec121f6c38df97e831cd66b3f58c2c02c0d34c39f3926775ee29389e9",
+    "reduce-motion-on.png": "78fa1f1d9cd9b1c066a7d20abb961f2dd77db8bb2eb9acc182801eb3f9bb6a3c",
+    "fullscreen-preview.png": "ad8e53a10e91a21fb1a818bf2cb046fdfeb833615fb31f66a47ffcde3b03ad11"
+  },
+  "note": "Original device-tool screenshots and hierarchies copied unchanged. Matching executable and debug dylib hashes in ../verified-source.json."
+}

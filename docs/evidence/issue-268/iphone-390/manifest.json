@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "F6DEF3CA-0497-429E-B129-80618894C5C3.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 13 Unknown portrait_0_099B814C-265A-4179-ABBD-897758C0290E.png",
+        "timestamp" : 1796166507.837
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "FFBDA07B-8275-4EAE-B6B4-BCAC7415AE8F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 9 Climbing portrait_0_77D0668F-10FE-4732-B0B6-A21413C9931A.png",
+        "timestamp" : 1796166500.103
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "2A8FDF31-681F-470C-BC74-5BBDE713AE58.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Issue 268 state 5 Descending portrait_0_2ACDF4D3-C194-4D0E-AC47-36A0CDEB16BC.png",
+        "timestamp" : 1796166492.297
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPhaseDisclosureCompactAdaptation()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPhaseDisclosureCompactAdaptation"
+  }
+]

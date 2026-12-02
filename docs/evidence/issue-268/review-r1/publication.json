@@ -1,0 +1,12 @@
+{
+  "response": "https://github.com/johnbenz13/NavigationFlight/pull/275#issuecomment-7335563491",
+  "codeRevision": "9bc1c64ad42750ef7fc12e4ee1fb49448fc4cb5f",
+  "remoteEmbeds": [
+    "https://github.com/user-attachments/assets/23131836-41e8-4b16-997b-210d0032f461",
+    "https://github.com/user-attachments/assets/1f3d2bf7-1b8c-47b8-847c-398670c28620",
+    "https://github.com/user-attachments/assets/b5c88267-7a59-4614-8f0b-f16db5f5c09e"
+  ],
+  "readback": "API target/revision/disposition verified. GitHub body_html rendered in WebKit, all three images loaded with nonzero natural dimensions and directly inspected in snapshot. Custom preview CSS; not a browser inspection of PR page chrome.",
+  "preview": "publication-render-preview.png",
+  "previewSHA256": "19906777e4471446a393261adceb8f3ec20e858f4683e62dd1190862992155d1"
+}

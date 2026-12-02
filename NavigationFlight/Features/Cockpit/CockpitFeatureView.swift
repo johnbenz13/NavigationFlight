@@ -286,6 +286,9 @@ struct CockpitFeatureView: View {
                         progressionNotice: progressionNotice,
                         positionCheck: positionCheck,
                         recordingStatus: RecordingStatusPresentation(status: recordingCoordinator.effectiveStatus),
+                        recordingPhase: [.ready, .closedComplete, .closedIncomplete].contains(recordingCoordinator.effectiveStatus)
+                            ? nil : FlightPhasePresentation(snapshot: recordingCoordinator.phaseSnapshot,
+                                                            status: recordingCoordinator.effectiveStatus),
                         isRecordingCommitInFlight: recordingCoordinator.isCommitting,
                         isNavigationCompletionCommitted: recordingCoordinator.isNavigationCompletionCommitted,
                         positionCheckMapRestoration: positionCheckCoordinator.pendingMapRestoration,
@@ -312,6 +315,11 @@ struct CockpitFeatureView: View {
                         onRouteAmendment: updateAmendmentDraft,
                         onPositionCheckAction: handlePositionCheckAction,
                         onEndRecording: { isEndRecordingConfirmationPresented = true },
+                        onRecordingDisclosure: {
+#if DEBUG
+                            Task { await recordingCoordinator.advancePhaseDisclosureFixture() }
+#endif
+                        },
                         onNavigationComplete: completeNavigation,
                         onStartLeg: startLeg,
                         onIdentifyDestination: {

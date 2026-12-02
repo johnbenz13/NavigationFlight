@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "2B44E2C1-1732-4A71-80D9-0A3755E02440.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R1 prepared reopened portrait_0_125377B7-AACD-487A-85F0-8AAF8BF41B03.png",
+        "timestamp" : 1796187290.21
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "9405DE5A-4465-4EA8-9297-A23659B6DAE4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R1 prepared expired portrait_0_A0A69E7F-02D5-48EC-BCEA-35366EACD177.png",
+        "timestamp" : 1796187284.831
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "42F2FC16-EFFC-4A31-89BA-0AF799376A9C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R1 prepared Taxiing portrait_0_66060F91-0D4A-4DD8-A305-16181E63E803.png",
+        "timestamp" : 1796187278.214
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "6E6B733E-588D-4536-858E-5782D04030E2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R1 prepared Preparing portrait_0_858503A8-B2AA-4E60-9A5C-D6933DF1A807.png",
+        "timestamp" : 1796187253.794
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPreparedPhaseDisclosureBeforeStartLeg()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPreparedPhaseDisclosureBeforeStartLeg"
+  }
+]

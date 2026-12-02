@@ -459,6 +459,82 @@ struct FlightRecordingCoordinatorTests {
         #expect(presentation.detail == "New GPS track samples are paused. Saved evidence is preserved and navigation actions continue to be recorded when possible.")
     }
 
+    @Test("Phase expires without callbacks; Flight replacement and disarm revoke publication")
+    func phaseLifecycle() async {
+        let fixture = makeFixture()
+        let clock = ManualMonotonicClock()
+        let coordinator = FlightRecordingCoordinator(store: InMemoryFlightRecordingStore(), monotonicNow: clock.now)
+        await coordinator.arm(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot)
+        await coordinator.handleLocationEvent(.sample(sample(speed: 0, altitude: 100, at: fixture.startedAt), receivedAt: fixture.startedAt))
+        #expect(coordinator.phaseSnapshot.phase == .preparing)
+        clock.advance(by: .seconds(6))
+        await coordinator.refreshPhase()
+        #expect(coordinator.phaseSnapshot.phase == .unknown)
+        #expect(coordinator.phaseSnapshot.gps == .stale)
+        let next = makeFixture()
+        await coordinator.arm(flight: next.flight, flightPlanSnapshot: next.snapshot)
+        #expect(coordinator.phaseSnapshot == .unknown)
+        await coordinator.disarm()
+        await coordinator.refreshPhase()
+        #expect(coordinator.phaseSnapshot == .unknown)
+        #expect(coordinator.status == .ready)
+    }
+
+    @Test("Prepared sensing discloses ground phases and expiry without starting recording")
+    func preparedPhaseDisclosure() async {
+        let fixture = makeFixture()
+        let store = InMemoryFlightRecordingStore()
+        let clock = ManualMonotonicClock()
+        let coordinator = FlightRecordingCoordinator(store: store, monotonicNow: clock.now)
+        await coordinator.arm(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot)
+        #expect(coordinator.phaseSnapshot.phase == .unknown)
+        await coordinator.handleLocationEvent(.sample(sample(speed: 0, altitude: 100, at: fixture.startedAt), receivedAt: fixture.startedAt))
+        #expect(coordinator.phaseSnapshot.phase == .preparing)
+        for second in 1...22 {
+            clock.advance(by: .seconds(1))
+            let date = fixture.startedAt.addingTimeInterval(Double(second))
+            await coordinator.handleLocationEvent(.sample(sample(speed: 4, altitude: 100, at: date), receivedAt: date))
+        }
+        #expect(coordinator.phaseSnapshot.phase == .taxiing)
+        #expect(coordinator.phaseSnapshot.gps == .receiving)
+        clock.advance(by: .seconds(6))
+        await coordinator.refreshPhase()
+        #expect(coordinator.phaseSnapshot.phase == .unknown)
+        #expect(coordinator.phaseSnapshot.gps == .stale)
+        #expect(coordinator.effectiveStatus == .prepared)
+        #expect(coordinator.snapshot.recording == nil)
+        #expect(coordinator.snapshot.flight == fixture.flight)
+        #expect(await store.packages().isEmpty)
+        await coordinator.disarm()
+    }
+
+    @Test("Suspended old capture cannot publish after cancellation or Flight replacement", arguments: ["cancel", "replace", "disarm"])
+    func staleCapturePublication(action: String) async {
+        let old = makeFixture()
+        let next = makeFixture()
+        let store = ControlledFlightRecordingStore()
+        let clock = ManualMonotonicClock()
+        let coordinator = FlightRecordingCoordinator(store: store, detectorPolicy: .fixture, monotonicNow: clock.now)
+        await coordinator.arm(flight: old.flight, flightPlanSnapshot: old.snapshot)
+        await coordinator.handleLocationEvent(.sample(sample(speed: 35, altitude: 500, at: old.startedAt), receivedAt: old.startedAt))
+        clock.advance(by: .seconds(8))
+        let task = Task {
+            await coordinator.handleLocationEvent(.sample(sample(speed: 35, altitude: 500, at: old.startedAt.addingTimeInterval(8)),
+                                                           receivedAt: old.startedAt.addingTimeInterval(8)))
+        }
+        await store.waitForCreateStart()
+        if action == "replace" { await coordinator.arm(flight: next.flight, flightPlanSnapshot: next.snapshot) }
+        else if action == "disarm" { await coordinator.disarm() }
+        else { task.cancel() }
+        let before = coordinator.phaseSnapshot
+        await store.releaseCreate()
+        await task.value
+        #expect(coordinator.phaseSnapshot == before)
+        #expect(coordinator.activeRecordingID == nil)
+        #expect(coordinator.status == (action == "disarm" ? .ready : .prepared))
+        await coordinator.disarm()
+    }
+
     private func makeFixture() -> (flight: Flight, snapshot: RecordedFlightPlanSnapshot, startedAt: Date) {
         let planID = UUID()
         let legID = UUID()

@@ -9,6 +9,8 @@ nonisolated protocol FlightRecordingStore: Sendable {
     ) async throws
     func commitRouteTransaction(_ transaction: FlightRouteTransaction) async throws
     func routeTransactionIsCommitted(_ transaction: FlightRouteTransaction) async throws -> Bool
+    func commitCompletion(_ transaction: FlightCompletionTransaction) async throws
+    func completionIsCommitted(_ transaction: FlightCompletionTransaction) async throws -> Bool
     func appendTrackBatch(_ batch: RecordedTrackBatch) async throws
     func synchronizeTrack(recordingID: UUID) async throws
     func updateRecoveryCheckpoint(recordingID: UUID, at timestamp: Date) async throws
@@ -19,8 +21,22 @@ nonisolated protocol FlightRecordingStore: Sendable {
 }
 
 extension FlightRecordingStore {
+    nonisolated func commitCompletion(_ transaction: FlightCompletionTransaction) async throws {
+        throw FlightRecordingStoreError.operationFailed(id: transaction.record.recordingID)
+    }
+
+    nonisolated func completionIsCommitted(_ transaction: FlightCompletionTransaction) async throws -> Bool {
+        try transaction.isCommitted(in: await readSnapshot(id: transaction.record.recordingID))
+    }
+
     nonisolated static func validateOrdinaryAppend(_ event: RecordedFlightEvent,
                                                  in snapshot: FlightRecordingReadSnapshot) throws {
+        guard snapshot.recording.closure == nil else {
+            throw FlightRecordingStoreError.recordingActive(id: snapshot.recording.id)
+        }
+        if case .flightCompletion = event.payload {
+            throw FlightRecordingStoreError.invalidEventSequence(id: snapshot.recording.id)
+        }
         guard case .reachUndone(let target) = event.payload else { return }
         let projection = try RouteBoundaryJournalProjection(recordingID: snapshot.recording.id,
             events: snapshot.events, schemaVersion: snapshot.recording.sourceSchemaVersion)

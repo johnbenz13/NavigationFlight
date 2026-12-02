@@ -196,6 +196,10 @@ struct CockpitView: View {
     var positionCheck: PositionCheckPresentation? = nil
     var recordingStatus: RecordingStatusPresentation? = nil
     var recordingPhase: FlightPhasePresentation? = nil
+    var offersDetectedCompletion = false
+    var isFlightEnded = false
+    var onDetectedCompletion: () -> Void = {}
+    var onRetryCompletion: (() -> Void)? = nil
     var isRecordingCommitInFlight = false
     var isNavigationCompletionCommitted = false
     var positionCheckMapRestoration: PositionCheckMapRestorationCommand? = nil
@@ -1398,7 +1402,7 @@ struct CockpitView: View {
 
     @ViewBuilder
     private var amendmentToolbar: some View {
-        if routeForAmendment != nil {
+        if routeForAmendment != nil && !isFlightEnded {
             if let management = pendingAmendmentManagement {
                 pendingAmendmentPencil(management)
             } else if flight.activatedRouteAmendment != nil {
@@ -1535,7 +1539,7 @@ struct CockpitView: View {
             .accessibilityLabel(recordingStatus.title)
             .accessibilityHint(recordingStatus.detail)
             .accessibilityIdentifier("recording-status")
-            .popover(isPresented: $isRecordingStatusPresented, arrowEdge: horizontalSizeClass == .compact ? .bottom : nil) {
+            .popover(isPresented: $isRecordingStatusPresented, arrowEdge: nil) {
                 recordingStatusDetails(recordingStatus)
                     .presentationCompactAdaptation(.popover)
             }
@@ -1547,10 +1551,15 @@ struct CockpitView: View {
     ) -> some View {
         Group {
             if let recordingPhase {
-                RecordingDisclosureView(phase: recordingPhase, status: recordingStatus) {
+                RecordingDisclosureView(phase: recordingPhase, status: recordingStatus, onEndFlight: {
                     isRecordingStatusPresented = false
                     onEndRecording()
-                }
+                }, offersCompletion: offersDetectedCompletion, onCompleteNavigation: {
+                    isRecordingStatusPresented = false
+                    onDetectedCompletion()
+                }, onRetryCompletion: onRetryCompletion.map { retry in
+                    { isRecordingStatusPresented = false; retry() }
+                })
             } else {
                 VStack(alignment: .leading, spacing: 12) {
                     Label(recordingStatus.title, systemImage: recordingStatus.systemImage)
@@ -1613,7 +1622,7 @@ struct CockpitView: View {
                 )
             }
             .buttonStyle(.plain)
-            .disabled(flight.legState != .active)
+            .disabled(navigationPresentationState != .active)
 
             portraitInstrumentDivider
             portraitTimerInstrument
@@ -1644,7 +1653,7 @@ struct CockpitView: View {
     }
 
     private var portraitConsoleTitle: String {
-        switch flight.legState {
+        switch navigationPresentationState {
         case .ready:
             "Ready · \(data.legPosition)"
         case .active:
@@ -1824,6 +1833,10 @@ struct CockpitView: View {
         }
     }
 
+    private var navigationPresentationState: Flight.LegState {
+        isFlightEnded || isNavigationCompletionCommitted ? .completed : flight.legState
+    }
+
     private var usesAlignedPhoneActions: Bool {
         UIDevice.current.userInterfaceIdiom == .phone
     }
@@ -1857,7 +1870,7 @@ struct CockpitView: View {
 
     @ViewBuilder
     private var compactDestinationAction: some View {
-        switch flight.legState {
+        switch navigationPresentationState {
         case .ready:
             compactPrimaryAction("Start leg", action: onStartLeg)
                 .accessibilityHint("Starts timing the current navigation leg")
@@ -1887,7 +1900,7 @@ struct CockpitView: View {
             .accessibilityIdentifier("waypoint-reached")
         case .completed:
             if isNavigationCompletionCommitted {
-                Text("Navigation complete · Recording continues")
+                Text(isFlightEnded ? "Flight completed · Recording ended" : "Navigation complete · Recording continues")
                     .font(usesAlignedPhoneActions ? .subheadline.weight(.semibold) : .headline)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: usesAlignedPhoneActions ? 52 : 50)
@@ -1933,7 +1946,7 @@ struct CockpitView: View {
             )
         }
         .buttonStyle(.plain)
-        .disabled(flight.legState != .active)
+        .disabled(navigationPresentationState != .active)
         .accessibilityLabel("Operational heading, \(Self.heading(activeHeadingState?.operationalDegrees ?? importedHeadingDegrees)), \(headingProvenance)")
         .accessibilityHint("Opens the magnetic heading editor")
         .accessibilityIdentifier("cockpit-heading")
@@ -2072,7 +2085,7 @@ struct CockpitView: View {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         }
         .buttonStyle(.plain)
-        .disabled(flight.legState != .active)
+        .disabled(navigationPresentationState != .active)
         .accessibilityLabel("Magnetic heading, \(Self.heading(activeHeadingState?.operationalDegrees ?? importedHeadingDegrees))")
         .accessibilityHint("Opens the magnetic heading editor")
         .accessibilityIdentifier("cockpit-heading")
@@ -2142,7 +2155,7 @@ struct CockpitView: View {
             )
         }
         .buttonStyle(.plain)
-        .disabled(flight.legState != .active)
+        .disabled(navigationPresentationState != .active)
         .accessibilityLabel(
             activeHeadingState?.committedDegrees == nil
                 ? "\(data.magneticHeadingDegrees == nil ? "PLANNED COURSE" : "PLANNED HEADING"), \(Self.heading(importedHeadingDegrees)), \(plannedHeadingProvenance)"
@@ -2297,7 +2310,7 @@ struct CockpitView: View {
             )
         }
         .buttonStyle(.plain)
-        .disabled(flight.legState != .active)
+        .disabled(navigationPresentationState != .active)
         .accessibilityIdentifier("cockpit-eta")
     }
 
@@ -2695,7 +2708,7 @@ struct CockpitView: View {
 
     @ViewBuilder
     private var portraitActionRow: some View {
-        switch flight.legState {
+        switch navigationPresentationState {
         case .ready:
             readyStartRow
         case .active:
@@ -2723,7 +2736,7 @@ struct CockpitView: View {
     }
 
     private var legStatusText: String {
-        switch flight.legState {
+        switch navigationPresentationState {
         case .ready:
             previousLegSummary == nil || flight.amendmentLeg != nil || flight.isFirstRetainedLeg ? "READY" : "READY · SUCCESSOR TRACK-UP"
         case .active:
@@ -2734,7 +2747,7 @@ struct CockpitView: View {
     }
 
     private var showsLegRouteInHeader: Bool {
-        switch flight.legState {
+        switch navigationPresentationState {
         case .ready:
             previousLegSummary == nil || flight.amendmentLeg != nil || flight.isFirstRetainedLeg
         case .active:
@@ -2818,7 +2831,7 @@ struct CockpitView: View {
         .frame(maxWidth: .infinity)
         }
         .buttonStyle(.plain)
-        .disabled(flight.legState != .active)
+        .disabled(navigationPresentationState != .active)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(activeHeadingState?.committedDegrees == nil
             ? "Planned magnetic heading, \(Self.heading(importedHeadingDegrees))"
@@ -2995,7 +3008,7 @@ struct CockpitView: View {
                 .foregroundStyle(.secondary)
                 .frame(height: 16, alignment: .leading)
 
-            switch flight.legState {
+            switch navigationPresentationState {
             case .ready:
                 portraitPrimaryAction("Start leg", action: onStartLeg)
                     .accessibilityHint("Starts timing the current navigation leg")
@@ -3098,7 +3111,7 @@ struct CockpitView: View {
 
     @ViewBuilder
     private var waypointReachedButton: some View {
-        switch flight.legState {
+        switch navigationPresentationState {
         case .ready:
             VStack(alignment: .leading, spacing: 8) {
                 Text("Destination · \(data.destination)")
@@ -3184,7 +3197,7 @@ struct CockpitView: View {
             }
         case .completed:
             if isNavigationCompletionCommitted {
-                Label("Navigation Complete · Recording Continues", systemImage: "checkmark.circle.fill")
+                Label(isFlightEnded ? "Flight Completed · Recording Ended" : "Navigation Complete · Recording Continues", systemImage: "checkmark.circle.fill")
                     .font(.headline).frame(maxWidth: .infinity, minHeight: 50)
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("navigation-complete-committed")
@@ -3318,7 +3331,7 @@ struct CockpitView: View {
     }
 
     private func selectTimingTarget(_ key: NavigationTimingTargetKey) {
-        guard flight.legState != .completed else { return }
+        guard navigationPresentationState != .completed else { return }
         guard let target = mapPresentation.timingTarget(for: key) else { return }
         if selectedTimingTargetKey == key {
             dismissMapCallout()
@@ -3338,7 +3351,7 @@ struct CockpitView: View {
     }
 
     private func reviseNextETA(_ target: AviationMapETATarget) {
-        guard flight.legState != .completed else { return }
+        guard navigationPresentationState != .completed else { return }
         if let selectedTimingTargetKey,
            flight.pilotETAState(targetKey: selectedTimingTargetKey)?.isEditing == true {
             onCancelPilotETA(selectedTimingTargetKey)

@@ -50,6 +50,7 @@ nonisolated struct FlightDetailPresentation: Equatable, Sendable, Identifiable {
     let canDelete: Bool
     let isReadOnlySnapshot: Bool
     let unavailableReason: UnavailableReason?
+    var pilotConfirmedCompletion = false
 }
 
 actor FlightRecordingLibrary {
@@ -207,8 +208,9 @@ actor FlightRecordingLibrary {
             canExportDiagnostic: true,
             canExportGPX: snapshot.trackSegments.contains { !$0.samples.isEmpty },
             canDelete: recording.closure != nil,
-            isReadOnlySnapshot: recording.closure == nil
-            , unavailableReason: nil
+            isReadOnlySnapshot: recording.closure == nil,
+            unavailableReason: nil,
+            pilotConfirmedCompletion: recording.sourceSchemaVersion >= 7 && recording.closure?.outcome == .complete && recording.closure?.cause == .manual
         )
     }
 
@@ -269,7 +271,7 @@ actor FlightRecordingLibrary {
         guard let closure = recording.closure else {
             return recording.id == activeRecordingID ? .inProgress : .recoveryRequired
         }
-        if closure.cause == .manual {
+        if closure.cause == .manual && !(recording.sourceSchemaVersion >= 7 && closure.outcome == .complete) {
             return .manuallyEnded
         }
         return closure.outcome == .complete ? .complete : .incomplete

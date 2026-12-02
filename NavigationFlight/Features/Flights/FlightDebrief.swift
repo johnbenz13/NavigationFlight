@@ -248,7 +248,7 @@ nonisolated struct FlightDebriefProjector: Sendable {
             return .recoverable
         case .closed:
             guard let closure = evidence.recording.recording.closure else { return .incomplete }
-            if closure.cause == .manual { return .manuallyEnded }
+            if closure.cause == .manual && !(evidence.recording.recording.sourceSchemaVersion >= 7 && closure.outcome == .complete) { return .manuallyEnded }
             return closure.outcome == .complete ? .complete : .incomplete
         }
     }
@@ -310,6 +310,13 @@ nonisolated struct FlightDebriefProjector: Sendable {
         case .physicalStateChanged(_, let to): "Physical phase: \(to.rawValue)"
         case .physicalStateCorrected: "Physical phase corrected"
         case .navigationCompleted: "Navigation completed"
+        case .flightCompletion(let record):
+            switch record.action {
+            case .candidateAvailable: "Landing and stop candidate recorded"
+            case .keepRecording: "Pilot chose Keep Recording"
+            case .manualEnd: "Flight completed · Pilot-confirmed ending"
+            case .detectedEnd: "Flight completed · Detected ending, navigation confirmed"
+            }
         case .recoveryContinued: "Recovery continued"
         case .manualEnd: "Flight ended manually"
         case .recordingClosed: "Recording closed"

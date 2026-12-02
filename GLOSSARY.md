@@ -102,6 +102,16 @@ _Avoid_: Flight status, completion confidence
 **Landing**:
 The detected touchdown/rollout context; airborne descent remains Descending.
 
+**Pilot-confirmed ending**:
+The pilot's explicit confirmation that landing and stopping have occurred, with
+navigation also confirmed finished when outstanding. Its confirmation time is
+separate from an estimated physical landing time; unreported waypoints remain unreported.
+
+**Completion candidate**:
+Landing and sustained-stop evidence eligible for confirmation while it remains
+current. A candidate or an advisory Stopped phase alone is not pilot consent to
+finish navigation.
+
 ## Arrival detection development evidence
 
 **Shadow capture**:

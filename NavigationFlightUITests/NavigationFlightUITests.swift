@@ -10,6 +10,160 @@ import XCTest
 final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
+    func testCompletionReminderActions() throws {
+        try verifyCompletionReminder()
+    }
+
+    @MainActor
+    func testCompletionReminderActionsLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape coverage")
+        try verifyCompletionReminder(landscape: true)
+    }
+
+    @MainActor
+    private func verifyCompletionReminder(landscape: Bool = false) throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready",
+            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stopped"])
+        startAmendmentFixture(in: app)
+        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
+        dismissCockpitSidebar(in: app)
+        let orientation = landscape ? "landscape" : "portrait"
+        let confirm = app.buttons["completion-confirm-navigation"]
+        let keep = app.buttons["completion-keep-recording"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        for button in [confirm, keep] {
+            XCTAssertTrue(button.isHittable)
+            XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+            XCTAssertTrue(app.frame.contains(button.frame))
+        }
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+        captureEvidence("FC reminder \(orientation)")
+        keep.tap()
+        XCTAssertTrue(confirm.waitForNonExistence(timeout: 5))
+        let status = app.buttons["recording-status"]
+        XCTAssertTrue(status.label.contains("Recording"))
+        captureEvidence("FC suppressed \(orientation)")
+        status.tap()
+        let disclosure = app.buttons["disclosure-complete-navigation"]
+        XCTAssertTrue(disclosure.waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(disclosure.frame.height, 44)
+        XCTAssertTrue(app.frame.contains(disclosure.frame))
+        captureEvidence("FC stopped disclosure \(orientation)")
+        app.coordinate(withNormalizedOffset: .init(dx: 0.05, dy: 0.4)).tap()
+        XCTAssertTrue(disclosure.waitForNonExistence(timeout: 3))
+        status.tap()
+        XCTAssertTrue(disclosure.waitForExistence(timeout: 3))
+        disclosure.tap()
+        expectation(for: NSPredicate(format: "label == %@", "Recording ended · Complete"), evaluatedWith: status)
+        waitForExpectations(timeout: 5)
+        XCTAssertFalse(app.buttons["start-leg"].exists)
+        XCTAssertFalse(app.buttons["waypoint-reached"].exists)
+        XCTAssertFalse(app.buttons["amend-route"].exists)
+        captureEvidence("FC ended \(orientation)")
+        status.tap()
+        XCTAssertTrue(app.staticTexts["Navigation and physical flight recording completed."].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["end-recording"].exists)
+        captureEvidence("FC ended disclosure \(orientation)")
+    }
+
+    @MainActor
+    func testManualCompletionCancellationAndRetry() throws {
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready",
+            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "failure"])
+        startAmendmentFixture(in: app)
+        let status = app.buttons["recording-status"]
+        func openConfirmation() {
+            status.tap()
+            let end = app.buttons["end-recording"]
+            XCTAssertTrue(end.waitForExistence(timeout: 3))
+            end.tap()
+            XCTAssertTrue(app.alerts["End this Flight?"].waitForExistence(timeout: 3))
+            XCTAssertTrue(app.alerts.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "I have landed and stopped, and navigation is finished.")).firstMatch.exists)
+        }
+        openConfirmation()
+        captureEvidence("FC manual both confirmation portrait")
+        app.alerts.buttons["Cancel"].tap()
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+        XCTAssertFalse(status.label.contains("ended"))
+        openConfirmation()
+        app.alerts.buttons["Confirm & End Flight"].tap()
+        XCTAssertTrue(app.staticTexts["Saving your confirmation…"].waitForExistence(timeout: 2))
+        captureEvidence("FC saving portrait")
+        XCTAssertTrue(app.staticTexts["Saving your confirmation…"].exists)
+        let retry = app.buttons["completion-retry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 6))
+        XCTAssertFalse(status.label.contains("ended"))
+        captureEvidence("FC failure portrait")
+        app.buttons["completion-return"].tap()
+        XCTAssertTrue(retry.waitForNonExistence(timeout: 3))
+        status.tap()
+        XCTAssertTrue(app.buttons["completion-retry-disclosure"].waitForExistence(timeout: 3))
+        app.buttons["completion-retry-disclosure"].tap()
+        expectation(for: NSPredicate(format: "label == %@", "Recording ended · Complete"), evaluatedWith: status)
+        waitForExpectations(timeout: 7)
+        XCTAssertFalse(app.buttons["waypoint-reached"].exists)
+        captureEvidence("FC manual ended portrait")
+        tab(named: "Flights", in: app).tap()
+        XCTAssertTrue(app.staticTexts["Complete"].firstMatch.waitForExistence(timeout: 5))
+        captureEvidence("FC library complete portrait")
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "flights.row.")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 3))
+        row.tap()
+        XCTAssertTrue(app.staticTexts["Pilot-confirmed"].waitForExistence(timeout: 3))
+        captureEvidence("FC detail complete portrait")
+    }
+
+    @MainActor
+    func testNavigationFirstManualCompletion() throws {
+        let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready",
+            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "navigation-first"])
+        startAmendmentFixture(in: app)
+        let status = app.buttons["recording-status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 3))
+        expectation(for: NSPredicate(format: "label CONTAINS %@", "Recording Continues"), evaluatedWith: status)
+        waitForExpectations(timeout: 5)
+        captureEvidence("FC navigation complete awaiting physical ending")
+        status.tap()
+        app.buttons["end-recording"].tap()
+        XCTAssertTrue(app.alerts["End this Flight?"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Navigation is already complete.")).firstMatch.exists)
+        captureEvidence("FC physical only confirmation")
+        app.alerts.buttons["Cancel"].tap()
+        status.tap()
+        XCTAssertTrue(app.buttons["end-recording"].waitForExistence(timeout: 3))
+        app.buttons["end-recording"].tap()
+        XCTAssertTrue(app.alerts["End this Flight?"].waitForExistence(timeout: 3))
+        app.alerts.buttons["Confirm & End Flight"].tap()
+        XCTAssertTrue(app.alerts["End this Flight?"].waitForNonExistence(timeout: 3))
+        expectation(for: NSPredicate(format: "label == %@", "Recording ended · Complete"), evaluatedWith: status)
+        waitForExpectations(timeout: 5)
+    }
+
+    @MainActor
+    func testStaleCompletionRetainsManualFallback() throws {
+        let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready",
+            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stale"])
+        startAmendmentFixture(in: app)
+        XCTAssertTrue(app.buttons["completion-confirm-navigation"].waitForNonExistence(timeout: 8))
+        let status = app.buttons["recording-status"]
+        XCTAssertFalse(status.label.contains("ended"))
+        status.tap()
+        XCTAssertFalse(app.buttons["disclosure-complete-navigation"].exists)
+        XCTAssertTrue(app.buttons["end-recording"].waitForExistence(timeout: 3))
+        captureEvidence("FC stale candidate manual fallback")
+        app.buttons["end-recording"].tap()
+        XCTAssertTrue(app.alerts["End this Flight?"].waitForExistence(timeout: 3))
+        app.alerts.buttons["Cancel"].tap()
+        XCTAssertTrue(app.alerts["End this Flight?"].waitForNonExistence(timeout: 3))
+        XCTAssertFalse(status.label.contains("ended"))
+        status.tap()
+        XCTAssertTrue(app.buttons["end-recording"].waitForExistence(timeout: 3))
+    }
+
+    @MainActor
     func testPreparedPhaseDisclosureBeforeStartLeg() throws {
         try verifyPreparedPhaseDisclosure()
     }

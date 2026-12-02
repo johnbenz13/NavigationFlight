@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "9430D824-E00C-4D18-9CA0-E5A3E40D47D2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC stale candidate manual fallback_0_67B73D53-5409-4045-B985-7EC9E76E92BB.png",
+        "timestamp" : 1796197460.535
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testStaleCompletionRetainsManualFallback()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testStaleCompletionRetainsManualFallback"
+  }
+]

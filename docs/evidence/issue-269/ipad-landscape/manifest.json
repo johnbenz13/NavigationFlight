@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "E584F8F0-7A9B-4EA7-B5F8-330D31EC90C8.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC ended disclosure landscape_0_1EC1B5C6-4273-4E42-9159-03B111044AEB.png",
+        "timestamp" : 1796196103.058
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "088E02E8-E011-4031-BDF3-6CE4A7E1B5F7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC ended landscape_0_BE6F8301-850E-4858-8E4B-BE295846AE5C.png",
+        "timestamp" : 1796196099.792
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "275E9652-3536-4A1B-9235-79BFDCA64E10.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC stopped disclosure landscape_0_6DBCF2B2-C9D3-4E0C-BB81-3F9CC54136AF.png",
+        "timestamp" : 1796196092.219
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "005A4AD1-6CD1-40B9-B2E9-649EAA7F35F6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC suppressed landscape_0_9A4A119F-8E58-409D-A41B-ECAA7C2C35FB.png",
+        "timestamp" : 1796196088.42
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "B2E0EDD2-6B1B-4471-A375-0EBAB8EF6B2C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC reminder landscape_0_CB2D07AE-9C41-49CB-BB74-AC21F8923DFC.png",
+        "timestamp" : 1796196085.48
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCompletionReminderActionsLandscape()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompletionReminderActionsLandscape"
+  }
+]

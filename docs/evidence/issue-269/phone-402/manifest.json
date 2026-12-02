@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "3D8B6498-9F2A-45A2-AB5C-E30650FDF9CD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC ended disclosure portrait_0_384868CA-FE73-4294-AD2F-105EEDB799A2.png",
+        "timestamp" : 1796196807.391
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "69E7391C-F854-42CF-868B-DD1E51892082.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC ended portrait_0_C25132AE-69CF-4C10-BB2C-4CC593A4DF97.png",
+        "timestamp" : 1796196804.28
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "C96A9FC4-BB5E-4C48-AEA1-E995D8166677.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC stopped disclosure portrait_0_BEC9C566-C818-450D-8FE8-8320DB341A77.png",
+        "timestamp" : 1796196797.212
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "FD071C89-2C56-43FC-809A-19EA788C2D39.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC suppressed portrait_0_DE25FB52-2D59-49D4-BA84-5A4182210E5E.png",
+        "timestamp" : 1796196793.963
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "61C705EC-90AD-4CB6-83C7-E88D5CDE20F9.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC reminder portrait_0_9D82721A-EB14-40F8-97E6-125C5CD59AA5.png",
+        "timestamp" : 1796196791.237
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCompletionReminderActions()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompletionReminderActions"
+  }
+]

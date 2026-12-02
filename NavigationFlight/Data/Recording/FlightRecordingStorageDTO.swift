@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 nonisolated struct FlightRecordingManifestDTO: Codable {
-    static let currentSchemaVersion = 6
+    static let currentSchemaVersion = 7
 
     var schemaVersion: Int
     let id: UUID
@@ -41,7 +41,8 @@ nonisolated struct FlightRecordingManifestDTO: Codable {
         physicalState restoredPhysicalState: PhysicalFlightState? = nil,
         navigationState restoredNavigationState: RecordedNavigationState? = nil,
         gpsCoverage restoredGPSCoverage: GPSCoverageState? = nil,
-        nextEventSequence: UInt64? = nil
+        nextEventSequence: UInt64? = nil,
+        ignoreClosure: Bool = false
     ) throws -> FlightRecording {
         guard (1...Self.currentSchemaVersion).contains(schemaVersion) else {
             throw FlightRecordingStoreError.unsupportedVersion(id: id, schemaVersion: schemaVersion)
@@ -65,7 +66,7 @@ nonisolated struct FlightRecordingManifestDTO: Codable {
             physicalState: restoredPhysicalState ?? physicalState,
             navigationState: restoredNavigationState ?? navigationState,
             gpsCoverage: restoredGPSCoverage ?? gpsCoverage,
-            closure: closure?.domain,
+            closure: ignoreClosure ? nil : closure?.domain,
             nextEventSequence: nextEventSequence ?? self.nextEventSequence,
             recoveryWindowSeconds: recoveryWindowSeconds ?? 300,
             lastRecoveryCheckpointAt: lastRecoveryCheckpointAt
@@ -302,6 +303,7 @@ nonisolated struct RecordedFlightEventDTO: Codable {
     var physicalStateFrom: String? = nil
     var physicalStateTo: String? = nil
     var locationAvailability: String? = nil
+    var completion: FlightCompletionRecord? = nil
 
     init(event: RecordedFlightEvent) {
         id = event.id
@@ -539,6 +541,15 @@ nonisolated struct RecordedFlightEventDTO: Codable {
             linkedEventID = originalEventID
             physicalStateFrom = from.rawValue
             physicalStateTo = to.rawValue
+        case .flightCompletion(let record):
+            kind = "flightCompletion"
+            completion = record
+            legID = nil
+            targetID = nil
+            successorLegID = nil
+            startCause = nil
+            outcome = nil
+            closureCause = nil
         case .navigationCompleted:
             kind = "navigationCompleted"
             legID = nil
@@ -685,6 +696,13 @@ nonisolated struct RecordedFlightEventDTO: Codable {
                 throw FlightRecordingStoreError.corruptPackage(id: nil)
             }
             payload = .physicalStateCorrected(originalEventID: linkedEventID, from: from, to: to)
+        case "flightCompletion":
+            guard let completion, completion.operationID == id, completion.expectedSequence == sequence,
+                  (completion.confirmedAt == occurredAt
+                   || Date(timeIntervalSince1970: completion.confirmedAt.timeIntervalSince1970.rounded(.down)) == occurredAt) else {
+                throw FlightRecordingStoreError.corruptPackage(id: nil)
+            }
+            payload = .flightCompletion(completion)
         case "navigationCompleted":
             payload = .navigationCompleted
         case "recoveryContinued":
@@ -707,10 +725,13 @@ nonisolated struct RecordedFlightEventDTO: Codable {
         } else {
             preciseUndo = nil
         }
+        let completionOccurrence: Date?
+        if case .flightCompletion(let record) = payload { completionOccurrence = record.confirmedAt }
+        else { completionOccurrence = nil }
         return RecordedFlightEvent(
             id: id,
             sequence: sequence,
-            occurredAt: preciseUndo?.occurredAt ?? occurredAt,
+            occurredAt: completionOccurrence ?? preciseUndo?.occurredAt ?? occurredAt,
             elapsed: Duration(
                 secondsComponent: elapsedSeconds,
                 attosecondsComponent: elapsedAttoseconds

@@ -5,6 +5,48 @@ import Testing
 @MainActor
 @Suite("Flight recording application coordination")
 struct FlightRecordingCoordinatorTests {
+    @Test("Late location callbacks cannot replace a committed ended status")
+    func closedStatusSurvivesLateCallbacks() async throws {
+        let fixture = makeFixture()
+        let store = InMemoryFlightRecordingStore()
+        let coordinator = FlightRecordingCoordinator(store: store,
+            wallClockNow: { fixture.startedAt.addingTimeInterval(30) })
+        await coordinator.arm(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot)
+        _ = try await coordinator.startLeg(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot,
+            at: fixture.startedAt, recordingID: UUID(), eventIDs: [UUID(), UUID()])
+        await coordinator.refreshPhase()
+        let intent = try #require(coordinator.completionIntent(.manualEnd))
+        await coordinator.completeFlight(intent)
+        #expect(coordinator.status == .closedComplete)
+        await coordinator.handleLocationEvent(.signalLost)
+        let observation = sample(speed: 2, altitude: 30, at: fixture.startedAt.addingTimeInterval(50))
+        await coordinator.handleLocationEvent(.sample(observation, receivedAt: observation.observedAt))
+        #expect(coordinator.status == .closedComplete)
+        #expect(coordinator.activeRecordingID == nil)
+        #expect(coordinator.snapshot.recording?.closure?.cause == .manual)
+    }
+
+    @Test("Rejected stale completion releases retry and permits a fresh manual confirmation")
+    func staleCompletionCanReopen() async throws {
+        let fixture = makeFixture()
+        let coordinator = FlightRecordingCoordinator(store: InMemoryFlightRecordingStore(),
+            wallClockNow: { fixture.startedAt.addingTimeInterval(30) })
+        await coordinator.arm(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot)
+        _ = try await coordinator.startLeg(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot,
+            at: fixture.startedAt, recordingID: UUID(), eventIDs: [UUID(), UUID()])
+        let original = try #require(coordinator.completionIntent(.manualEnd))
+        let stale = FlightCompletionIntent(operationID: original.operationID, flightID: original.flightID,
+            recordingID: original.recordingID, generation: UUID(), action: .manualEnd,
+            candidateID: nil, confirmedAt: original.confirmedAt)
+        await coordinator.completeFlight(stale)
+        #expect(coordinator.pendingCompletionIntent == nil)
+        #expect(!coordinator.completionSaving)
+        #expect(!coordinator.completionFailed)
+        #expect(coordinator.snapshot.recording?.closure == nil)
+        await coordinator.completeFlight(try #require(coordinator.completionIntent(.manualEnd)))
+        #expect(coordinator.status == .closedComplete)
+    }
+
     @Test("Loaded Flight arms capture and publishes prepared without creating a package")
     func loadedFlightArmsCapture() async {
         let fixture = makeFixture()
@@ -107,8 +149,8 @@ struct FlightRecordingCoordinatorTests {
 
     }
 
-    @Test("Sustained landing and stop close a durable recording incomplete when navigation is not complete")
-    func automaticPhysicalClosure() async throws {
+    @Test("Legacy landing and stop preserve recording until explicit ending or validated candidate release")
+    func legacyPhysicalStopDoesNotClose() async throws {
         let fixture = makeFixture()
         let store = InMemoryFlightRecordingStore()
         let clock = ManualMonotonicClock()
@@ -128,14 +170,13 @@ struct FlightRecordingCoordinatorTests {
         }
 
         let recording = try #require(coordinator.snapshot.recording)
-        #expect(coordinator.status == .closedIncomplete)
+        #expect(coordinator.status == .recording)
         #expect(recording.physicalState == .stopped)
-        #expect(recording.closure?.outcome == .incomplete)
+        #expect(recording.closure == nil)
         let stored = try await store.readSnapshot(id: recording.id)
-        #expect(stored.events.suffix(3).map(\.payload) == [
+        #expect(stored.events.suffix(2).map(\.payload) == [
             .physicalStateChanged(from: .airborne, to: .landedAwaitingStop),
-            .physicalStateChanged(from: .landedAwaitingStop, to: .stopped),
-            .recordingClosed(outcome: .incomplete, cause: .automatic)
+            .physicalStateChanged(from: .landedAwaitingStop, to: .stopped)
         ])
     }
 

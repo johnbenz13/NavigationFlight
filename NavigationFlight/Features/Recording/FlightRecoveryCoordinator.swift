@@ -391,6 +391,10 @@ final class FlightRecoveryCoordinator {
             for (index, event) in snapshot.events.enumerated()
             where !undoneEventIDs.contains(event.id) && !routeEvidenceIDs.contains(event.id) {
                 switch event.payload {
+                case .flightCompletion:
+                    // Completion never synthesizes route reports. Pending reminder
+                    // recovery projection belongs to #270; closed snapshots stay closed.
+                    break
                 case .legStarted(let legID):
                     guard let index = flight.legIDs.firstIndex(of: legID) else {
                         throw FlightRecoveryError.invalidJournal

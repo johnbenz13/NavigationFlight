@@ -268,6 +268,7 @@ struct RootView: View {
                 environment["NAVIGATION_FLIGHT_UI_TEST_BOUNDARY_UNDO_FAILURE"] == "1"
             )
             let reachSaveAttempts = OSAllocatedUnfairLock(initialState: 0)
+            let completionAttempts = OSAllocatedUnfairLock(initialState: 0)
             recordingStore = DiskFlightRecordingStore(rootDirectory: recordingDirectory, beforeInstall: { _ in
                 // Hold the real background store commit long enough to inspect the
                 // existing disabled Start action; ordinary launches never delay.
@@ -275,6 +276,13 @@ struct RootView: View {
                     Thread.sleep(forTimeInterval: 5)
                 }
             }, beforeAppend: { event in
+                if environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] != nil,
+                   environment["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS"] == "failure",
+                   case .flightCompletion(let record) = event.payload, record.endsFlight {
+                    let first = completionAttempts.withLock { count in count += 1; return count == 1 }
+                    Thread.sleep(forTimeInterval: 5)
+                    if first { throw FlightRecordingStoreError.operationFailed(id: record.recordingID) }
+                }
                 if environment["NAVIGATION_FLIGHT_UI_TEST_REACH_SAVE_FAILURE_ONCE"] == "1",
                    case .waypointReached = event.payload {
                     let first = reachSaveAttempts.withLock { count in

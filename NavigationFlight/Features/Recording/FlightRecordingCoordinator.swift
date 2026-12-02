@@ -31,6 +31,67 @@ final class FlightRecordingCoordinator {
     private var phaseFreshnessTask: Task<Void, Never>?
     private var captureGeneration = UUID()
     private(set) var phaseSnapshot = FlightPhaseSnapshot.unknown
+    private(set) var completionCandidate: FlightCompletionRecord.Candidate?
+    private(set) var completionSuppressed = false
+    private var completionGeneration = UUID()
+    private(set) var completionSaving = false
+    private(set) var completionFailed = false
+    private(set) var pendingCompletionIntent: FlightCompletionIntent?
+
+    var showsCompletionReminder: Bool {
+        completionCandidate != nil && !completionSuppressed && !isNavigationCompletionCommitted
+            && publishedRecording?.closure == nil
+    }
+
+    func completionIntent(_ action: FlightCompletionRecord.Action) -> FlightCompletionIntent? {
+        guard let recording = publishedRecording, recording.closure == nil else { return nil }
+        return .init(operationID: UUID(), flightID: recording.flightID, recordingID: recording.id,
+                     generation: completionGeneration, action: action, candidateID: completionCandidate?.id,
+                     confirmedAt: wallClockNow())
+    }
+
+    func completeFlight(_ intent: FlightCompletionIntent) async {
+        guard !isCommitting, let engine, publishedRecording?.flightID == intent.flightID else { return }
+        let generation = captureGeneration
+        isCommitting = true
+        completionSaving = true
+        completionFailed = false
+        pendingCompletionIntent = intent
+        defer { isCommitting = false; completionSaving = false }
+        do {
+            let committed = try await engine.commitCompletion(intent, at: monotonicNow())
+            guard self.engine === engine, captureGeneration == generation else { return }
+            publishedFlight = committed.flight
+            publishedRecording = committed.recording
+            updateCompletion(committed)
+            pendingCompletionIntent = nil
+            status = committed.recording.map { Self.status(for: $0, degradations: storageDegradations) } ?? status
+            if committed.recording?.closure != nil {
+                recoveryCheckpointTask?.cancel()
+                recoveryCheckpointTask = nil
+                await stopRecordingLocationCapture()
+            }
+        } catch {
+            guard self.engine === engine, captureGeneration == generation else { return }
+            if error as? FlightRecordingEngine.EngineError == .staleCompletion {
+                // A rejected stale action has no unresolved write to retry. Refresh
+                // authority so Recording can offer a fresh manual confirmation.
+                let current = await engine.snapshot()
+                guard self.engine === engine, captureGeneration == generation else { return }
+                updateCompletion(current)
+                pendingCompletionIntent = nil
+                completionFailed = false
+            } else {
+                completionFailed = true
+            }
+        }
+    }
+
+    private func updateCompletion(_ snapshot: FlightRecordingEngineSnapshot) {
+        completionCandidate = snapshot.completionCandidate
+        completionSuppressed = snapshot.completionSuppressed
+        completionGeneration = snapshot.completionGeneration
+    }
 
     private(set) var presentationWriteFailed = false
     private(set) var status = RecordingStatus.ready
@@ -72,6 +133,8 @@ final class FlightRecordingCoordinator {
         return publishedRecording?.id
     }
 
+    var completionClosedAt: Date? { publishedRecording?.closure?.closedAt }
+
     var isNavigationCompletionCommitted: Bool {
         publishedRecording?.navigationState == .complete
     }
@@ -84,7 +147,10 @@ final class FlightRecordingCoordinator {
             flight: publishedFlight,
             recording: publishedRecording,
             storageDegradations: storageDegradations,
-            phase: phaseSnapshot
+            phase: phaseSnapshot,
+            completionCandidate: completionCandidate,
+            completionSuppressed: completionSuppressed,
+            completionGeneration: completionGeneration
         )
     }
 
@@ -120,8 +186,10 @@ final class FlightRecordingCoordinator {
             initialCockpitContext: context
         )
         await candidate.arm()
+        let completion = await candidate.snapshot()
         guard generation == captureGeneration, !Task.isCancelled else { return }
         engine = candidate
+        updateCompletion(completion)
         pendingBoundaryUndo = nil
         pendingRouteBoundaryReport = nil
         isRouteBoundaryOutcomeUncertain = false
@@ -182,8 +250,10 @@ final class FlightRecordingCoordinator {
             recoveredCockpitContext: recovered.cockpitContext
         )
         await candidate.arm()
+        let completion = await candidate.snapshot()
         guard generation == captureGeneration, !Task.isCancelled else { return }
         engine = candidate
+        updateCompletion(completion)
         publishedFlight = recovered.flight
         pendingBoundaryUndo = nil
         pendingRouteBoundaryReport = nil
@@ -252,7 +322,10 @@ final class FlightRecordingCoordinator {
         guard self.engine === engine, generation == captureGeneration, !Task.isCancelled else { return }
         let phase = await engine.phaseSnapshot(at: monotonicNow())
         guard self.engine === engine, generation == captureGeneration, !Task.isCancelled else { return }
+        let completion = await engine.snapshot()
+        guard self.engine === engine, generation == captureGeneration, !Task.isCancelled else { return }
         phaseSnapshot = phase
+        updateCompletion(completion)
         if case .promoted(let recording, let partial) = outcome {
             publishedRecording = recording
             startRecoveryCheckpointing()
@@ -288,6 +361,10 @@ final class FlightRecordingCoordinator {
             break
         }
         guard publishedRecording != nil else { return }
+        if let closure = publishedRecording?.closure {
+            status = closure.outcome == .complete ? .closedComplete : .closedIncomplete
+            return
+        }
         if publishedRecording?.navigationState == .complete {
             status = .navigationCompleteRecordingContinues
             return
@@ -404,7 +481,9 @@ final class FlightRecordingCoordinator {
                 recordingID: recordingID,
                 eventIDs: startEventIDs, context: context, checklistSelection: checklistSelection
             )
+            let completion = await candidateEngine.snapshot()
             engine = candidateEngine
+            updateCompletion(completion)
             publishedFlight = transition.flight
             publishedRecording = transition.recording
             // An armed Flight already owns its supplemental stream. Replacing it
@@ -459,11 +538,11 @@ final class FlightRecordingCoordinator {
         for recording: FlightRecording,
         degradations: Set<RecordingStorageDegradation>
     ) -> RecordingStatus {
-        if degradations.contains(.lowStorage) { return .recordingLowStorage }
-        if !degradations.isEmpty { return .recordingDegraded }
         if let closure = recording.closure {
             return closure.outcome == .complete ? .closedComplete : .closedIncomplete
         }
+        if degradations.contains(.lowStorage) { return .recordingLowStorage }
+        if !degradations.isEmpty { return .recordingDegraded }
         if recording.navigationState == .complete { return .navigationCompleteRecordingContinues }
         if recording.physicalState == .landedAwaitingStop { return .landedAwaitingStop }
         return switch recording.gpsCoverage {
@@ -631,16 +710,58 @@ final class FlightRecordingCoordinator {
         phaseFreshnessTask?.cancel()
         phaseFreshnessTask = nil
         phaseSnapshot = .unknown
+        completionCandidate = nil
+        completionSuppressed = false
+        completionFailed = false
+        pendingCompletionIntent = nil
     }
 
     /// Injected monotonic clock also makes callback-free expiry deterministic in tests.
     func refreshPhase() async {
         guard let engine else { return }
         let generation = captureGeneration
+#if DEBUG
+        let environment = ProcessInfo.processInfo.environment
+        if environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] != nil,
+           let mode = environment["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS"], mode != "stale" {
+            await engine.refreshCompletionFixture(at: monotonicNow())
+        }
+#endif
         let phase = await engine.phaseSnapshot(at: monotonicNow())
+        let completion = await engine.snapshot()
         guard self.engine === engine, generation == captureGeneration, !Task.isCancelled else { return }
         phaseSnapshot = phase
+        updateCompletion(completion)
     }
+
+#if DEBUG
+    func configureCompletionFixture() async throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] != nil,
+              let mode = environment["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS"],
+              let engine, let recording = publishedRecording else { return }
+        let generation = captureGeneration
+        let now = wallClockNow()
+        if mode == "navigation-first" {
+            try await engine.completeNavigationForTesting(at: now)
+        } else if !["manual", "failure"].contains(mode) {
+            try await engine.installCompletionCandidateForTesting(.init(id: UUID(),
+                landingEstimate: recording.startedAt, landingConfirmedAt: recording.startedAt,
+                stopEstimate: nil, stopConfirmedAt: now, policyVersion: "synthetic-completion-actions"),
+                receivedAt: monotonicNow())
+        }
+        let phase = FlightPhaseSnapshot(phase: ["manual", "failure", "navigation-first"].contains(mode) ? .unknown : .stopped,
+            gps: ["manual", "failure"].contains(mode) ? .unavailable : .receiving,
+            observedAt: now, receivedAt: monotonicNow())
+        await engine.installPhaseForTesting(phase)
+        let snapshot = await engine.snapshot()
+        guard self.engine === engine, generation == captureGeneration else { return }
+        publishedRecording = snapshot.recording
+        phaseSnapshot = phase
+        updateCompletion(snapshot)
+        if mode == "navigation-first" { status = .navigationCompleteRecordingContinues }
+    }
+#endif
 
     private func startPhaseFreshness() {
         phaseFreshnessTask?.cancel()

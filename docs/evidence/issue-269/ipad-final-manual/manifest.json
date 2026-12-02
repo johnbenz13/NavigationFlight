@@ -1,0 +1,62 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "B8ACEF09-B6A7-4F94-A826-44048BC6F727.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC detail complete portrait_0_B384DACB-8529-4763-A27A-4D3F08F2A22C.png",
+        "timestamp" : 1796197269.236
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "714B4EEB-7C89-4D36-8F5C-A09D3D57FC69.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC library complete portrait_0_76C90563-6CD5-4B0D-A6B3-B43373EA1922.png",
+        "timestamp" : 1796197265.053
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "A39CA386-0CAA-4A8D-A98F-18CF21D15487.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC manual ended portrait_0_59DCC3F9-23A0-447F-A8C1-D5CEAC1D2046.png",
+        "timestamp" : 1796197260.904
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "453E5A8C-815E-4A6B-96B9-881408CAD447.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC failure portrait_0_89AFF4D6-F78D-40E8-B577-3780D2528BE5.png",
+        "timestamp" : 1796197250.315
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "D9D0FC67-9CF1-4FB1-89E2-4BA695A77B1D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC saving portrait_0_9709B2EA-E64F-4B19-83A1-B17F9C64CAC2.png",
+        "timestamp" : 1796197245.902
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "DC4BB1E4-85D5-4716-9FDF-BC3E90D507CA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC manual both confirmation portrait_0_40B60668-F4AD-4106-AD26-EC884FAC1F8A.png",
+        "timestamp" : 1796197238.349
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testManualCompletionCancellationAndRetry()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testManualCompletionCancellationAndRetry"
+  }
+]

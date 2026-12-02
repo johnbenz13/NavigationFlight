@@ -1,0 +1,3543 @@
+diff --git a/.gitattributes b/.gitattributes
+index cf2e13c..d1ff891 100644
+--- a/.gitattributes
++++ b/.gitattributes
+@@ -23,3 +23,7 @@ docs/evidence/issue-267/**/source.patch whitespace=-blank-at-eol
+ 
+ # Retain exact unified-diff context in live-phase acceptance provenance.
+ docs/evidence/issue-268/**/source.patch whitespace=-blank-at-eol,-blank-at-eof
++
++# Retain exact completion acceptance source patches and original logs.
++docs/evidence/issue-269/**/source.patch whitespace=-blank-at-eol,-blank-at-eof
++docs/evidence/issue-269/validation/*.log whitespace=-blank-at-eol,-blank-at-eof
+diff --git a/FlightEvidenceCore/Sources/FlightEvidenceCore/DiagnosticBundleCodec.swift b/FlightEvidenceCore/Sources/FlightEvidenceCore/DiagnosticBundleCodec.swift
+index 4033c10..63fad71 100644
+--- a/FlightEvidenceCore/Sources/FlightEvidenceCore/DiagnosticBundleCodec.swift
++++ b/FlightEvidenceCore/Sources/FlightEvidenceCore/DiagnosticBundleCodec.swift
+@@ -24,7 +24,7 @@ public struct DiagnosticBundleCodec: Sendable {
+     }
+ 
+     public func validate(_ bundle: FlightEvidenceBundleV1) throws {
+-        guard bundle.schemaVersion == FlightEvidenceBundleV1.schemaVersion else {
++        guard (1...2).contains(bundle.schemaVersion) else {
+             throw DiagnosticBundleCodecError.unsupportedSchemaVersion(bundle.schemaVersion)
+         }
+         guard zip(bundle.orderedEvents, bundle.orderedEvents.dropFirst()).allSatisfy({ $0.sequence < $1.sequence }) else {
+@@ -65,6 +65,9 @@ public struct DiagnosticBundleCodec: Sendable {
+             }
+         }
+         for event in bundle.orderedEvents {
++            if event.payload.kind == "flightCompletion", bundle.schemaVersion < 2 {
++                throw DiagnosticBundleCodecError.invalidEventPayload(kind: event.payload.kind)
++            }
+             try validate(event.payload)
+         }
+     }
+@@ -127,6 +130,7 @@ public struct DiagnosticBundleCodec: Sendable {
+                 && payload.values["originalEventIdentifier"]?.isIdentifier == true
+                 && validPhysicalState(payload.values["from"])
+                 && validPhysicalState(payload.values["to"])
++        case "flightCompletion": validateCompletion(payload.values)
+         case "recordingClosed":
+             keys == ["outcome", "cause"]
+                 && payload.values["outcome"]?.stringValue.map {
+@@ -143,6 +147,25 @@ public struct DiagnosticBundleCodec: Sendable {
+         guard valid else { throw DiagnosticBundleCodecError.invalidEventPayload(kind: payload.kind) }
+     }
+ 
++    private func validateCompletion(_ values: [String: PortableValue]) -> Bool {
++        let required: Set<String> = ["operationIdentifier", "recordingIdentifier", "flightIdentifier", "generation", "action", "confirmedAt", "confirmsNavigation"]
++        guard Set(values.keys) == required || Set(values.keys) == required.union(["candidate"]),
++              ["operationIdentifier", "recordingIdentifier", "flightIdentifier", "generation"].allSatisfy({ values[$0]?.isIdentifier == true }),
++              values["confirmedAt"]?.isTimestamp == true,
++              case .boolean = values["confirmsNavigation"],
++              let action = values["action"]?.stringValue,
++              ["candidateAvailable", "keepRecording", "manualEnd", "detectedEnd"].contains(action) else { return false }
++        if action == "manualEnd" { return values["candidate"] == nil }
++        guard let candidate = values["candidate"]?.objectValue else { return false }
++        let keys: Set<String> = ["identifier", "policyVersion", "landingConfirmedAt", "stopConfirmedAt"]
++        return keys.isSubset(of: Set(candidate.keys))
++            && Set(candidate.keys).isSubset(of: keys.union(["landingEstimate", "stopEstimate"]))
++            && candidate["identifier"]?.isIdentifier == true
++            && candidate["policyVersion"]?.stringValue?.isEmpty == false
++            && ["landingConfirmedAt", "stopConfirmedAt"].allSatisfy { candidate[$0]?.isTimestamp == true }
++            && ["landingEstimate", "stopEstimate"].allSatisfy { candidate[$0] == nil || candidate[$0]?.isTimestamp == true }
++    }
++
+     private func validatePositionCheck(_ values: [String: PortableValue]) -> Bool {
+         if Set(values.keys) == ["outcome"] {
+             return values["outcome"]?.stringValue == "endedWithoutDisclosure"
+diff --git a/FlightEvidenceCore/Tests/FlightEvidenceCoreTests/DiagnosticBundleCodecTests.swift b/FlightEvidenceCore/Tests/FlightEvidenceCoreTests/DiagnosticBundleCodecTests.swift
+index a9e028c..1c8956c 100644
+--- a/FlightEvidenceCore/Tests/FlightEvidenceCoreTests/DiagnosticBundleCodecTests.swift
++++ b/FlightEvidenceCore/Tests/FlightEvidenceCoreTests/DiagnosticBundleCodecTests.swift
+@@ -20,8 +20,8 @@ struct DiagnosticBundleCodecTests {
+ 
+     @Test("Unsupported versions fail explicitly")
+     func unsupportedVersion() throws {
+-        let bundle = sampleBundle(schemaVersion: 2)
+-        #expect(throws: DiagnosticBundleCodecError.unsupportedSchemaVersion(2)) {
++        let bundle = sampleBundle(schemaVersion: 3)
++        #expect(throws: DiagnosticBundleCodecError.unsupportedSchemaVersion(3)) {
+             try DiagnosticBundleCodec().encode(bundle)
+         }
+     }
+diff --git a/GLOSSARY.md b/GLOSSARY.md
+index c7a6758..dd73b39 100644
+--- a/GLOSSARY.md
++++ b/GLOSSARY.md
+@@ -102,6 +102,16 @@ _Avoid_: Flight status, completion confidence
+ **Landing**:
+ The detected touchdown/rollout context; airborne descent remains Descending.
+ 
++**Pilot-confirmed ending**:
++The pilot's explicit confirmation that landing and stopping have occurred, with
++navigation also confirmed finished when outstanding. Its confirmation time is
++separate from an estimated physical landing time; unreported waypoints remain unreported.
++
++**Completion candidate**:
++Landing and sustained-stop evidence eligible for confirmation while it remains
++current. A candidate or an advisory Stopped phase alone is not pilot consent to
++finish navigation.
++
+ ## Arrival detection development evidence
+ 
+ **Shadow capture**:
+diff --git a/NavigationFlight/App/RootView.swift b/NavigationFlight/App/RootView.swift
+index e51b648..9defcf8 100644
+--- a/NavigationFlight/App/RootView.swift
++++ b/NavigationFlight/App/RootView.swift
+@@ -268,6 +268,7 @@ struct RootView: View {
+                 environment["NAVIGATION_FLIGHT_UI_TEST_BOUNDARY_UNDO_FAILURE"] == "1"
+             )
+             let reachSaveAttempts = OSAllocatedUnfairLock(initialState: 0)
++            let completionAttempts = OSAllocatedUnfairLock(initialState: 0)
+             recordingStore = DiskFlightRecordingStore(rootDirectory: recordingDirectory, beforeInstall: { _ in
+                 // Hold the real background store commit long enough to inspect the
+                 // existing disabled Start action; ordinary launches never delay.
+@@ -275,6 +276,13 @@ struct RootView: View {
+                     Thread.sleep(forTimeInterval: 5)
+                 }
+             }, beforeAppend: { event in
++                if environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] != nil,
++                   environment["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS"] == "failure",
++                   case .flightCompletion(let record) = event.payload, record.endsFlight {
++                    let first = completionAttempts.withLock { count in count += 1; return count == 1 }
++                    Thread.sleep(forTimeInterval: 5)
++                    if first { throw FlightRecordingStoreError.operationFailed(id: record.recordingID) }
++                }
+                 if environment["NAVIGATION_FLIGHT_UI_TEST_REACH_SAVE_FAILURE_ONCE"] == "1",
+                    case .waypointReached = event.payload {
+                     let first = reachSaveAttempts.withLock { count in
+diff --git a/NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift b/NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift
+index f57b5e7..3a296a7 100644
+--- a/NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift
++++ b/NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift
+@@ -17,6 +17,7 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
+     private let beforeAppend: @Sendable (RecordedFlightEvent) throws -> Void
+     private let beforeTrackSynchronization: BeforeTrackSynchronization
+     private let afterRouteInstall: @Sendable () throws -> Void
++    private let completionBarrier: @Sendable (String) throws -> Void
+     private var lastTrackSynchronization: [UUID: Date] = [:]
+ 
+     init(
+@@ -29,10 +30,12 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
+         now: @escaping @Sendable () -> Date = Date.init,
+         beforeTrackSynchronization: @escaping BeforeTrackSynchronization = { _ in },
+         beforeAppend: @escaping @Sendable (RecordedFlightEvent) throws -> Void = { _ in },
+-        afterRouteInstall: @escaping @Sendable () throws -> Void = {}
++        afterRouteInstall: @escaping @Sendable () throws -> Void = {},
++        completionBarrier: @escaping @Sendable (String) throws -> Void = { _ in }
+     ) {
+         self.beforeAppend = beforeAppend
+         self.afterRouteInstall = afterRouteInstall
++        self.completionBarrier = completionBarrier
+         self.rootDirectory = rootDirectory
+         self.fileManager = fileManager
+         self.beforeInstall = beforeInstall
+@@ -113,6 +116,20 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
+ 
+     func appendTrackBatch(_ batch: RecordedTrackBatch) throws {
+         guard !batch.samples.isEmpty else { return }
++        let writer = try acquireWriter(in: packageDirectory(id: batch.recordingID), recordingID: batch.recordingID)
++        defer { Darwin.close(writer) }
++        let directory = packageDirectory(id: batch.recordingID)
++        let manifest = try FlightRecordingCoding.decoder.decode(FlightRecordingManifestDTO.self,
++            from: Data(contentsOf: directory.appending(path: "manifest.json")))
++        let endingInJournal: Bool
++        if manifest.schemaVersion >= 7,
++           let last = try Data(contentsOf: directory.appending(path: "events.ndjson")).split(separator: 0x0A).last,
++           case .flightCompletion(let record) = try FlightRecordingCoding.decoder.decode(RecordedFlightEventEnvelopeDTO.self, from: Data(last)).domain().payload {
++            endingInJournal = record.endsFlight
++        } else { endingInJournal = false }
++        guard manifest.closure == nil, !endingInJournal else {
++            throw FlightRecordingStoreError.recordingActive(id: batch.recordingID)
++        }
+         let trackDirectory = packageDirectory(id: batch.recordingID)
+             .appending(path: "track", directoryHint: .isDirectory)
+         do {
+@@ -168,7 +185,7 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
+                 FlightRecordingManifestDTO.self,
+                 from: Data(contentsOf: manifestURL)
+             )
+-            guard manifest.closure == nil else {
++            guard try readSnapshot(at: directory, expectedID: recordingID).recording.closure == nil else {
+                 throw FlightRecordingStoreError.recordingActive(id: recordingID)
+             }
+             manifest.lastRecoveryCheckpointAt = timestamp
+@@ -302,6 +319,78 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
+         return false
+     }
+ 
++    /// The atomically replaced, synchronized journal is the commit authority.
++    /// Manifest closure is a repairable projection, including after process death.
++    func commitCompletion(_ transaction: FlightCompletionTransaction) throws {
++        let id = transaction.record.recordingID
++        let directory = packageDirectory(id: id)
++        let writer = try acquireWriter(in: directory, recordingID: id)
++        defer { Darwin.close(writer) }
++        let current = try readSnapshot(at: directory, expectedID: id)
++        if try transaction.isCommitted(in: current) {
++            try repairCompletionManifest(current, directory: directory)
++            return
++        }
++        _ = try transaction.record.applying(to: current.recording)
++        let temporary = directory.appending(path: ".completion-\(UUID()).tmp")
++        defer { try? fileManager.removeItem(at: temporary) }
++        do {
++            // Promote the reader contract before introducing the new event encoding.
++            var manifest = try FlightRecordingCoding.decoder.decode(FlightRecordingManifestDTO.self,
++                from: Data(contentsOf: directory.appending(path: "manifest.json")))
++            manifest.schemaVersion = 7
++            manifest.progressionPolicy = current.recording.recordedProgression
++            manifest.cockpitContextStartSequence = current.recording.sourceSchemaVersion < 3
++                ? transaction.record.expectedSequence : current.recording.cockpitContextStartSequence
++            try writeAndSynchronize(FlightRecordingCoding.encoder.encode(manifest), to: temporary)
++            try renameFile(temporary, to: directory.appending(path: "manifest.json"))
++            try synchronizeDirectory(directory)
++            try completionBarrier("beforeJournal")
++            var journal = try Data(contentsOf: directory.appending(path: "events.ndjson"))
++            if let last = journal.last, last != 0x0A { journal.append(0x0A) }
++            journal.append(try FlightRecordingCoding.encoder.encode(RecordedFlightEventEnvelopeDTO(event: transaction.event)))
++            journal.append(0x0A)
++            try writeAndSynchronize(journal, to: temporary)
++            try beforeAppend(transaction.event)
++            try? fileManager.removeItem(at: directory.appending(path: "summary.json"))
++            try renameFile(temporary, to: directory.appending(path: "events.ndjson"))
++            try completionBarrier("afterJournal")
++            try synchronizeDirectory(directory)
++            try completionBarrier("beforeManifest")
++            try repairCompletionManifest(try readSnapshot(at: directory, expectedID: id), directory: directory)
++            try completionBarrier("afterManifest")
++        } catch {
++            throw FlightRecordingStoreError.operationFailed(id: id)
++        }
++    }
++
++    func completionIsCommitted(_ transaction: FlightCompletionTransaction) throws -> Bool {
++        try completionBarrier("reconcile")
++        let id = transaction.record.recordingID
++        let directory = packageDirectory(id: id)
++        let writer = try acquireWriter(in: directory, recordingID: id)
++        defer { Darwin.close(writer) }
++        let current = try readSnapshot(at: directory, expectedID: id)
++        guard try transaction.isCommitted(in: current) else { return false }
++        // Establish durability even when the original call failed after rename.
++        try synchronizeDirectory(directory)
++        try repairCompletionManifest(current, directory: directory)
++        return true
++    }
++
++    private func repairCompletionManifest(_ snapshot: FlightRecordingReadSnapshot, directory: URL) throws {
++        let url = directory.appending(path: "manifest.json")
++        let temporary = directory.appending(path: ".completion-manifest-\(UUID()).tmp")
++        defer { try? fileManager.removeItem(at: temporary) }
++        var manifest = try FlightRecordingCoding.decoder.decode(FlightRecordingManifestDTO.self, from: Data(contentsOf: url))
++        manifest.closure = snapshot.recording.closure.map(FlightRecordingClosureDTO.init)
++        if snapshot.recording.navigationState == .complete { manifest.navigationState = "complete" }
++        manifest.nextEventSequence = snapshot.recording.nextEventSequence
++        try writeAndSynchronize(FlightRecordingCoding.encoder.encode(manifest), to: temporary)
++        try renameFile(temporary, to: url)
++        try synchronizeDirectory(directory)
++    }
++
+     func packages() -> [FlightRecordingPackageResult] {
+         guard fileManager.fileExists(atPath: rootDirectory.path) else { return [] }
+         guard let directories = try? fileManager.contentsOfDirectory(
+@@ -446,16 +535,42 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
+                 default: nil
+                 }
+             }.first
+-            let snapshot = FlightRecordingReadSnapshot(
+-                recording: try manifest.domain(
++            let hasCompletion = events.contains { if case .flightCompletion = $0.payload { return true }; return false }
++            guard !hasCompletion || manifest.schemaVersion >= 7 else {
++                throw FlightRecordingStoreError.corruptPackage(id: manifest.id)
++            }
++            var restoredRecording = try manifest.domain(
+                     snapshot: plan.domain,
+                     physicalState: restoredPhysicalState,
+                     navigationState: events.contains { $0.payload == .navigationCompleted }
+                         ? .complete
+                         : nil,
+                     gpsCoverage: gpsCoverage,
+-                    nextEventSequence: UInt64(events.count)
+-                ),
++                    nextEventSequence: UInt64(events.count), ignoreClosure: hasCompletion
++                )
++            for (index, event) in events.enumerated() {
++                if case .flightCompletion(let record) = event.payload {
++                    guard restoredRecording.closure == nil,
++                          !record.endsFlight || index == events.count - 1 else {
++                        throw FlightRecordingStoreError.corruptPackage(id: manifest.id)
++                    }
++                    restoredRecording = try record.applying(to: restoredRecording.restoring(
++                        navigationState: restoredRecording.navigationState, nextEventSequence: event.sequence))
++                }
++            }
++            restoredRecording = restoredRecording.restoring(navigationState: restoredRecording.navigationState,
++                                                             nextEventSequence: UInt64(events.count))
++            if restoredRecording.closure == nil, let legacyClosure = manifest.closure?.domain {
++                restoredRecording = restoredRecording.restoring(closure: legacyClosure)
++            }
++            if hasCompletion {
++                // Readers may encounter a journal installed by a call that failed
++                // before its directory barrier. Establish durability before projecting
++                // success through the library, export or recovery readers.
++                try synchronizeDirectory(directory)
++            }
++            let snapshot = FlightRecordingReadSnapshot(
++                recording: restoredRecording,
+                 events: events,
+                 trackSegments: trackSegments,
+                 approximateSizeBytes: approximatePackageSize(at: directory),
+diff --git a/NavigationFlight/Data/Recording/FlightCompletionTransaction.swift b/NavigationFlight/Data/Recording/FlightCompletionTransaction.swift
+new file mode 100644
+index 0000000..6d7ebdb
+--- /dev/null
++++ b/NavigationFlight/Data/Recording/FlightCompletionTransaction.swift
+@@ -0,0 +1,20 @@
++import Foundation
++
++nonisolated struct FlightCompletionTransaction: Sendable {
++    let record: FlightCompletionRecord
++    let event: RecordedFlightEvent
++
++    init(record: FlightCompletionRecord, startedAt: Date) {
++        self.record = record
++        event = record.event(startedAt: startedAt)
++    }
++
++    func isCommitted(in snapshot: FlightRecordingReadSnapshot) throws -> Bool {
++        guard let persisted = snapshot.events.first(where: { $0.id == record.operationID }) else { return false }
++        guard try FlightRecordingCoding.encoder.encode(RecordedFlightEventDTO(event: persisted))
++            == FlightRecordingCoding.encoder.encode(RecordedFlightEventDTO(event: event)) else {
++            throw FlightRecordingStoreError.invalidEventSequence(id: record.recordingID)
++        }
++        return true
++    }
++}
+diff --git a/NavigationFlight/Data/Recording/FlightEvidenceMapper.swift b/NavigationFlight/Data/Recording/FlightEvidenceMapper.swift
+index 5ebdf80..0226344 100644
+--- a/NavigationFlight/Data/Recording/FlightEvidenceMapper.swift
++++ b/NavigationFlight/Data/Recording/FlightEvidenceMapper.swift
+@@ -82,6 +82,7 @@ nonisolated struct FlightEvidenceMapper: Sendable {
+             throw FlightEvidenceMappingError.sourceStateClosureMismatch(recording.id)
+         }
+         return FlightEvidenceBundleV1(
++            schemaVersion: snapshot.recording.events.contains { if case .flightCompletion = $0.payload { return true }; return false } ? 2 : 1,
+             bundleIdentifier: bundleIdentifier,
+             capturedAt: snapshot.capturedAt,
+             sourceState: snapshot.sourceState,
+@@ -265,6 +266,27 @@ nonisolated struct FlightEvidenceMapper: Sendable {
+             ])
+         case .navigationCompleted:
+             return .init(kind: "navigationCompleted")
++        case .flightCompletion(let record):
++            var values: [String: PortableValue] = [
++                "operationIdentifier": .identifier(record.operationID),
++                "recordingIdentifier": .identifier(record.recordingID),
++                "flightIdentifier": .identifier(record.flightID),
++                "generation": .identifier(record.generation),
++                "action": .string(record.action.rawValue),
++                "confirmedAt": .timestamp(record.confirmedAt),
++                "confirmsNavigation": .boolean(record.confirmsNavigation),
++            ]
++            if let candidate = record.candidate {
++                var evidence: [String: PortableValue] = [
++                    "identifier": .identifier(candidate.id), "policyVersion": .string(candidate.policyVersion),
++                    "landingConfirmedAt": .timestamp(candidate.landingConfirmedAt),
++                    "stopConfirmedAt": .timestamp(candidate.stopConfirmedAt),
++                ]
++                if let estimate = candidate.landingEstimate { evidence["landingEstimate"] = .timestamp(estimate) }
++                if let estimate = candidate.stopEstimate { evidence["stopEstimate"] = .timestamp(estimate) }
++                values["candidate"] = .object(evidence)
++            }
++            return .init(kind: "flightCompletion", values: values)
+         case .recoveryContinued:
+             return .init(kind: "recoveryContinued")
+         case .manualEnd:
+diff --git a/NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift b/NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift
+index 33dbdad..b34705b 100644
+--- a/NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift
++++ b/NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift
+@@ -2,7 +2,7 @@ import CryptoKit
+ import Foundation
+ 
+ nonisolated struct FlightRecordingManifestDTO: Codable {
+-    static let currentSchemaVersion = 6
++    static let currentSchemaVersion = 7
+ 
+     var schemaVersion: Int
+     let id: UUID
+@@ -41,7 +41,8 @@ nonisolated struct FlightRecordingManifestDTO: Codable {
+         physicalState restoredPhysicalState: PhysicalFlightState? = nil,
+         navigationState restoredNavigationState: RecordedNavigationState? = nil,
+         gpsCoverage restoredGPSCoverage: GPSCoverageState? = nil,
+-        nextEventSequence: UInt64? = nil
++        nextEventSequence: UInt64? = nil,
++        ignoreClosure: Bool = false
+     ) throws -> FlightRecording {
+         guard (1...Self.currentSchemaVersion).contains(schemaVersion) else {
+             throw FlightRecordingStoreError.unsupportedVersion(id: id, schemaVersion: schemaVersion)
+@@ -65,7 +66,7 @@ nonisolated struct FlightRecordingManifestDTO: Codable {
+             physicalState: restoredPhysicalState ?? physicalState,
+             navigationState: restoredNavigationState ?? navigationState,
+             gpsCoverage: restoredGPSCoverage ?? gpsCoverage,
+-            closure: closure?.domain,
++            closure: ignoreClosure ? nil : closure?.domain,
+             nextEventSequence: nextEventSequence ?? self.nextEventSequence,
+             recoveryWindowSeconds: recoveryWindowSeconds ?? 300,
+             lastRecoveryCheckpointAt: lastRecoveryCheckpointAt
+@@ -302,6 +303,7 @@ nonisolated struct RecordedFlightEventDTO: Codable {
+     var physicalStateFrom: String? = nil
+     var physicalStateTo: String? = nil
+     var locationAvailability: String? = nil
++    var completion: FlightCompletionRecord? = nil
+ 
+     init(event: RecordedFlightEvent) {
+         id = event.id
+@@ -539,6 +541,15 @@ nonisolated struct RecordedFlightEventDTO: Codable {
+             linkedEventID = originalEventID
+             physicalStateFrom = from.rawValue
+             physicalStateTo = to.rawValue
++        case .flightCompletion(let record):
++            kind = "flightCompletion"
++            completion = record
++            legID = nil
++            targetID = nil
++            successorLegID = nil
++            startCause = nil
++            outcome = nil
++            closureCause = nil
+         case .navigationCompleted:
+             kind = "navigationCompleted"
+             legID = nil
+@@ -685,6 +696,12 @@ nonisolated struct RecordedFlightEventDTO: Codable {
+                 throw FlightRecordingStoreError.corruptPackage(id: nil)
+             }
+             payload = .physicalStateCorrected(originalEventID: linkedEventID, from: from, to: to)
++        case "flightCompletion":
++            guard let completion, completion.operationID == id, completion.expectedSequence == sequence,
++                  completion.confirmedAt == occurredAt else {
++                throw FlightRecordingStoreError.corruptPackage(id: nil)
++            }
++            payload = .flightCompletion(completion)
+         case "navigationCompleted":
+             payload = .navigationCompleted
+         case "recoveryContinued":
+diff --git a/NavigationFlight/Data/Recording/FlightRecordingStore.swift b/NavigationFlight/Data/Recording/FlightRecordingStore.swift
+index 7370030..1a01b1b 100644
+--- a/NavigationFlight/Data/Recording/FlightRecordingStore.swift
++++ b/NavigationFlight/Data/Recording/FlightRecordingStore.swift
+@@ -9,6 +9,8 @@ nonisolated protocol FlightRecordingStore: Sendable {
+     ) async throws
+     func commitRouteTransaction(_ transaction: FlightRouteTransaction) async throws
+     func routeTransactionIsCommitted(_ transaction: FlightRouteTransaction) async throws -> Bool
++    func commitCompletion(_ transaction: FlightCompletionTransaction) async throws
++    func completionIsCommitted(_ transaction: FlightCompletionTransaction) async throws -> Bool
+     func appendTrackBatch(_ batch: RecordedTrackBatch) async throws
+     func synchronizeTrack(recordingID: UUID) async throws
+     func updateRecoveryCheckpoint(recordingID: UUID, at timestamp: Date) async throws
+@@ -19,8 +21,22 @@ nonisolated protocol FlightRecordingStore: Sendable {
+ }
+ 
+ extension FlightRecordingStore {
++    nonisolated func commitCompletion(_ transaction: FlightCompletionTransaction) async throws {
++        throw FlightRecordingStoreError.operationFailed(id: transaction.record.recordingID)
++    }
++
++    nonisolated func completionIsCommitted(_ transaction: FlightCompletionTransaction) async throws -> Bool {
++        try transaction.isCommitted(in: await readSnapshot(id: transaction.record.recordingID))
++    }
++
+     nonisolated static func validateOrdinaryAppend(_ event: RecordedFlightEvent,
+                                                  in snapshot: FlightRecordingReadSnapshot) throws {
++        guard snapshot.recording.closure == nil else {
++            throw FlightRecordingStoreError.recordingActive(id: snapshot.recording.id)
++        }
++        if case .flightCompletion = event.payload {
++            throw FlightRecordingStoreError.invalidEventSequence(id: snapshot.recording.id)
++        }
+         guard case .reachUndone(let target) = event.payload else { return }
+         let projection = try RouteBoundaryJournalProjection(recordingID: snapshot.recording.id,
+             events: snapshot.events, schemaVersion: snapshot.recording.sourceSchemaVersion)
+diff --git a/NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift b/NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift
+index 96e09d4..d8f2cb1 100644
+--- a/NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift
++++ b/NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift
+@@ -49,6 +49,7 @@ actor InMemoryFlightRecordingStore: FlightRecordingStore {
+         guard var current = snapshotsByID[batch.recordingID] else {
+             throw FlightRecordingStoreError.corruptPackage(id: batch.recordingID)
+         }
++        guard current.recording.closure == nil else { throw FlightRecordingStoreError.recordingActive(id: batch.recordingID) }
+         if let index = current.trackSegments.firstIndex(where: { $0.id == batch.segmentID }) {
+             current.trackSegments[index].samples.append(contentsOf: batch.samples)
+         } else {
+@@ -175,6 +176,18 @@ actor InMemoryFlightRecordingStore: FlightRecordingStore {
+         snapshotsByID.values.map(FlightRecordingPackageResult.available) + unavailablePackageResults
+     }
+ 
++    func commitCompletion(_ transaction: FlightCompletionTransaction) throws {
++        let id = transaction.record.recordingID
++        guard let current = snapshotsByID[id] else { throw FlightRecordingStoreError.corruptPackage(id: id) }
++        if try transaction.isCommitted(in: current) { return }
++        guard failure != .append, failure != .close else {
++            throw FlightRecordingStoreError.operationFailed(id: id)
++        }
++        let recording = try transaction.record.applying(to: current.recording)
++        snapshotsByID[id] = .init(recording: recording, events: current.events + [transaction.event],
++                                  trackSegments: current.trackSegments, detectorPolicy: current.detectorPolicy)
++    }
++
+     func readSnapshot(id: UUID) throws -> FlightRecordingReadSnapshot {
+         readCallCount += 1
+         if readCallCount == failReadOnCall {
+diff --git a/NavigationFlight/Domain/Recording/FlightCompletionIntent.swift b/NavigationFlight/Domain/Recording/FlightCompletionIntent.swift
+new file mode 100644
+index 0000000..cda6d12
+--- /dev/null
++++ b/NavigationFlight/Domain/Recording/FlightCompletionIntent.swift
+@@ -0,0 +1,11 @@
++import Foundation
++
++nonisolated struct FlightCompletionIntent: Equatable, Sendable {
++    let operationID: UUID
++    let flightID: UUID
++    let recordingID: UUID
++    let generation: UUID
++    let action: FlightCompletionRecord.Action
++    let candidateID: UUID?
++    let confirmedAt: Date
++}
+diff --git a/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift b/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift
+index 4057af3..92273a8 100644
+--- a/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift
++++ b/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift
+@@ -67,6 +67,9 @@ nonisolated struct FlightRecordingEngineSnapshot: Equatable, Sendable {
+     let recording: FlightRecording?
+     let storageDegradations: Set<RecordingStorageDegradation>
+     var phase: FlightPhaseSnapshot = .unknown
++    var completionCandidate: FlightCompletionRecord.Candidate? = nil
++    var completionSuppressed = false
++    var completionGeneration = UUID()
+ }
+ 
+ nonisolated enum FlightRecordingLocationOutcome: Equatable, Sendable {
+@@ -92,6 +95,8 @@ actor FlightRecordingEngine {
+     enum EngineError: Error, Equatable, Sendable {
+         case navigationNotReadyForCompletion
+         case routeOutcomeUncertain
++        case staleCompletion
++        case completionOutcomeUncertain
+     }
+ 
+     private let store: any FlightRecordingStore
+@@ -109,6 +114,13 @@ actor FlightRecordingEngine {
+     private var recording: FlightRecording?
+     private var storageDegradations: Set<RecordingStorageDegradation> = []
+     private var isArmed = false
++    private var completionGeneration = UUID()
++    private var completionCandidate: FlightCompletionRecord.Candidate?
++    private var completionCandidateReceivedAt: Duration?
++    private var completionSuppressed = false
++    private var pendingCompletion: FlightCompletionTransaction?
++    private var pendingCompletionIsAbsent = false
++    private var lastCompletion: FlightCompletionTransaction?
+     private var rollingBuffer: [RecordedTrackSample] = []
+     private var deliveredSamples: [RecordedTrackSample] = []
+     private var activeSegmentID: UUID?
+@@ -195,6 +207,7 @@ actor FlightRecordingEngine {
+ 
+     func phaseSnapshot(at time: Duration) -> FlightPhaseSnapshot {
+         phaseDetector.advanceTime(time)
++        expireCompletion(at: time)
+         return phaseDetector.snapshot
+     }
+ 
+@@ -202,6 +215,28 @@ actor FlightRecordingEngine {
+         await acquireMutation()
+         defer { releaseMutation() }
+         guard isArmed, !Task.isCancelled else { return .none }
++        expireCompletion(at: monotonicTime)
++        switch event {
++        case .sample(let sample, let receivedAt):
++            if abs(receivedAt.timeIntervalSince(sample.observedAt)) > 5
++                || !sample.horizontalAccuracyMeters.isFinite || sample.horizontalAccuracyMeters < 0
++                || sample.groundSpeedMetersPerSecond.map({ !$0.isFinite || $0 > 1.5 || $0 < 0 }) ?? true {
++                invalidateCompletionCandidate()
++            }
++        case .signalLost, .servicesDisabled, .authorization(.denied), .authorization(.restricted):
++            invalidateCompletionCandidate()
++        default: break
++        }
++        // Preserve capture after a proven absent commit. Journal mutation stays reserved
++        // for an identical retry; an uncertain ending requires reconciliation first.
++        if pendingCompletion != nil {
++            if pendingCompletionIsAbsent, let recording, recording.closure == nil,
++               case .sample(let sample, _) = event, let retained = RecordedTrackSample(sample) {
++                try? await appendTrackSample(retained, recordingID: recording.id)
++            }
++            return .none
++        }
++        guard recording?.closure == nil else { return .none }
+         // Advisory processing precedes persistence and accepts invalid observations only
+         // to revoke their current phase. It cannot change the durable detector policy.
+         switch event {
+@@ -337,27 +372,12 @@ actor FlightRecordingEngine {
+                             eventID: UUID()
+                         )
+                         try await store.appendEvent(transition, recordingID: candidateRecording.id, synchronize: true)
+-                        if candidateRecording.navigationState == .active
+-                            || candidateRecording.navigationState == .reachedFinalWaypoint {
+-                            lastPhysicalTransitionEventID = transition.id
+-                            detector = candidateDetector
+-                            recording = candidateRecording
+-                            return .physicalStateChanged(candidateRecording)
+-                        }
+-                        let closed = try candidateRecording.closeAutomatically(
+-                            at: sourceSample.observedAt,
+-                            elapsed: elapsed,
+-                            eventID: UUID()
+-                        )
+-                        try await store.appendEvent(closed, recordingID: candidateRecording.id, synchronize: true)
+-                        if let closure = candidateRecording.closure {
+-                            try await store.close(id: candidateRecording.id, closure: closure)
+-                        }
++                        // Owner decision #269: legacy arrival never closes a Flight.
++                        // Candidate-driven release requires #273's evidence/acceptance.
+                         lastPhysicalTransitionEventID = transition.id
+                         detector = candidateDetector
+                         recording = candidateRecording
+-                        isArmed = false
+-                        return .closed(candidateRecording)
++                        return .physicalStateChanged(candidateRecording)
+                     case .correction(let previous, let corrected):
+                         guard let originalEventID = lastPhysicalTransitionEventID else { break }
+                         let event = try candidateRecording.recordPhysicalCorrection(
+@@ -492,6 +512,8 @@ actor FlightRecordingEngine {
+     ) async throws -> CommittedNavigationTransition {
+         await acquireMutation()
+         defer { releaseMutation() }
++        guard pendingCompletion == nil else { throw EngineError.completionOutcomeUncertain }
++        guard recording?.closure == nil else { throw FlightRecording.TransitionError.recordingAlreadyClosed }
+         if unresolvedRouteWrite != nil {
+             switch command {
+             case .confirmPendingAmendment, .managePendingAmendment, .startAmendmentNow, .reachCurrentWaypoint, .undoReach: break
+@@ -684,25 +706,11 @@ actor FlightRecordingEngine {
+                 eventID: eventID
+             )
+             try await store.appendEvent(event, recordingID: candidateRecording.id, synchronize: true)
+-            var committedEventIDs = [eventID]
+-            if candidateRecording.physicalState == .stopped {
+-                let closed = try candidateRecording.closeAutomatically(
+-                    at: timestamp,
+-                    elapsed: elapsed,
+-                    eventID: UUID()
+-                )
+-                try await store.appendEvent(closed, recordingID: candidateRecording.id, synchronize: true)
+-                if let closure = candidateRecording.closure {
+-                    try await store.close(id: candidateRecording.id, closure: closure)
+-                }
+-                isArmed = false
+-                committedEventIDs.append(closed.id)
+-            }
+             recording = candidateRecording
+             return CommittedNavigationTransition(
+                 flight: flight,
+                 recording: candidateRecording,
+-                eventIDs: committedEventIDs
++                eventIDs: [eventID]
+             )
+         case .automaticLegRecovery(let legID, let timestamp, let elapsed, let eventID):
+             return try await commitExistingRecording(at: timestamp, elapsed: elapsed, eventIDs: [eventID], context: context, selection: checklistSelection) { candidate in
+@@ -1172,6 +1180,7 @@ actor FlightRecordingEngine {
+     }
+ 
+     private func requireResolvedRouteWrite() throws {
++        guard pendingCompletion == nil else { throw EngineError.completionOutcomeUncertain }
+         if let unresolvedRouteWrite {
+             throw FlightRecordingStoreError.operationFailed(id: unresolvedRouteWrite.transaction.recordingID)
+         }
+@@ -1430,7 +1439,147 @@ actor FlightRecordingEngine {
+             flight: flight,
+             recording: recording,
+             storageDegradations: storageDegradations,
+-            phase: phaseDetector.snapshot
++            phase: phaseDetector.snapshot,
++            completionCandidate: recording?.closure == nil ? completionCandidate : nil,
++            completionSuppressed: completionSuppressed,
++            completionGeneration: completionGeneration
+         )
+     }
++
++    private func expireCompletion(at time: Duration) {
++        if let received = completionCandidateReceivedAt, time < received || time - received > .seconds(5) {
++            invalidateCompletionCandidate()
++        }
++    }
++
++    private func invalidateCompletionCandidate() {
++        guard completionCandidate != nil else { return }
++        completionCandidate = nil
++        completionCandidateReceivedAt = nil
++        completionSuppressed = false
++        completionGeneration = UUID()
++    }
++
++    func commitCompletion(_ intent: FlightCompletionIntent, at monotonicTime: Duration) async throws -> FlightRecordingEngineSnapshot {
++        await acquireMutation()
++        defer { releaseMutation() }
++        expireCompletion(at: monotonicTime)
++        if let lastCompletion, lastCompletion.record.operationID == intent.operationID {
++            guard lastCompletion.record.action == intent.action, lastCompletion.record.flightID == intent.flightID,
++                  lastCompletion.record.recordingID == intent.recordingID,
++                  lastCompletion.record.generation == intent.generation,
++                  lastCompletion.record.confirmedAt == intent.confirmedAt,
++                  lastCompletion.record.candidate?.id == intent.candidateID || intent.action == .manualEnd else { throw EngineError.staleCompletion }
++            return snapshot()
++        }
++        if let pendingCompletion {
++            guard pendingCompletion.record.operationID == intent.operationID,
++                  pendingCompletion.record.flightID == intent.flightID,
++                  pendingCompletion.record.recordingID == intent.recordingID,
++                  pendingCompletion.record.generation == intent.generation,
++                  pendingCompletion.record.action == intent.action,
++                  pendingCompletion.record.confirmedAt == intent.confirmedAt,
++                  pendingCompletion.record.candidate?.id == intent.candidateID || intent.action == .manualEnd else {
++                throw EngineError.completionOutcomeUncertain
++            }
++            if try await store.completionIsCommitted(pendingCompletion) {
++                return try publishCompletion(pendingCompletion)
++            }
++            guard intent.generation == completionGeneration,
++                  intent.action == .manualEnd || intent.candidateID == completionCandidate?.id else {
++                self.pendingCompletion = nil
++                throw EngineError.staleCompletion
++            }
++            return try await writeCompletion(pendingCompletion)
++        }
++        try requireResolvedRouteWrite()
++        guard let recording, recording.closure == nil, intent.recordingID == recording.id,
++              intent.flightID == recording.flightID, intent.generation == completionGeneration,
++              intent.action == .manualEnd || (intent.candidateID != nil && intent.candidateID == completionCandidate?.id),
++              intent.action != .candidateAvailable else { throw EngineError.staleCompletion }
++        let record = FlightCompletionRecord(
++            operationID: intent.operationID, recordingID: recording.id, flightID: recording.flightID,
++            generation: completionGeneration, expectedSequence: recording.nextEventSequence, action: intent.action,
++            confirmedAt: intent.confirmedAt,
++            confirmsNavigation: intent.action != .keepRecording && recording.navigationState != .complete,
++            candidate: intent.action == .manualEnd ? nil : completionCandidate
++        )
++        return try await writeCompletion(.init(record: record, startedAt: recording.startedAt))
++    }
++
++    private func writeCompletion(_ transaction: FlightCompletionTransaction) async throws -> FlightRecordingEngineSnapshot {
++        guard let recording else { throw EngineError.staleCompletion }
++        _ = try transaction.record.applying(to: recording)
++        pendingCompletion = transaction
++        pendingCompletionIsAbsent = false
++        do {
++            try await store.synchronizeTrack(recordingID: recording.id)
++            try await store.commitCompletion(transaction)
++            return try publishCompletion(transaction)
++        } catch {
++            // A failed response may have installed the journal. Reconciliation establishes
++            // directory/manifest durability before publishing success. If it cannot resolve
++            // the outcome, retain this exact operation for Retry and suspend new writes.
++            if let committed = try? await store.completionIsCommitted(transaction) {
++                if committed { return try publishCompletion(transaction) }
++                pendingCompletionIsAbsent = true
++            }
++            throw error
++        }
++    }
++
++    private func publishCompletion(_ transaction: FlightCompletionTransaction) throws -> FlightRecordingEngineSnapshot {
++        guard let recording else { throw EngineError.staleCompletion }
++        self.recording = try transaction.record.applying(to: recording)
++        lastCompletion = transaction
++        pendingCompletion = nil
++        pendingCompletionIsAbsent = false
++        if transaction.record.action == .keepRecording { completionSuppressed = true }
++        if transaction.record.endsFlight {
++            isArmed = false
++            invalidateCompletionCandidate()
++        }
++        return snapshot()
++    }
++
++#if DEBUG
++    /// Only synthetic callers can supply candidate authority before #273 release.
++    func refreshCompletionFixture(at time: Duration) {
++        if completionCandidate != nil { completionCandidateReceivedAt = time }
++        if phaseDetector.snapshot.phase == .stopped {
++            var phase = phaseDetector.snapshot
++            phase.receivedAt = time
++            phaseDetector.installSnapshotForTesting(phase)
++        }
++    }
++
++    func completeNavigationForTesting(at date: Date) async throws {
++        await acquireMutation()
++        defer { releaseMutation() }
++        guard var recording else { throw EngineError.staleCompletion }
++        let event = try recording.completeNavigation(at: date, elapsed: .seconds(date.timeIntervalSince(recording.startedAt)), eventID: UUID())
++        try await store.appendEvent(event, recordingID: recording.id, synchronize: true)
++        self.recording = recording
++    }
++
++    func installCompletionCandidateForTesting(_ candidate: FlightCompletionRecord.Candidate, receivedAt: Duration) async throws {
++        await acquireMutation()
++        defer { releaseMutation() }
++        try requireResolvedRouteWrite()
++        guard let recording, recording.closure == nil else { throw EngineError.staleCompletion }
++        let record = FlightCompletionRecord(operationID: UUID(), recordingID: recording.id,
++            flightID: recording.flightID, generation: completionGeneration, expectedSequence: recording.nextEventSequence,
++            action: .candidateAvailable, confirmedAt: candidate.stopConfirmedAt, confirmsNavigation: false, candidate: candidate)
++        _ = try await writeCompletion(.init(record: record, startedAt: recording.startedAt))
++        completionCandidate = candidate
++        completionCandidateReceivedAt = receivedAt
++        completionSuppressed = false
++        if self.recording?.navigationState == .complete, let current = self.recording {
++            let ending = FlightCompletionRecord(operationID: UUID(), recordingID: current.id,
++                flightID: current.flightID, generation: completionGeneration, expectedSequence: current.nextEventSequence,
++                action: .detectedEnd, confirmedAt: candidate.stopConfirmedAt, confirmsNavigation: false, candidate: candidate)
++            _ = try await writeCompletion(.init(record: ending, startedAt: current.startedAt))
++        }
++    }
++#endif
+ }
+diff --git a/NavigationFlight/Domain/Recording/FlightRecordingEvent.swift b/NavigationFlight/Domain/Recording/FlightRecordingEvent.swift
+index e44f235..af73cbf 100644
+--- a/NavigationFlight/Domain/Recording/FlightRecordingEvent.swift
++++ b/NavigationFlight/Domain/Recording/FlightRecordingEvent.swift
+@@ -96,6 +96,7 @@ nonisolated enum RecordedFlightEventPayload: Equatable, Sendable {
+         to: PhysicalFlightState
+     )
+     case navigationCompleted
++    case flightCompletion(FlightCompletionRecord)
+     case recoveryContinued
+     case manualEnd
+     case recordingClosed(
+diff --git a/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift b/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
+index dfcdc93..e42a46d 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
+@@ -11,6 +11,8 @@ struct CockpitFeatureView: View {
+     @State private var pendingPositionCheckAcceptanceFeedback = false
+     @State private var suppressNextPositionCheckEndRecording = false
+     @State private var isEndRecordingConfirmationPresented = false
++    @State private var endingIntent: FlightCompletionIntent?
++    @State private var hidesCompletionFailure = false
+     @State private var progressionNotice: CockpitProgressionNotice?
+     @State private var departureAlert: UUID?
+     @State private var isRouteBoundaryFailurePresented = false
+@@ -76,6 +78,17 @@ struct CockpitFeatureView: View {
+ 
+     private var presentedContent: some View {
+         content
++            .safeAreaBar(edge: .top, spacing: 0) {
++                if recordingCoordinator.completionSaving {
++                    completionNotice(.saving)
++                } else if recordingCoordinator.completionFailed && !hidesCompletionFailure {
++                    completionNotice(.failure)
++                } else if recordingCoordinator.showsCompletionReminder {
++                    completionNotice(.reminder)
++                } else if recordingCoordinator.isNavigationCompletionCommitted && recordingCoordinator.completionClosedAt == nil {
++                    completionNotice(.awaitingPhysical)
++                }
++            }
+             .task(id: state.flight?.id) {
+                 if let id = state.flight?.id, let request = draftPersistence?.stagedDisarms[id],
+                    state.pendingAmendmentManagementSave == nil {
+@@ -167,11 +180,11 @@ struct CockpitFeatureView: View {
+             } message: { _ in
+                 Text("The last confirmed route remains operational.")
+             }
+-            .alert("End Recording?", isPresented: $isEndRecordingConfirmationPresented) {
+-                Button(endRecordingConfirmationAction, role: .destructive) {
++            .alert("End this Flight?", isPresented: $isEndRecordingConfirmationPresented) {
++                Button("Confirm & End Flight") {
+                     endRecording()
+                 }
+-                Button("Keep Recording", role: .cancel) {}
++                Button("Cancel", role: .cancel) { endingIntent = nil }
+             } message: {
+                 Text(endRecordingConfirmationMessage)
+             }
+@@ -281,7 +294,7 @@ struct CockpitFeatureView: View {
+                         operationalContext: flightPlan.operationalContext,
+                         operationalCues: operationalCues,
+                         emphasizedCueEvents: emphasizedCueEvents,
+-                        pendingReachUndo: state.pendingReachUndo,
++                        pendingReachUndo: recordingCoordinator.isNavigationCompletionCommitted ? nil : state.pendingReachUndo,
+                         retriedUndoRestoration: retriedUndoRestoration,
+                         progressionNotice: progressionNotice,
+                         positionCheck: positionCheck,
+@@ -289,6 +302,10 @@ struct CockpitFeatureView: View {
+                         recordingPhase: [.ready, .closedComplete, .closedIncomplete].contains(recordingCoordinator.effectiveStatus)
+                             ? nil : FlightPhasePresentation(snapshot: recordingCoordinator.phaseSnapshot,
+                                                             status: recordingCoordinator.effectiveStatus),
++                        offersDetectedCompletion: recordingCoordinator.completionCandidate != nil && !recordingCoordinator.isNavigationCompletionCommitted,
++                        isFlightEnded: [.closedComplete, .closedIncomplete].contains(recordingCoordinator.effectiveStatus),
++                        onDetectedCompletion: { performCompletion(.detectedEnd) },
++                        onRetryCompletion: completionRetryAction,
+                         isRecordingCommitInFlight: recordingCoordinator.isCommitting,
+                         isNavigationCompletionCommitted: recordingCoordinator.isNavigationCompletionCommitted,
+                         positionCheckMapRestoration: positionCheckCoordinator.pendingMapRestoration,
+@@ -297,7 +314,7 @@ struct CockpitFeatureView: View {
+                         routeAmendmentDraft: state.routeAmendmentDraft,
+                         isAmendmentWorkspaceVisible: state.isAmendmentWorkspaceVisible,
+                         isAmendmentPlotting: state.isAmendmentPlotting,
+-                        amendmentDisplayDate: amendmentDisplayDate,
++                        amendmentDisplayDate: recordingCoordinator.completionClosedAt ?? amendmentDisplayDate,
+                         isReplacingPendingAmendment: state.replacingPendingAmendmentID != nil,
+                         pendingAmendmentManagement: state.pendingAmendmentManagement,
+                         pendingManagementSave: state.pendingAmendmentManagementSave,
+@@ -314,7 +331,10 @@ struct CockpitFeatureView: View {
+                         onKeepEditingAmendment: { state.amendmentSave = nil },
+                         onRouteAmendment: updateAmendmentDraft,
+                         onPositionCheckAction: handlePositionCheckAction,
+-                        onEndRecording: { isEndRecordingConfirmationPresented = true },
++                        onEndRecording: {
++                            endingIntent = recordingCoordinator.completionIntent(.manualEnd)
++                            isEndRecordingConfirmationPresented = endingIntent != nil
++                        },
+                         onRecordingDisclosure: {
+ #if DEBUG
+                             Task { await recordingCoordinator.advancePhaseDisclosureFixture() }
+@@ -336,7 +356,7 @@ struct CockpitFeatureView: View {
+                             )
+                         },
+                         onUndoReach: undoMostRecentReach,
+-                        onOpenPilotETA: { state.openPilotETAEditor(target: $0) },
++                        onOpenPilotETA: { if !recordingCoordinator.isNavigationCompletionCommitted { state.openPilotETAEditor(target: $0) } },
+                         onAdjustPilotETA: { targetID, delta in
+                             state.adjustPilotETA(targetKey: targetID, by: delta)
+                         },
+@@ -347,7 +367,7 @@ struct CockpitFeatureView: View {
+                             state.showPilotETACheck(targetKey: $0, mapPresentation: mapPresentation)
+                         },
+                         onHidePilotETACheck: { state.hidePilotETACheck(targetKey: $0) },
+-                        onOpenPilotHeading: { baseline in state.openPilotHeadingEditor(baselineDegrees: baseline) },
++                        onOpenPilotHeading: { baseline in if !recordingCoordinator.isNavigationCompletionCommitted { state.openPilotHeadingEditor(baselineDegrees: baseline) } },
+                         onAdjustPilotHeading: { state.adjustPilotHeading(by: $0) },
+                         onCommitPilotHeading: commitPilotHeading,
+                         onCancelPilotHeading: { state.cancelPilotHeadingEditing() },
+@@ -454,6 +474,9 @@ struct CockpitFeatureView: View {
+                     state.updateRouteAmendment(.pause)
+                     if workspaceFixture == "armed" { confirmAmendment(startNow: false) }
+                 }
++#endif
++#if DEBUG
++                try await recordingCoordinator.configureCompletionFixture()
+ #endif
+                 if shouldSimulateRecordingDegradation {
+                     try? await recordingCoordinator.recordStorageDegradation(
+@@ -473,23 +496,39 @@ struct CockpitFeatureView: View {
+     }
+ 
+     private func endRecording() {
+-        guard let recording = recordingCoordinator.snapshot.recording else { return }
+-        let now = Date.now
+-        let elapsed = Duration.seconds(max(0, now.timeIntervalSince(recording.startedAt)))
+-        Task {
+-            do {
+-                try await recordingCoordinator.endManually(
+-                    at: now,
+-                    elapsed: elapsed,
+-                    eventIDs: [UUID(), UUID()]
+-                )
+-            } catch {
+-                presentedError = .init(
+-                    title: "Couldn’t End Recording",
+-                    message: "The recording remains active and no saved data was discarded."
+-                )
+-            }
+-        }
++        guard let intent = endingIntent else { return }
++        endingIntent = nil
++        let confirmed = FlightCompletionIntent(operationID: intent.operationID, flightID: intent.flightID,
++            recordingID: intent.recordingID, generation: intent.generation, action: .manualEnd,
++            candidateID: nil, confirmedAt: .now)
++        hidesCompletionFailure = false
++        Task { await recordingCoordinator.completeFlight(confirmed) }
++    }
++
++    private func performCompletion(_ action: FlightCompletionRecord.Action) {
++        guard let intent = recordingCoordinator.completionIntent(action) else { return }
++        hidesCompletionFailure = false
++        Task { await recordingCoordinator.completeFlight(intent) }
++    }
++
++    private func completionNotice(_ kind: FlightCompletionNotice.Kind) -> some View {
++        FlightCompletionNotice(kind: kind, onComplete: { performCompletion(.detectedEnd) },
++            onKeepRecording: { performCompletion(.keepRecording) }, onRetry: {
++                guard let intent = recordingCoordinator.pendingCompletionIntent else { return }
++                hidesCompletionFailure = false
++                Task { await recordingCoordinator.completeFlight(intent) }
++            }, onReturn: { hidesCompletionFailure = true })
++    }
++
++    private func retryCompletion() {
++        guard let intent = recordingCoordinator.pendingCompletionIntent else { return }
++        hidesCompletionFailure = false
++        Task { await recordingCoordinator.completeFlight(intent) }
++    }
++
++    private var completionRetryAction: (() -> Void)? {
++        guard recordingCoordinator.pendingCompletionIntent != nil else { return nil }
++        return { retryCompletion() }
+     }
+ 
+     private func discardAmendmentDraft() {
+@@ -1142,16 +1181,10 @@ struct CockpitFeatureView: View {
+         }
+     }
+ 
+-    private var endRecordingConfirmationAction: String {
+-        recordingCoordinator.status == .navigationCompleteRecordingContinues
+-            ? "End Recording"
+-            : "End and mark incomplete"
+-    }
+-
+     private var endRecordingConfirmationMessage: String {
+-        recordingCoordinator.status == .navigationCompleteRecordingContinues
+-            ? "Navigation is complete. The action-only recording will close as complete."
+-            : "The action-only recording will close as incomplete. Navigation remains available."
++        recordingCoordinator.isNavigationCompletionCommitted
++            ? "I have landed and stopped.\n\nNavigation is already complete. This ending will be marked as pilot-confirmed."
++            : "I have landed and stopped, and navigation is finished.\n\nUnreported waypoints stay unreported. This ending will be marked as pilot-confirmed."
+     }
+ 
+     private var shouldMonitorLocation: Bool {
+diff --git a/NavigationFlight/Features/Cockpit/CockpitView.swift b/NavigationFlight/Features/Cockpit/CockpitView.swift
+index a9b1b60..8bfbe46 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitView.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitView.swift
+@@ -196,6 +196,10 @@ struct CockpitView: View {
+     var positionCheck: PositionCheckPresentation? = nil
+     var recordingStatus: RecordingStatusPresentation? = nil
+     var recordingPhase: FlightPhasePresentation? = nil
++    var offersDetectedCompletion = false
++    var isFlightEnded = false
++    var onDetectedCompletion: () -> Void = {}
++    var onRetryCompletion: (() -> Void)? = nil
+     var isRecordingCommitInFlight = false
+     var isNavigationCompletionCommitted = false
+     var positionCheckMapRestoration: PositionCheckMapRestorationCommand? = nil
+@@ -1398,7 +1402,7 @@ struct CockpitView: View {
+ 
+     @ViewBuilder
+     private var amendmentToolbar: some View {
+-        if routeForAmendment != nil {
++        if routeForAmendment != nil && !isFlightEnded {
+             if let management = pendingAmendmentManagement {
+                 pendingAmendmentPencil(management)
+             } else if flight.activatedRouteAmendment != nil {
+@@ -1535,7 +1539,7 @@ struct CockpitView: View {
+             .accessibilityLabel(recordingStatus.title)
+             .accessibilityHint(recordingStatus.detail)
+             .accessibilityIdentifier("recording-status")
+-            .popover(isPresented: $isRecordingStatusPresented, arrowEdge: horizontalSizeClass == .compact ? .bottom : nil) {
++            .popover(isPresented: $isRecordingStatusPresented, arrowEdge: nil) {
+                 recordingStatusDetails(recordingStatus)
+                     .presentationCompactAdaptation(.popover)
+             }
+@@ -1547,10 +1551,15 @@ struct CockpitView: View {
+     ) -> some View {
+         Group {
+             if let recordingPhase {
+-                RecordingDisclosureView(phase: recordingPhase, status: recordingStatus) {
++                RecordingDisclosureView(phase: recordingPhase, status: recordingStatus, onEndFlight: {
+                     isRecordingStatusPresented = false
+                     onEndRecording()
+-                }
++                }, offersCompletion: offersDetectedCompletion, onCompleteNavigation: {
++                    isRecordingStatusPresented = false
++                    onDetectedCompletion()
++                }, onRetryCompletion: onRetryCompletion.map { retry in
++                    { isRecordingStatusPresented = false; retry() }
++                })
+             } else {
+                 VStack(alignment: .leading, spacing: 12) {
+                     Label(recordingStatus.title, systemImage: recordingStatus.systemImage)
+@@ -1613,7 +1622,7 @@ struct CockpitView: View {
+                 )
+             }
+             .buttonStyle(.plain)
+-            .disabled(flight.legState != .active)
++            .disabled(navigationPresentationState != .active)
+ 
+             portraitInstrumentDivider
+             portraitTimerInstrument
+@@ -1644,7 +1653,7 @@ struct CockpitView: View {
+     }
+ 
+     private var portraitConsoleTitle: String {
+-        switch flight.legState {
++        switch navigationPresentationState {
+         case .ready:
+             "Ready · \(data.legPosition)"
+         case .active:
+@@ -1824,6 +1833,10 @@ struct CockpitView: View {
+         }
+     }
+ 
++    private var navigationPresentationState: Flight.LegState {
++        isFlightEnded || isNavigationCompletionCommitted ? .completed : flight.legState
++    }
++
+     private var usesAlignedPhoneActions: Bool {
+         UIDevice.current.userInterfaceIdiom == .phone
+     }
+@@ -1857,7 +1870,7 @@ struct CockpitView: View {
+ 
+     @ViewBuilder
+     private var compactDestinationAction: some View {
+-        switch flight.legState {
++        switch navigationPresentationState {
+         case .ready:
+             compactPrimaryAction("Start leg", action: onStartLeg)
+                 .accessibilityHint("Starts timing the current navigation leg")
+@@ -1887,7 +1900,7 @@ struct CockpitView: View {
+             .accessibilityIdentifier("waypoint-reached")
+         case .completed:
+             if isNavigationCompletionCommitted {
+-                Text("Navigation complete · Recording continues")
++                Text(isFlightEnded ? "Flight completed · Recording ended" : "Navigation complete · Recording continues")
+                     .font(usesAlignedPhoneActions ? .subheadline.weight(.semibold) : .headline)
+                     .foregroundStyle(.secondary)
+                     .frame(maxWidth: .infinity, minHeight: usesAlignedPhoneActions ? 52 : 50)
+@@ -1933,7 +1946,7 @@ struct CockpitView: View {
+             )
+         }
+         .buttonStyle(.plain)
+-        .disabled(flight.legState != .active)
++        .disabled(navigationPresentationState != .active)
+         .accessibilityLabel("Operational heading, \(Self.heading(activeHeadingState?.operationalDegrees ?? importedHeadingDegrees)), \(headingProvenance)")
+         .accessibilityHint("Opens the magnetic heading editor")
+         .accessibilityIdentifier("cockpit-heading")
+@@ -2072,7 +2085,7 @@ struct CockpitView: View {
+                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+         }
+         .buttonStyle(.plain)
+-        .disabled(flight.legState != .active)
++        .disabled(navigationPresentationState != .active)
+         .accessibilityLabel("Magnetic heading, \(Self.heading(activeHeadingState?.operationalDegrees ?? importedHeadingDegrees))")
+         .accessibilityHint("Opens the magnetic heading editor")
+         .accessibilityIdentifier("cockpit-heading")
+@@ -2142,7 +2155,7 @@ struct CockpitView: View {
+             )
+         }
+         .buttonStyle(.plain)
+-        .disabled(flight.legState != .active)
++        .disabled(navigationPresentationState != .active)
+         .accessibilityLabel(
+             activeHeadingState?.committedDegrees == nil
+                 ? "\(data.magneticHeadingDegrees == nil ? "PLANNED COURSE" : "PLANNED HEADING"), \(Self.heading(importedHeadingDegrees)), \(plannedHeadingProvenance)"
+@@ -2297,7 +2310,7 @@ struct CockpitView: View {
+             )
+         }
+         .buttonStyle(.plain)
+-        .disabled(flight.legState != .active)
++        .disabled(navigationPresentationState != .active)
+         .accessibilityIdentifier("cockpit-eta")
+     }
+ 
+@@ -2695,7 +2708,7 @@ struct CockpitView: View {
+ 
+     @ViewBuilder
+     private var portraitActionRow: some View {
+-        switch flight.legState {
++        switch navigationPresentationState {
+         case .ready:
+             readyStartRow
+         case .active:
+@@ -2723,7 +2736,7 @@ struct CockpitView: View {
+     }
+ 
+     private var legStatusText: String {
+-        switch flight.legState {
++        switch navigationPresentationState {
+         case .ready:
+             previousLegSummary == nil || flight.amendmentLeg != nil || flight.isFirstRetainedLeg ? "READY" : "READY · SUCCESSOR TRACK-UP"
+         case .active:
+@@ -2734,7 +2747,7 @@ struct CockpitView: View {
+     }
+ 
+     private var showsLegRouteInHeader: Bool {
+-        switch flight.legState {
++        switch navigationPresentationState {
+         case .ready:
+             previousLegSummary == nil || flight.amendmentLeg != nil || flight.isFirstRetainedLeg
+         case .active:
+@@ -2818,7 +2831,7 @@ struct CockpitView: View {
+         .frame(maxWidth: .infinity)
+         }
+         .buttonStyle(.plain)
+-        .disabled(flight.legState != .active)
++        .disabled(navigationPresentationState != .active)
+         .accessibilityElement(children: .combine)
+         .accessibilityLabel(activeHeadingState?.committedDegrees == nil
+             ? "Planned magnetic heading, \(Self.heading(importedHeadingDegrees))"
+@@ -2995,7 +3008,7 @@ struct CockpitView: View {
+                 .foregroundStyle(.secondary)
+                 .frame(height: 16, alignment: .leading)
+ 
+-            switch flight.legState {
++            switch navigationPresentationState {
+             case .ready:
+                 portraitPrimaryAction("Start leg", action: onStartLeg)
+                     .accessibilityHint("Starts timing the current navigation leg")
+@@ -3098,7 +3111,7 @@ struct CockpitView: View {
+ 
+     @ViewBuilder
+     private var waypointReachedButton: some View {
+-        switch flight.legState {
++        switch navigationPresentationState {
+         case .ready:
+             VStack(alignment: .leading, spacing: 8) {
+                 Text("Destination · \(data.destination)")
+@@ -3184,7 +3197,7 @@ struct CockpitView: View {
+             }
+         case .completed:
+             if isNavigationCompletionCommitted {
+-                Label("Navigation Complete · Recording Continues", systemImage: "checkmark.circle.fill")
++                Label(isFlightEnded ? "Flight Completed · Recording Ended" : "Navigation Complete · Recording Continues", systemImage: "checkmark.circle.fill")
+                     .font(.headline).frame(maxWidth: .infinity, minHeight: 50)
+                     .foregroundStyle(.secondary)
+                     .accessibilityIdentifier("navigation-complete-committed")
+@@ -3318,7 +3331,7 @@ struct CockpitView: View {
+     }
+ 
+     private func selectTimingTarget(_ key: NavigationTimingTargetKey) {
+-        guard flight.legState != .completed else { return }
++        guard navigationPresentationState != .completed else { return }
+         guard let target = mapPresentation.timingTarget(for: key) else { return }
+         if selectedTimingTargetKey == key {
+             dismissMapCallout()
+@@ -3338,7 +3351,7 @@ struct CockpitView: View {
+     }
+ 
+     private func reviseNextETA(_ target: AviationMapETATarget) {
+-        guard flight.legState != .completed else { return }
++        guard navigationPresentationState != .completed else { return }
+         if let selectedTimingTargetKey,
+            flight.pilotETAState(targetKey: selectedTimingTargetKey)?.isEditing == true {
+             onCancelPilotETA(selectedTimingTargetKey)
+diff --git a/NavigationFlight/Features/Flights/FlightDebrief.swift b/NavigationFlight/Features/Flights/FlightDebrief.swift
+index 3c0d8ea..4fc92ca 100644
+--- a/NavigationFlight/Features/Flights/FlightDebrief.swift
++++ b/NavigationFlight/Features/Flights/FlightDebrief.swift
+@@ -248,7 +248,7 @@ nonisolated struct FlightDebriefProjector: Sendable {
+             return .recoverable
+         case .closed:
+             guard let closure = evidence.recording.recording.closure else { return .incomplete }
+-            if closure.cause == .manual { return .manuallyEnded }
++            if closure.cause == .manual && !(evidence.recording.recording.sourceSchemaVersion >= 7 && closure.outcome == .complete) { return .manuallyEnded }
+             return closure.outcome == .complete ? .complete : .incomplete
+         }
+     }
+@@ -310,6 +310,13 @@ nonisolated struct FlightDebriefProjector: Sendable {
+         case .physicalStateChanged(_, let to): "Physical phase: \(to.rawValue)"
+         case .physicalStateCorrected: "Physical phase corrected"
+         case .navigationCompleted: "Navigation completed"
++        case .flightCompletion(let record):
++            switch record.action {
++            case .candidateAvailable: "Landing and stop candidate recorded"
++            case .keepRecording: "Pilot chose Keep Recording"
++            case .manualEnd: "Flight completed · Pilot-confirmed ending"
++            case .detectedEnd: "Flight completed · Detected ending, navigation confirmed"
++            }
+         case .recoveryContinued: "Recovery continued"
+         case .manualEnd: "Flight ended manually"
+         case .recordingClosed: "Recording closed"
+diff --git a/NavigationFlight/Features/Flights/FlightDetailView.swift b/NavigationFlight/Features/Flights/FlightDetailView.swift
+index 7f09e88..ed3e6ac 100644
+--- a/NavigationFlight/Features/Flights/FlightDetailView.swift
++++ b/NavigationFlight/Features/Flights/FlightDetailView.swift
+@@ -504,7 +504,7 @@ struct FlightDetailView: View {
+     private var closureText: String {
+         switch detail.closureCause {
+         case .automatic: "Automatic"
+-        case .manual: "Manual"
++        case .manual: detail.pilotConfirmedCompletion ? "Pilot-confirmed" : "Manual"
+         case .recoveryExpired: "Recovery expired"
+         case .endedDuringRecovery: "Ended during recovery"
+         case .supersededDuringRecovery: "Superseded during recovery"
+diff --git a/NavigationFlight/Features/Flights/FlightRecordingLibrary.swift b/NavigationFlight/Features/Flights/FlightRecordingLibrary.swift
+index c7f21b1..7afc1cc 100644
+--- a/NavigationFlight/Features/Flights/FlightRecordingLibrary.swift
++++ b/NavigationFlight/Features/Flights/FlightRecordingLibrary.swift
+@@ -50,6 +50,7 @@ nonisolated struct FlightDetailPresentation: Equatable, Sendable, Identifiable {
+     let canDelete: Bool
+     let isReadOnlySnapshot: Bool
+     let unavailableReason: UnavailableReason?
++    var pilotConfirmedCompletion = false
+ }
+ 
+ actor FlightRecordingLibrary {
+@@ -207,8 +208,9 @@ actor FlightRecordingLibrary {
+             canExportDiagnostic: true,
+             canExportGPX: snapshot.trackSegments.contains { !$0.samples.isEmpty },
+             canDelete: recording.closure != nil,
+-            isReadOnlySnapshot: recording.closure == nil
+-            , unavailableReason: nil
++            isReadOnlySnapshot: recording.closure == nil,
++            unavailableReason: nil,
++            pilotConfirmedCompletion: recording.sourceSchemaVersion >= 7 && recording.closure?.outcome == .complete && recording.closure?.cause == .manual
+         )
+     }
+ 
+@@ -269,7 +271,7 @@ actor FlightRecordingLibrary {
+         guard let closure = recording.closure else {
+             return recording.id == activeRecordingID ? .inProgress : .recoveryRequired
+         }
+-        if closure.cause == .manual {
++        if closure.cause == .manual && !(recording.sourceSchemaVersion >= 7 && closure.outcome == .complete) {
+             return .manuallyEnded
+         }
+         return closure.outcome == .complete ? .complete : .incomplete
+diff --git a/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift b/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
+index a5326db..6655988 100644
+--- a/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
++++ b/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
+@@ -31,6 +31,67 @@ final class FlightRecordingCoordinator {
+     private var phaseFreshnessTask: Task<Void, Never>?
+     private var captureGeneration = UUID()
+     private(set) var phaseSnapshot = FlightPhaseSnapshot.unknown
++    private(set) var completionCandidate: FlightCompletionRecord.Candidate?
++    private(set) var completionSuppressed = false
++    private var completionGeneration = UUID()
++    private(set) var completionSaving = false
++    private(set) var completionFailed = false
++    private(set) var pendingCompletionIntent: FlightCompletionIntent?
++
++    var showsCompletionReminder: Bool {
++        completionCandidate != nil && !completionSuppressed && !isNavigationCompletionCommitted
++            && publishedRecording?.closure == nil
++    }
++
++    func completionIntent(_ action: FlightCompletionRecord.Action) -> FlightCompletionIntent? {
++        guard let recording = publishedRecording, recording.closure == nil else { return nil }
++        return .init(operationID: UUID(), flightID: recording.flightID, recordingID: recording.id,
++                     generation: completionGeneration, action: action, candidateID: completionCandidate?.id,
++                     confirmedAt: wallClockNow())
++    }
++
++    func completeFlight(_ intent: FlightCompletionIntent) async {
++        guard !isCommitting, let engine, publishedRecording?.flightID == intent.flightID else { return }
++        let generation = captureGeneration
++        isCommitting = true
++        completionSaving = true
++        completionFailed = false
++        pendingCompletionIntent = intent
++        defer { isCommitting = false; completionSaving = false }
++        do {
++            let committed = try await engine.commitCompletion(intent, at: monotonicNow())
++            guard self.engine === engine, captureGeneration == generation else { return }
++            publishedFlight = committed.flight
++            publishedRecording = committed.recording
++            updateCompletion(committed)
++            pendingCompletionIntent = nil
++            status = committed.recording.map { Self.status(for: $0, degradations: storageDegradations) } ?? status
++            if committed.recording?.closure != nil {
++                recoveryCheckpointTask?.cancel()
++                recoveryCheckpointTask = nil
++                await stopRecordingLocationCapture()
++            }
++        } catch {
++            guard self.engine === engine, captureGeneration == generation else { return }
++            if error as? FlightRecordingEngine.EngineError == .staleCompletion {
++                // A rejected stale action has no unresolved write to retry. Refresh
++                // authority so Recording can offer a fresh manual confirmation.
++                let current = await engine.snapshot()
++                guard self.engine === engine, captureGeneration == generation else { return }
++                updateCompletion(current)
++                pendingCompletionIntent = nil
++                completionFailed = false
++            } else {
++                completionFailed = true
++            }
++        }
++    }
++
++    private func updateCompletion(_ snapshot: FlightRecordingEngineSnapshot) {
++        completionCandidate = snapshot.completionCandidate
++        completionSuppressed = snapshot.completionSuppressed
++        completionGeneration = snapshot.completionGeneration
++    }
+ 
+     private(set) var presentationWriteFailed = false
+     private(set) var status = RecordingStatus.ready
+@@ -72,6 +133,8 @@ final class FlightRecordingCoordinator {
+         return publishedRecording?.id
+     }
+ 
++    var completionClosedAt: Date? { publishedRecording?.closure?.closedAt }
++
+     var isNavigationCompletionCommitted: Bool {
+         publishedRecording?.navigationState == .complete
+     }
+@@ -84,7 +147,10 @@ final class FlightRecordingCoordinator {
+             flight: publishedFlight,
+             recording: publishedRecording,
+             storageDegradations: storageDegradations,
+-            phase: phaseSnapshot
++            phase: phaseSnapshot,
++            completionCandidate: completionCandidate,
++            completionSuppressed: completionSuppressed,
++            completionGeneration: completionGeneration
+         )
+     }
+ 
+@@ -120,8 +186,10 @@ final class FlightRecordingCoordinator {
+             initialCockpitContext: context
+         )
+         await candidate.arm()
++        let completion = await candidate.snapshot()
+         guard generation == captureGeneration, !Task.isCancelled else { return }
+         engine = candidate
++        updateCompletion(completion)
+         pendingBoundaryUndo = nil
+         pendingRouteBoundaryReport = nil
+         isRouteBoundaryOutcomeUncertain = false
+@@ -182,8 +250,10 @@ final class FlightRecordingCoordinator {
+             recoveredCockpitContext: recovered.cockpitContext
+         )
+         await candidate.arm()
++        let completion = await candidate.snapshot()
+         guard generation == captureGeneration, !Task.isCancelled else { return }
+         engine = candidate
++        updateCompletion(completion)
+         publishedFlight = recovered.flight
+         pendingBoundaryUndo = nil
+         pendingRouteBoundaryReport = nil
+@@ -252,7 +322,10 @@ final class FlightRecordingCoordinator {
+         guard self.engine === engine, generation == captureGeneration, !Task.isCancelled else { return }
+         let phase = await engine.phaseSnapshot(at: monotonicNow())
+         guard self.engine === engine, generation == captureGeneration, !Task.isCancelled else { return }
++        let completion = await engine.snapshot()
++        guard self.engine === engine, generation == captureGeneration, !Task.isCancelled else { return }
+         phaseSnapshot = phase
++        updateCompletion(completion)
+         if case .promoted(let recording, let partial) = outcome {
+             publishedRecording = recording
+             startRecoveryCheckpointing()
+@@ -288,6 +361,10 @@ final class FlightRecordingCoordinator {
+             break
+         }
+         guard publishedRecording != nil else { return }
++        if let closure = publishedRecording?.closure {
++            status = closure.outcome == .complete ? .closedComplete : .closedIncomplete
++            return
++        }
+         if publishedRecording?.navigationState == .complete {
+             status = .navigationCompleteRecordingContinues
+             return
+@@ -404,7 +481,9 @@ final class FlightRecordingCoordinator {
+                 recordingID: recordingID,
+                 eventIDs: startEventIDs, context: context, checklistSelection: checklistSelection
+             )
++            let completion = await candidateEngine.snapshot()
+             engine = candidateEngine
++            updateCompletion(completion)
+             publishedFlight = transition.flight
+             publishedRecording = transition.recording
+             // An armed Flight already owns its supplemental stream. Replacing it
+@@ -459,11 +538,11 @@ final class FlightRecordingCoordinator {
+         for recording: FlightRecording,
+         degradations: Set<RecordingStorageDegradation>
+     ) -> RecordingStatus {
+-        if degradations.contains(.lowStorage) { return .recordingLowStorage }
+-        if !degradations.isEmpty { return .recordingDegraded }
+         if let closure = recording.closure {
+             return closure.outcome == .complete ? .closedComplete : .closedIncomplete
+         }
++        if degradations.contains(.lowStorage) { return .recordingLowStorage }
++        if !degradations.isEmpty { return .recordingDegraded }
+         if recording.navigationState == .complete { return .navigationCompleteRecordingContinues }
+         if recording.physicalState == .landedAwaitingStop { return .landedAwaitingStop }
+         return switch recording.gpsCoverage {
+@@ -631,17 +710,59 @@ final class FlightRecordingCoordinator {
+         phaseFreshnessTask?.cancel()
+         phaseFreshnessTask = nil
+         phaseSnapshot = .unknown
++        completionCandidate = nil
++        completionSuppressed = false
++        completionFailed = false
++        pendingCompletionIntent = nil
+     }
+ 
+     /// Injected monotonic clock also makes callback-free expiry deterministic in tests.
+     func refreshPhase() async {
+         guard let engine else { return }
+         let generation = captureGeneration
++#if DEBUG
++        let environment = ProcessInfo.processInfo.environment
++        if environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] != nil,
++           let mode = environment["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS"], mode != "stale" {
++            await engine.refreshCompletionFixture(at: monotonicNow())
++        }
++#endif
+         let phase = await engine.phaseSnapshot(at: monotonicNow())
++        let completion = await engine.snapshot()
+         guard self.engine === engine, generation == captureGeneration, !Task.isCancelled else { return }
+         phaseSnapshot = phase
++        updateCompletion(completion)
+     }
+ 
++#if DEBUG
++    func configureCompletionFixture() async throws {
++        let environment = ProcessInfo.processInfo.environment
++        guard environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] != nil,
++              let mode = environment["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS"],
++              let engine, let recording = publishedRecording else { return }
++        let generation = captureGeneration
++        let now = wallClockNow()
++        if mode == "navigation-first" {
++            try await engine.completeNavigationForTesting(at: now)
++        } else if !["manual", "failure"].contains(mode) {
++            try await engine.installCompletionCandidateForTesting(.init(id: UUID(),
++                landingEstimate: recording.startedAt, landingConfirmedAt: recording.startedAt,
++                stopEstimate: nil, stopConfirmedAt: now, policyVersion: "synthetic-completion-actions"),
++                receivedAt: monotonicNow())
++        }
++        let phase = FlightPhaseSnapshot(phase: ["manual", "failure", "navigation-first"].contains(mode) ? .unknown : .stopped,
++            gps: ["manual", "failure"].contains(mode) ? .unavailable : .receiving,
++            observedAt: now, receivedAt: monotonicNow())
++        await engine.installPhaseForTesting(phase)
++        let snapshot = await engine.snapshot()
++        guard self.engine === engine, generation == captureGeneration else { return }
++        publishedRecording = snapshot.recording
++        phaseSnapshot = phase
++        updateCompletion(snapshot)
++        if mode == "navigation-first" { status = .navigationCompleteRecordingContinues }
++    }
++#endif
++
+     private func startPhaseFreshness() {
+         phaseFreshnessTask?.cancel()
+         guard engine != nil, publishedRecording?.closure == nil else { return }
+diff --git a/NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift b/NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift
+index 1ada62d..c9cf1fc 100644
+--- a/NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift
++++ b/NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift
+@@ -391,6 +391,10 @@ final class FlightRecoveryCoordinator {
+             for (index, event) in snapshot.events.enumerated()
+             where !undoneEventIDs.contains(event.id) && !routeEvidenceIDs.contains(event.id) {
+                 switch event.payload {
++                case .flightCompletion:
++                    // Completion never synthesizes route reports. Pending reminder
++                    // recovery projection belongs to #270; closed snapshots stay closed.
++                    break
+                 case .legStarted(let legID):
+                     guard let index = flight.legIDs.firstIndex(of: legID) else {
+                         throw FlightRecoveryError.invalidJournal
+diff --git a/NavigationFlight/Features/Recording/RecordingDisclosureView.swift b/NavigationFlight/Features/Recording/RecordingDisclosureView.swift
+index 2a48ff4..c8e2e9c 100644
+--- a/NavigationFlight/Features/Recording/RecordingDisclosureView.swift
++++ b/NavigationFlight/Features/Recording/RecordingDisclosureView.swift
+@@ -5,6 +5,9 @@ struct RecordingDisclosureView: View {
+     let phase: FlightPhasePresentation
+     let status: RecordingStatusPresentation
+     let onEndFlight: () -> Void
++    var offersCompletion = false
++    var onCompleteNavigation: () -> Void = {}
++    var onRetryCompletion: (() -> Void)? = nil
+ 
+     var body: some View {
+         VStack(alignment: .leading, spacing: 8) {
+@@ -17,16 +20,22 @@ struct RecordingDisclosureView: View {
+             Text(phase.availability)
+                 .font(.footnote)
+                 .accessibilityIdentifier("recording-availability")
+-            Text(horizontalSizeClass == .compact ? phase.compactAdvisory : phase.advisory)
++            Text(offersCompletion ? "Landing and stop detected. Navigation is awaiting confirmation."
++                 : (horizontalSizeClass == .compact ? phase.compactAdvisory : phase.advisory))
+                 .font(.footnote)
+                 .accessibilityIdentifier("recording-advisory")
+             if status.tone != .neutral {
+                 Text(status.detail)
+                     .font(.footnote)
+             }
+-            if status.showsEndRecordingAction {
+-                Button(action: onEndFlight) {
+-                    Text("End Flight…")
++            if let onRetryCompletion {
++                Button("Retry completion", action: onRetryCompletion)
++                    .buttonStyle(.borderedProminent).controlSize(.large)
++                    .frame(minHeight: 44)
++                    .accessibilityIdentifier("completion-retry-disclosure")
++            } else if status.showsEndRecordingAction {
++                Button(action: offersCompletion ? onCompleteNavigation : onEndFlight) {
++                    Text(offersCompletion ? "Complete Navigation" : "End Flight…")
+                         .frame(maxWidth: .infinity)
+                 }
+                 .buttonStyle(.bordered)
+@@ -34,7 +43,7 @@ struct RecordingDisclosureView: View {
+                 .buttonBorderShape(.capsule)
+                 .tint(.primary)
+                 .accessibilityHint("Opens confirmation to end recording")
+-                .accessibilityIdentifier("end-recording")
++                .accessibilityIdentifier(offersCompletion ? "disclosure-complete-navigation" : "end-recording")
+             }
+         }
+         .foregroundStyle(.primary)
+diff --git a/NavigationFlightTests/FlightCompletionTests.swift b/NavigationFlightTests/FlightCompletionTests.swift
+new file mode 100644
+index 0000000..d277344
+--- /dev/null
++++ b/NavigationFlightTests/FlightCompletionTests.swift
+@@ -0,0 +1,228 @@
++import Foundation
++import FlightEvidenceCore
++import Synchronization
++import Testing
++@testable import NavigationFlight
++
++@Suite("Flight completion")
++struct FlightCompletionTests {
++    private let start = Date(timeIntervalSince1970: 1_000)
++
++    @Test("Manual ending confirms both conditions without fabricating route reports; retries and walking do not rearm")
++    func manualEnding() async throws {
++        let (engine, store, original) = try await fixture()
++        let initial = await engine.snapshot()
++        let intent = try makeIntent(initial, action: .manualEnd)
++        let completed = try await engine.commitCompletion(intent, at: .seconds(10))
++        #expect(completed.flight == original)
++        #expect(completed.recording?.navigationState == .complete)
++        #expect(completed.recording?.closure?.outcome == .complete)
++        #expect(completed.recording?.closure?.cause == .manual)
++        #expect(completed.recording?.closure?.landingEvidenceAvailable == false)
++        let id = try #require(completed.recording?.id)
++        let snapshot = try await store.readSnapshot(id: id)
++        #expect(snapshot.events.count == 3)
++        let library = FlightRecordingLibrary(store: store)
++        #expect(await library.recordings().first?.status == .complete)
++        let detail = try await library.detail(id: id)
++        #expect(detail.status == .complete)
++        #expect(detail.pilotConfirmedCompletion)
++        #expect(!snapshot.events.contains { if case .waypointReached = $0.payload { return true }; return false })
++        #expect(try await engine.commitCompletion(intent, at: .seconds(11)) == completed)
++        let walking = sample(at: start.addingTimeInterval(50), speed: 2)
++        #expect(await engine.ingest(.sample(walking, receivedAt: walking.observedAt), monotonicTime: .seconds(50)) == .none)
++        #expect(try await store.readSnapshot(id: id).events == snapshot.events)
++        #expect(try await store.readSnapshot(id: id).trackSegments.isEmpty)
++        let bundle = try FlightEvidenceMapper().bundle(from: .init(capturedAt: start.addingTimeInterval(100),
++            recording: snapshot, context: .init(appVersion: "test", appBuild: "1", platform: "iOS", osVersion: "test")))
++        #expect(bundle.schemaVersion == 2)
++        #expect(try DiagnosticBundleCodec().decode(DiagnosticBundleCodec().encode(bundle)) == bundle)
++    }
++
++    @Test("Late navigation confirmation retains estimates and records the actual later pilot time")
++    func landingFirst() async throws {
++        let (engine, store, original) = try await fixture()
++        let candidate = candidate()
++        try await engine.installCompletionCandidateForTesting(candidate, receivedAt: .seconds(10))
++        let offered = await engine.snapshot()
++        let intent = try makeIntent(offered, action: .detectedEnd)
++        let ended = try await engine.commitCompletion(intent, at: .seconds(11))
++        #expect(ended.flight == original)
++        #expect(ended.recording?.closure?.cause == .automatic)
++        let snapshot = try await store.readSnapshot(id: intent.recordingID)
++        guard case .flightCompletion(let record) = snapshot.events.last?.payload else { Issue.record("Missing ending"); return }
++        #expect(record.candidate == candidate)
++        #expect(record.confirmedAt == start.addingTimeInterval(30))
++        #expect(record.confirmsNavigation)
++        #expect(snapshot.events.last?.origin == .pilot)
++    }
++
++    @Test("Navigation first preserves capture until a test-gated qualified stop; advisory Stopped never closes")
++    func navigationFirst() async throws {
++        let (engine, store, _) = try await fixture()
++        try await engine.completeNavigationForTesting(at: start.addingTimeInterval(1))
++        await engine.installPhaseForTesting(.init(phase: .stopped, gps: .receiving))
++        #expect(await engine.snapshot().recording?.closure == nil)
++        try await engine.installCompletionCandidateForTesting(candidate(), receivedAt: .seconds(10))
++        let ended = await engine.snapshot()
++        #expect(ended.recording?.closure?.outcome == .complete)
++        let id = try #require(ended.recording?.id)
++        #expect(try await store.readSnapshot(id: id).events.last?.origin == .automatic)
++    }
++
++    @Test("Keep Recording persists suppression; new candidates can remind; expired and moving candidates cannot confirm")
++    func suppressionAndStaleCandidates() async throws {
++        let (engine, store, _) = try await fixture()
++        try await engine.installCompletionCandidateForTesting(candidate(), receivedAt: .seconds(10))
++        let keep = try makeIntent(await engine.snapshot(), action: .keepRecording)
++        let retained = try await engine.commitCompletion(keep, at: .seconds(11))
++        #expect(retained.completionSuppressed)
++        #expect(retained.recording?.closure == nil)
++        let snapshot = try await store.readSnapshot(id: keep.recordingID)
++        guard case .flightCompletion(let saved) = snapshot.events.last?.payload else { Issue.record("Suppression missing"); return }
++        #expect(saved.action == .keepRecording)
++        let old = try makeIntent(retained, action: .detectedEnd)
++        _ = await engine.phaseSnapshot(at: .seconds(16))
++        await #expect(throws: FlightRecordingEngine.EngineError.staleCompletion) {
++            try await engine.commitCompletion(old, at: .seconds(16))
++        }
++        try await engine.installCompletionCandidateForTesting(candidate(), receivedAt: .seconds(20))
++        #expect(await engine.snapshot().completionSuppressed == false)
++        let moving = try makeIntent(await engine.snapshot(), action: .detectedEnd)
++        let observation = sample(at: start.addingTimeInterval(22), speed: 4)
++        _ = await engine.ingest(.sample(observation, receivedAt: observation.observedAt), monotonicTime: .seconds(21))
++        await #expect(throws: FlightRecordingEngine.EngineError.staleCompletion) {
++            try await engine.commitCompletion(moving, at: .seconds(21))
++        }
++    }
++
++    @Test("Disk barriers reconcile a single operation without partial navigation or duplicate endings",
++           arguments: ["beforeJournal", "afterJournal", "beforeManifest", "afterManifest"])
++    func diskBarriers(_ barrier: String) async throws {
++        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
++        defer { try? FileManager.default.removeItem(at: root) }
++        let fail = Mutex(true)
++        let store = DiskFlightRecordingStore(rootDirectory: root, completionBarrier: { reached in
++            if reached == barrier, fail.withLock({ value in defer { value = false }; return value }) {
++                throw FlightRecordingStoreError.operationFailed(id: nil)
++            }
++        })
++        let (engine, _, original) = try await fixture(store: store)
++        let intent = try makeIntent(await engine.snapshot(), action: .manualEnd)
++        if barrier == "beforeJournal" {
++            await #expect(throws: (any Error).self) { try await engine.commitCompletion(intent, at: .seconds(10)) }
++            #expect(await engine.snapshot().recording?.closure == nil)
++        } else {
++            // Failed acknowledgements after installation are reconciled durably.
++            #expect(try await engine.commitCompletion(intent, at: .seconds(10)).recording?.closure?.outcome == .complete)
++        }
++        let disk = try await store.readSnapshot(id: intent.recordingID)
++        #expect((disk.recording.closure != nil) == (barrier != "beforeJournal"))
++        #expect((disk.recording.navigationState == .complete) == (barrier != "beforeJournal"))
++        let ended = try await engine.commitCompletion(intent, at: .seconds(11))
++        #expect(ended.flight == original)
++        #expect(ended.recording?.closure?.outcome == .complete)
++        let restored = try await DiskFlightRecordingStore(rootDirectory: root).readSnapshot(id: intent.recordingID)
++        #expect(restored.events.count == 3)
++        #expect(restored.recording.sourceSchemaVersion == 7)
++        #expect(restored.recording.closure == ended.recording?.closure)
++        #expect(try await engine.commitCompletion(intent, at: .seconds(12)) == ended)
++        await #expect(throws: (any Error).self) {
++            try await store.appendTrackBatch(.init(recordingID: intent.recordingID, segmentID: UUID(),
++                samples: [try #require(RecordedTrackSample(sample(at: start, speed: 1)))]))
++        }
++    }
++
++    @Test("Uncertain write outcomes stay unpublished until identical retry can reconcile")
++    func uncertainOutcome() async throws {
++        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
++        defer { try? FileManager.default.removeItem(at: root) }
++        let blocked = Mutex(true)
++        let store = DiskFlightRecordingStore(rootDirectory: root, completionBarrier: { stage in
++            if ["afterJournal", "reconcile"].contains(stage), blocked.withLock({ $0 }) {
++                throw FlightRecordingStoreError.operationFailed(id: nil)
++            }
++        })
++        let (engine, _, _) = try await fixture(store: store)
++        let intent = try makeIntent(await engine.snapshot(), action: .manualEnd)
++        await #expect(throws: (any Error).self) { try await engine.commitCompletion(intent, at: .seconds(10)) }
++        #expect(await engine.snapshot().recording?.closure == nil)
++        await #expect(throws: (any Error).self) { try await engine.commitCompletion(intent, at: .seconds(11)) }
++        #expect(await engine.snapshot().recording?.closure == nil)
++        blocked.withLock { $0 = false }
++        let ended = try await engine.commitCompletion(intent, at: .seconds(12))
++        #expect(ended.recording?.closure?.outcome == .complete)
++        #expect(try await store.readSnapshot(id: intent.recordingID).events.count == 3)
++    }
++
++    @Test("An uncertain candidate ending rejects a retry with changed candidate identity")
++    func uncertainCandidateIdentity() async throws {
++        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
++        defer { try? FileManager.default.removeItem(at: root) }
++        let blocked = Mutex(false)
++        let store = DiskFlightRecordingStore(rootDirectory: root, completionBarrier: { stage in
++            if ["afterJournal", "reconcile"].contains(stage), blocked.withLock({ $0 }) {
++                throw FlightRecordingStoreError.operationFailed(id: nil)
++            }
++        })
++        let (engine, _, _) = try await fixture(store: store)
++        try await engine.installCompletionCandidateForTesting(candidate(), receivedAt: .seconds(10))
++        let intent = try makeIntent(await engine.snapshot(), action: .detectedEnd)
++        blocked.withLock { $0 = true }
++        await #expect(throws: (any Error).self) { try await engine.commitCompletion(intent, at: .seconds(11)) }
++        let changed = FlightCompletionIntent(operationID: intent.operationID, flightID: intent.flightID,
++            recordingID: intent.recordingID, generation: intent.generation, action: intent.action,
++            candidateID: UUID(), confirmedAt: intent.confirmedAt)
++        await #expect(throws: FlightRecordingEngine.EngineError.completionOutcomeUncertain) {
++            try await engine.commitCompletion(changed, at: .seconds(12))
++        }
++        #expect(await engine.snapshot().recording?.closure == nil)
++        blocked.withLock { $0 = false }
++        #expect(try await engine.commitCompletion(intent, at: .seconds(12)).recording?.closure?.outcome == .complete)
++    }
++
++    @Test("Identity and generation mismatches leave completion unchanged")
++    func staleIdentity() async throws {
++        let (engine, _, _) = try await fixture()
++        let snapshot = await engine.snapshot()
++        let id = try #require(snapshot.recording?.id)
++        let stale = FlightCompletionIntent(operationID: UUID(), flightID: snapshot.flight.id,
++            recordingID: id, generation: UUID(), action: .manualEnd, candidateID: nil, confirmedAt: start.addingTimeInterval(30))
++        await #expect(throws: FlightRecordingEngine.EngineError.staleCompletion) {
++            try await engine.commitCompletion(stale, at: .seconds(10))
++        }
++        #expect(await engine.snapshot() == snapshot)
++    }
++
++    private func fixture(store suppliedStore: (any FlightRecordingStore)? = nil) async throws -> (FlightRecordingEngine, any FlightRecordingStore, Flight) {
++        let store = suppliedStore ?? InMemoryFlightRecordingStore()
++        let planID = UUID(), legID = UUID()
++        let flight = await MainActor.run { Flight(flightPlanID: planID, legIDs: [legID], activeLegIndex: 0, executionMode: .noWind) }
++        let engine = FlightRecordingEngine(store: store, flight: flight,
++            flightPlanSnapshot: .init(id: planID, title: "Synthetic completion", legIDs: [legID]))
++        await engine.arm()
++        let promoted = try await engine.promoteForStartLeg(at: start, recordingID: UUID(), eventIDs: [UUID(), UUID()])
++        return (engine, store, promoted.flight)
++    }
++
++    private func makeIntent(_ snapshot: FlightRecordingEngineSnapshot, action: FlightCompletionRecord.Action) throws -> FlightCompletionIntent {
++        let recording = try #require(snapshot.recording)
++        return .init(operationID: UUID(), flightID: recording.flightID, recordingID: recording.id,
++                     generation: snapshot.completionGeneration, action: action,
++                     candidateID: action == .manualEnd ? nil : snapshot.completionCandidate?.id,
++                     confirmedAt: start.addingTimeInterval(30))
++    }
++
++    private func candidate() -> FlightCompletionRecord.Candidate {
++        .init(id: UUID(), landingEstimate: start.addingTimeInterval(5),
++              landingConfirmedAt: start.addingTimeInterval(10), stopEstimate: start.addingTimeInterval(15),
++              stopConfirmedAt: start.addingTimeInterval(20), policyVersion: "synthetic")
++    }
++
++    private func sample(at date: Date, speed: Double) -> AircraftLocationSample {
++        .init(coordinate: .init(latitudeDegrees: 32, longitudeDegrees: 34.8), observedAt: date,
++              horizontalAccuracyMeters: 3, altitudeMeters: 100, verticalAccuracyMeters: 5,
++              trueCourseDegrees: nil, courseAccuracyDegrees: nil, groundSpeedMetersPerSecond: speed,
++              speedAccuracyMetersPerSecond: 0.2)
++    }
++}
+diff --git a/NavigationFlightTests/FlightRecordingCoordinatorTests.swift b/NavigationFlightTests/FlightRecordingCoordinatorTests.swift
+index e0d9ce2..b2683cb 100644
+--- a/NavigationFlightTests/FlightRecordingCoordinatorTests.swift
++++ b/NavigationFlightTests/FlightRecordingCoordinatorTests.swift
+@@ -5,6 +5,48 @@ import Testing
+ @MainActor
+ @Suite("Flight recording application coordination")
+ struct FlightRecordingCoordinatorTests {
++    @Test("Late location callbacks cannot replace a committed ended status")
++    func closedStatusSurvivesLateCallbacks() async throws {
++        let fixture = makeFixture()
++        let store = InMemoryFlightRecordingStore()
++        let coordinator = FlightRecordingCoordinator(store: store,
++            wallClockNow: { fixture.startedAt.addingTimeInterval(30) })
++        await coordinator.arm(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot)
++        _ = try await coordinator.startLeg(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot,
++            at: fixture.startedAt, recordingID: UUID(), eventIDs: [UUID(), UUID()])
++        await coordinator.refreshPhase()
++        let intent = try #require(coordinator.completionIntent(.manualEnd))
++        await coordinator.completeFlight(intent)
++        #expect(coordinator.status == .closedComplete)
++        await coordinator.handleLocationEvent(.signalLost)
++        let observation = sample(speed: 2, altitude: 30, at: fixture.startedAt.addingTimeInterval(50))
++        await coordinator.handleLocationEvent(.sample(observation, receivedAt: observation.observedAt))
++        #expect(coordinator.status == .closedComplete)
++        #expect(coordinator.activeRecordingID == nil)
++        #expect(coordinator.snapshot.recording?.closure?.cause == .manual)
++    }
++
++    @Test("Rejected stale completion releases retry and permits a fresh manual confirmation")
++    func staleCompletionCanReopen() async throws {
++        let fixture = makeFixture()
++        let coordinator = FlightRecordingCoordinator(store: InMemoryFlightRecordingStore(),
++            wallClockNow: { fixture.startedAt.addingTimeInterval(30) })
++        await coordinator.arm(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot)
++        _ = try await coordinator.startLeg(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot,
++            at: fixture.startedAt, recordingID: UUID(), eventIDs: [UUID(), UUID()])
++        let original = try #require(coordinator.completionIntent(.manualEnd))
++        let stale = FlightCompletionIntent(operationID: original.operationID, flightID: original.flightID,
++            recordingID: original.recordingID, generation: UUID(), action: .manualEnd,
++            candidateID: nil, confirmedAt: original.confirmedAt)
++        await coordinator.completeFlight(stale)
++        #expect(coordinator.pendingCompletionIntent == nil)
++        #expect(!coordinator.completionSaving)
++        #expect(!coordinator.completionFailed)
++        #expect(coordinator.snapshot.recording?.closure == nil)
++        await coordinator.completeFlight(try #require(coordinator.completionIntent(.manualEnd)))
++        #expect(coordinator.status == .closedComplete)
++    }
++
+     @Test("Loaded Flight arms capture and publishes prepared without creating a package")
+     func loadedFlightArmsCapture() async {
+         let fixture = makeFixture()
+@@ -107,8 +149,8 @@ struct FlightRecordingCoordinatorTests {
+ 
+     }
+ 
+-    @Test("Sustained landing and stop close a durable recording incomplete when navigation is not complete")
+-    func automaticPhysicalClosure() async throws {
++    @Test("Legacy landing and stop preserve recording until explicit ending or validated candidate release")
++    func legacyPhysicalStopDoesNotClose() async throws {
+         let fixture = makeFixture()
+         let store = InMemoryFlightRecordingStore()
+         let clock = ManualMonotonicClock()
+@@ -128,14 +170,13 @@ struct FlightRecordingCoordinatorTests {
+         }
+ 
+         let recording = try #require(coordinator.snapshot.recording)
+-        #expect(coordinator.status == .closedIncomplete)
++        #expect(coordinator.status == .recording)
+         #expect(recording.physicalState == .stopped)
+-        #expect(recording.closure?.outcome == .incomplete)
++        #expect(recording.closure == nil)
+         let stored = try await store.readSnapshot(id: recording.id)
+-        #expect(stored.events.suffix(3).map(\.payload) == [
++        #expect(stored.events.suffix(2).map(\.payload) == [
+             .physicalStateChanged(from: .airborne, to: .landedAwaitingStop),
+-            .physicalStateChanged(from: .landedAwaitingStop, to: .stopped),
+-            .recordingClosed(outcome: .incomplete, cause: .automatic)
++            .physicalStateChanged(from: .landedAwaitingStop, to: .stopped)
+         ])
+     }
+ 
+diff --git a/NavigationFlightTests/FlightRecordingEngineTests.swift b/NavigationFlightTests/FlightRecordingEngineTests.swift
+index f61fe5b..812c99c 100644
+--- a/NavigationFlightTests/FlightRecordingEngineTests.swift
++++ b/NavigationFlightTests/FlightRecordingEngineTests.swift
+@@ -740,6 +740,8 @@ struct FlightRecordingEngineTests {
+ }
+ 
+ actor ControlledFlightRecordingStore: FlightRecordingStore {
++    init() {}
++
+     private var createStarted = false
+     private var createWaiters: [CheckedContinuation<Void, Never>] = []
+     private var createRelease: CheckedContinuation<Void, Never>?
+@@ -771,6 +773,14 @@ actor ControlledFlightRecordingStore: FlightRecordingStore {
+         synchronize: Bool
+     ) async throws {}
+ 
++    func commitCompletion(_ transaction: FlightCompletionTransaction) async throws {
++        throw FlightRecordingStoreError.operationFailed(id: transaction.record.recordingID)
++    }
++
++    func completionIsCommitted(_ transaction: FlightCompletionTransaction) async throws -> Bool {
++        false
++    }
++
+     func appendTrackBatch(_ batch: RecordedTrackBatch) async throws {}
+ 
+     func synchronizeTrack(recordingID: UUID) async throws {}
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index ee0a86d..f46dc74 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -9,6 +9,160 @@ import XCTest
+ 
+ final class NavigationFlightUITests: XCTestCase {
+ 
++    @MainActor
++    func testCompletionReminderActions() throws {
++        try verifyCompletionReminder()
++    }
++
++    @MainActor
++    func testCompletionReminderActionsLandscape() throws {
++        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape coverage")
++        try verifyCompletionReminder(landscape: true)
++    }
++
++    @MainActor
++    private func verifyCompletionReminder(landscape: Bool = false) throws {
++        defer { XCUIDevice.shared.orientation = .portrait }
++        XCUIDevice.shared.orientation = .portrait
++        let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready",
++            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stopped"])
++        startAmendmentFixture(in: app)
++        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
++        dismissCockpitSidebar(in: app)
++        let orientation = landscape ? "landscape" : "portrait"
++        let confirm = app.buttons["completion-confirm-navigation"]
++        let keep = app.buttons["completion-keep-recording"]
++        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
++        for button in [confirm, keep] {
++            XCTAssertTrue(button.isHittable)
++            XCTAssertGreaterThanOrEqual(button.frame.height, 44)
++            XCTAssertTrue(app.frame.contains(button.frame))
++        }
++        XCTAssertFalse(app.alerts.firstMatch.exists)
++        captureEvidence("FC reminder \(orientation)")
++        keep.tap()
++        XCTAssertTrue(confirm.waitForNonExistence(timeout: 5))
++        let status = app.buttons["recording-status"]
++        XCTAssertTrue(status.label.contains("Recording"))
++        captureEvidence("FC suppressed \(orientation)")
++        status.tap()
++        let disclosure = app.buttons["disclosure-complete-navigation"]
++        XCTAssertTrue(disclosure.waitForExistence(timeout: 5))
++        XCTAssertGreaterThanOrEqual(disclosure.frame.height, 44)
++        XCTAssertTrue(app.frame.contains(disclosure.frame))
++        captureEvidence("FC stopped disclosure \(orientation)")
++        app.coordinate(withNormalizedOffset: .init(dx: 0.05, dy: 0.4)).tap()
++        XCTAssertTrue(disclosure.waitForNonExistence(timeout: 3))
++        status.tap()
++        XCTAssertTrue(disclosure.waitForExistence(timeout: 3))
++        disclosure.tap()
++        expectation(for: NSPredicate(format: "label == %@", "Recording ended · Complete"), evaluatedWith: status)
++        waitForExpectations(timeout: 5)
++        XCTAssertFalse(app.buttons["start-leg"].exists)
++        XCTAssertFalse(app.buttons["waypoint-reached"].exists)
++        XCTAssertFalse(app.buttons["amend-route"].exists)
++        captureEvidence("FC ended \(orientation)")
++        status.tap()
++        XCTAssertTrue(app.staticTexts["Navigation and physical flight recording completed."].waitForExistence(timeout: 3))
++        XCTAssertFalse(app.buttons["end-recording"].exists)
++        captureEvidence("FC ended disclosure \(orientation)")
++    }
++
++    @MainActor
++    func testManualCompletionCancellationAndRetry() throws {
++        XCUIDevice.shared.orientation = .portrait
++        let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready",
++            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "failure"])
++        startAmendmentFixture(in: app)
++        let status = app.buttons["recording-status"]
++        func openConfirmation() {
++            status.tap()
++            let end = app.buttons["end-recording"]
++            XCTAssertTrue(end.waitForExistence(timeout: 3))
++            end.tap()
++            XCTAssertTrue(app.alerts["End this Flight?"].waitForExistence(timeout: 3))
++            XCTAssertTrue(app.alerts.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "I have landed and stopped, and navigation is finished.")).firstMatch.exists)
++        }
++        openConfirmation()
++        captureEvidence("FC manual both confirmation portrait")
++        app.alerts.buttons["Cancel"].tap()
++        XCTAssertFalse(app.alerts.firstMatch.exists)
++        XCTAssertFalse(status.label.contains("ended"))
++        openConfirmation()
++        app.alerts.buttons["Confirm & End Flight"].tap()
++        XCTAssertTrue(app.staticTexts["Saving your confirmation…"].waitForExistence(timeout: 2))
++        captureEvidence("FC saving portrait")
++        XCTAssertTrue(app.staticTexts["Saving your confirmation…"].exists)
++        let retry = app.buttons["completion-retry"]
++        XCTAssertTrue(retry.waitForExistence(timeout: 6))
++        XCTAssertFalse(status.label.contains("ended"))
++        captureEvidence("FC failure portrait")
++        app.buttons["completion-return"].tap()
++        XCTAssertTrue(retry.waitForNonExistence(timeout: 3))
++        status.tap()
++        XCTAssertTrue(app.buttons["completion-retry-disclosure"].waitForExistence(timeout: 3))
++        app.buttons["completion-retry-disclosure"].tap()
++        expectation(for: NSPredicate(format: "label == %@", "Recording ended · Complete"), evaluatedWith: status)
++        waitForExpectations(timeout: 7)
++        XCTAssertFalse(app.buttons["waypoint-reached"].exists)
++        captureEvidence("FC manual ended portrait")
++        tab(named: "Flights", in: app).tap()
++        XCTAssertTrue(app.staticTexts["Complete"].firstMatch.waitForExistence(timeout: 5))
++        captureEvidence("FC library complete portrait")
++        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "flights.row.")).firstMatch
++        XCTAssertTrue(row.waitForExistence(timeout: 3))
++        row.tap()
++        XCTAssertTrue(app.staticTexts["Pilot-confirmed"].waitForExistence(timeout: 3))
++        captureEvidence("FC detail complete portrait")
++    }
++
++    @MainActor
++    func testNavigationFirstManualCompletion() throws {
++        let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready",
++            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "navigation-first"])
++        startAmendmentFixture(in: app)
++        let status = app.buttons["recording-status"]
++        XCTAssertTrue(status.waitForExistence(timeout: 3))
++        expectation(for: NSPredicate(format: "label CONTAINS %@", "Recording Continues"), evaluatedWith: status)
++        waitForExpectations(timeout: 5)
++        captureEvidence("FC navigation complete awaiting physical ending")
++        status.tap()
++        app.buttons["end-recording"].tap()
++        XCTAssertTrue(app.alerts["End this Flight?"].waitForExistence(timeout: 3))
++        XCTAssertTrue(app.alerts.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Navigation is already complete.")).firstMatch.exists)
++        captureEvidence("FC physical only confirmation")
++        app.alerts.buttons["Cancel"].tap()
++        status.tap()
++        XCTAssertTrue(app.buttons["end-recording"].waitForExistence(timeout: 3))
++        app.buttons["end-recording"].tap()
++        XCTAssertTrue(app.alerts["End this Flight?"].waitForExistence(timeout: 3))
++        app.alerts.buttons["Confirm & End Flight"].tap()
++        XCTAssertTrue(app.alerts["End this Flight?"].waitForNonExistence(timeout: 3))
++        expectation(for: NSPredicate(format: "label == %@", "Recording ended · Complete"), evaluatedWith: status)
++        waitForExpectations(timeout: 5)
++    }
++
++    @MainActor
++    func testStaleCompletionRetainsManualFallback() throws {
++        let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready",
++            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stale"])
++        startAmendmentFixture(in: app)
++        XCTAssertTrue(app.buttons["completion-confirm-navigation"].waitForNonExistence(timeout: 8))
++        let status = app.buttons["recording-status"]
++        XCTAssertFalse(status.label.contains("ended"))
++        status.tap()
++        XCTAssertFalse(app.buttons["disclosure-complete-navigation"].exists)
++        XCTAssertTrue(app.buttons["end-recording"].waitForExistence(timeout: 3))
++        captureEvidence("FC stale candidate manual fallback")
++        app.buttons["end-recording"].tap()
++        XCTAssertTrue(app.alerts["End this Flight?"].waitForExistence(timeout: 3))
++        app.alerts.buttons["Cancel"].tap()
++        XCTAssertTrue(app.alerts["End this Flight?"].waitForNonExistence(timeout: 3))
++        XCTAssertFalse(status.label.contains("ended"))
++        status.tap()
++        XCTAssertTrue(app.buttons["end-recording"].waitForExistence(timeout: 3))
++    }
++
+     @MainActor
+     func testPreparedPhaseDisclosureBeforeStartLeg() throws {
+         try verifyPreparedPhaseDisclosure()
+diff --git a/docs/evidence/issue-269/README.md b/docs/evidence/issue-269/README.md
+new file mode 100644
+index 0000000..0e01c2f
+--- /dev/null
++++ b/docs/evidence/issue-269/README.md
+@@ -0,0 +1,129 @@
++# Issue #269 — finish a landed Flight
++
++Implementation ready for human product/visual approval; **not accepted or merged**.
++Base `e8cb149ef4f5ecaaf7fd0db6ed8327bee0d15c3d`; branch `feature/finish-a-landed-flight`.
++Approved product/technical/design authority: immutable planning commit
++`8975c1832f916c3b0a68ff84d22104eb1f48f351`, linked by [#269](https://github.com/johnbenz13/NavigationFlight/issues/269).
++[Delivery boundary and technical contract](../../features/LANDED-FLIGHT-COMPLETION_DELIVERY.md).
++
++Owner decision in the implementation conversation, 2026-12-02: disable legacy
++automatic closure now; manual completion is enabled in production. Candidate-driven
++reminders/closure remain behind synthetic DEBUG test entry until #273 supplies
++held-out validation and explicit release acceptance. Advisory phase never authorizes
++closure. Suppression recovery projection (#270), summary (#271), continuation (#272)
++and detector calibration/release (#273) remain separate. #149 remains open; this
++slice fixes truthful new-completion projections without claiming its historical scope.
++
++## Acceptance matrix and visual contract
++
++| Criterion / observable result | Fixture and next interaction | Authority | Verification |
++| --- | --- | --- | --- |
++| Both completion orderings; final waypoint unreported; physical estimates retained separately from actual later confirmation; no invented route reports/touchdown | stopped → Complete; navigation-first → qualified synthetic candidate; manual physical-only | FC-001–004/013; 14:296, 14:384, 15:426, 15:515 | Domain `manualEnding`, `landingFirst`, `navigationFirst` pass; iPad/402 interactions pass. Human product approval pending. |
++| Persistent nonmodal reminder; durable per-candidate suppression; capture remains open; Recording exposes later confirmation | stopped → Keep Recording → map → Recording → Complete | FC-002/005/016; 20:634, 15:426 | `suppressionAndStaleCandidates` and reminder UI pass; no timeout completion. Human visual approval pending. |
++| Missing/conflicting/stale evidence preserves cockpit; native manual confirmation explicitly covers outstanding conditions; Cancel changes nothing | failure fixture has unavailable GPS; stale fixture expires; End Flight → Cancel → reopen → confirm | FC-006/007/024; 15:315 rows 3–4, 15:506/515 | `suppressionAndStaleCandidates`, `staleCompletionCanReopen`, stale UI and both native cancellation flows pass. |
++| Serialized/idempotent completion; reject changed identity/generation; reconcile uncertain writes before retry; no undurable success | before/after journal and manifest barriers, uncertain reconciliation, changed candidate ID | Technical completion transaction; 15:525/533 | `diskBarriers` all four cases, `uncertainOutcome`, `uncertainCandidateIdentity`, `staleIdentity` pass. |
++| Walking never rearms; truthful cockpit/library/detail; legacy outcomes preserved; export/privacy preserved | ended → late callbacks → Flights/detail → diagnostic round trip | FC-016/026/028; existing surfaces; 17:523 read-only rule | `manualEnding`, `closedStatusSurvivesLateCallbacks`, library/detail UI, schema-2 round trip pass; existing storage/recovery regressions pass. Human presentation approval pending. |
++| Default-size iPad portrait/landscape; phone 402/390/440 pt; resizing; native 44 pt actions; legibility/contrast and Reduce Motion | deterministic flows with full-screen capture; direct device checks | FC-016; 14:296/539/588, 17:676 adaptive rule, DC-19/20, 22:700 | iPad portrait/landscape and all three compact widths pass. Device resizing/motion result below. Human visual approval pending. |
++
++Pre-edit: current Figma contexts/screenshots were retrieved and directly compared
++with [baseline](baseline/) prepared/active/disclosure/legacy ending/cancel/reopen
++captures before source edits. [Early rendering](early/) then exercised reminder →
++suppress → disclosure → ended, before broad testing.
++
++Geometry contract: notice uses 16 pt horizontal / 12 pt vertical insets, 8 pt gaps,
++Body title and Footnote explanation, semantic secondary background. Native large
++capsule controls are horizontal at regular width and stacked/full width at compact.
++UI assertions verify action height ≥44 pt, hittability and full containment.
++Observed native reminder action height is about 50.5 pt; disclosure uses the existing
++350 pt ideal-width popover with 16 pt top/horizontal and 22 pt bottom inset, 8 pt
++spacing, Title2 bold / Body phase / Footnote availability. Native alert geometry
++wraps and stacks actions without the Figma state-board's 516 pt review-card size.
++Measured source insets/gaps have no custom tolerance; native geometry is adaptive.
++
++The implementing agent directly inspected the following Figma/simulator pairs.
++These are bounded component/wording/layout judgments, not pixel-perfect full-screen
++claims. All remain pending human visual acceptance:
++
++- Figma [14:296](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=14-296) → [FC reminder portrait](ipad-final-portrait/86CFD265-1C9E-4B69-AD6E-6CC3D3DD3F7F.png).
++- Figma [14:588](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=14-588) → [FC reminder landscape](ipad-final-landscape/DA1500E3-6A5A-4015-85B8-B36F87812D86.png).
++- Figma [14:539](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=14-539) → [FC reminder portrait](phone-402/61C705EC-90AD-4CB6-83C7-E88D5CDE20F9.png).
++- Figma [20:634](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=20-634) → [FC suppressed portrait](ipad-final-portrait/2BA28A85-AAD2-4B45-97A7-1E705051ACC1.png).
++- Figma [15:426 + 15:315 optional-sensor rule](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-426) → [FC stopped disclosure portrait](ipad-final-portrait/06B7D5AB-EDBC-4B35-B99E-9FA2FD897388.png).
++- Figma [15:506](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-506) → [FC manual both confirmation portrait](ipad-final-manual/DC4BB1E4-85D5-4716-9FDF-BC3E90D507CA.png).
++- Figma [15:515](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-515) → [FC physical only confirmation](phone-402-navigation-first/5DFA23B2-FE5C-426F-A973-776FBF376D15.png).
++- Figma [15:525](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-525) → [FC saving portrait](ipad-final-manual/D9D0FC67-9CF1-4FB1-89E2-4BA695A77B1D.png).
++- Figma [15:533](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-533) → [FC failure portrait](ipad-final-manual/453E5A8C-815E-4A6B-96B9-881408CAD447.png).
++- Figma [15:315 stale row](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=15-315) → [FC stale candidate manual fallback](ipad-stale/5A9056A4-BAD7-447F-8B9E-867E1D177A5D.png).
++- Figma [17:523 read-only/ended rule, existing cockpit authority](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=17-523) → [FC ended portrait](ipad-final-portrait/8280846C-51CC-4D16-9745-8E8E97555F73.png).
++
++390/440 pt reminder and disclosure captures are in [phone-390](phone-390/) and
++[phone-440](phone-440/), directly inspected against compact 14:539 and narrow
++adaptive rule 17:676. New copy/actions fit without clipping; existing long synthetic
++map/frequency labels retain existing layout behavior. Native white/blue prominent,
++black/gray secondary and primary/secondary semantic text were inspected against
++Figma's native component references. This is a light/default-size legibility and
++contrast review, not a new app-wide WCAG certification.
++
++Explicit adaptations: the notice occupies an independent safe-area region above
++the established overlay header; the operational header/map/console/frequencies and
++menu Charts retain existing authority per 22:700. Saving/failure use that nonmodal
++region, with approved panel copy/actions and no blue annotations or transition notes.
++The synthetic fixture has no chart region or operational GPS track; the white map
++is synthetic content, not a removed production chart. Optional-sensor availability
++is explicit rather than claiming sensors are active. Ended cockpit uses existing
++surfaces; View Summary/Continue belong to #271/#272. Human judgment on these rendered
++adaptations remains pending; no full-frame match is claimed.
++
++## Verification ledger
++
++All XCTest runs use disposable shared `launchCockpit` / amendment readiness helpers,
++`captureEvidence`, and `scripts/export-ui-evidence.py` against original DerivedData
++XCResults. Each capture folder retains result/device/orientation provenance, PNG
++hashes and export-time source patch. Untracked new sources are covered by the final
++committed files and `verified-source.json`. Export-time patches are not claims that
++every later source edit was compiled into an earlier run.
++
++| Inputs / check | Result / retained evidence |
++| --- | --- |
++| Clean base; blocker #268 / PR #275 merged into main; fetch/pull/ancestry, divergence | Passed: e8cb149, main/origin 0/0; dedicated feature branch before edits. |
++| Stable domain/storage/recovery/Debrief regression run, 09:20 | 211/211 pass; [summary](validation/targetedFinal269.json). |
++| Final completion/coordinator changes, 09:42 | 29/29 pass, including changed-candidate uncertain retry and stale retry release; [summary](validation/lastDomain269.json). Earlier unaffected regression passes reused. |
++| Broad affected suites, 09:17 | 164/166 passed initially: obsolete automatic-closure expectation updated to approved behavior and now passes; corruptPackageDetail remains an unrelated expected “Unavailable recording” vs actual “Unreadable recording” mismatch. Exact source/test strings unchanged at base e8cb149 (static base comparison; no separate baseline binary rerun). [Original summary](validation/broad269.json). |
++| FlightEvidenceCore `swift test --package-path FlightEvidenceCore` | 12 tests / 2 suites pass; schema 1/2 reader and unknown-version rejection. [Log](validation/core-tests.log). |
++| Xcode build-for-testing, final source 09:42:20 | Passed; [summary](validation/finalBuild269.json). |
++| Changed app-file diagnostics | No errors; two pre-existing actor-isolation warnings on engine `current.legIDs`/`restored.legIDs` (same lines at base 1022/1064). Other checked app files clean. Build succeeds. |
++| iPad 834×1194 portrait / 1194×834 landscape, default text, iOS27.2 | Final reminder/suppression/disclosure/ended, manual cancel/save/failure/return/retry/library/detail, stale fallback: 4/4 pass at 09:39; physical-only cancel/reopen pass in earlier unchanged presentation run. [Summary](validation/ipadColorsFinal269.json); `ipad-final-*`, `ipad-stale`, `ipad-navigation-first`. |
++| iPhone 16 Pro 402 pt, default text, iOS27.2 | Reminder and manual flows 2/2 at 09:32; physical-only 1/1 after native-alert synchronization; final corrected saving + stale fallback 2/2 at 09:42. [Final summary](validation/phone402SavingFinal269.json); `phone-402*`. |
++| iPhone 17e 390 pt / iPhone 18 Pro Max 440 pt, default text, iOS27.2 | Reminder + manual cancel/failure/retry/ended/library/detail: 2/2 each. [390](validation/phone390Final269.json), [440](validation/phone440Final269.json). Saving captures from the old short fixture delay are excluded as evidence. |
++| Resizing / Reduce Motion / live handoff | Pending bounded device report. |
++| Documentation links, source hash audit, staged/unstaged `git diff --check` | Pending final checkpoint. |
++
++The earlier `ipad-*` and `phone-402-manual` captures are retained for provenance,
++not the final color/saving-state acceptance. In particular, their attachment named
++“Saving” may show failure: it is explicitly invalid saving evidence. Use
++`ipad-final-manual` / `phone-402-final-manual` instead.
++
++## Diagnosis and effort
++
++Failures were classified before changes: initial snapshot access before arm caused
++an app precondition crash; inherited accessibility identifiers hid child controls;
++a >128-character exact AX query was a test-tool limit; late GPS callbacks replaced
++ended presentation; schema-7 manual outcomes exposed an actual legacy library
++projection; a second phone alert needed native presentation synchronization.
++The short injected save delay let screenshot capture advance into failure; only
++that evidence was recaptured after extending the fixture and asserting saving
++still exists after capture. Missing new test discovery was repaired with build-for-
++testing/GetTestList, without treating it as an application failure.
++
++One avoidable same-iPad overlap between device inspection and XCTest terminated the
++inspection app; no new crash report established a separate application crash.
++Subsequent runs used exclusive destinations. Original result-copy/export/cache
++failures were repaired by locating the original XCResult/elevated export, without
++rerunning tests for export. SwiftPM's first sandbox cache failure ran no tests.
++Final review tightened pending retry candidate identity and stale retry recovery,
++then reran only affected domain/coordinator and relevant UI checks.
++
++Approximate effort will be finalized with delivery; owner-wait time is excluded.
++Human product/visual approval, PR approval, merge and issue closure remain separate.
++No raw owner bundles, detector accuracy claims, physical-device/background-capture
++validation, larger-text or new screen-reader acceptance gates are included.
+diff --git a/docs/evidence/issue-269/validation/broad269.json b/docs/evidence/issue-269/validation/broad269.json
+new file mode 100644
+index 0000000..7aa3f98
+--- /dev/null
++++ b/docs/evidence/issue-269/validation/broad269.json
+@@ -0,0 +1,728 @@
++{
++  "key": "broad269",
++  "activeTestPlanName": "NavigationFlight",
++  "counts": {
++    "expectedFailures": 0,
++    "failed": 2,
++    "notRun": 0,
++    "passed": 164,
++    "skipped": 0,
++    "total": 166
++  },
++  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/test-console-log-2026-12-02T09-17-52+02-00.txt",
++  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/4F0F2D9D-F2D3-4751-9FCA-A3A582101E32.txt",
++  "message": "Results truncated to 100 of 166 tests. Failed tests shown first. Full logs available at /var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/4F0F2D9D-F2D3-4751-9FCA-A3A582101E32.txt.",
++  "results": [
++    {
++      "displayName": "Sustained landing and stop close a durable recording incomplete when navigation is not complete",
++      "errorMessages": [
++        "NavigationFlight/NavigationFlightTests/FlightRecordingCoordinatorTests.swift:152 FlightRecordingCoordinatorTests/automaticPhysicalClosure(): Expectation failed: coordinator.status == .closedIncomplete\ncoordinator.status → .recording",
++        "NavigationFlight/NavigationFlightTests/FlightRecordingCoordinatorTests.swift:154 FlightRecordingCoordinatorTests/automaticPhysicalClosure(): Expectation failed: recording.closure?.outcome == .incomplete\nrecording.closure?.outcome → nil",
++        "NavigationFlight/NavigationFlightTests/FlightRecordingCoordinatorTests.swift:156 FlightRecordingCoordinatorTests/automaticPhysicalClosure(): Expectation failed: stored.events.suffix(3).map(\\.payload) == [\n            .physicalStateChanged(from: .airborne, to: .landedAwaitingStop),\n            .physicalStateChanged(from: .landedAwaitingStop, to: .stopped),\n            .recordingClosed(outcome: .incomplete, cause: .automatic)\n        ]\nstored.events.suffix(3).map(\\.payload) → [NavigationFlight.RecordedFlightEventPayload.recordingStarted(cause: NavigationFlight.RecordedFlightEventPayload.RecordingStartCause.automaticTakeoff), NavigationFlight.RecordedFlightEventPayload.physicalStateChanged(from: NavigationFlight.PhysicalFlightState.airborne, to: NavigationFlight.PhysicalFlightState.landedAwaitingStop), NavigationFlight.RecordedFlightEventPayload.physicalStateChanged(from: NavigationFlight.PhysicalFlightState.landedAwaitingStop, to: NavigationFlight.PhysicalFlightState.stopped)]\n[\n            .physicalStateChanged(from: .airborne, to: .landedAwaitingStop),\n            .physicalStateChanged(from: .landedAwaitingStop, to: .stopped),\n            .recordingClosed(outcome: .incomplete, cause: .automatic)\n        ] → [NavigationFlight.RecordedFlightEventPayload.physicalStateChanged(from: NavigationFlight.PhysicalFlightState.airborne, to: NavigationFlight.PhysicalFlightState.landedAwaitingStop), NavigationFlight.RecordedFlightEventPayload.physicalStateChanged(from: NavigationFlight.PhysicalFlightState.landedAwaitingStop, to: NavigationFlight.PhysicalFlightState.stopped), NavigationFlight.RecordedFlightEventPayload.recordingClosed(outcome: NavigationFlight.FlightRecordingClosure.Outcome.incomplete, cause: NavigationFlight.FlightRecordingClosure.Cause.automatic)]"
++      ],
++      "identifier": "FlightRecordingCoordinatorTests/automaticPhysicalClosure()",
++      "state": "Failed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Corrupt package exposes a deletable unavailable detail without reading evidence",
++      "errorMessages": [
++        "NavigationFlight/NavigationFlightTests/FlightRecordingLibraryTests.swift:102 FlightRecordingLibraryTests/corruptPackageDetail(): Expectation failed: detail.flightPlanTitle == \"Unavailable recording\"\ndetail.flightPlanTitle → \"Unreadable recording\""
++      ],
++      "identifier": "FlightRecordingLibraryTests/corruptPackageDetail()",
++      "state": "Failed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "1.0",
++      "errorMessages": [],
++      "identifier": "FlightPhaseDetectorTests/supportedTrends(slope:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "0.0",
++      "errorMessages": [],
++      "identifier": "FlightPhaseDetectorTests/supportedTrends(slope:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "-1.0",
++      "errorMessages": [],
++      "identifier": "FlightPhaseDetectorTests/supportedTrends(slope:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Ground entry, qualified takeoff and landing vocabulary",
++      "errorMessages": [],
++      "identifier": "FlightPhaseDetectorTests/phases()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Qualified rollout stays Landing while moving; a gap revokes unsupported Takeoff",
++      "errorMessages": [],
++      "identifier": "FlightPhaseDetectorTests/rolloutAndTakeoffGap()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Callback silence expires independently at the freshness boundary",
++      "errorMessages": [],
++      "identifier": "FlightPhaseDetectorTests/expiry()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "\"absent\"",
++      "errorMessages": [],
++      "identifier": "FlightPhaseDetectorTests/barometer(mode:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "\"fresh\"",
++      "errorMessages": [],
++      "identifier": "FlightPhaseDetectorTests/barometer(mode:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "\"stale\"",
++      "errorMessages": [],
++      "identifier": "FlightPhaseDetectorTests/barometer(mode:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "\"conflicting\"",
++      "errorMessages": [],
++      "identifier": "FlightPhaseDetectorTests/barometer(mode:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "\"quality\"",
++      "errorMessages": [],
++      "identifier": "FlightPhaseDetectorTests/revoked(mode:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "\"stale\"",
++      "errorMessages": [],
++      "identifier": "FlightPhaseDetectorTests/revoked(mode:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "\"reordered\"",
++      "errorMessages": [],
++      "identifier": "FlightPhaseDetectorTests/revoked(mode:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "\"interrupt\"",
++      "errorMessages": [],
++      "identifier": "FlightPhaseDetectorTests/revoked(mode:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Presentation keeps recording failure separate from fresh phase",
++      "errorMessages": [],
++      "identifier": "FlightPhaseDetectorTests/presentation()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": ".receiving",
++      "errorMessages": [],
++      "identifier": "FlightPhaseDetectorTests/preparedPresentation(gps:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": ".unavailable",
++      "errorMessages": [],
++      "identifier": "FlightPhaseDetectorTests/preparedPresentation(gps:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": ".stale",
++      "errorMessages": [],
++      "identifier": "FlightPhaseDetectorTests/preparedPresentation(gps:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "30.0",
++      "errorMessages": [],
++      "identifier": "ArrivalSequenceTests/realisticArrivals(departure:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "270.0",
++      "errorMessages": [],
++      "identifier": "ArrivalSequenceTests/realisticArrivals(departure:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "-350.0",
++      "errorMessages": [],
++      "identifier": "ArrivalSequenceTests/realisticArrivals(departure:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Airborne partial capture can arrive; capture after the approach cannot invent it",
++      "errorMessages": [],
++      "identifier": "ArrivalSequenceTests/partialAndLateStarts()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "\"slow-headwind\"",
++      "errorMessages": [],
++      "identifier": "ArrivalSequenceTests/airborneNegatives(scenario:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "25",
++      "errorMessages": [],
++      "identifier": "ArrivalSequenceTests/goAround(lowInterval:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Exact stop boundary and disjoint checklist stops never sum",
++      "errorMessages": [],
++      "identifier": "ArrivalSequenceTests/stopContinuity()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Position inconsistency revokes a prior stop and restarts at a fixed anchor",
++      "errorMessages": [],
++      "identifier": "ArrivalSequenceTests/positionDwellRevocation()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "\"stale\"",
++      "errorMessages": [],
++      "identifier": "ArrivalSequenceTests/rejectedEvidence(kind:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Optional barometer absence/staleness is not agreement; supported conflict vetoes",
++      "errorMessages": [],
++      "identifier": "ArrivalSequenceTests/barometerModes()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Repeated associations cannot manufacture supported barometer observations",
++      "errorMessages": [],
++      "identifier": "ArrivalSequenceTests/sparseBarometerIsUnavailable()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Rejected pre-takeoff evidence clears timers without erasing established taxi context",
++      "errorMessages": [],
++      "identifier": "ArrivalSequenceTests/preparationContextSurvivesRejection()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Precise noninteger sampling cadence exposes sequence-2's exact-window miss",
++      "errorMessages": [],
++      "identifier": "ArrivalSequenceTests/preciseCadence()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Exact deceleration reduction, interval, support and uncertainty boundaries",
++      "errorMessages": [],
++      "identifier": "ArrivalSequenceTests/exactDecelerationBoundaries()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Optional terrain can veto but cannot establish contact or become mandatory",
++      "errorMessages": [],
++      "identifier": "ArrivalSequenceTests/optionalTerrain()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Renewed flight speed invalidates the old approach even before trend support returns",
++      "errorMessages": [],
++      "identifier": "ArrivalSequenceTests/renewedSpeedRequiresNewDescent()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Future-dated invalid input cannot poison accepted-observation chronology",
++      "errorMessages": [],
++      "identifier": "ArrivalSequenceTests/futureInputRecovery()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Deceleration support and reduction parameters are independently enforced",
++      "errorMessages": [],
++      "identifier": "ArrivalSequenceTests/decelerationSupportBoundaries()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Closed evidence publishes a validated lossless bundle without mutating its source",
++      "errorMessages": [],
++      "identifier": "DiagnosticBundleExporterTests/exportsClosedEvidence()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": ".active",
++      "errorMessages": [],
++      "identifier": "DiagnosticBundleExporterTests/exportsProvisionalEvidence(sourceState:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": ".recoverable",
++      "errorMessages": [],
++      "identifier": "DiagnosticBundleExporterTests/exportsProvisionalEvidence(sourceState:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Cancellation leaves no partial or publishable file and permits retry",
++      "errorMessages": [],
++      "identifier": "DiagnosticBundleExporterTests/cancellationAndRetry()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Every recorded event payload survives mapping and codec round-trip in source order",
++      "errorMessages": [],
++      "identifier": "DiagnosticBundleExporterTests/everyEventPayloadRoundTrips()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Checksummed track batches round-trip and a torn tail preserves prior samples",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/trackBatchChecksumAndTornTail()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Track payload version three round-trips optional supplemental evidence",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/supplementalTrackPayloadRoundTrip()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Disk track payload preserves conflicting fixes at distinct subsecond timestamps",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/preciseTrackTimestamps()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "A legacy v2 track envelope keeps its original checksum representation",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/legacyTrackChecksum()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Legacy track samples decode with supplemental evidence unavailable",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/legacyTrackSampleMigration()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Track synchronization is triggered at the configured five-second boundary",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/configuredSynchronizationInterval()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Package creation is atomic and persists versioned immutable inputs",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/atomicCreation()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Manifest version two preserves the detector policy through checkpoint and closure",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/detectorPolicyPersistence()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Legacy manifest remains readable with detector policy unavailable",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/legacyManifestHasUnavailableDetectorPolicy()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Missing or corrupt summary cache is recalculated without corrupting the package",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/corruptSummaryCacheFallsBackToEvidence()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "An active recording cannot be deleted, while a closed recording can",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/activeRecordingDeletionGuard()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Package creation succeeds in the application support hierarchy",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/applicationSupportCreation()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Failed atomic installation exposes no partial package",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/failedCreationLeavesNoPackage()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Synchronized append preserves sequence order",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/synchronizedAppend()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Unsupported package versions are preserved and reported",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/unsupportedVersion()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Failed close preserves the open manifest and complete journal",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/failedClosePreservesPackage()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Successful close publishes the closure and next journal sequence together",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/successfulClose()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Removal rejects a package whose durable manifest is still active",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/activePackageRemovalIsRejected()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Removal deletes the complete closed package and reports success only after durable absence",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/closedPackageRemovalIsDurable()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Corrupt packages remain removable when their identity is known",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/corruptPackageRemoval()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Failed removal preserves every package file",
++      "errorMessages": [],
++      "identifier": "DiskFlightRecordingStoreTests/failedRemovalPreservesPackage()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Manual ending confirms both conditions without fabricating route reports; retries and walking do not rearm",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/manualEnding()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Late navigation confirmation retains estimates and records the actual later pilot time",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/landingFirst()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Navigation first preserves capture until a test-gated qualified stop; advisory Stopped never closes",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/navigationFirst()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Keep Recording persists suppression; new candidates can remind; expired and moving candidates cannot confirm",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/suppressionAndStaleCandidates()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "\"afterManifest\"",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/diskBarriers(_:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Identity and generation mismatches leave completion unchanged",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/staleIdentity()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Recovery presentation events do not become navigation timeline activity",
++      "errorMessages": [],
++      "identifier": "FlightDebriefTests/checklistPresentationStaysOutOfTimeline()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Partial segmented evidence never claims complete GPS coverage",
++      "errorMessages": [],
++      "identifier": "FlightDebriefTests/partialCoverageRemainsExplicit()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Analysis paths restart at segment boundaries without bridging missing GPS",
++      "errorMessages": [],
++      "identifier": "FlightDebriefTests/analysisPathsPreserveSegmentGaps()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Isolated telemetry and independent altitude sources never gain connecting lines",
++      "errorMessages": [],
++      "identifier": "FlightDebriefTests/isolatedAnalysisSamplesDoNotConnect()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Retained recording states remain explicit and provisional snapshots preserve evidence",
++      "errorMessages": [],
++      "identifier": "FlightDebriefTests/retainedRecordingStates()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Action-only evidence retains events without inventing a position",
++      "errorMessages": [],
++      "identifier": "FlightDebriefTests/actionOnlyEvidence()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Correlation stays inside a track segment and preserves event time",
++      "errorMessages": [],
++      "identifier": "FlightDebriefTests/correlationDoesNotCrossGap()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Nearby accurate samples correlate deterministically",
++      "errorMessages": [],
++      "identifier": "FlightDebriefTests/correlatedPosition()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Direct event evidence is never replaced by correlation",
++      "errorMessages": [],
++      "identifier": "FlightDebriefTests/directPositionWins()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Historical position interpolates only inside one continuous segment",
++      "errorMessages": [],
++      "identifier": "FlightDebriefTests/historicalPositionInterpolationStopsAtGaps()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Low-speed replay retains the last reliable course in its segment",
++      "errorMessages": [],
++      "identifier": "FlightDebriefTests/lowSpeedReplayRetainsLastReliableCourse()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Reliable course never carries across a track gap",
++      "errorMessages": [],
++      "identifier": "FlightDebriefTests/reliableCourseDoesNotCrossSegments()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Replay camera transitions remain explicit and seeking refocuses",
++      "errorMessages": [],
++      "identifier": "FlightDebriefTests/replayCameraStateTransitions()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Explicit event selection preserves identity for co-timed events",
++      "errorMessages": [],
++      "identifier": "FlightDebriefTests/coTimedEventSelectionPreservesIdentity()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Analysis mode preserves replay and camera state",
++      "errorMessages": [],
++      "identifier": "FlightDebriefTests/analysisModePreservesReplayState()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Injected clock advances selection at the chosen rate without changing evidence",
++      "errorMessages": [],
++      "identifier": "FlightDebriefTests/injectedClockPlayback()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Late location callbacks cannot replace a committed ended status",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/closedStatusSurvivesLateCallbacks()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Loaded Flight arms capture and publishes prepared without creating a package",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/loadedFlightArmsCapture()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Supplemental source failure does not block GPS recording",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/supplementalFailureDoesNotBlockGPSRecording()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Ground movement remains hidden and timeout leaves no incomplete package",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/provisionalMovementRemainsHidden()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Credible takeoff promotes the complete buffer without changing navigation",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/takeoffPromotesBufferedRecording()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Already-airborne launch publishes an explicit partial recording",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/airborneLaunchPublishesPartialStatus()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Start Leg after automatic promotion uses the existing recording",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/startLegAfterAutomaticPromotion()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Manual successor leg reuses the recording with one durable start event",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/manualSuccessorLegReusesRecording()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Failed automatic promotion never publishes a non-durable recording",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/automaticPromotionFailureRemainsPrepared()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Buffered GPS, gap, and resumed delivery publish distinct recording states",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/gpsLifecyclePresentation()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "GPS samples do not re-enable Navigation Complete after it commits",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/navigationCompletionSurvivesGPSUpdates()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Successful Start Leg commit publishes the committed transition and recording status",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/successfulStartLegCommit()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Failed Start Leg commit preserves the ready Flight and exposes a restrained error",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/failedStartLegCommit()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Replacing an ended Flight resets recording state and allows a fresh recording",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/endedFlightCanRestartRecording()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    }
++  ],
++  "schemeName": "NavigationFlight",
++  "summary": "166 tests: 164 passed, 2 failed, 0 skipped, 0 expected failures, 0 not run",
++  "totalResults": 166,
++  "truncated": true,
++  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/Test-NavigationFlight-2026.12.02_09-17-52-+0200.xcresult"
++}
+diff --git a/docs/evidence/issue-269/validation/finalBuild269.json b/docs/evidence/issue-269/validation/finalBuild269.json
+new file mode 100644
+index 0000000..a009c48
+--- /dev/null
++++ b/docs/evidence/issue-269/validation/finalBuild269.json
+@@ -0,0 +1,6 @@
++{
++  "buildResult": "The project built successfully.",
++  "elapsedTime": 7.049,
++  "errors": [],
++  "fullLogPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/BuildProject/BuildProject-Log-20261202-094220.txt"
++}
+diff --git a/docs/evidence/issue-269/validation/ipadColorsFinal269.json b/docs/evidence/issue-269/validation/ipadColorsFinal269.json
+new file mode 100644
+index 0000000..82400cd
+--- /dev/null
++++ b/docs/evidence/issue-269/validation/ipadColorsFinal269.json
+@@ -0,0 +1,48 @@
++{
++  "activeTestPlanName": "NavigationFlight",
++  "counts": {
++    "expectedFailures": 0,
++    "failed": 0,
++    "notRun": 0,
++    "passed": 4,
++    "skipped": 0,
++    "total": 4
++  },
++  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/test-console-log-2026-12-02T09-39-11+02-00.txt",
++  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/CEF1FD88-831B-4254-B4B0-CC183EACDFC9.txt",
++  "results": [
++    {
++      "displayName": "testCompletionReminderActions()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testCompletionReminderActions()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    },
++    {
++      "displayName": "testCompletionReminderActionsLandscape()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testCompletionReminderActionsLandscape()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    },
++    {
++      "displayName": "testManualCompletionCancellationAndRetry()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testManualCompletionCancellationAndRetry()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    },
++    {
++      "displayName": "testStaleCompletionRetainsManualFallback()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testStaleCompletionRetainsManualFallback()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    }
++  ],
++  "schemeName": "NavigationFlight",
++  "summary": "4 tests: 4 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
++  "totalResults": 4,
++  "truncated": false,
++  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/Test-NavigationFlight-2026.12.02_09-39-11-+0200.xcresult"
++}
+diff --git a/docs/evidence/issue-269/validation/ipadFinal269.json b/docs/evidence/issue-269/validation/ipadFinal269.json
+new file mode 100644
+index 0000000..27ab217
+--- /dev/null
++++ b/docs/evidence/issue-269/validation/ipadFinal269.json
+@@ -0,0 +1,49 @@
++{
++  "key": "ipadFinal269",
++  "activeTestPlanName": "NavigationFlight",
++  "counts": {
++    "expectedFailures": 0,
++    "failed": 0,
++    "notRun": 0,
++    "passed": 4,
++    "skipped": 0,
++    "total": 4
++  },
++  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/test-console-log-2026-12-02T09-20-23+02-00.txt",
++  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/6E9485EA-4167-4991-8F32-FBA48B7A0083.txt",
++  "results": [
++    {
++      "displayName": "testCompletionReminderActions()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testCompletionReminderActions()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    },
++    {
++      "displayName": "testCompletionReminderActionsLandscape()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testCompletionReminderActionsLandscape()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    },
++    {
++      "displayName": "testManualCompletionCancellationAndRetry()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testManualCompletionCancellationAndRetry()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    },
++    {
++      "displayName": "testNavigationFirstManualCompletion()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testNavigationFirstManualCompletion()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    }
++  ],
++  "schemeName": "NavigationFlight",
++  "summary": "4 tests: 4 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
++  "totalResults": 4,
++  "truncated": false,
++  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/Test-NavigationFlight-2026.12.02_09-20-23-+0200.xcresult"
++}
+diff --git a/docs/evidence/issue-269/validation/iphone402Final269.json b/docs/evidence/issue-269/validation/iphone402Final269.json
+new file mode 100644
+index 0000000..553fce1
+--- /dev/null
++++ b/docs/evidence/issue-269/validation/iphone402Final269.json
+@@ -0,0 +1,44 @@
++{
++  "key": "iphone402Final269",
++  "activeTestPlanName": "NavigationFlight",
++  "counts": {
++    "expectedFailures": 0,
++    "failed": 1,
++    "notRun": 0,
++    "passed": 2,
++    "skipped": 0,
++    "total": 3
++  },
++  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/test-console-log-2026-12-02T09-23-43+02-00.txt",
++  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/EA6CA418-3D9F-4434-9EDE-3C1D0B6E727D.txt",
++  "results": [
++    {
++      "displayName": "testNavigationFirstManualCompletion()",
++      "errorMessages": [
++        "NavigationFlight/NavigationFlightUITests/NavigationFlightUITests.swift:139 NavigationFlightUITests/testNavigationFirstManualCompletion(): Asynchronous wait failed: Exceeded timeout of 5 seconds, with unfulfilled expectations: \"Expect predicate `label == \"Recording ended · Complete\"` for object \"recording-status\" Button\"."
++      ],
++      "identifier": "NavigationFlightUITests/testNavigationFirstManualCompletion()",
++      "state": "Failed",
++      "targetName": "NavigationFlightUITests"
++    },
++    {
++      "displayName": "testCompletionReminderActions()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testCompletionReminderActions()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    },
++    {
++      "displayName": "testManualCompletionCancellationAndRetry()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testManualCompletionCancellationAndRetry()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    }
++  ],
++  "schemeName": "NavigationFlight",
++  "summary": "3 tests: 2 passed, 1 failed, 0 skipped, 0 expected failures, 0 not run",
++  "totalResults": 3,
++  "truncated": false,
++  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/Test-NavigationFlight-2026.12.02_09-23-42-+0200.xcresult"
++}
+diff --git a/docs/evidence/issue-269/validation/lastDomain269.json b/docs/evidence/issue-269/validation/lastDomain269.json
+new file mode 100644
+index 0000000..cc318f8
+--- /dev/null
++++ b/docs/evidence/issue-269/validation/lastDomain269.json
+@@ -0,0 +1,223 @@
++{
++  "activeTestPlanName": "NavigationFlight",
++  "counts": {
++    "expectedFailures": 0,
++    "failed": 0,
++    "notRun": 0,
++    "passed": 29,
++    "skipped": 0,
++    "total": 29
++  },
++  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/test-console-log-2026-12-02T09-42-37+02-00.txt",
++  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/F047FD9D-D238-4812-AC4E-347D500D5B88.txt",
++  "results": [
++    {
++      "displayName": "Manual ending confirms both conditions without fabricating route reports; retries and walking do not rearm",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/manualEnding()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Late navigation confirmation retains estimates and records the actual later pilot time",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/landingFirst()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Navigation first preserves capture until a test-gated qualified stop; advisory Stopped never closes",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/navigationFirst()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Keep Recording persists suppression; new candidates can remind; expired and moving candidates cannot confirm",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/suppressionAndStaleCandidates()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "\"afterManifest\"",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/diskBarriers(_:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Uncertain write outcomes stay unpublished until identical retry can reconcile",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/uncertainOutcome()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "An uncertain candidate ending rejects a retry with changed candidate identity",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/uncertainCandidateIdentity()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Identity and generation mismatches leave completion unchanged",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/staleIdentity()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Late location callbacks cannot replace a committed ended status",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/closedStatusSurvivesLateCallbacks()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Rejected stale completion releases retry and permits a fresh manual confirmation",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/staleCompletionCanReopen()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Loaded Flight arms capture and publishes prepared without creating a package",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/loadedFlightArmsCapture()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Supplemental source failure does not block GPS recording",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/supplementalFailureDoesNotBlockGPSRecording()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Ground movement remains hidden and timeout leaves no incomplete package",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/provisionalMovementRemainsHidden()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Credible takeoff promotes the complete buffer without changing navigation",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/takeoffPromotesBufferedRecording()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Legacy landing and stop preserve recording until explicit ending or validated candidate release",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/legacyPhysicalStopDoesNotClose()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Already-airborne launch publishes an explicit partial recording",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/airborneLaunchPublishesPartialStatus()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Start Leg after automatic promotion uses the existing recording",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/startLegAfterAutomaticPromotion()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Manual successor leg reuses the recording with one durable start event",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/manualSuccessorLegReusesRecording()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Failed automatic promotion never publishes a non-durable recording",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/automaticPromotionFailureRemainsPrepared()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Buffered GPS, gap, and resumed delivery publish distinct recording states",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/gpsLifecyclePresentation()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "GPS samples do not re-enable Navigation Complete after it commits",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/navigationCompletionSurvivesGPSUpdates()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Successful Start Leg commit publishes the committed transition and recording status",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/successfulStartLegCommit()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Failed Start Leg commit preserves the ready Flight and exposes a restrained error",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/failedStartLegCommit()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Replacing an ended Flight resets recording state and allows a fresh recording",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/endedFlightCanRestartRecording()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Storage degradation projects a warning without disabling navigation commits",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/storageDegradationWarnsWithoutBlockingNavigation()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Low storage has explicit symbol-and-text status semantics",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/lowStorageHasExplicitStatusSemantics()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Phase expires without callbacks; Flight replacement and disarm revoke publication",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/phaseLifecycle()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Prepared sensing discloses ground phases and expiry without starting recording",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/preparedPhaseDisclosure()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "\"replace\"",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/staleCapturePublication(action:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    }
++  ],
++  "schemeName": "NavigationFlight",
++  "summary": "29 tests: 29 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
++  "totalResults": 29,
++  "truncated": false,
++  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/Test-NavigationFlight-2026.12.02_09-42-36-+0200.xcresult"
++}
+diff --git a/docs/evidence/issue-269/validation/phone402Colors269.json b/docs/evidence/issue-269/validation/phone402Colors269.json
+new file mode 100644
+index 0000000..9a5a094
+--- /dev/null
++++ b/docs/evidence/issue-269/validation/phone402Colors269.json
+@@ -0,0 +1,35 @@
++{
++  "key": "phone402Colors269",
++  "activeTestPlanName": "NavigationFlight",
++  "counts": {
++    "expectedFailures": 0,
++    "failed": 0,
++    "notRun": 0,
++    "passed": 2,
++    "skipped": 0,
++    "total": 2
++  },
++  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/test-console-log-2026-12-02T09-32-52+02-00.txt",
++  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/FFC34C88-3CBD-4AD8-A326-F3F635BB8BA9.txt",
++  "results": [
++    {
++      "displayName": "testCompletionReminderActions()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testCompletionReminderActions()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    },
++    {
++      "displayName": "testManualCompletionCancellationAndRetry()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testManualCompletionCancellationAndRetry()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    }
++  ],
++  "schemeName": "NavigationFlight",
++  "summary": "2 tests: 2 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
++  "totalResults": 2,
++  "truncated": false,
++  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/Test-NavigationFlight-2026.12.02_09-32-51-+0200.xcresult"
++}
+diff --git a/docs/evidence/issue-269/validation/phone402SavingFinal269.json b/docs/evidence/issue-269/validation/phone402SavingFinal269.json
+new file mode 100644
+index 0000000..272be03
+--- /dev/null
++++ b/docs/evidence/issue-269/validation/phone402SavingFinal269.json
+@@ -0,0 +1,34 @@
++{
++  "activeTestPlanName": "NavigationFlight",
++  "counts": {
++    "expectedFailures": 0,
++    "failed": 0,
++    "notRun": 0,
++    "passed": 2,
++    "skipped": 0,
++    "total": 2
++  },
++  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/test-console-log-2026-12-02T09-42-47+02-00.txt",
++  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/954E166B-65C2-46DA-BF26-E3345326E537.txt",
++  "results": [
++    {
++      "displayName": "testManualCompletionCancellationAndRetry()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testManualCompletionCancellationAndRetry()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    },
++    {
++      "displayName": "testStaleCompletionRetainsManualFallback()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testStaleCompletionRetainsManualFallback()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    }
++  ],
++  "schemeName": "NavigationFlight",
++  "summary": "2 tests: 2 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
++  "totalResults": 2,
++  "truncated": false,
++  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/Test-NavigationFlight-2026.12.02_09-42-47-+0200.xcresult"
++}
+diff --git a/docs/evidence/issue-269/validation/phone440Final269.json b/docs/evidence/issue-269/validation/phone440Final269.json
+new file mode 100644
+index 0000000..2eb3bc0
+--- /dev/null
++++ b/docs/evidence/issue-269/validation/phone440Final269.json
+@@ -0,0 +1,35 @@
++{
++  "key": "phone440Final269",
++  "activeTestPlanName": "NavigationFlight",
++  "counts": {
++    "expectedFailures": 0,
++    "failed": 0,
++    "notRun": 0,
++    "passed": 2,
++    "skipped": 0,
++    "total": 2
++  },
++  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/test-console-log-2026-12-02T09-36-33+02-00.txt",
++  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/C795D5A9-2A8E-4EF8-B683-BB78754C2DC8.txt",
++  "results": [
++    {
++      "displayName": "testCompletionReminderActions()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testCompletionReminderActions()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    },
++    {
++      "displayName": "testManualCompletionCancellationAndRetry()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testManualCompletionCancellationAndRetry()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    }
++  ],
++  "schemeName": "NavigationFlight",
++  "summary": "2 tests: 2 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
++  "totalResults": 2,
++  "truncated": false,
++  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/Test-NavigationFlight-2026.12.02_09-36-33-+0200.xcresult"
++}
+diff --git a/docs/evidence/issue-269/validation/phoneNavRetry269.json b/docs/evidence/issue-269/validation/phoneNavRetry269.json
+new file mode 100644
+index 0000000..f6a535e
+--- /dev/null
++++ b/docs/evidence/issue-269/validation/phoneNavRetry269.json
+@@ -0,0 +1,28 @@
++{
++  "key": "phoneNavRetry269",
++  "activeTestPlanName": "NavigationFlight",
++  "counts": {
++    "expectedFailures": 0,
++    "failed": 0,
++    "notRun": 0,
++    "passed": 1,
++    "skipped": 0,
++    "total": 1
++  },
++  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/test-console-log-2026-12-02T09-32-01+02-00.txt",
++  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/6E6CD3AF-EB0C-47FB-87B1-97E047DA92CB.txt",
++  "results": [
++    {
++      "displayName": "testNavigationFirstManualCompletion()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testNavigationFirstManualCompletion()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    }
++  ],
++  "schemeName": "NavigationFlight",
++  "summary": "1 tests: 1 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
++  "totalResults": 1,
++  "truncated": false,
++  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/Test-NavigationFlight-2026.12.02_09-32-01-+0200.xcresult"
++}

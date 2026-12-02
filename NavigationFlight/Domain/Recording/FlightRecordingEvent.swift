@@ -96,6 +96,7 @@ nonisolated enum RecordedFlightEventPayload: Equatable, Sendable {
         to: PhysicalFlightState
     )
     case navigationCompleted
+    case flightCompletion(FlightCompletionRecord)
     case recoveryContinued
     case manualEnd
     case recordingClosed(

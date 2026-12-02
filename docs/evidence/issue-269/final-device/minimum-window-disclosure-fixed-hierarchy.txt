@@ -1,0 +1,188 @@
+Device orientation: Portrait
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Portrait
+Application, pid: 71301, label: 'Navigation Flight', activationBundleId: com.bensaidj.NavigationFlight
+ Window, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.bensaidj.NavigationFlight
+  Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.bensaidj.NavigationFlight
+   Other, {{230.0, 298.0}, {375.0, 486.0}}, identifier: 'PopoverDismissRegion', label: 'dismiss popup', hitPoint: {417.5, 541.0}, activationBundleId: com.bensaidj.NavigationFlight
+   Popover, {{245.0, 415.5}, {350.0, 230.5}}, hitPoint: {420.0, 530.8}, activationBundleId: com.bensaidj.NavigationFlight
+    Other, {{245.0, 415.5}, {350.0, 230.5}}, hitPoint: {420.0, 530.8}, activationBundleId: com.bensaidj.NavigationFlight
+     Other, {{245.0, 415.5}, {350.0, 230.5}}, hitPoint: {420.0, 530.8}, activationBundleId: com.bensaidj.NavigationFlight
+      Other, {{245.0, 415.5}, {350.0, 230.5}}, hitPoint: {420.0, 530.8}, activationBundleId: com.bensaidj.NavigationFlight
+       Other, {{245.0, 415.5}, {350.0, 217.5}}, hitPoint: {420.0, 524.2}, activationBundleId: com.bensaidj.NavigationFlight
+        Other, {{245.0, 415.5}, {350.0, 217.5}}, hitPoint: {420.0, 524.2}, activationBundleId: com.bensaidj.NavigationFlight
+          Other, {{245.0, 415.5}, {350.0, 217.5}}, hitPoint: {420.0, 524.2}, activationBundleId: com.bensaidj.NavigationFlight
+           Other, {{245.0, 415.5}, {350.0, 217.5}}, hitPoint: {420.0, 524.2}, activationBundleId: com.bensaidj.NavigationFlight
+            Other, {{245.0, 428.5}, {350.0, 217.5}}, hitPoint: {420.0, 537.2}, activationBundleId: com.bensaidj.NavigationFlight
+             Other, {{245.0, 428.5}, {350.0, 217.5}}, hitPoint: {420.0, 537.2}, activationBundleId: com.bensaidj.NavigationFlight
+              Other, {{245.0, 428.5}, {350.0, 217.5}}, hitPoint: {420.0, 537.2}, activationBundleId: com.bensaidj.NavigationFlight
+               Other, {{245.0, 428.5}, {350.0, 217.5}}, hitPoint: {420.0, 537.2}, activationBundleId: com.bensaidj.NavigationFlight
+                StaticText, {{261.0, 444.5}, {105.0, 26.5}}, label: 'Recording', hitPoint: {313.5, 457.8}, activationBundleId: com.bensaidj.NavigationFlight
+                StaticText, {{261.0, 479.0}, {199.0, 20.5}}, identifier: 'recording-phase', label: 'Detected phase · Stopped', hitPoint: {360.5, 489.2}, activationBundleId: com.bensaidj.NavigationFlight
+                StaticText, {{261.0, 507.5}, {269.0, 16.0}}, identifier: 'recording-availability', label: 'GPS receiving · Optional sensors unavailable', hitPoint: {395.5, 515.5}, activationBundleId: com.bensaidj.NavigationFlight
+                StaticText, {{261.0, 531.5}, {305.0, 34.0}}, identifier: 'recording-advisory', label: 'Landing and stop detected. Navigation is awaiting confirmation.', hitPoint: {413.5, 548.5}, activationBundleId: com.bensaidj.NavigationFlight
+                Button, {{261.0, 573.5}, {318.0, 50.5}}, identifier: 'disclosure-complete-navigation', label: 'Complete Navigation', hitPoint: {420.0, 598.8}, activationBundleId: com.bensaidj.NavigationFlight
+ Window, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.bensaidj.NavigationFlight
+  Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.bensaidj.NavigationFlight
+   Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.bensaidj.NavigationFlight
+------------------------
+Application bundle identifier: com.apple.Passbook
+Application UI orientation: Portrait
+Application, pid: 36827, label: 'Wallet', activationBundleId: com.apple.Passbook
+ Window, {{270.7, 2.0}, {415.6, 1190.0}}, hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+  Other, {{270.7, 2.0}, {417.0, 1194.0}}, hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+   Other, {{270.7, 2.0}, {417.0, 1194.0}}, hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+    Other, {{270.7, 2.0}, {417.0, 1194.0}}, hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+     NavigationBar, {{270.7, 34.0}, {417.0, 54.0}}, identifier: 'PKPassGroupsView', hitPoint: {478.5, 61.0}
+      StaticText, {{348.7, 35.5}, {99.0, 41.0}}, label: 'Wallet', hitPoint: {398.2, 56.0}
+      Button, {{525.7, 38.0}, {36.0, 36.0}}, label: 'Apple Pay', hitPoint: {543.7, 56.0}
+      Button, {{581.7, 38.0}, {36.0, 36.0}}, label: 'More', hitPoint: {599.7, 56.0}
+      Button, {{637.7, 38.0}, {36.0, 36.0}}, label: 'Search', hitPoint: {655.7, 56.0}
+     Other, {{270.7, 2.0}, {417.0, 1194.0}}, hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+      Other, {{270.7, 2.0}, {417.0, 1194.0}}, hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+       Other, {{270.7, 2.0}, {417.0, 1194.0}}, hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+        ScrollView, {{270.7, 2.0}, {417.0, 1194.0}}, hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+         Other, {{270.7, 2.0}, {417.0, 1194.0}}, hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+          Other, {{270.7, 2.0}, {417.0, 126.0}}, hitPoint: {478.5, 65.0}
+         Other, {{270.7, 2.0}, {417.0, 1194.0}}, hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+         Other, {{270.7, 2.0}, {417.0, 1194.0}}, identifier: 'HeaderContainerView', hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+         Other, {{270.7, 2.0}, {417.0, 1194.0}}, identifier: 'SubheaderContainerView', hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+          Other, {{307.7, 100.0}, {343.0, 89.5}}, identifier: 'PKApplicationMessageView.MultipleGroups.summary', hitPoint: {479.2, 144.8}
+           ScrollView, {{307.7, 100.0}, {98.0, 89.5}}, hitPoint: {356.7, 144.8}
+            Other, {{307.7, 100.0}, {343.0, 89.5}}, identifier: 'PKApplicationMessageView.Group.onboarding.whatsnew', hitPoint: {479.2, 144.8}
+             ScrollView, {{307.7, 100.0}, {98.0, 89.5}}, hitPoint: {356.7, 144.8}
+              Other, {{307.7, 100.0}, {343.0, 89.5}}, identifier: 'PKApplicationMessageView.Message.onboarding.whatsnew.27.0.0-28.0.0', hitPoint: {479.2, 144.8}
+               ScrollView, {{307.7, 100.0}, {98.0, 89.5}}, hitPoint: {356.7, 144.8}
+                Other, {{307.7, 100.0}, {343.0, 89.5}}, identifier: 'PKApplicationMessageContentView.onboarding.whatsnew.27.0.0-28.0.0', hitPoint: {479.2, 144.8}
+                 Other, {{323.7, 110.0}, {311.0, 63.5}}, hitPoint: {479.2, 141.8}
+                  Other, {{323.7, 116.0}, {45.0, 45.0}}, hitPoint: {346.2, 138.5}
+                   Image, {{323.7, 116.0}, {45.0, 45.0}}, hitPoint: {346.2, 138.5}
+                  StaticText, {{381.7, 116.0}, {167.0, 20.5}}, label: 'What’s New in Wallet', hitPoint: {465.2, 126.2}
+                  StaticText, {{381.7, 137.5}, {159.0, 36.0}}, label: 'Learn about how Siri is enhancing Wallet.', hitPoint: {461.2, 155.5}
+                 Button, {{605.2, 111.5}, {30.5, 30.5}}, label: 'Close', hitPoint: {620.4, 126.8}
+          Other, {{301.7, 206.5}, {355.0, 330.0}}, hitPoint: {479.2, 371.5}, activationBundleId: com.apple.Passbook
+           ScrollView, {{301.7, 206.5}, {355.0, 330.0}}, hitPoint: {479.2, 371.5}, activationBundleId: com.apple.Passbook
+            Other, {{307.7, 206.5}, {343.0, 330.0}}, hitPoint: {479.2, 371.5}, activationBundleId: com.apple.Passbook
+             Button, {{604.7, 222.5}, {30.0, 30.0}}, identifier: 'dismiss', label: 'Dismiss', hitPoint: {619.7, 237.5}
+             Other, {{307.7, 446.5}, {343.0, 90.0}}, identifier: 'cta', hitPoint: {479.2, 491.5}, activationBundleId: com.apple.Passbook
+              Other, {{307.7, 446.5}, {343.0, 90.0}}, hitPoint: {479.2, 491.5}, activationBundleId: com.apple.Passbook
+                StaticText, {{323.7, 461.5}, {152.0, 20.5}}, identifier: 'title', label: 'Passes and Tickets', hitPoint: {399.7, 471.8}, activationBundleId: com.apple.Passbook
+                StaticText, {{323.7, 484.0}, {207.0, 38.0}}, identifier: 'message', label: 'Find apps and start collecting your passes in one place.', hitPoint: {427.2, 503.0}, activationBundleId: com.apple.Passbook
+              Button, {{566.7, 475.5}, {68.0, 32.0}}, identifier: 'primary', label: 'Get', hitPoint: {600.7, 491.5}, activationBundleId: com.apple.Passbook
+               StaticText, {{587.7, 482.5}, {25.5, 18.0}}, label: 'Get', hitPoint: {600.4, 491.5}, activationBundleId: com.apple.Passbook
+             Button, {{604.7, 222.5}, {30.0, 30.0}}, identifier: 'dismiss', label: 'Dismiss', hitPoint: {619.7, 237.5}
+             Other, {{307.7, 446.5}, {343.0, 90.0}}, identifier: 'cta', hitPoint: {479.2, 491.5}, activationBundleId: com.apple.Passbook
+              Other, {{307.7, 446.5}, {343.0, 90.0}}, hitPoint: {479.2, 491.5}, activationBundleId: com.apple.Passbook
+                StaticText, {{323.7, 461.5}, {152.0, 20.5}}, identifier: 'title', label: 'Passes and Tickets', hitPoint: {399.7, 471.8}, activationBundleId: com.apple.Passbook
+                StaticText, {{323.7, 484.0}, {207.0, 38.0}}, identifier: 'message', label: 'Find apps and start collecting your passes in one place.', hitPoint: {427.2, 503.0}, activationBundleId: com.apple.Passbook
+              Button, {{566.7, 475.5}, {68.0, 32.0}}, identifier: 'primary', label: 'Get', hitPoint: {600.7, 491.5}, activationBundleId: com.apple.Passbook
+               StaticText, {{587.7, 482.5}, {25.5, 18.0}}, label: 'Get', hitPoint: {600.4, 491.5}, activationBundleId: com.apple.Passbook
+         Other, {{270.7, 2.0}, {417.0, 1194.0}}, identifier: 'PassContainerView', hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+         Other, {{270.7, 2.0}, {417.0, 1194.0}}, hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+         Other, {{302.7, 1163.0}, {353.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%, hitPoint: {479.2, 1177.5}
+          Other, {{305.7, 1190.0}, {347.0, 3.0}}, hitPoint: {479.2, 1191.0}
+         Other, {{302.7, 1163.0}, {353.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%, hitPoint: {479.2, 1177.5}
+          Other, {{305.7, 1190.0}, {347.0, 3.0}}, hitPoint: {479.2, 1191.0}
+     Toolbar, {{270.7, 2.0}, {417.0, 1194.0}}, identifier: 'Toolbar', label: 'Toolbar', hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+      Other, {{270.7, 2.0}, {417.0, 1194.0}}, hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+ Window, {{270.7, 2.0}, {415.6, 1190.0}}, hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+  Other, {{270.7, 2.0}, {417.0, 1194.0}}, hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+   Other, {{270.7, 2.0}, {417.0, 1194.0}}, hitPoint: {478.5, 597.0}, activationBundleId: com.apple.Passbook
+------------------------
+Application bundle identifier: com.apple.springboard
+Application UI orientation: Portrait
+Application, pid: 95456, label: ' ', activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {1668.0, 2388.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+   Other, {{0.0, 0.0}, {1668.0, 2388.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+   Other, {{0.0, 0.0}, {1668.0, 2388.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {1668.0, 2388.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {834.0, 1194.0}}, identifier: 'SBSwitcherWindow:Main', hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+   Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+    Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+     Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+      ScrollView, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+      Other, {{0.0, 0.0}, {834.0, 1194.0}}, identifier: 'AppSwitcherContentView', hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+       Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+        Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+       Other, {{229.5, 0.0}, {457.5, 1194.0}}, hitPoint: {458.2, 597.0}, activationBundleId: com.apple.springboard
+        Other, {{229.5, 0.0}, {457.5, 1194.0}}, hitPoint: {458.2, 597.0}, activationBundleId: com.apple.springboard
+         Other, {{229.5, 0.0}, {457.5, 1194.0}}, hitPoint: {458.2, 597.0}, activationBundleId: com.apple.springboard
+       Other, {{229.5, 0.0}, {457.5, 1194.0}}, hitPoint: {458.2, 597.0}, activationBundleId: com.apple.springboard
+        Other, {{229.5, 0.0}, {457.5, 1194.0}}, hitPoint: {458.2, 597.0}, activationBundleId: com.apple.springboard
+         Other, {{229.5, 0.0}, {457.5, 1194.0}}, hitPoint: {458.2, 597.0}, activationBundleId: com.apple.springboard
+       Other, {{270.7, 2.0}, {415.6, 1190.0}}, identifier: 'card:com.apple.Passbook:sceneID:com.apple.Passbook-default', label: 'Wallet', hitPoint: {478.5, 597.0}, activationBundleId: com.apple.springboard
+       Other, {{230.0, 298.0}, {375.0, 486.0}}, identifier: 'card:com.bensaidj.NavigationFlight:sceneID:com.bensaidj.NavigationFlight-30BC03A5-8C3F-42B9-AB62-FB164E24D4FD', label: 'Navigation Flight', hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+        Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+         Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+          Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+           Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+            Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+             ScrollView, {{230.0, 55.0}, {375.0, 729.0}}, hitPoint: {417.5, 419.5}, activationBundleId: com.apple.springboard
+              Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+               Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+                Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+               Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+                Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+                 Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+                  Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+                   Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+                    Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+                     Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+                      Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+                       Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+                        Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+                         StatusBar, {{230.0, 298.0}, {375.0, 32.0}}, hitPoint: {417.5, 314.0}, activationBundleId: com.apple.springboard
+                          Other, {{230.0, 298.0}, {375.0, 32.0}}, hitPoint: {417.5, 314.0}, activationBundleId: com.apple.springboard
+                           Other, {{230.0, 298.0}, {375.0, 32.0}}, hitPoint: {417.5, 314.0}, activationBundleId: com.apple.springboard
+                            Other, {{270.0, 305.0}, {18.0, 18.0}}, hitPoint: {279.0, 314.0}, activationBundleId: com.apple.springboard
+                            Other, {{408.5, 305.0}, {18.0, 18.0}}, hitPoint: {417.5, 314.0}, activationBundleId: com.apple.springboard
+                            Other, {{548.0, 305.0}, {18.0, 18.0}}, hitPoint: {557.0, 314.0}, activationBundleId: com.apple.springboard
+                      Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+                       Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+                        Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+                     Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+                     Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+                      Button, {{251.0, 319.0}, {41.0, 22.0}}, identifier: 'window-controls:com.bensaidj.NavigationFlight', label: 'Window Controls, Navigation Flight', hitPoint: {271.5, 330.0}, activationBundleId: com.apple.springboard
+                Other, {{230.0, 298.0}, {375.0, 486.0}}, hitPoint: {417.5, 541.0}, activationBundleId: com.apple.springboard
+                Other, {{230.0, 330.0}, {375.0, 454.0}}, hitPoint: {417.5, 557.0}, activationBundleId: com.apple.springboard
+               Other, {{585.0, 764.0}, {40.0, 40.0}}, identifier: 'resize-grabber', label: 'Resize Navigation Flight', value: Bottom Right, hitPoint: {605.0, 784.0}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+   Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {417.0, 597.0}}, hitPoint: {208.5, 298.5}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {208.5, 298.5}, activationBundleId: com.apple.springboard
+   Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {208.5, 298.5}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+   Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+  StatusBar, {{0.0, 0.0}, {834.0, 32.0}}, hitPoint: {417.0, 16.0}, activationBundleId: com.apple.springboard
+   Other, {{0.0, 0.0}, {834.0, 32.0}}, hitPoint: {417.0, 16.0}, activationBundleId: com.apple.springboard
+    Other, {{0.0, 0.0}, {834.0, 32.0}}, hitPoint: {417.0, 16.0}, activationBundleId: com.apple.springboard
+     Other, {{16.0, 11.0}, {113.0, 10.0}}, hitPoint: {72.5, 16.0}
+      StaticText, {{16.0, 7.5}, {31.5, 17.0}}, label: '9:54', hitPoint: {31.8, 16.0}
+      StaticText, {{57.5, 7.5}, {71.5, 17.0}}, label: 'Wed 2 Dec', hitPoint: {93.2, 16.0}
+     Other, {{139.0, 11.0}, {129.5, 10.0}}, hitPoint: {203.8, 16.0}
+      Other, {{139.0, 0.0}, {129.5, 32.0}}, hitPoint: {203.8, 16.0}
+       Other, {{139.0, 0.0}, {129.5, 32.0}}, hitPoint: {203.8, 16.0}
+        StaticText, {{139.0, 0.0}, {117.0, 32.0}}, label: 'Navigation Flight', hitPoint: {197.5, 16.0}
+     Other, {{276.5, 11.0}, {542.5, 10.0}}, hitPoint: {547.8, 16.0}, activationBundleId: com.apple.springboard
+      Other, {{768.0, 8.0}, {18.0, 16.0}}, identifier: '3 of 3 Wi-Fi bars', value: SSID, 3 of 3 Wi-Fi..., hitPoint: {777.0, 16.0}
+       Image, {{767.5, 9.0}, {18.5, 13.0}}, identifier: 'wifi', label: 'Wi-Fi', hitPoint: {776.8, 15.5}
+      Other, {{790.0, 9.5}, {29.0, 13.0}}, label: '100% battery power', value: Not charging, hitPoint: {804.5, 16.0}
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+ Window, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+   Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+    Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}, activationBundleId: com.apple.springboard
+     RemotePlaceholder, pid: 45685, {{0.0, 0.0}, {0.0, 0.0}}, Disabled, isRemoteLeafPlaceholder: true

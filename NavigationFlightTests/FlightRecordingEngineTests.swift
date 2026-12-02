@@ -740,6 +740,8 @@ struct FlightRecordingEngineTests {
 }
 
 actor ControlledFlightRecordingStore: FlightRecordingStore {
+    init() {}
+
     private var createStarted = false
     private var createWaiters: [CheckedContinuation<Void, Never>] = []
     private var createRelease: CheckedContinuation<Void, Never>?
@@ -770,6 +772,14 @@ actor ControlledFlightRecordingStore: FlightRecordingStore {
         recordingID: UUID,
         synchronize: Bool
     ) async throws {}
+
+    func commitCompletion(_ transaction: FlightCompletionTransaction) async throws {
+        throw FlightRecordingStoreError.operationFailed(id: transaction.record.recordingID)
+    }
+
+    func completionIsCommitted(_ transaction: FlightCompletionTransaction) async throws -> Bool {
+        false
+    }
 
     func appendTrackBatch(_ batch: RecordedTrackBatch) async throws {}
 

@@ -1,0 +1,407 @@
+{
+  "activeTestPlanName": "NavigationFlight",
+  "counts": {
+    "expectedFailures": 0,
+    "failed": 1,
+    "notRun": 0,
+    "passed": 54,
+    "skipped": 0,
+    "total": 55
+  },
+  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/test-console-log-2026-12-02T10-09-24+02-00.txt",
+  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/8E184461-73BD-4E7B-BDA2-7A646FC60758.txt",
+  "results": [
+    {
+      "displayName": "\"afterManifest\"",
+      "errorMessages": [
+        "NavigationFlight/NavigationFlightTests/FlightCompletionTests.swift:131 FlightCompletionTests/diskBarriers(_:): Expectation failed: restored.recording.closure == ended.recording?.closure\nrestored.recording.closure → FlightRecordingClosure(outcome: NavigationFlight.FlightRecordingClosure.Outcome.complete, cause: NavigationFlight.FlightRecordingClosure.Cause.manual, closedAt: 1970-01-01 00:17:10 +0000, elapsed: 30.0 seconds, landingEvidenceAvailable: false)\nended.recording?.closure → FlightRecordingClosure(outcome: NavigationFlight.FlightRecordingClosure.Outcome.complete, cause: NavigationFlight.FlightRecordingClosure.Cause.manual, closedAt: 1970-01-01 00:17:10 +0000, elapsed: 30.123456835746765 seconds, landingEvidenceAvailable: false)"
+      ],
+      "identifier": "FlightCompletionTests/diskBarriers(_:)",
+      "state": "Failed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Manual ending confirms both conditions without fabricating route reports; retries and walking do not rearm",
+      "errorMessages": [],
+      "identifier": "FlightCompletionTests/manualEnding()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Late navigation confirmation retains estimates and records the actual later pilot time",
+      "errorMessages": [],
+      "identifier": "FlightCompletionTests/landingFirst()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Navigation first preserves capture until a test-gated qualified stop; advisory Stopped never closes",
+      "errorMessages": [],
+      "identifier": "FlightCompletionTests/navigationFirst()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Keep Recording persists suppression; new candidates can remind; expired and moving candidates cannot confirm",
+      "errorMessages": [],
+      "identifier": "FlightCompletionTests/suppressionAndStaleCandidates()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Uncertain write outcomes stay unpublished until identical retry can reconcile",
+      "errorMessages": [],
+      "identifier": "FlightCompletionTests/uncertainOutcome()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "An uncertain candidate ending rejects a retry with changed candidate identity",
+      "errorMessages": [],
+      "identifier": "FlightCompletionTests/uncertainCandidateIdentity()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Identity and generation mismatches leave completion unchanged",
+      "errorMessages": [],
+      "identifier": "FlightCompletionTests/staleIdentity()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Late location callbacks cannot replace a committed ended status",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/closedStatusSurvivesLateCallbacks()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Rejected stale completion releases retry and permits a fresh manual confirmation",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/staleCompletionCanReopen()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Loaded Flight arms capture and publishes prepared without creating a package",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/loadedFlightArmsCapture()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Supplemental source failure does not block GPS recording",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/supplementalFailureDoesNotBlockGPSRecording()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Ground movement remains hidden and timeout leaves no incomplete package",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/provisionalMovementRemainsHidden()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Credible takeoff promotes the complete buffer without changing navigation",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/takeoffPromotesBufferedRecording()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Legacy landing and stop preserve recording until explicit ending or validated candidate release",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/legacyPhysicalStopDoesNotClose()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Already-airborne launch publishes an explicit partial recording",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/airborneLaunchPublishesPartialStatus()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Start Leg after automatic promotion uses the existing recording",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/startLegAfterAutomaticPromotion()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Manual successor leg reuses the recording with one durable start event",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/manualSuccessorLegReusesRecording()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Failed automatic promotion never publishes a non-durable recording",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/automaticPromotionFailureRemainsPrepared()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Buffered GPS, gap, and resumed delivery publish distinct recording states",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/gpsLifecyclePresentation()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "GPS samples do not re-enable Navigation Complete after it commits",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/navigationCompletionSurvivesGPSUpdates()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Successful Start Leg commit publishes the committed transition and recording status",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/successfulStartLegCommit()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Failed Start Leg commit preserves the ready Flight and exposes a restrained error",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/failedStartLegCommit()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Replacing an ended Flight resets recording state and allows a fresh recording",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/endedFlightCanRestartRecording()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Storage degradation projects a warning without disabling navigation commits",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/storageDegradationWarnsWithoutBlockingNavigation()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Low storage has explicit symbol-and-text status semantics",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/lowStorageHasExplicitStatusSemantics()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Phase expires without callbacks; Flight replacement and disarm revoke publication",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/phaseLifecycle()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Prepared sensing discloses ground phases and expiry without starting recording",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/preparedPhaseDisclosure()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"replace\"",
+      "errorMessages": [],
+      "identifier": "FlightRecordingCoordinatorTests/staleCapturePublication(action:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Start Leg promotes the ordered two-minute rolling track buffer",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/rollingBufferPromotion()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Only exact duplicate track deliveries are rejected",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/exactDuplicateOnly()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Low storage preserves committed track, stops new track evidence, and keeps operational events",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/lowStorageStopsTrackButKeepsOperationalEvents()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Fresh supplemental evidence is associated with the next track sample",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/freshSupplementalEvidenceIsAssociated()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Stale or invalid supplemental evidence is omitted without dropping GPS track",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/staleOrInvalidSupplementalEvidenceIsOmitted()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "A known GPS gap closes the segment and fresh delivery reopens another",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/gapCreatesDistinctSegments()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "A GPS gap and fresh-sample resumption are journaled once without bridging segments",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/gapAndResumptionAreJournaledOnce()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Cancelled ETA drafts remain outside the recording journal",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/cancelledETADraftAppendsNothing()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Start Leg is not published until the durable package is synchronized",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/publicationWaitsForDurability()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Persistence failure leaves the published Flight and recording unchanged",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/persistenceFailurePreservesPublishedState()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Navigation Complete is synchronized before the completed recording state is published",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/navigationCompletionIsDurable()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Destination identification is durably committed with the active leg ID",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/destinationIdentificationIsDurable()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Identification-point reach records the canonical target and rejected duplicate writes nothing",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/identificationPointReachIsDurableAndDuplicateIsNoOp()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Intermediate waypoint reach orders pilot reach before automatic successor start",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/waypointReachOrdersAutomaticTransition()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Final waypoint reach is durable but waits for explicit Navigation Complete",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/finalWaypointWaitsForExplicitCompletion()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Reach persistence failure preserves the published active Flight",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/reachPersistenceFailurePreservesPublishedFlight()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Automatic leg recovery is distinguished from pilot actions",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/automaticLegRecoveryHasRecoveryOrigin()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Committed ETA revision records its canonical target and before/after values",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/etaRevisionRecordsBeforeAndAfterValues()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Committed heading revision records its leg and before/after values",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/headingRevisionRecordsBeforeAndAfterValues()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": ".tenSeconds",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/identificationPointUndoHistory(duration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Undo appends a linked event and preserves the original reach event",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/undoLinksWithoutRewritingOriginal()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Undoing arrival restores the leg so its identification point and destination can be reported",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/undoArrivalAllowsIdentificationPointAndDestinationRetry()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Position Check request survives acquisition failure and successful end stores only the qualified sample",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/positionCheckRequestAndOutcomesAreDurable()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": ".tzeKivun",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/capturedChecklistStarts(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": ".establishHeading",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/capturedChecklistStarts(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": ".none",
+      "errorMessages": [],
+      "identifier": "FlightRecordingEngineTests/capturedChecklistStarts(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    }
+  ],
+  "schemeName": "NavigationFlight",
+  "summary": "55 tests: 54 passed, 1 failed, 0 skipped, 0 expected failures, 0 not run",
+  "totalResults": 55,
+  "truncated": false,
+  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/Test-NavigationFlight-2026.12.02_10-09-24-+0200.xcresult"
+}

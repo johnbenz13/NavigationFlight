@@ -1,0 +1,98 @@
+{
+  "exportedAt": "2026-12-02T09:16:41.296238+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.12.02_11-13-47-+0200.xcresult",
+  "resultInfoSHA256": "85ea4ae6e0612d08aed28d768bed8fe15e74ce857c1474fe7c6ce02e1b477645",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+          "deviceName": "AP01-iPhone-16-Pro",
+          "modelName": "iPhone 16 Pro",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 2,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796202947.888,
+    "passedTests": 2,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796202827.158,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 2
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "a009c3d8f18a77a4bb12c7f46143e36e6632d064",
+    "status": " M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\n M NavigationFlightTests/FlightRecordingCoordinatorTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\nA  docs/evidence/issue-269/validation/reviewphone402.json\nA  docs/evidence/issue-269/validation/reviewregression.json\n?? docs/evidence/issue-269/review-ipad-portrait/\n?? docs/evidence/issue-269/review-r2-before/\n?? docs/evidence/issue-269/review-r2-final/\n?? docs/evidence/issue-269/review-r2-landscape/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testManualCompletionCancellationAndRetry()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "DA0B8E46-A00C-4249-9A6B-ECB61BBAF0CD.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "FC saving portrait_0_4DEDD2E0-EC0C-4265-B3C7-66817E9FE1B4.png",
+        "timestamp": 1796202924.07
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "eaf9424656f14a6425e8765da6ed6ed75adfb74505ae999bab86506235e528b6"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testManualCompletionCancellationAndRetry()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "3DA73142-B0ED-4767-A441-67D6D8D6D24B.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "FC failure portrait_0_8322BB2C-7631-439C-AA67-EDF6D2DB9C5A.png",
+        "timestamp": 1796202928.457
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "5f2036a66d76d545e0d33c638497345c75ef6380cc04be154613027ac24b6da2"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testManualCompletionCancellationAndRetry()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "B0429582-3EA0-416E-97C8-0D0F0A11403E.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "FC manual ended portrait_0_DA923AE2-AB53-4FFF-9F77-1C5A03E876A1.png",
+        "timestamp": 1796202938.923
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "ddc8cb48a27ad486c09fd1571e8e898d0247f2e356fe699c543e6b9624884e64"
+    }
+  ]
+}

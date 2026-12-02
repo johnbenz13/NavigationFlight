@@ -1,0 +1,18 @@
+{
+  "revision": "e8cb149ef4f5ecaaf7fd0db6ed8327bee0d15c3d",
+  "sourceStatus": " M FlightEvidenceCore/Sources/FlightEvidenceCore/DiagnosticBundleCodec.swift\n M FlightEvidenceCore/Tests/FlightEvidenceCoreTests/DiagnosticBundleCodecTests.swift\n M NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift\nA  NavigationFlight/Data/Recording/FlightCompletionTransaction.swift\n M NavigationFlight/Data/Recording/FlightEvidenceMapper.swift\n M NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift\n M NavigationFlight/Data/Recording/FlightRecordingStore.swift\n M NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift\nA  NavigationFlight/Domain/Recording/FlightCompletionIntent.swift\n M NavigationFlight/Domain/Recording/FlightRecordingEngine.swift\n M NavigationFlight/Domain/Recording/FlightRecordingEvent.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Flights/FlightDebrief.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\n M NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift\n M NavigationFlight/Features/Recording/RecordingDisclosureView.swift\nA  docs/evidence/issue-269/README.md\n?? NavigationFlight/Domain/Recording/FlightCompletionRecord.swift\n?? NavigationFlight/Features/Recording/FlightCompletionNotice.swift\n?? docs/evidence/issue-269/baseline/\n?? docs/evidence/issue-269/early/\n",
+  "deviceUUID": "07C2B017-8241-45BD-B859-E82C930C634F",
+  "session": "Issue 269 Early",
+  "fixture": "Fresh disposable library; llhz-llmz plan base64; NAVIGATION_FLIGHT_UI_TEST_POSITION_CHECK_STATE=ready; NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS=stopped",
+  "build": "DeviceInteractionInstallAndRun succeeded",
+  "flow": [
+    "Start leg",
+    "Close checklist",
+    "Keep Recording suppresses notice",
+    "Recording",
+    "Complete Navigation",
+    "Recording ended \u00b7 Complete / Flight Completed \u00b7 Recording Ended"
+  ],
+  "sourceArtifacts": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/DeviceInteractionSynthesize",
+  "inspection": "Notice, disclosure, terminal screenshot directly inspected; no overlap/truncation. Notice buttons 58pt high, disclosure completion 50.5pt high. Design comparison delegated to parent."
+}

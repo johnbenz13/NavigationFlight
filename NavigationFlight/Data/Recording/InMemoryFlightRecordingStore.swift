@@ -49,6 +49,7 @@ actor InMemoryFlightRecordingStore: FlightRecordingStore {
         guard var current = snapshotsByID[batch.recordingID] else {
             throw FlightRecordingStoreError.corruptPackage(id: batch.recordingID)
         }
+        guard current.recording.closure == nil else { throw FlightRecordingStoreError.recordingActive(id: batch.recordingID) }
         if let index = current.trackSegments.firstIndex(where: { $0.id == batch.segmentID }) {
             current.trackSegments[index].samples.append(contentsOf: batch.samples)
         } else {
@@ -173,6 +174,18 @@ actor InMemoryFlightRecordingStore: FlightRecordingStore {
 
     func packages() -> [FlightRecordingPackageResult] {
         snapshotsByID.values.map(FlightRecordingPackageResult.available) + unavailablePackageResults
+    }
+
+    func commitCompletion(_ transaction: FlightCompletionTransaction) throws {
+        let id = transaction.record.recordingID
+        guard let current = snapshotsByID[id] else { throw FlightRecordingStoreError.corruptPackage(id: id) }
+        if try transaction.isCommitted(in: current) { return }
+        guard failure != .append, failure != .close else {
+            throw FlightRecordingStoreError.operationFailed(id: id)
+        }
+        let recording = try transaction.record.applying(to: current.recording)
+        snapshotsByID[id] = .init(recording: recording, events: current.events + [transaction.event],
+                                  trackSegments: current.trackSegments, detectorPolicy: current.detectorPolicy)
     }
 
     func readSnapshot(id: UUID) throws -> FlightRecordingReadSnapshot {

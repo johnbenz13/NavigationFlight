@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "E4EDA782-EE8F-4E6A-9043-5E9F9A0CE44F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC ended disclosure portrait_0_0DB5D766-60C9-4F10-AB00-59EB50ABE023.png",
+        "timestamp" : 1796203074.709
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "EC3CDA30-EB3C-4017-9332-98EC7DDEAC65.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC ended portrait_0_0818539D-6266-49AF-850E-6A143FD434E7.png",
+        "timestamp" : 1796203071.501
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "ACA70972-12D9-4F53-A193-C483C3F94AA6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC stopped disclosure portrait_0_4F36BDED-963C-42CA-ADC0-8A3A52D5C808.png",
+        "timestamp" : 1796203064.145
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "ABB45AFF-6E22-4163-9BFE-0A88608350C3.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC suppressed portrait_0_04CE13A9-87A0-40D0-ABAD-792F21D67446.png",
+        "timestamp" : 1796203060.644
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "651DA118-9DF9-4F50-B369-E5CAA4DDD08C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC reminder portrait_0_A8463C11-C5A0-428E-8807-E021BEC2A2E1.png",
+        "timestamp" : 1796203057.757
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCompletionReminderActions()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompletionReminderActions"
+  }
+]

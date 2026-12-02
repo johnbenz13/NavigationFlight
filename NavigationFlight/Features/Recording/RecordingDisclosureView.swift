@@ -5,6 +5,9 @@ struct RecordingDisclosureView: View {
     let phase: FlightPhasePresentation
     let status: RecordingStatusPresentation
     let onEndFlight: () -> Void
+    var offersCompletion = false
+    var onCompleteNavigation: () -> Void = {}
+    var onRetryCompletion: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -17,16 +20,22 @@ struct RecordingDisclosureView: View {
             Text(phase.availability)
                 .font(.footnote)
                 .accessibilityIdentifier("recording-availability")
-            Text(horizontalSizeClass == .compact ? phase.compactAdvisory : phase.advisory)
+            Text(offersCompletion ? "Landing and stop detected. Navigation is awaiting confirmation."
+                 : (horizontalSizeClass == .compact ? phase.compactAdvisory : phase.advisory))
                 .font(.footnote)
                 .accessibilityIdentifier("recording-advisory")
             if status.tone != .neutral {
                 Text(status.detail)
                     .font(.footnote)
             }
-            if status.showsEndRecordingAction {
-                Button(action: onEndFlight) {
-                    Text("End Flight…")
+            if let onRetryCompletion {
+                Button("Retry completion", action: onRetryCompletion)
+                    .buttonStyle(.borderedProminent).controlSize(.large)
+                    .frame(minHeight: 44)
+                    .accessibilityIdentifier("completion-retry-disclosure")
+            } else if status.showsEndRecordingAction {
+                Button(action: offersCompletion ? onCompleteNavigation : onEndFlight) {
+                    Text(offersCompletion ? "Complete Navigation" : "End Flight…")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
@@ -34,7 +43,7 @@ struct RecordingDisclosureView: View {
                 .buttonBorderShape(.capsule)
                 .tint(.primary)
                 .accessibilityHint("Opens confirmation to end recording")
-                .accessibilityIdentifier("end-recording")
+                .accessibilityIdentifier(offersCompletion ? "disclosure-complete-navigation" : "end-recording")
             }
         }
         .foregroundStyle(.primary)

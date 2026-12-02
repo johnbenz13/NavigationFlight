@@ -504,7 +504,7 @@ struct FlightDetailView: View {
     private var closureText: String {
         switch detail.closureCause {
         case .automatic: "Automatic"
-        case .manual: "Manual"
+        case .manual: detail.pilotConfirmedCompletion ? "Pilot-confirmed" : "Manual"
         case .recoveryExpired: "Recovery expired"
         case .endedDuringRecovery: "Ended during recovery"
         case .supersededDuringRecovery: "Superseded during recovery"

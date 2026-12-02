@@ -17,6 +17,7 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
     private let beforeAppend: @Sendable (RecordedFlightEvent) throws -> Void
     private let beforeTrackSynchronization: BeforeTrackSynchronization
     private let afterRouteInstall: @Sendable () throws -> Void
+    private let completionBarrier: @Sendable (String) throws -> Void
     private var lastTrackSynchronization: [UUID: Date] = [:]
 
     init(
@@ -29,10 +30,12 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
         now: @escaping @Sendable () -> Date = Date.init,
         beforeTrackSynchronization: @escaping BeforeTrackSynchronization = { _ in },
         beforeAppend: @escaping @Sendable (RecordedFlightEvent) throws -> Void = { _ in },
-        afterRouteInstall: @escaping @Sendable () throws -> Void = {}
+        afterRouteInstall: @escaping @Sendable () throws -> Void = {},
+        completionBarrier: @escaping @Sendable (String) throws -> Void = { _ in }
     ) {
         self.beforeAppend = beforeAppend
         self.afterRouteInstall = afterRouteInstall
+        self.completionBarrier = completionBarrier
         self.rootDirectory = rootDirectory
         self.fileManager = fileManager
         self.beforeInstall = beforeInstall
@@ -113,6 +116,20 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
 
     func appendTrackBatch(_ batch: RecordedTrackBatch) throws {
         guard !batch.samples.isEmpty else { return }
+        let writer = try acquireWriter(in: packageDirectory(id: batch.recordingID), recordingID: batch.recordingID)
+        defer { Darwin.close(writer) }
+        let directory = packageDirectory(id: batch.recordingID)
+        let manifest = try FlightRecordingCoding.decoder.decode(FlightRecordingManifestDTO.self,
+            from: Data(contentsOf: directory.appending(path: "manifest.json")))
+        let endingInJournal: Bool
+        if manifest.schemaVersion >= 7,
+           let last = try Data(contentsOf: directory.appending(path: "events.ndjson")).split(separator: 0x0A).last,
+           case .flightCompletion(let record) = try FlightRecordingCoding.decoder.decode(RecordedFlightEventEnvelopeDTO.self, from: Data(last)).domain().payload {
+            endingInJournal = record.endsFlight
+        } else { endingInJournal = false }
+        guard manifest.closure == nil, !endingInJournal else {
+            throw FlightRecordingStoreError.recordingActive(id: batch.recordingID)
+        }
         let trackDirectory = packageDirectory(id: batch.recordingID)
             .appending(path: "track", directoryHint: .isDirectory)
         do {
@@ -168,7 +185,7 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
                 FlightRecordingManifestDTO.self,
                 from: Data(contentsOf: manifestURL)
             )
-            guard manifest.closure == nil else {
+            guard try readSnapshot(at: directory, expectedID: recordingID).recording.closure == nil else {
                 throw FlightRecordingStoreError.recordingActive(id: recordingID)
             }
             manifest.lastRecoveryCheckpointAt = timestamp
@@ -300,6 +317,78 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
             return true
         }
         return false
+    }
+
+    /// The atomically replaced, synchronized journal is the commit authority.
+    /// Manifest closure is a repairable projection, including after process death.
+    func commitCompletion(_ transaction: FlightCompletionTransaction) throws {
+        let id = transaction.record.recordingID
+        let directory = packageDirectory(id: id)
+        let writer = try acquireWriter(in: directory, recordingID: id)
+        defer { Darwin.close(writer) }
+        let current = try readSnapshot(at: directory, expectedID: id)
+        if try transaction.isCommitted(in: current) {
+            try repairCompletionManifest(current, directory: directory)
+            return
+        }
+        _ = try transaction.record.applying(to: current.recording)
+        let temporary = directory.appending(path: ".completion-\(UUID()).tmp")
+        defer { try? fileManager.removeItem(at: temporary) }
+        do {
+            // Promote the reader contract before introducing the new event encoding.
+            var manifest = try FlightRecordingCoding.decoder.decode(FlightRecordingManifestDTO.self,
+                from: Data(contentsOf: directory.appending(path: "manifest.json")))
+            manifest.schemaVersion = 7
+            manifest.progressionPolicy = current.recording.recordedProgression
+            manifest.cockpitContextStartSequence = current.recording.sourceSchemaVersion < 3
+                ? transaction.record.expectedSequence : current.recording.cockpitContextStartSequence
+            try writeAndSynchronize(FlightRecordingCoding.encoder.encode(manifest), to: temporary)
+            try renameFile(temporary, to: directory.appending(path: "manifest.json"))
+            try synchronizeDirectory(directory)
+            try completionBarrier("beforeJournal")
+            var journal = try Data(contentsOf: directory.appending(path: "events.ndjson"))
+            if let last = journal.last, last != 0x0A { journal.append(0x0A) }
+            journal.append(try FlightRecordingCoding.encoder.encode(RecordedFlightEventEnvelopeDTO(event: transaction.event)))
+            journal.append(0x0A)
+            try writeAndSynchronize(journal, to: temporary)
+            try beforeAppend(transaction.event)
+            try? fileManager.removeItem(at: directory.appending(path: "summary.json"))
+            try renameFile(temporary, to: directory.appending(path: "events.ndjson"))
+            try completionBarrier("afterJournal")
+            try synchronizeDirectory(directory)
+            try completionBarrier("beforeManifest")
+            try repairCompletionManifest(try readSnapshot(at: directory, expectedID: id), directory: directory)
+            try completionBarrier("afterManifest")
+        } catch {
+            throw FlightRecordingStoreError.operationFailed(id: id)
+        }
+    }
+
+    func completionIsCommitted(_ transaction: FlightCompletionTransaction) throws -> Bool {
+        try completionBarrier("reconcile")
+        let id = transaction.record.recordingID
+        let directory = packageDirectory(id: id)
+        let writer = try acquireWriter(in: directory, recordingID: id)
+        defer { Darwin.close(writer) }
+        let current = try readSnapshot(at: directory, expectedID: id)
+        guard try transaction.isCommitted(in: current) else { return false }
+        // Establish durability even when the original call failed after rename.
+        try synchronizeDirectory(directory)
+        try repairCompletionManifest(current, directory: directory)
+        return true
+    }
+
+    private func repairCompletionManifest(_ snapshot: FlightRecordingReadSnapshot, directory: URL) throws {
+        let url = directory.appending(path: "manifest.json")
+        let temporary = directory.appending(path: ".completion-manifest-\(UUID()).tmp")
+        defer { try? fileManager.removeItem(at: temporary) }
+        var manifest = try FlightRecordingCoding.decoder.decode(FlightRecordingManifestDTO.self, from: Data(contentsOf: url))
+        manifest.closure = snapshot.recording.closure.map(FlightRecordingClosureDTO.init)
+        if snapshot.recording.navigationState == .complete { manifest.navigationState = "complete" }
+        manifest.nextEventSequence = snapshot.recording.nextEventSequence
+        try writeAndSynchronize(FlightRecordingCoding.encoder.encode(manifest), to: temporary)
+        try renameFile(temporary, to: url)
+        try synchronizeDirectory(directory)
     }
 
     func packages() -> [FlightRecordingPackageResult] {
@@ -446,16 +535,42 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
                 default: nil
                 }
             }.first
-            let snapshot = FlightRecordingReadSnapshot(
-                recording: try manifest.domain(
+            let hasCompletion = events.contains { if case .flightCompletion = $0.payload { return true }; return false }
+            guard !hasCompletion || manifest.schemaVersion >= 7 else {
+                throw FlightRecordingStoreError.corruptPackage(id: manifest.id)
+            }
+            var restoredRecording = try manifest.domain(
                     snapshot: plan.domain,
                     physicalState: restoredPhysicalState,
                     navigationState: events.contains { $0.payload == .navigationCompleted }
                         ? .complete
                         : nil,
                     gpsCoverage: gpsCoverage,
-                    nextEventSequence: UInt64(events.count)
-                ),
+                    nextEventSequence: UInt64(events.count), ignoreClosure: hasCompletion
+                )
+            for (index, event) in events.enumerated() {
+                if case .flightCompletion(let record) = event.payload {
+                    guard restoredRecording.closure == nil,
+                          !record.endsFlight || index == events.count - 1 else {
+                        throw FlightRecordingStoreError.corruptPackage(id: manifest.id)
+                    }
+                    restoredRecording = try record.applying(to: restoredRecording.restoring(
+                        navigationState: restoredRecording.navigationState, nextEventSequence: event.sequence), elapsed: event.elapsed)
+                }
+            }
+            restoredRecording = restoredRecording.restoring(navigationState: restoredRecording.navigationState,
+                                                             nextEventSequence: UInt64(events.count))
+            if restoredRecording.closure == nil, let legacyClosure = manifest.closure?.domain {
+                restoredRecording = restoredRecording.restoring(closure: legacyClosure)
+            }
+            if hasCompletion {
+                // Readers may encounter a journal installed by a call that failed
+                // before its directory barrier. Establish durability before projecting
+                // success through the library, export or recovery readers.
+                try synchronizeDirectory(directory)
+            }
+            let snapshot = FlightRecordingReadSnapshot(
+                recording: restoredRecording,
                 events: events,
                 trackSegments: trackSegments,
                 approximateSizeBytes: approximatePackageSize(at: directory),

@@ -24,7 +24,7 @@ public struct DiagnosticBundleCodec: Sendable {
     }
 
     public func validate(_ bundle: FlightEvidenceBundleV1) throws {
-        guard bundle.schemaVersion == FlightEvidenceBundleV1.schemaVersion else {
+        guard (1...2).contains(bundle.schemaVersion) else {
             throw DiagnosticBundleCodecError.unsupportedSchemaVersion(bundle.schemaVersion)
         }
         guard zip(bundle.orderedEvents, bundle.orderedEvents.dropFirst()).allSatisfy({ $0.sequence < $1.sequence }) else {
@@ -65,6 +65,9 @@ public struct DiagnosticBundleCodec: Sendable {
             }
         }
         for event in bundle.orderedEvents {
+            if event.payload.kind == "flightCompletion", bundle.schemaVersion < 2 {
+                throw DiagnosticBundleCodecError.invalidEventPayload(kind: event.payload.kind)
+            }
             try validate(event.payload)
         }
     }
@@ -127,6 +130,7 @@ public struct DiagnosticBundleCodec: Sendable {
                 && payload.values["originalEventIdentifier"]?.isIdentifier == true
                 && validPhysicalState(payload.values["from"])
                 && validPhysicalState(payload.values["to"])
+        case "flightCompletion": validateCompletion(payload.values)
         case "recordingClosed":
             keys == ["outcome", "cause"]
                 && payload.values["outcome"]?.stringValue.map {
@@ -141,6 +145,25 @@ public struct DiagnosticBundleCodec: Sendable {
         default: false
         }
         guard valid else { throw DiagnosticBundleCodecError.invalidEventPayload(kind: payload.kind) }
+    }
+
+    private func validateCompletion(_ values: [String: PortableValue]) -> Bool {
+        let required: Set<String> = ["operationIdentifier", "recordingIdentifier", "flightIdentifier", "generation", "action", "confirmedAt", "confirmsNavigation"]
+        guard Set(values.keys) == required || Set(values.keys) == required.union(["candidate"]),
+              ["operationIdentifier", "recordingIdentifier", "flightIdentifier", "generation"].allSatisfy({ values[$0]?.isIdentifier == true }),
+              values["confirmedAt"]?.isTimestamp == true,
+              case .boolean = values["confirmsNavigation"],
+              let action = values["action"]?.stringValue,
+              ["candidateAvailable", "keepRecording", "manualEnd", "detectedEnd"].contains(action) else { return false }
+        if action == "manualEnd" { return values["candidate"] == nil }
+        guard let candidate = values["candidate"]?.objectValue else { return false }
+        let keys: Set<String> = ["identifier", "policyVersion", "landingConfirmedAt", "stopConfirmedAt"]
+        return keys.isSubset(of: Set(candidate.keys))
+            && Set(candidate.keys).isSubset(of: keys.union(["landingEstimate", "stopEstimate"]))
+            && candidate["identifier"]?.isIdentifier == true
+            && candidate["policyVersion"]?.stringValue?.isEmpty == false
+            && ["landingConfirmedAt", "stopConfirmedAt"].allSatisfy { candidate[$0]?.isTimestamp == true }
+            && ["landingEstimate", "stopEstimate"].allSatisfy { candidate[$0] == nil || candidate[$0]?.isTimestamp == true }
     }
 
     private func validatePositionCheck(_ values: [String: PortableValue]) -> Bool {

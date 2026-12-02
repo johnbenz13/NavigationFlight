@@ -1,0 +1,44 @@
+{
+  "key": "iphone402Final269",
+  "activeTestPlanName": "NavigationFlight",
+  "counts": {
+    "expectedFailures": 0,
+    "failed": 1,
+    "notRun": 0,
+    "passed": 2,
+    "skipped": 0,
+    "total": 3
+  },
+  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/test-console-log-2026-12-02T09-23-43+02-00.txt",
+  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/EA6CA418-3D9F-4434-9EDE-3C1D0B6E727D.txt",
+  "results": [
+    {
+      "displayName": "testNavigationFirstManualCompletion()",
+      "errorMessages": [
+        "NavigationFlight/NavigationFlightUITests/NavigationFlightUITests.swift:139 NavigationFlightUITests/testNavigationFirstManualCompletion(): Asynchronous wait failed: Exceeded timeout of 5 seconds, with unfulfilled expectations: \"Expect predicate `label == \"Recording ended · Complete\"` for object \"recording-status\" Button\"."
+      ],
+      "identifier": "NavigationFlightUITests/testNavigationFirstManualCompletion()",
+      "state": "Failed",
+      "targetName": "NavigationFlightUITests"
+    },
+    {
+      "displayName": "testCompletionReminderActions()",
+      "errorMessages": [],
+      "identifier": "NavigationFlightUITests/testCompletionReminderActions()",
+      "state": "Passed",
+      "targetName": "NavigationFlightUITests"
+    },
+    {
+      "displayName": "testManualCompletionCancellationAndRetry()",
+      "errorMessages": [],
+      "identifier": "NavigationFlightUITests/testManualCompletionCancellationAndRetry()",
+      "state": "Passed",
+      "targetName": "NavigationFlightUITests"
+    }
+  ],
+  "schemeName": "NavigationFlight",
+  "summary": "3 tests: 2 passed, 1 failed, 0 skipped, 0 expected failures, 0 not run",
+  "totalResults": 3,
+  "truncated": false,
+  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/Test-NavigationFlight-2026.12.02_09-23-42-+0200.xcresult"
+}

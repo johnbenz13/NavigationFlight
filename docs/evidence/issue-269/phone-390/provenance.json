@@ -1,0 +1,130 @@
+{
+  "exportedAt": "2026-12-02T07:37:57.683390+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.12.02_09-34-16-+0200.xcresult",
+  "resultInfoSHA256": "461d22a1e8da3c1f70f993f53765d9f3c7952b0e1672345f9616f797c8265172",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+          "deviceName": "iPhone 17e",
+          "modelName": "iPhone 17e",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 2,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796196963.749,
+    "passedTests": 2,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796196856.285,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 2
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "e8cb149ef4f5ecaaf7fd0db6ed8327bee0d15c3d",
+    "status": " M FlightEvidenceCore/Sources/FlightEvidenceCore/DiagnosticBundleCodec.swift\n M FlightEvidenceCore/Tests/FlightEvidenceCoreTests/DiagnosticBundleCodecTests.swift\n M GLOSSARY.md\n M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift\nA  NavigationFlight/Data/Recording/FlightCompletionTransaction.swift\n M NavigationFlight/Data/Recording/FlightEvidenceMapper.swift\n M NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift\n M NavigationFlight/Data/Recording/FlightRecordingStore.swift\n M NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift\nA  NavigationFlight/Domain/Recording/FlightCompletionIntent.swift\n M NavigationFlight/Domain/Recording/FlightRecordingEngine.swift\n M NavigationFlight/Domain/Recording/FlightRecordingEvent.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Flights/FlightDebrief.swift\n M NavigationFlight/Features/Flights/FlightDetailView.swift\n M NavigationFlight/Features/Flights/FlightRecordingLibrary.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\n M NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift\n M NavigationFlight/Features/Recording/RecordingDisclosureView.swift\nAM NavigationFlightTests/FlightCompletionTests.swift\n M NavigationFlightTests/FlightRecordingCoordinatorTests.swift\n M NavigationFlightTests/FlightRecordingEngineTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\nA  docs/evidence/issue-269/README.md\n?? FlightEvidenceCore/.build/\n?? NavigationFlight/Domain/Recording/FlightCompletionRecord.swift\n?? NavigationFlight/Features/Recording/FlightCompletionNotice.swift\n?? docs/evidence/issue-269/baseline/\n?? docs/evidence/issue-269/early/\n?? docs/evidence/issue-269/ipad-landscape/\n?? docs/evidence/issue-269/ipad-manual/\n?? docs/evidence/issue-269/ipad-navigation-first/\n?? docs/evidence/issue-269/ipad-portrait/\n?? docs/evidence/issue-269/manual-diagnosis/\n?? docs/evidence/issue-269/phone-402-manual/\n?? docs/evidence/issue-269/phone-402-navigation-first/\n?? docs/evidence/issue-269/phone-402/\n?? docs/evidence/issue-269/verified-source.json\n?? docs/features/LANDED-FLIGHT-COMPLETION_DELIVERY.md\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletionReminderActions()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "FDF774B2-16B1-4F8B-977C-00067FEB71A6.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "FC reminder portrait_0_92D4B203-A008-4BA8-BB16-760ACAD47BAB.png",
+        "timestamp": 1796196899.706
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "9d97e52db538b3d6b471d8c1aa42354619ea22e396b207983848f34f674e1516"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletionReminderActions()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "617DEF7C-572F-480C-A4FB-79199F764D14.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "FC suppressed portrait_0_B530D907-1F03-4781-8A9A-937B79E2153F.png",
+        "timestamp": 1796196903.362
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "562679d14ec211a94d3d6dfac43c3659206dc1e7c4d6a1b33b80498d3ccd5084"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletionReminderActions()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "D9ECB8F8-8C83-45FF-8CC5-850B3FFD6E02.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "FC stopped disclosure portrait_0_2043301D-0C1C-4FBF-B02B-CB51A0EDCF57.png",
+        "timestamp": 1796196907.238
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "e038f0ae4e0d3ee0a686826d7ecb50c03b77cf671e020d0a6582c74edfa70a63"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletionReminderActions()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "44C98976-6E56-4B73-A200-B54D15B20EAC.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "FC ended portrait_0_5A4EBCE6-0156-4B49-AE87-A7A6AA9E81FB.png",
+        "timestamp": 1796196915.468
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "2fc70e098d791ed885928ad2c23c6742420980ed2aee6161306bb86d1a87fd3c"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletionReminderActions()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName": "iPhone 17e",
+        "exportedFileName": "6F944D04-DF8F-4DFF-8AF9-0ECC73357099.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "FC ended disclosure portrait_0_37BBCFD5-2FBE-4B98-AA0F-C2C738405DEC.png",
+        "timestamp": 1796196918.804
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "df6ad4dc90094d20df2703a1bd4affba43c0c6ed31bdade7b44e9302bdcd7d27"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "5A9056A4-BAD7-447F-8B9E-867E1D177A5D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC stale candidate manual fallback_0_475D09DB-A4DE-48F6-AEFD-05145622D0D5.png",
+        "timestamp" : 1796197286.951
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testStaleCompletionRetainsManualFallback()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testStaleCompletionRetainsManualFallback"
+  }
+]

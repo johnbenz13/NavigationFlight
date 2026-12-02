@@ -67,6 +67,9 @@ nonisolated struct FlightRecordingEngineSnapshot: Equatable, Sendable {
     let recording: FlightRecording?
     let storageDegradations: Set<RecordingStorageDegradation>
     var phase: FlightPhaseSnapshot = .unknown
+    var completionCandidate: FlightCompletionRecord.Candidate? = nil
+    var completionSuppressed = false
+    var completionGeneration = UUID()
 }
 
 nonisolated enum FlightRecordingLocationOutcome: Equatable, Sendable {
@@ -92,6 +95,8 @@ actor FlightRecordingEngine {
     enum EngineError: Error, Equatable, Sendable {
         case navigationNotReadyForCompletion
         case routeOutcomeUncertain
+        case staleCompletion
+        case completionOutcomeUncertain
     }
 
     private let store: any FlightRecordingStore
@@ -109,6 +114,13 @@ actor FlightRecordingEngine {
     private var recording: FlightRecording?
     private var storageDegradations: Set<RecordingStorageDegradation> = []
     private var isArmed = false
+    private var completionGeneration = UUID()
+    private var completionCandidate: FlightCompletionRecord.Candidate?
+    private var completionCandidateReceivedAt: Duration?
+    private var completionSuppressed = false
+    private var pendingCompletion: FlightCompletionTransaction?
+    private var pendingCompletionIsAbsent = false
+    private var lastCompletion: FlightCompletionTransaction?
     private var rollingBuffer: [RecordedTrackSample] = []
     private var deliveredSamples: [RecordedTrackSample] = []
     private var activeSegmentID: UUID?
@@ -195,6 +207,7 @@ actor FlightRecordingEngine {
 
     func phaseSnapshot(at time: Duration) -> FlightPhaseSnapshot {
         phaseDetector.advanceTime(time)
+        expireCompletion(at: time)
         return phaseDetector.snapshot
     }
 
@@ -202,6 +215,28 @@ actor FlightRecordingEngine {
         await acquireMutation()
         defer { releaseMutation() }
         guard isArmed, !Task.isCancelled else { return .none }
+        expireCompletion(at: monotonicTime)
+        switch event {
+        case .sample(let sample, let receivedAt):
+            if abs(receivedAt.timeIntervalSince(sample.observedAt)) > 5
+                || !sample.horizontalAccuracyMeters.isFinite || sample.horizontalAccuracyMeters < 0
+                || sample.groundSpeedMetersPerSecond.map({ !$0.isFinite || $0 > 1.5 || $0 < 0 }) ?? true {
+                invalidateCompletionCandidate()
+            }
+        case .signalLost, .servicesDisabled, .authorization(.denied), .authorization(.restricted):
+            invalidateCompletionCandidate()
+        default: break
+        }
+        // Preserve capture after a proven absent commit. Journal mutation stays reserved
+        // for an identical retry; an uncertain ending requires reconciliation first.
+        if pendingCompletion != nil {
+            if pendingCompletionIsAbsent, let recording, recording.closure == nil,
+               case .sample(let sample, _) = event, let retained = RecordedTrackSample(sample) {
+                try? await appendTrackSample(retained, recordingID: recording.id)
+            }
+            return .none
+        }
+        guard recording?.closure == nil else { return .none }
         // Advisory processing precedes persistence and accepts invalid observations only
         // to revoke their current phase. It cannot change the durable detector policy.
         switch event {
@@ -337,27 +372,12 @@ actor FlightRecordingEngine {
                             eventID: UUID()
                         )
                         try await store.appendEvent(transition, recordingID: candidateRecording.id, synchronize: true)
-                        if candidateRecording.navigationState == .active
-                            || candidateRecording.navigationState == .reachedFinalWaypoint {
-                            lastPhysicalTransitionEventID = transition.id
-                            detector = candidateDetector
-                            recording = candidateRecording
-                            return .physicalStateChanged(candidateRecording)
-                        }
-                        let closed = try candidateRecording.closeAutomatically(
-                            at: sourceSample.observedAt,
-                            elapsed: elapsed,
-                            eventID: UUID()
-                        )
-                        try await store.appendEvent(closed, recordingID: candidateRecording.id, synchronize: true)
-                        if let closure = candidateRecording.closure {
-                            try await store.close(id: candidateRecording.id, closure: closure)
-                        }
+                        // Owner decision #269: legacy arrival never closes a Flight.
+                        // Candidate-driven release requires #273's evidence/acceptance.
                         lastPhysicalTransitionEventID = transition.id
                         detector = candidateDetector
                         recording = candidateRecording
-                        isArmed = false
-                        return .closed(candidateRecording)
+                        return .physicalStateChanged(candidateRecording)
                     case .correction(let previous, let corrected):
                         guard let originalEventID = lastPhysicalTransitionEventID else { break }
                         let event = try candidateRecording.recordPhysicalCorrection(
@@ -492,6 +512,8 @@ actor FlightRecordingEngine {
     ) async throws -> CommittedNavigationTransition {
         await acquireMutation()
         defer { releaseMutation() }
+        guard pendingCompletion == nil else { throw EngineError.completionOutcomeUncertain }
+        guard recording?.closure == nil else { throw FlightRecording.TransitionError.recordingAlreadyClosed }
         if unresolvedRouteWrite != nil {
             switch command {
             case .confirmPendingAmendment, .managePendingAmendment, .startAmendmentNow, .reachCurrentWaypoint, .undoReach: break
@@ -684,25 +706,11 @@ actor FlightRecordingEngine {
                 eventID: eventID
             )
             try await store.appendEvent(event, recordingID: candidateRecording.id, synchronize: true)
-            var committedEventIDs = [eventID]
-            if candidateRecording.physicalState == .stopped {
-                let closed = try candidateRecording.closeAutomatically(
-                    at: timestamp,
-                    elapsed: elapsed,
-                    eventID: UUID()
-                )
-                try await store.appendEvent(closed, recordingID: candidateRecording.id, synchronize: true)
-                if let closure = candidateRecording.closure {
-                    try await store.close(id: candidateRecording.id, closure: closure)
-                }
-                isArmed = false
-                committedEventIDs.append(closed.id)
-            }
             recording = candidateRecording
             return CommittedNavigationTransition(
                 flight: flight,
                 recording: candidateRecording,
-                eventIDs: committedEventIDs
+                eventIDs: [eventID]
             )
         case .automaticLegRecovery(let legID, let timestamp, let elapsed, let eventID):
             return try await commitExistingRecording(at: timestamp, elapsed: elapsed, eventIDs: [eventID], context: context, selection: checklistSelection) { candidate in
@@ -1172,6 +1180,7 @@ actor FlightRecordingEngine {
     }
 
     private func requireResolvedRouteWrite() throws {
+        guard pendingCompletion == nil else { throw EngineError.completionOutcomeUncertain }
         if let unresolvedRouteWrite {
             throw FlightRecordingStoreError.operationFailed(id: unresolvedRouteWrite.transaction.recordingID)
         }
@@ -1430,7 +1439,147 @@ actor FlightRecordingEngine {
             flight: flight,
             recording: recording,
             storageDegradations: storageDegradations,
-            phase: phaseDetector.snapshot
+            phase: phaseDetector.snapshot,
+            completionCandidate: recording?.closure == nil ? completionCandidate : nil,
+            completionSuppressed: completionSuppressed,
+            completionGeneration: completionGeneration
         )
     }
+
+    private func expireCompletion(at time: Duration) {
+        if let received = completionCandidateReceivedAt, time < received || time - received > .seconds(5) {
+            invalidateCompletionCandidate()
+        }
+    }
+
+    private func invalidateCompletionCandidate() {
+        guard completionCandidate != nil else { return }
+        completionCandidate = nil
+        completionCandidateReceivedAt = nil
+        completionSuppressed = false
+        completionGeneration = UUID()
+    }
+
+    func commitCompletion(_ intent: FlightCompletionIntent, at monotonicTime: Duration) async throws -> FlightRecordingEngineSnapshot {
+        await acquireMutation()
+        defer { releaseMutation() }
+        expireCompletion(at: monotonicTime)
+        if let lastCompletion, lastCompletion.record.operationID == intent.operationID {
+            guard lastCompletion.record.action == intent.action, lastCompletion.record.flightID == intent.flightID,
+                  lastCompletion.record.recordingID == intent.recordingID,
+                  lastCompletion.record.generation == intent.generation,
+                  lastCompletion.record.confirmedAt == intent.confirmedAt,
+                  lastCompletion.record.candidate?.id == intent.candidateID || intent.action == .manualEnd else { throw EngineError.staleCompletion }
+            return snapshot()
+        }
+        if let pendingCompletion {
+            guard pendingCompletion.record.operationID == intent.operationID,
+                  pendingCompletion.record.flightID == intent.flightID,
+                  pendingCompletion.record.recordingID == intent.recordingID,
+                  pendingCompletion.record.generation == intent.generation,
+                  pendingCompletion.record.action == intent.action,
+                  pendingCompletion.record.confirmedAt == intent.confirmedAt,
+                  pendingCompletion.record.candidate?.id == intent.candidateID || intent.action == .manualEnd else {
+                throw EngineError.completionOutcomeUncertain
+            }
+            if try await store.completionIsCommitted(pendingCompletion) {
+                return try publishCompletion(pendingCompletion)
+            }
+            guard intent.generation == completionGeneration,
+                  intent.action == .manualEnd || intent.candidateID == completionCandidate?.id else {
+                self.pendingCompletion = nil
+                throw EngineError.staleCompletion
+            }
+            return try await writeCompletion(pendingCompletion)
+        }
+        try requireResolvedRouteWrite()
+        guard let recording, recording.closure == nil, intent.recordingID == recording.id,
+              intent.flightID == recording.flightID, intent.generation == completionGeneration,
+              intent.action == .manualEnd || (intent.candidateID != nil && intent.candidateID == completionCandidate?.id),
+              intent.action != .candidateAvailable else { throw EngineError.staleCompletion }
+        let record = FlightCompletionRecord(
+            operationID: intent.operationID, recordingID: recording.id, flightID: recording.flightID,
+            generation: completionGeneration, expectedSequence: recording.nextEventSequence, action: intent.action,
+            confirmedAt: intent.confirmedAt,
+            confirmsNavigation: intent.action != .keepRecording && recording.navigationState != .complete,
+            candidate: intent.action == .manualEnd ? nil : completionCandidate
+        )
+        return try await writeCompletion(.init(record: record, startedAt: recording.startedAt))
+    }
+
+    private func writeCompletion(_ transaction: FlightCompletionTransaction) async throws -> FlightRecordingEngineSnapshot {
+        guard let recording else { throw EngineError.staleCompletion }
+        _ = try transaction.record.applying(to: recording)
+        pendingCompletion = transaction
+        pendingCompletionIsAbsent = false
+        do {
+            try await store.synchronizeTrack(recordingID: recording.id)
+            try await store.commitCompletion(transaction)
+            return try publishCompletion(transaction)
+        } catch {
+            // A failed response may have installed the journal. Reconciliation establishes
+            // directory/manifest durability before publishing success. If it cannot resolve
+            // the outcome, retain this exact operation for Retry and suspend new writes.
+            if let committed = try? await store.completionIsCommitted(transaction) {
+                if committed { return try publishCompletion(transaction) }
+                pendingCompletionIsAbsent = true
+            }
+            throw error
+        }
+    }
+
+    private func publishCompletion(_ transaction: FlightCompletionTransaction) throws -> FlightRecordingEngineSnapshot {
+        guard let recording else { throw EngineError.staleCompletion }
+        self.recording = try transaction.record.applying(to: recording)
+        lastCompletion = transaction
+        pendingCompletion = nil
+        pendingCompletionIsAbsent = false
+        if transaction.record.action == .keepRecording { completionSuppressed = true }
+        if transaction.record.endsFlight {
+            isArmed = false
+            invalidateCompletionCandidate()
+        }
+        return snapshot()
+    }
+
+#if DEBUG
+    /// Only synthetic callers can supply candidate authority before #273 release.
+    func refreshCompletionFixture(at time: Duration) {
+        if completionCandidate != nil { completionCandidateReceivedAt = time }
+        if phaseDetector.snapshot.phase == .stopped {
+            var phase = phaseDetector.snapshot
+            phase.receivedAt = time
+            phaseDetector.installSnapshotForTesting(phase)
+        }
+    }
+
+    func completeNavigationForTesting(at date: Date) async throws {
+        await acquireMutation()
+        defer { releaseMutation() }
+        guard var recording else { throw EngineError.staleCompletion }
+        let event = try recording.completeNavigation(at: date, elapsed: .seconds(date.timeIntervalSince(recording.startedAt)), eventID: UUID())
+        try await store.appendEvent(event, recordingID: recording.id, synchronize: true)
+        self.recording = recording
+    }
+
+    func installCompletionCandidateForTesting(_ candidate: FlightCompletionRecord.Candidate, receivedAt: Duration) async throws {
+        await acquireMutation()
+        defer { releaseMutation() }
+        try requireResolvedRouteWrite()
+        guard let recording, recording.closure == nil else { throw EngineError.staleCompletion }
+        let record = FlightCompletionRecord(operationID: UUID(), recordingID: recording.id,
+            flightID: recording.flightID, generation: completionGeneration, expectedSequence: recording.nextEventSequence,
+            action: .candidateAvailable, confirmedAt: candidate.stopConfirmedAt, confirmsNavigation: false, candidate: candidate)
+        _ = try await writeCompletion(.init(record: record, startedAt: recording.startedAt))
+        completionCandidate = candidate
+        completionCandidateReceivedAt = receivedAt
+        completionSuppressed = false
+        if self.recording?.navigationState == .complete, let current = self.recording {
+            let ending = FlightCompletionRecord(operationID: UUID(), recordingID: current.id,
+                flightID: current.flightID, generation: completionGeneration, expectedSequence: current.nextEventSequence,
+                action: .detectedEnd, confirmedAt: candidate.stopConfirmedAt, confirmsNavigation: false, candidate: candidate)
+            _ = try await writeCompletion(.init(record: ending, startedAt: current.startedAt))
+        }
+    }
+#endif
 }

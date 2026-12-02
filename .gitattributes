@@ -23,3 +23,7 @@ docs/evidence/issue-267/**/source.patch whitespace=-blank-at-eol
 
 # Retain exact unified-diff context in live-phase acceptance provenance.
 docs/evidence/issue-268/**/source.patch whitespace=-blank-at-eol,-blank-at-eof
+
+# Retain exact completion acceptance source patches and original logs.
+docs/evidence/issue-269/**/source.patch whitespace=-blank-at-eol,-blank-at-eof
+docs/evidence/issue-269/validation/*.log whitespace=-blank-at-eol,-blank-at-eof

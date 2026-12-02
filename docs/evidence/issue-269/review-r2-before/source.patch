@@ -1,0 +1,119 @@
+diff --git a/NavigationFlightTests/FlightRecordingCoordinatorTests.swift b/NavigationFlightTests/FlightRecordingCoordinatorTests.swift
+index b2683cb..044ad49 100644
+--- a/NavigationFlightTests/FlightRecordingCoordinatorTests.swift
++++ b/NavigationFlightTests/FlightRecordingCoordinatorTests.swift
+@@ -5,6 +5,32 @@ import Testing
+ @MainActor
+ @Suite("Flight recording application coordination")
+ struct FlightRecordingCoordinatorTests {
++    @Test("Manual completion closes diagnostics, stops both scopes and rejects restart")
++    func manualCompletionStopsShadow() async throws {
++        let fixture = makeFixture()
++        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let source = CompletionLocationSource()
++        let hub = AircraftLocationService(source: source)
++        let coordinator = FlightRecordingCoordinator(store: InMemoryFlightRecordingStore(),
++            wallClockNow: { fixture.startedAt.addingTimeInterval(30) }, arrivalShadowDirectory: directory)
++        await coordinator.arm(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot, locationHub: hub)
++        _ = try await coordinator.startLeg(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot,
++            at: fixture.startedAt, recordingID: UUID(), eventIDs: [UUID(), UUID()])
++        await coordinator.arrivalShadow.start()
++        #expect(coordinator.arrivalShadow.isCapturing)
++        await coordinator.refreshPhase()
++        await coordinator.completeFlight(try #require(coordinator.completionIntent(.manualEnd)))
++        #expect(coordinator.status == .closedComplete)
++        #expect(coordinator.arrivalShadow.productionHasClosed)
++        #expect(!coordinator.arrivalShadow.isCapturing)
++        #expect(await source.recordingStops == 1)
++        #expect(await source.shadowStops == 1)
++        await coordinator.arrivalShadow.start()
++        #expect(!coordinator.arrivalShadow.isCapturing)
++        #expect(await source.shadowStarts == 1)
++    }
++
+     @Test("Late location callbacks cannot replace a committed ended status")
+     func closedStatusSurvivesLateCallbacks() async throws {
+         let fixture = makeFixture()
+@@ -644,3 +670,16 @@ private extension PhysicalFlightDetectionPolicy {
+         airborneLaunchWindow: .seconds(8)
+     )
+ }
++
++private actor CompletionLocationSource: AircraftLocationSource {
++    private(set) var recordingStops = 0
++    private(set) var shadowStops = 0
++    private(set) var shadowStarts = 0
++    nonisolated func updates() -> AsyncThrowingStream<LocationSourceEvent, Error> {
++        AsyncThrowingStream { _ in }
++    }
++    func requestWhenInUseAuthorization() async {}
++    func endRecordingActivity() { recordingStops += 1 }
++    func beginShadowActivity() { shadowStarts += 1 }
++    func endShadowActivity() { shadowStops += 1 }
++}
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index f46dc74..a2a88d8 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -20,6 +20,42 @@ final class NavigationFlightUITests: XCTestCase {
+         try verifyCompletionReminder(landscape: true)
+     }
+ 
++    @MainActor
++    func testCompletionReminderPreservesExpandedLandscapeControls() throws {
++        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape coverage")
++        defer { XCUIDevice.shared.orientation = .portrait }
++        XCUIDevice.shared.orientation = .portrait
++        let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready",
++            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stopped"])
++        XCUIDevice.shared.orientation = .landscapeLeft
++        startAmendmentFixture(in: app, dismissChecklist: false)
++        let keep = app.buttons["completion-keep-recording"]
++        XCTAssertTrue(keep.waitForExistence(timeout: 5))
++        let close = app.buttons["leg-start-checklist-close"]
++        XCTAssertTrue(close.waitForExistence(timeout: 5))
++        captureEvidence("FC review expanded landscape")
++        XCTAssertGreaterThanOrEqual(close.frame.minY, keep.frame.maxY)
++        XCTAssertTrue(app.frame.contains(close.frame))
++        close.tap()
++        XCTAssertTrue(close.waitForNonExistence(timeout: 3))
++        app.buttons["leg-start-checklist-chip"].tap()
++        XCTAssertTrue(close.waitForExistence(timeout: 3))
++        XCTAssertGreaterThanOrEqual(close.frame.minY, keep.frame.maxY)
++        captureEvidence("FC review reopened landscape")
++        app.buttons["leg-start-checklist-noted"].tap()
++        XCTAssertTrue(close.waitForNonExistence(timeout: 3))
++        let identify = app.buttons["waypoint-identified"]
++        XCTAssertTrue(identify.waitForExistence(timeout: 3))
++        XCTAssertTrue(identify.isHittable)
++        XCTAssertTrue(app.frame.contains(identify.frame))
++        XCTAssertGreaterThanOrEqual(identify.frame.height, 44)
++        captureEvidence("FC review destination landscape")
++        identify.tap()
++        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 3))
++        XCTAssertTrue(keep.exists)
++        captureEvidence("FC review identified landscape")
++    }
++
+     @MainActor
+     private func verifyCompletionReminder(landscape: Bool = false) throws {
+         defer { XCUIDevice.shared.orientation = .portrait }
+@@ -8001,7 +8037,7 @@ final class NavigationFlightUITests: XCTestCase {
+     }
+ 
+     @MainActor
+-    private func startAmendmentFixture(in app: XCUIApplication) {
++    private func startAmendmentFixture(in app: XCUIApplication, dismissChecklist: Bool = true) {
+         // XCTest worker clones can retain VoiceOver independently of the visible
+         // simulator. Ordinary bootstrap taps require it off; speech tests enable
+         // it explicitly after setup. Do not change the owner's simulator defaults.
+@@ -8029,7 +8065,7 @@ final class NavigationFlightUITests: XCTestCase {
+                 || app.buttons["pending-amendment-pencil"].isHittable
+         }, object: nil)
+         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 8), .completed)
+-        if close.exists {
++        if dismissChecklist && close.exists {
+             close.tap()
+             XCTAssertTrue(close.waitForNonExistence(timeout: 4))
+         }

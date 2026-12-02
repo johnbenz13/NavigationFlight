@@ -11,6 +11,8 @@ struct CockpitFeatureView: View {
     @State private var pendingPositionCheckAcceptanceFeedback = false
     @State private var suppressNextPositionCheckEndRecording = false
     @State private var isEndRecordingConfirmationPresented = false
+    @State private var endingIntent: FlightCompletionIntent?
+    @State private var hidesCompletionFailure = false
     @State private var progressionNotice: CockpitProgressionNotice?
     @State private var departureAlert: UUID?
     @State private var isRouteBoundaryFailurePresented = false
@@ -75,7 +77,20 @@ struct CockpitFeatureView: View {
     }
 
     private var presentedContent: some View {
-        content
+        // Give the cockpit and its overlays actual bounds below the notice;
+        // a safe-area inset alone leaves top-aligned overlay children underneath it.
+        VStack(spacing: 0) {
+            if recordingCoordinator.completionSaving {
+                completionNotice(.saving)
+            } else if recordingCoordinator.completionFailed && !hidesCompletionFailure {
+                completionNotice(.failure)
+            } else if recordingCoordinator.showsCompletionReminder {
+                completionNotice(.reminder)
+            } else if recordingCoordinator.isNavigationCompletionCommitted && recordingCoordinator.completionClosedAt == nil {
+                completionNotice(.awaitingPhysical)
+            }
+            content
+        }
             .task(id: state.flight?.id) {
                 if let id = state.flight?.id, let request = draftPersistence?.stagedDisarms[id],
                    state.pendingAmendmentManagementSave == nil {
@@ -167,11 +182,11 @@ struct CockpitFeatureView: View {
             } message: { _ in
                 Text("The last confirmed route remains operational.")
             }
-            .alert("End Recording?", isPresented: $isEndRecordingConfirmationPresented) {
-                Button(endRecordingConfirmationAction, role: .destructive) {
+            .alert("End this Flight?", isPresented: $isEndRecordingConfirmationPresented) {
+                Button("Confirm & End Flight") {
                     endRecording()
                 }
-                Button("Keep Recording", role: .cancel) {}
+                Button("Cancel", role: .cancel) { endingIntent = nil }
             } message: {
                 Text(endRecordingConfirmationMessage)
             }
@@ -281,7 +296,7 @@ struct CockpitFeatureView: View {
                         operationalContext: flightPlan.operationalContext,
                         operationalCues: operationalCues,
                         emphasizedCueEvents: emphasizedCueEvents,
-                        pendingReachUndo: state.pendingReachUndo,
+                        pendingReachUndo: recordingCoordinator.isNavigationCompletionCommitted ? nil : state.pendingReachUndo,
                         retriedUndoRestoration: retriedUndoRestoration,
                         progressionNotice: progressionNotice,
                         positionCheck: positionCheck,
@@ -289,6 +304,10 @@ struct CockpitFeatureView: View {
                         recordingPhase: [.ready, .closedComplete, .closedIncomplete].contains(recordingCoordinator.effectiveStatus)
                             ? nil : FlightPhasePresentation(snapshot: recordingCoordinator.phaseSnapshot,
                                                             status: recordingCoordinator.effectiveStatus),
+                        offersDetectedCompletion: recordingCoordinator.completionCandidate != nil && !recordingCoordinator.isNavigationCompletionCommitted,
+                        isFlightEnded: [.closedComplete, .closedIncomplete].contains(recordingCoordinator.effectiveStatus),
+                        onDetectedCompletion: { performCompletion(.detectedEnd) },
+                        onRetryCompletion: completionRetryAction,
                         isRecordingCommitInFlight: recordingCoordinator.isCommitting,
                         isNavigationCompletionCommitted: recordingCoordinator.isNavigationCompletionCommitted,
                         positionCheckMapRestoration: positionCheckCoordinator.pendingMapRestoration,
@@ -297,7 +316,7 @@ struct CockpitFeatureView: View {
                         routeAmendmentDraft: state.routeAmendmentDraft,
                         isAmendmentWorkspaceVisible: state.isAmendmentWorkspaceVisible,
                         isAmendmentPlotting: state.isAmendmentPlotting,
-                        amendmentDisplayDate: amendmentDisplayDate,
+                        amendmentDisplayDate: recordingCoordinator.completionClosedAt ?? amendmentDisplayDate,
                         isReplacingPendingAmendment: state.replacingPendingAmendmentID != nil,
                         pendingAmendmentManagement: state.pendingAmendmentManagement,
                         pendingManagementSave: state.pendingAmendmentManagementSave,
@@ -314,7 +333,10 @@ struct CockpitFeatureView: View {
                         onKeepEditingAmendment: { state.amendmentSave = nil },
                         onRouteAmendment: updateAmendmentDraft,
                         onPositionCheckAction: handlePositionCheckAction,
-                        onEndRecording: { isEndRecordingConfirmationPresented = true },
+                        onEndRecording: {
+                            endingIntent = recordingCoordinator.completionIntent(.manualEnd)
+                            isEndRecordingConfirmationPresented = endingIntent != nil
+                        },
                         onRecordingDisclosure: {
 #if DEBUG
                             Task { await recordingCoordinator.advancePhaseDisclosureFixture() }
@@ -336,7 +358,7 @@ struct CockpitFeatureView: View {
                             )
                         },
                         onUndoReach: undoMostRecentReach,
-                        onOpenPilotETA: { state.openPilotETAEditor(target: $0) },
+                        onOpenPilotETA: { if !recordingCoordinator.isNavigationCompletionCommitted { state.openPilotETAEditor(target: $0) } },
                         onAdjustPilotETA: { targetID, delta in
                             state.adjustPilotETA(targetKey: targetID, by: delta)
                         },
@@ -347,7 +369,7 @@ struct CockpitFeatureView: View {
                             state.showPilotETACheck(targetKey: $0, mapPresentation: mapPresentation)
                         },
                         onHidePilotETACheck: { state.hidePilotETACheck(targetKey: $0) },
-                        onOpenPilotHeading: { baseline in state.openPilotHeadingEditor(baselineDegrees: baseline) },
+                        onOpenPilotHeading: { baseline in if !recordingCoordinator.isNavigationCompletionCommitted { state.openPilotHeadingEditor(baselineDegrees: baseline) } },
                         onAdjustPilotHeading: { state.adjustPilotHeading(by: $0) },
                         onCommitPilotHeading: commitPilotHeading,
                         onCancelPilotHeading: { state.cancelPilotHeadingEditing() },
@@ -455,6 +477,9 @@ struct CockpitFeatureView: View {
                     if workspaceFixture == "armed" { confirmAmendment(startNow: false) }
                 }
 #endif
+#if DEBUG
+                try await recordingCoordinator.configureCompletionFixture()
+#endif
                 if shouldSimulateRecordingDegradation {
                     try? await recordingCoordinator.recordStorageDegradation(
                         .trackWriteFailed,
@@ -473,23 +498,39 @@ struct CockpitFeatureView: View {
     }
 
     private func endRecording() {
-        guard let recording = recordingCoordinator.snapshot.recording else { return }
-        let now = Date.now
-        let elapsed = Duration.seconds(max(0, now.timeIntervalSince(recording.startedAt)))
-        Task {
-            do {
-                try await recordingCoordinator.endManually(
-                    at: now,
-                    elapsed: elapsed,
-                    eventIDs: [UUID(), UUID()]
-                )
-            } catch {
-                presentedError = .init(
-                    title: "Couldn’t End Recording",
-                    message: "The recording remains active and no saved data was discarded."
-                )
-            }
-        }
+        guard let intent = endingIntent else { return }
+        endingIntent = nil
+        let confirmed = FlightCompletionIntent(operationID: intent.operationID, flightID: intent.flightID,
+            recordingID: intent.recordingID, generation: intent.generation, action: .manualEnd,
+            candidateID: nil, confirmedAt: .now)
+        hidesCompletionFailure = false
+        Task { await recordingCoordinator.completeFlight(confirmed) }
+    }
+
+    private func performCompletion(_ action: FlightCompletionRecord.Action) {
+        guard let intent = recordingCoordinator.completionIntent(action) else { return }
+        hidesCompletionFailure = false
+        Task { await recordingCoordinator.completeFlight(intent) }
+    }
+
+    private func completionNotice(_ kind: FlightCompletionNotice.Kind) -> some View {
+        FlightCompletionNotice(kind: kind, onComplete: { performCompletion(.detectedEnd) },
+            onKeepRecording: { performCompletion(.keepRecording) }, onRetry: {
+                guard let intent = recordingCoordinator.pendingCompletionIntent else { return }
+                hidesCompletionFailure = false
+                Task { await recordingCoordinator.completeFlight(intent) }
+            }, onReturn: { hidesCompletionFailure = true })
+    }
+
+    private func retryCompletion() {
+        guard let intent = recordingCoordinator.pendingCompletionIntent else { return }
+        hidesCompletionFailure = false
+        Task { await recordingCoordinator.completeFlight(intent) }
+    }
+
+    private var completionRetryAction: (() -> Void)? {
+        guard recordingCoordinator.pendingCompletionIntent != nil else { return nil }
+        return { retryCompletion() }
     }
 
     private func discardAmendmentDraft() {
@@ -1142,16 +1183,10 @@ struct CockpitFeatureView: View {
         }
     }
 
-    private var endRecordingConfirmationAction: String {
-        recordingCoordinator.status == .navigationCompleteRecordingContinues
-            ? "End Recording"
-            : "End and mark incomplete"
-    }
-
     private var endRecordingConfirmationMessage: String {
-        recordingCoordinator.status == .navigationCompleteRecordingContinues
-            ? "Navigation is complete. The action-only recording will close as complete."
-            : "The action-only recording will close as incomplete. Navigation remains available."
+        recordingCoordinator.isNavigationCompletionCommitted
+            ? "I have landed and stopped.\n\nNavigation is already complete. This ending will be marked as pilot-confirmed."
+            : "I have landed and stopped, and navigation is finished.\n\nUnreported waypoints stay unreported. This ending will be marked as pilot-confirmed."
     }
 
     private var shouldMonitorLocation: Bool {

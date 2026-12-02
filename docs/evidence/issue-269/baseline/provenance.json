@@ -1,0 +1,18 @@
+{
+  "revision": "e8cb149ef4f5ecaaf7fd0db6ed8327bee0d15c3d",
+  "device": "AP01-iPad-11-Reference",
+  "deviceUUID": "07C2B017-8241-45BD-B859-E82C930C634F",
+  "session": "Issue 269 Baseline",
+  "build": "DeviceInteractionInstallAndRun unchanged source; succeeded",
+  "fixture": "fixtures/FlightRecords/llhz-llmz/flight-plan.fplnav base64 supplied through NAVIGATION_FLIGHT_UI_TEST_PLAN; fresh UUID NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID; NAVIGATION_FLIGHT_UI_TEST_POSITION_CHECK_STATE=ready; NAVIGATION_FLIGHT_UI_TEST_PHASE_DISCLOSURE=matrix",
+  "interactions": [
+    "Start leg",
+    "Close checklist",
+    "Recording",
+    "End Flight\u2026",
+    "Keep Recording",
+    "Recording"
+  ],
+  "sourceArtifacts": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/DeviceInteractionSynthesize",
+  "inspection": "Prepared cockpit, Recording disclosure and settled confirmation screenshot directly viewed. Confirmation needed one recapture for settled rendering; no test rerun."
+}

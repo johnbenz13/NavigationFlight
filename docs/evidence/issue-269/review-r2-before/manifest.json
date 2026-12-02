@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "4A0B422E-9F76-4AAE-B9A7-FCF5105C38A5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC review expanded landscape_0_53AE638B-5E48-43A3-A2FC-4A9FAAE86843.png",
+        "timestamp" : 1796202441.786
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "4271C6EE-D4D3-4387-8918-176994D549A1",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-02 at 11.07.15 AM",
+        "timestamp" : 1796202435.303
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "CC0720BA-ACDB-4DC6-8AEC-A2A336C3EBC4.mp4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Screen Recording 2026-12-02 at 11.06.59 AM.mp4",
+        "timestamp" : 1796202419.409
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCompletionReminderPreservesExpandedLandscapeControls()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompletionReminderPreservesExpandedLandscapeControls"
+  }
+]

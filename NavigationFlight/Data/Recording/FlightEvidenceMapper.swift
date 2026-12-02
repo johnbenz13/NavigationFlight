@@ -82,6 +82,7 @@ nonisolated struct FlightEvidenceMapper: Sendable {
             throw FlightEvidenceMappingError.sourceStateClosureMismatch(recording.id)
         }
         return FlightEvidenceBundleV1(
+            schemaVersion: snapshot.recording.events.contains { if case .flightCompletion = $0.payload { return true }; return false } ? 2 : 1,
             bundleIdentifier: bundleIdentifier,
             capturedAt: snapshot.capturedAt,
             sourceState: snapshot.sourceState,
@@ -265,6 +266,27 @@ nonisolated struct FlightEvidenceMapper: Sendable {
             ])
         case .navigationCompleted:
             return .init(kind: "navigationCompleted")
+        case .flightCompletion(let record):
+            var values: [String: PortableValue] = [
+                "operationIdentifier": .identifier(record.operationID),
+                "recordingIdentifier": .identifier(record.recordingID),
+                "flightIdentifier": .identifier(record.flightID),
+                "generation": .identifier(record.generation),
+                "action": .string(record.action.rawValue),
+                "confirmedAt": .timestamp(record.confirmedAt),
+                "confirmsNavigation": .boolean(record.confirmsNavigation),
+            ]
+            if let candidate = record.candidate {
+                var evidence: [String: PortableValue] = [
+                    "identifier": .identifier(candidate.id), "policyVersion": .string(candidate.policyVersion),
+                    "landingConfirmedAt": .timestamp(candidate.landingConfirmedAt),
+                    "stopConfirmedAt": .timestamp(candidate.stopConfirmedAt),
+                ]
+                if let estimate = candidate.landingEstimate { evidence["landingEstimate"] = .timestamp(estimate) }
+                if let estimate = candidate.stopEstimate { evidence["stopEstimate"] = .timestamp(estimate) }
+                values["candidate"] = .object(evidence)
+            }
+            return .init(kind: "flightCompletion", values: values)
         case .recoveryContinued:
             return .init(kind: "recoveryContinued")
         case .manualEnd:

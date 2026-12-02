@@ -1,0 +1,16 @@
+{
+  "baseRevision": "e8cb149ef4f5ecaaf7fd0db6ed8327bee0d15c3d",
+  "candidate": "uncommitted issue269 source built09:53:47",
+  "scheme": "NavigationFlight",
+  "configuration": "Debug-iphonesimulator",
+  "appPath": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Build/Products/Debug-iphonesimulator/NavigationFlight.app",
+  "bundleID": "com.bensaidj.NavigationFlight",
+  "deviceUUID": "07C2B017-8241-45BD-B859-E82C930C634F",
+  "device": "AP01-iPad-11-Reference",
+  "PID": 72764,
+  "windowCoverage": "375x486 minimum;834x1194 full portrait",
+  "reduceMotion": "Observed actual Settings value1 initially; reminder/Keep/disclosure completion passed enabled. Manual Cancel/reopen enabled; final confirm was retried after restoring off because initial tap happened before settled alert. Restored default off value0 evidenced.",
+  "handoff": "Fresh disposable stopped fixture, llhz-llmz plan; Start leg then Close checklist. Owner can tap Keep Recording then Recording then Complete Navigation, or primary reminder Complete Navigation. DeviceHub opened from active Xcode Contents/Applications/DeviceHub.app; select AP01-iPad-11-Reference if needed.",
+  "sourceArtifacts": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/DeviceInteractionSynthesize",
+  "limitations": "Standalone device session reports NotRun for externally launched process; hierarchy PID and simctl launch plus ps establish running app. No build/test run by device agent."
+}

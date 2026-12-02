@@ -1,0 +1,35 @@
+{
+  "key": "phone390Final269",
+  "activeTestPlanName": "NavigationFlight",
+  "counts": {
+    "expectedFailures": 0,
+    "failed": 0,
+    "notRun": 0,
+    "passed": 2,
+    "skipped": 0,
+    "total": 2
+  },
+  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/test-console-log-2026-12-02T09-34-16+02-00.txt",
+  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/2661F5D1-F919-4F4D-9ED2-E299D49FA9C3.txt",
+  "results": [
+    {
+      "displayName": "testCompletionReminderActions()",
+      "errorMessages": [],
+      "identifier": "NavigationFlightUITests/testCompletionReminderActions()",
+      "state": "Passed",
+      "targetName": "NavigationFlightUITests"
+    },
+    {
+      "displayName": "testManualCompletionCancellationAndRetry()",
+      "errorMessages": [],
+      "identifier": "NavigationFlightUITests/testManualCompletionCancellationAndRetry()",
+      "state": "Passed",
+      "targetName": "NavigationFlightUITests"
+    }
+  ],
+  "schemeName": "NavigationFlight",
+  "summary": "2 tests: 2 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
+  "totalResults": 2,
+  "truncated": false,
+  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/14298872-79CD-496B-9323-D03C36AE82D9/RunSomeTests/Test-NavigationFlight-2026.12.02_09-34-16-+0200.xcresult"
+}

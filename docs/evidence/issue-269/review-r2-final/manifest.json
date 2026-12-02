@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "E54FF611-5C61-49A1-AFD3-F2F44144C1B8.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC review identified landscape_0_6DBEC520-3C03-4D0B-88A5-5BE0623E6DFF.png",
+        "timestamp" : 1796202817.638
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "B699666E-69B6-4A5A-B396-88500E999BBD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC review frequencies landscape_0_98D944CC-76A8-43A8-9D6D-38C448EFAD09.png",
+        "timestamp" : 1796202813.675
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "6E0178CD-7A31-4080-8B14-58B3355C7D5E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC review destination landscape_0_97C365D9-5081-4FF0-9850-8852F2B7BCFE.png",
+        "timestamp" : 1796202810.778
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "F9696AA3-BB25-4C1E-A565-DD1E9673F0A9.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC review reopened landscape_0_ABC623A6-FE96-4EA2-B082-303A1B83C52C.png",
+        "timestamp" : 1796202806.565
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "51BED7C1-C29D-4F93-81C5-AC2F36329022.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC review expanded landscape_0_CB9826CA-B439-4F9E-B655-17664B2983E7.png",
+        "timestamp" : 1796202801.789
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCompletionReminderPreservesExpandedLandscapeControls()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompletionReminderPreservesExpandedLandscapeControls"
+  }
+]

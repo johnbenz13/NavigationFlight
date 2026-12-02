@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "5DFA23B2-FE5C-426F-A973-776FBF376D15.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC physical only confirmation_0_CE2D2E77-B0C0-4FBB-8CB9-78219C94F9D0.png",
+        "timestamp" : 1796196753.452
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "A944B4FE-090D-4DAD-9964-B6B7B464A988.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC navigation complete awaiting physical ending_0_222ACF67-8FFF-4755-8204-49ECB3BE212A.png",
+        "timestamp" : 1796196749.551
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testNavigationFirstManualCompletion()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testNavigationFirstManualCompletion"
+  }
+]

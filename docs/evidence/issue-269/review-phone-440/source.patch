@@ -1,0 +1,750 @@
+diff --git a/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift b/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
+index e42a46d..a88f1b8 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
+@@ -77,18 +77,20 @@ struct CockpitFeatureView: View {
+     }
+ 
+     private var presentedContent: some View {
+-        content
+-            .safeAreaBar(edge: .top, spacing: 0) {
+-                if recordingCoordinator.completionSaving {
+-                    completionNotice(.saving)
+-                } else if recordingCoordinator.completionFailed && !hidesCompletionFailure {
+-                    completionNotice(.failure)
+-                } else if recordingCoordinator.showsCompletionReminder {
+-                    completionNotice(.reminder)
+-                } else if recordingCoordinator.isNavigationCompletionCommitted && recordingCoordinator.completionClosedAt == nil {
+-                    completionNotice(.awaitingPhysical)
+-                }
++        // Give the cockpit and its overlays actual bounds below the notice;
++        // a safe-area inset alone leaves top-aligned overlay children underneath it.
++        VStack(spacing: 0) {
++            if recordingCoordinator.completionSaving {
++                completionNotice(.saving)
++            } else if recordingCoordinator.completionFailed && !hidesCompletionFailure {
++                completionNotice(.failure)
++            } else if recordingCoordinator.showsCompletionReminder {
++                completionNotice(.reminder)
++            } else if recordingCoordinator.isNavigationCompletionCommitted && recordingCoordinator.completionClosedAt == nil {
++                completionNotice(.awaitingPhysical)
+             }
++            content
++        }
+             .task(id: state.flight?.id) {
+                 if let id = state.flight?.id, let request = draftPersistence?.stagedDisarms[id],
+                    state.pendingAmendmentManagementSave == nil {
+diff --git a/NavigationFlight/Features/Cockpit/CockpitView.swift b/NavigationFlight/Features/Cockpit/CockpitView.swift
+index 8bfbe46..b70e114 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitView.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitView.swift
+@@ -2780,6 +2780,29 @@ struct CockpitView: View {
+     }
+ 
+     private var landscapeControlPanel: some View {
++        ViewThatFits(in: .vertical) {
++            VStack(alignment: .leading, spacing: 12) {
++                landscapeInstrumentsAndFrequencies
++                Divider()
++                positionCheckAndProgressionControls
++            }
++            VStack(alignment: .leading, spacing: 12) {
++                // Keep reporting and Position Check available while the reminder
++                // reduces height. Instruments/frequencies retain their own viewport.
++                ScrollView {
++                    landscapeInstrumentsAndFrequencies
++                }
++                .accessibilityIdentifier("landscape-console-instruments")
++                Divider()
++                positionCheckAndProgressionControls
++            }
++        }
++        .padding(.horizontal, 16)
++        .padding(.vertical, 18)
++        .background(Color(.systemBackground)).overlay(alignment: .leading) { Divider() }
++    }
++
++    private var landscapeInstrumentsAndFrequencies: some View {
+         VStack(alignment: .leading, spacing: 12) {
+             activeLegInstrumentsHeader
+             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+@@ -2797,12 +2820,7 @@ struct CockpitView: View {
+             .buttonStyle(.plain)
+             .foregroundStyle(.tint)
+             .accessibilityIdentifier("open-frequency-plan")
+-            Divider()
+-            positionCheckAndProgressionControls
+         }
+-        .padding(.horizontal, 16)
+-        .padding(.vertical, 18)
+-        .background(Color(.systemBackground)).overlay(alignment: .leading) { Divider() }
+     }
+ 
+     private var headingMetric: some View {
+@@ -3648,16 +3666,19 @@ private struct LegStartChecklistOverlay: View {
+            let legStartedAt {
+             Group {
+                 if state.presentationState == .expanded, !isCompact {
+-                    ZStack {
+-                        ModalDismissBackdrop(onDismiss: onCollapse)
+-                        LegStartChecklistCard(
+-                            checklist: checklist,
+-                            legStartedAt: legStartedAt,
+-                            isCompact: false,
+-                            onCollapse: onCollapse,
+-                            onNoted: onNoted
+-                        )
+-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
++                    GeometryReader { geometry in
++                        ZStack {
++                            ModalDismissBackdrop(onDismiss: onCollapse)
++                            LegStartChecklistCard(
++                                checklist: checklist,
++                                legStartedAt: legStartedAt,
++                                isCompact: false,
++                                availableHeight: geometry.size.height,
++                                onCollapse: onCollapse,
++                                onNoted: onNoted
++                            )
++                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
++                        }
+                     }
+                 } else if state.presentationState == .collapsed {
+                     Button(action: onReopen) {
+@@ -3713,6 +3734,7 @@ private struct LegStartChecklistCard: View {
+     let checklist: LegStartChecklistPresentation
+     let legStartedAt: Date
+     let isCompact: Bool
++    var availableHeight: CGFloat? = nil
+     let onCollapse: () -> Void
+     let onNoted: () -> Void
+     private let primaryText = Color(red: 20 / 255, green: 26 / 255, blue: 36 / 255)
+@@ -3773,7 +3795,7 @@ private struct LegStartChecklistCard: View {
+         }
+         .padding(.horizontal, isCompact ? 20 : 22)
+         .padding(.vertical, isCompact ? 16 : 14)
+-        .frame(width: isCompact ? nil : 380, height: isCompact ? nil : 760, alignment: .topLeading)
++        .frame(width: isCompact ? nil : 380, height: isCompact ? nil : min(760, availableHeight ?? 760), alignment: .topLeading)
+         .frame(maxWidth: isCompact ? .infinity : nil, maxHeight: isCompact ? .infinity : nil, alignment: .topLeading)
+         .background(
+             Color(red: 251 / 255, green: 252 / 255, blue: 1).opacity(0.97),
+diff --git a/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift b/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
+index 6655988..7d074cc 100644
+--- a/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
++++ b/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
+@@ -66,7 +66,12 @@ final class FlightRecordingCoordinator {
+             updateCompletion(committed)
+             pendingCompletionIntent = nil
+             status = committed.recording.map { Self.status(for: $0, degradations: storageDegradations) } ?? status
+-            if committed.recording?.closure != nil {
++            if let closure = committed.recording?.closure {
++                arrivalShadow.productionClosed(closure, flightID: committed.flight.id)
++                if intent.action == .manualEnd {
++                    await arrivalShadow.stop(reason: "Pilot ended recording", expectedFlightID: committed.flight.id)
++                    guard self.engine === engine, captureGeneration == generation else { return }
++                }
+                 recoveryCheckpointTask?.cancel()
+                 recoveryCheckpointTask = nil
+                 await stopRecordingLocationCapture()
+diff --git a/NavigationFlightTests/FlightRecordingCoordinatorTests.swift b/NavigationFlightTests/FlightRecordingCoordinatorTests.swift
+index b2683cb..044ad49 100644
+--- a/NavigationFlightTests/FlightRecordingCoordinatorTests.swift
++++ b/NavigationFlightTests/FlightRecordingCoordinatorTests.swift
+@@ -5,6 +5,32 @@ import Testing
+ @MainActor
+ @Suite("Flight recording application coordination")
+ struct FlightRecordingCoordinatorTests {
++    @Test("Manual completion closes diagnostics, stops both scopes and rejects restart")
++    func manualCompletionStopsShadow() async throws {
++        let fixture = makeFixture()
++        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let source = CompletionLocationSource()
++        let hub = AircraftLocationService(source: source)
++        let coordinator = FlightRecordingCoordinator(store: InMemoryFlightRecordingStore(),
++            wallClockNow: { fixture.startedAt.addingTimeInterval(30) }, arrivalShadowDirectory: directory)
++        await coordinator.arm(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot, locationHub: hub)
++        _ = try await coordinator.startLeg(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot,
++            at: fixture.startedAt, recordingID: UUID(), eventIDs: [UUID(), UUID()])
++        await coordinator.arrivalShadow.start()
++        #expect(coordinator.arrivalShadow.isCapturing)
++        await coordinator.refreshPhase()
++        await coordinator.completeFlight(try #require(coordinator.completionIntent(.manualEnd)))
++        #expect(coordinator.status == .closedComplete)
++        #expect(coordinator.arrivalShadow.productionHasClosed)
++        #expect(!coordinator.arrivalShadow.isCapturing)
++        #expect(await source.recordingStops == 1)
++        #expect(await source.shadowStops == 1)
++        await coordinator.arrivalShadow.start()
++        #expect(!coordinator.arrivalShadow.isCapturing)
++        #expect(await source.shadowStarts == 1)
++    }
++
+     @Test("Late location callbacks cannot replace a committed ended status")
+     func closedStatusSurvivesLateCallbacks() async throws {
+         let fixture = makeFixture()
+@@ -644,3 +670,16 @@ private extension PhysicalFlightDetectionPolicy {
+         airborneLaunchWindow: .seconds(8)
+     )
+ }
++
++private actor CompletionLocationSource: AircraftLocationSource {
++    private(set) var recordingStops = 0
++    private(set) var shadowStops = 0
++    private(set) var shadowStarts = 0
++    nonisolated func updates() -> AsyncThrowingStream<LocationSourceEvent, Error> {
++        AsyncThrowingStream { _ in }
++    }
++    func requestWhenInUseAuthorization() async {}
++    func endRecordingActivity() { recordingStops += 1 }
++    func beginShadowActivity() { shadowStarts += 1 }
++    func endShadowActivity() { shadowStops += 1 }
++}
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index f46dc74..e9901d9 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -20,6 +20,50 @@ final class NavigationFlightUITests: XCTestCase {
+         try verifyCompletionReminder(landscape: true)
+     }
+ 
++    @MainActor
++    func testCompletionReminderPreservesExpandedLandscapeControls() throws {
++        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape coverage")
++        defer { XCUIDevice.shared.orientation = .portrait }
++        XCUIDevice.shared.orientation = .portrait
++        let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready",
++            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stopped"])
++        XCUIDevice.shared.orientation = .landscapeLeft
++        startAmendmentFixture(in: app, dismissChecklist: false)
++        let keep = app.buttons["completion-keep-recording"]
++        XCTAssertTrue(keep.waitForExistence(timeout: 5))
++        let close = app.buttons["leg-start-checklist-close"]
++        XCTAssertTrue(close.waitForExistence(timeout: 5))
++        captureEvidence("FC review expanded landscape")
++        XCTAssertGreaterThanOrEqual(close.frame.minY, keep.frame.maxY)
++        XCTAssertTrue(app.frame.contains(close.frame))
++        close.tap()
++        XCTAssertTrue(close.waitForNonExistence(timeout: 3))
++        app.buttons["leg-start-checklist-chip"].tap()
++        XCTAssertTrue(close.waitForExistence(timeout: 3))
++        XCTAssertGreaterThanOrEqual(close.frame.minY, keep.frame.maxY)
++        captureEvidence("FC review reopened landscape")
++        app.buttons["leg-start-checklist-noted"].tap()
++        XCTAssertTrue(close.waitForNonExistence(timeout: 3))
++        let identify = app.buttons["waypoint-identified"]
++        XCTAssertTrue(identify.waitForExistence(timeout: 3))
++        XCTAssertTrue(identify.isHittable)
++        XCTAssertTrue(app.frame.contains(identify.frame))
++        XCTAssertGreaterThanOrEqual(identify.frame.height, 44)
++        captureEvidence("FC review destination landscape")
++        let instruments = app.scrollViews["landscape-console-instruments"]
++        let frequencies = app.buttons["open-frequency-plan"]
++        for _ in 0..<3 where !frequencies.isHittable { instruments.swipeUp() }
++        XCTAssertTrue(frequencies.isHittable)
++        XCTAssertTrue(app.frame.contains(frequencies.frame))
++        XCTAssertTrue(app.frame.contains(identify.frame))
++        captureEvidence("FC review frequencies landscape")
++        instruments.swipeDown()
++        identify.tap()
++        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 3))
++        XCTAssertTrue(keep.exists)
++        captureEvidence("FC review identified landscape")
++    }
++
+     @MainActor
+     private func verifyCompletionReminder(landscape: Bool = false) throws {
+         defer { XCUIDevice.shared.orientation = .portrait }
+@@ -8001,7 +8045,7 @@ final class NavigationFlightUITests: XCTestCase {
+     }
+ 
+     @MainActor
+-    private func startAmendmentFixture(in app: XCUIApplication) {
++    private func startAmendmentFixture(in app: XCUIApplication, dismissChecklist: Bool = true) {
+         // XCTest worker clones can retain VoiceOver independently of the visible
+         // simulator. Ordinary bootstrap taps require it off; speech tests enable
+         // it explicitly after setup. Do not change the owner's simulator defaults.
+@@ -8029,7 +8073,7 @@ final class NavigationFlightUITests: XCTestCase {
+                 || app.buttons["pending-amendment-pencil"].isHittable
+         }, object: nil)
+         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 8), .completed)
+-        if close.exists {
++        if dismissChecklist && close.exists {
+             close.tap()
+             XCTAssertTrue(close.waitForNonExistence(timeout: 4))
+         }
+diff --git a/docs/evidence/issue-269/validation/reviewphone390.json b/docs/evidence/issue-269/validation/reviewphone390.json
+new file mode 100644
+index 0000000..3c3d040
+--- /dev/null
++++ b/docs/evidence/issue-269/validation/reviewphone390.json
+@@ -0,0 +1,27 @@
++{
++  "activeTestPlanName": "NavigationFlight",
++  "counts": {
++    "expectedFailures": 0,
++    "failed": 0,
++    "notRun": 0,
++    "passed": 1,
++    "skipped": 0,
++    "total": 1
++  },
++  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/4E9E9052-CEDC-42AE-82DE-E1586A9AA98E/RunSomeTests/test-console-log-2026-12-02T11-15-53+02-00.txt",
++  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/4E9E9052-CEDC-42AE-82DE-E1586A9AA98E/RunSomeTests/AF4236B0-1B97-427A-9679-978F9667BEAA.txt",
++  "results": [
++    {
++      "displayName": "testCompletionReminderActions()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testCompletionReminderActions()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    }
++  ],
++  "schemeName": "NavigationFlight",
++  "summary": "1 tests: 1 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
++  "totalResults": 1,
++  "truncated": false,
++  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/4E9E9052-CEDC-42AE-82DE-E1586A9AA98E/RunSomeTests/Test-NavigationFlight-2026.12.02_11-15-53-+0200.xcresult"
++}
+diff --git a/docs/evidence/issue-269/validation/reviewphone402.json b/docs/evidence/issue-269/validation/reviewphone402.json
+new file mode 100644
+index 0000000..9171051
+--- /dev/null
++++ b/docs/evidence/issue-269/validation/reviewphone402.json
+@@ -0,0 +1,34 @@
++{
++  "activeTestPlanName": "NavigationFlight",
++  "counts": {
++    "expectedFailures": 0,
++    "failed": 0,
++    "notRun": 0,
++    "passed": 2,
++    "skipped": 0,
++    "total": 2
++  },
++  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/4E9E9052-CEDC-42AE-82DE-E1586A9AA98E/RunSomeTests/test-console-log-2026-12-02T11-13-47+02-00.txt",
++  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/4E9E9052-CEDC-42AE-82DE-E1586A9AA98E/RunSomeTests/6B9C7C91-35AA-49C8-AD70-F61ADEA46EB8.txt",
++  "results": [
++    {
++      "displayName": "testCompletionReminderActions()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testCompletionReminderActions()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    },
++    {
++      "displayName": "testManualCompletionCancellationAndRetry()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testManualCompletionCancellationAndRetry()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    }
++  ],
++  "schemeName": "NavigationFlight",
++  "summary": "2 tests: 2 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
++  "totalResults": 2,
++  "truncated": false,
++  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/4E9E9052-CEDC-42AE-82DE-E1586A9AA98E/RunSomeTests/Test-NavigationFlight-2026.12.02_11-13-47-+0200.xcresult"
++}
+diff --git a/docs/evidence/issue-269/validation/reviewphone440.json b/docs/evidence/issue-269/validation/reviewphone440.json
+new file mode 100644
+index 0000000..04eda48
+--- /dev/null
++++ b/docs/evidence/issue-269/validation/reviewphone440.json
+@@ -0,0 +1,27 @@
++{
++  "activeTestPlanName": "NavigationFlight",
++  "counts": {
++    "expectedFailures": 0,
++    "failed": 0,
++    "notRun": 0,
++    "passed": 1,
++    "skipped": 0,
++    "total": 1
++  },
++  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/4E9E9052-CEDC-42AE-82DE-E1586A9AA98E/RunSomeTests/test-console-log-2026-12-02T11-17-13+02-00.txt",
++  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/4E9E9052-CEDC-42AE-82DE-E1586A9AA98E/RunSomeTests/3D43DFCD-E36A-45E2-8E71-3AEC5431D3C0.txt",
++  "results": [
++    {
++      "displayName": "testCompletionReminderActions()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testCompletionReminderActions()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    }
++  ],
++  "schemeName": "NavigationFlight",
++  "summary": "1 tests: 1 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
++  "totalResults": 1,
++  "truncated": false,
++  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/4E9E9052-CEDC-42AE-82DE-E1586A9AA98E/RunSomeTests/Test-NavigationFlight-2026.12.02_11-17-13-+0200.xcresult"
++}
+diff --git a/docs/evidence/issue-269/validation/reviewregression.json b/docs/evidence/issue-269/validation/reviewregression.json
+new file mode 100644
+index 0000000..566cc1a
+--- /dev/null
++++ b/docs/evidence/issue-269/validation/reviewregression.json
+@@ -0,0 +1,363 @@
++{
++  "activeTestPlanName": "NavigationFlight",
++  "counts": {
++    "expectedFailures": 0,
++    "failed": 0,
++    "notRun": 0,
++    "passed": 49,
++    "skipped": 0,
++    "total": 49
++  },
++  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/4E9E9052-CEDC-42AE-82DE-E1586A9AA98E/RunSomeTests/test-console-log-2026-12-02T11-11-54+02-00.txt",
++  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/4E9E9052-CEDC-42AE-82DE-E1586A9AA98E/RunSomeTests/35477AC1-7EC6-43DA-9415-5E71CA610081.txt",
++  "results": [
++    {
++      "displayName": "Shadow location scope survives production recording stop and ends independently",
++      "errorMessages": [],
++      "identifier": "AircraftLocationServiceTests/shadowScopeIsIndependent()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Denied authorization remains a structured permission cause",
++      "errorMessages": [],
++      "identifier": "AircraftLocationServiceTests/deniedAuthorizationIsPublished()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Multiple observers share one acquisition stream",
++      "errorMessages": [],
++      "identifier": "AircraftLocationServiceTests/multipleObserversShareOneStream()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Recording and Position Check scopes coexist without cancelling each other",
++      "errorMessages": [],
++      "identifier": "AircraftLocationServiceTests/monitoringScopesCoexist()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Recording activity session follows the recording scope exactly once",
++      "errorMessages": [],
++      "identifier": "AircraftLocationServiceTests/recordingActivitySessionIsIdempotent()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Stopping cancels acquisition and monitoring can restart",
++      "errorMessages": [],
++      "identifier": "AircraftLocationServiceTests/cancellationAndRestart()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Only the latest accepted fix is published",
++      "errorMessages": [],
++      "identifier": "AircraftLocationServiceTests/latestFixReplacesPreviousFix()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "A late observer immediately receives the current published availability",
++      "errorMessages": [],
++      "identifier": "AircraftLocationServiceTests/lateObserverReceivesCurrentAvailability()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Authorization request is delegated as When In Use only",
++      "errorMessages": [],
++      "identifier": "AircraftLocationServiceTests/requestsWhenInUseAuthorization()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Shadow is opt-in, retains precise clocks, and continues only within post-closure bound",
++      "errorMessages": [],
++      "identifier": "ArrivalShadowTests/boundedPostClosure()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Observation cap, manual stop and replacement never rearm capture",
++      "errorMessages": [],
++      "identifier": "ArrivalShadowTests/explicitLimits()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "A stale closure/stop for another Flight cannot truncate this shadow session",
++      "errorMessages": [],
++      "identifier": "ArrivalShadowTests/staleClosureIsIgnored()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Dropped source observations remain an explicit sidecar gap even within three seconds",
++      "errorMessages": [],
++      "identifier": "ArrivalShadowTests/sourceSequenceGap()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Replacement during an awaited location start cannot attach an old shadow to a new Flight",
++      "errorMessages": [],
++      "identifier": "ArrivalShadowTests/replacementDuringStart()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "\"interruption\"",
++      "errorMessages": [],
++      "identifier": "ArrivalShadowTests/replayRevocation(boundary:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Delayed barometer readings preserve measurement and receipt clocks and stay stale",
++      "errorMessages": [],
++      "identifier": "ArrivalShadowTests/delayedBarometerTiming()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Manual ending confirms both conditions without fabricating route reports; retries and walking do not rearm",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/manualEnding()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Late navigation confirmation retains estimates and records the actual later pilot time",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/landingFirst()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Navigation first preserves capture until a test-gated qualified stop; advisory Stopped never closes",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/navigationFirst()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Keep Recording persists suppression; new candidates can remind; expired and moving candidates cannot confirm",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/suppressionAndStaleCandidates()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "\"afterManifest\"",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/diskBarriers(_:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Uncertain write outcomes stay unpublished until identical retry can reconcile",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/uncertainOutcome()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "An uncertain candidate ending rejects a retry with changed candidate identity",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/uncertainCandidateIdentity()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Identity and generation mismatches leave completion unchanged",
++      "errorMessages": [],
++      "identifier": "FlightCompletionTests/staleIdentity()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Manual completion closes diagnostics, stops both scopes and rejects restart",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/manualCompletionStopsShadow()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Late location callbacks cannot replace a committed ended status",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/closedStatusSurvivesLateCallbacks()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Rejected stale completion releases retry and permits a fresh manual confirmation",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/staleCompletionCanReopen()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Loaded Flight arms capture and publishes prepared without creating a package",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/loadedFlightArmsCapture()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Supplemental source failure does not block GPS recording",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/supplementalFailureDoesNotBlockGPSRecording()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Ground movement remains hidden and timeout leaves no incomplete package",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/provisionalMovementRemainsHidden()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Credible takeoff promotes the complete buffer without changing navigation",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/takeoffPromotesBufferedRecording()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Legacy landing and stop preserve recording until explicit ending or validated candidate release",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/legacyPhysicalStopDoesNotClose()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Already-airborne launch publishes an explicit partial recording",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/airborneLaunchPublishesPartialStatus()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Start Leg after automatic promotion uses the existing recording",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/startLegAfterAutomaticPromotion()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Manual successor leg reuses the recording with one durable start event",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/manualSuccessorLegReusesRecording()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Failed automatic promotion never publishes a non-durable recording",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/automaticPromotionFailureRemainsPrepared()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Buffered GPS, gap, and resumed delivery publish distinct recording states",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/gpsLifecyclePresentation()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "GPS samples do not re-enable Navigation Complete after it commits",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/navigationCompletionSurvivesGPSUpdates()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Successful Start Leg commit publishes the committed transition and recording status",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/successfulStartLegCommit()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Failed Start Leg commit preserves the ready Flight and exposes a restrained error",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/failedStartLegCommit()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Replacing an ended Flight resets recording state and allows a fresh recording",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/endedFlightCanRestartRecording()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Storage degradation projects a warning without disabling navigation commits",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/storageDegradationWarnsWithoutBlockingNavigation()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Low storage has explicit symbol-and-text status semantics",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/lowStorageHasExplicitStatusSemantics()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Phase expires without callbacks; Flight replacement and disarm revoke publication",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/phaseLifecycle()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "Prepared sensing discloses ground phases and expiry without starting recording",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/preparedPhaseDisclosure()",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "\"replace\"",
++      "errorMessages": [],
++      "identifier": "FlightRecordingCoordinatorTests/staleCapturePublication(action:)",
++      "state": "Passed",
++      "targetName": "NavigationFlightTests"
++    },
++    {
++      "displayName": "testCompletionReminderPreservesExpandedLandscapeControls()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testCompletionReminderPreservesExpandedLandscapeControls()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    },
++    {
++      "displayName": "testCompletionReminderActions()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testCompletionReminderActions()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    },
++    {
++      "displayName": "testCompletionReminderActionsLandscape()",
++      "errorMessages": [],
++      "identifier": "NavigationFlightUITests/testCompletionReminderActionsLandscape()",
++      "state": "Passed",
++      "targetName": "NavigationFlightUITests"
++    }
++  ],
++  "schemeName": "NavigationFlight",
++  "summary": "49 tests: 49 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
++  "totalResults": 49,
++  "truncated": false,
++  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/4E9E9052-CEDC-42AE-82DE-E1586A9AA98E/RunSomeTests/Test-NavigationFlight-2026.12.02_11-11-54-+0200.xcresult"
++}

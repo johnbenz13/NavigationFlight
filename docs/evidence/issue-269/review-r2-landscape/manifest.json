@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "B964D8DC-B1CC-4518-918E-1E01FD0A08B7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC review identified landscape_0_3FA99DD7-4E2F-4D78-BB7C-781049A6D978.png",
+        "timestamp" : 1796202626.656
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "42D8B756-FF95-4E8E-8406-AA7FB74E21AB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC review destination landscape_0_09C5A2B6-B170-48E0-8DA0-4D4277293149.png",
+        "timestamp" : 1796202623.773
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "06D36973-4C08-416E-9F94-A11BBD62038C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC review reopened landscape_0_A222B4B4-5A1D-457D-A491-FA57E81036AA.png",
+        "timestamp" : 1796202619.502
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "47F99271-D443-47FA-ADD3-7EF56C93FC86.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC review expanded landscape_0_55166B50-5F6F-49D3-BD42-F2012ECBE1BD.png",
+        "timestamp" : 1796202614.683
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCompletionReminderPreservesExpandedLandscapeControls()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompletionReminderPreservesExpandedLandscapeControls"
+  }
+]

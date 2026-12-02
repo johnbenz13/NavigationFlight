@@ -1,0 +1,27 @@
+{
+  "activeTestPlanName": "NavigationFlight",
+  "counts": {
+    "expectedFailures": 0,
+    "failed": 0,
+    "notRun": 0,
+    "passed": 1,
+    "skipped": 0,
+    "total": 1
+  },
+  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/4E9E9052-CEDC-42AE-82DE-E1586A9AA98E/RunSomeTests/test-console-log-2026-12-02T11-15-53+02-00.txt",
+  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/4E9E9052-CEDC-42AE-82DE-E1586A9AA98E/RunSomeTests/AF4236B0-1B97-427A-9679-978F9667BEAA.txt",
+  "results": [
+    {
+      "displayName": "testCompletionReminderActions()",
+      "errorMessages": [],
+      "identifier": "NavigationFlightUITests/testCompletionReminderActions()",
+      "state": "Passed",
+      "targetName": "NavigationFlightUITests"
+    }
+  ],
+  "schemeName": "NavigationFlight",
+  "summary": "1 tests: 1 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
+  "totalResults": 1,
+  "truncated": false,
+  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/4E9E9052-CEDC-42AE-82DE-E1586A9AA98E/RunSomeTests/Test-NavigationFlight-2026.12.02_11-15-53-+0200.xcresult"
+}

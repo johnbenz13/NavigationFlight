@@ -24,6 +24,8 @@ slice fixes truthful new-completion projections without claiming its historical 
 | Serialized/idempotent completion; reject changed identity/generation; reconcile uncertain writes before retry; no undurable success | before/after journal and manifest barriers, uncertain reconciliation, changed candidate ID | Technical completion transaction; 15:525/533 | `diskBarriers` all four cases, `uncertainOutcome`, `uncertainCandidateIdentity`, `staleIdentity` pass. |
 | Walking never rearms; truthful cockpit/library/detail; legacy outcomes preserved; export/privacy preserved | ended → late callbacks → Flights/detail → diagnostic round trip | FC-016/026/028; existing surfaces; 17:523 read-only rule | `manualEnding`, `closedStatusSurvivesLateCallbacks`, library/detail UI, schema-2 round trip pass; existing storage/recovery regressions pass. Human presentation approval pending. |
 | Default-size iPad portrait/landscape; phone 402/390/440 pt; resizing; native 44 pt actions; legibility/contrast and Reduce Motion | deterministic flows with full-screen capture; direct device checks | FC-016; 14:296/539/588, 17:676 adaptive rule, DC-19/20, 22:700 | iPad portrait/landscape and all three compact widths pass. Device resizing/motion result below. Human visual approval pending. |
+| Review R1: durable manual ending terminates optional diagnostics; ended Flight cannot restart capture | Active recording + location hub + shadow → manual completion → restart attempt | Existing manual-ending diagnostics contract; review 7340061365 | `manualCompletionStopsShadow` passes with recording/shadow scope stop counters; production closure is notified for both manual/candidate paths. Existing bounded post-closure and stale-identity shadow tests pass. |
+| Review R2: fullscreen landscape checklist/title/Close and destination remain operable with reminder | Rotate before Start → expanded checklist → Close → reopen → Noted → reveal frequencies → identify destination | FC-016; Figma 14:588 / 22:700 | New UI regression passes; [expanded](review-r2-final/51BED7C1-C29D-4F93-81C5-AC2F36329022.png), [destination](review-r2-final/6E0178CD-7A31-4080-8B14-58B3355C7D5E.png), [frequencies](review-r2-final/B699666E-69B6-4A5A-B396-88500E999BBD.png). Human acceptance of rendered adaptation pending. |
 
 Pre-edit: current Figma contexts/screenshots were retrieved and directly compared
 with [baseline](baseline/) prepared/active/disclosure/legacy ending/cancel/reopen
@@ -85,6 +87,12 @@ every later source edit was compiled into an earlier run.
 
 | Inputs / check | Result / retained evidence |
 | --- | --- |
+| Review remediation build-for-testing, 11:11:36 | Passed, no errors; Xcode log `BuildProject-Log-20261202-111136.txt` in ActionArtifacts run `4E9E9052-CEDC-42AE-82DE-E1586A9AA98E`. |
+| Review completion/coordinator/shadow/location scopes + three iPad UI flows | 49/49 passed; [summary](validation/reviewregression.json). Both rotate-before-start with expanded children and start-before-rotate covered. |
+| Review phone 402 pt reminder and manual cancel/save/failure/return/retry/end/library/detail | 2/2 passed; [summary](validation/reviewphone402.json), [reminder](review-phone-402/), [manual captures](review-phone-402-manual/). |
+| Review phone 390 / 440 pt reminder/suppression/disclosure/ending | 1/1 each passed; [390 summary](validation/reviewphone390.json), [440 summary](validation/reviewphone440.json), [390 capture](review-phone-390/), [440 capture](review-phone-440/). |
+| Review source identity | [Review source hashes](review-source.json); source unchanged after passing runs. Earlier unaffected core/storage/recovery/Debrief checks reused. No full-suite claim; prior unrelated corrupt-package label failure remains as recorded below. |
+
 | Clean base; blocker #268 / PR #275 merged into main; fetch/pull/ancestry, divergence | Passed: e8cb149, main/origin 0/0; dedicated feature branch before edits. |
 | Stable domain/storage/recovery/Debrief regression run, 09:20 | 211/211 pass; [summary](validation/targetedFinal269.json). |
 | Final completion/coordinator changes, 09:42 | 29/29 pass, including changed-candidate uncertain retry and stale retry release; [summary](validation/lastDomain269.json). Earlier unaffected regression passes reused. |
@@ -184,3 +192,44 @@ human product/visual acceptance, merge and issue closure are not claimed.
 Documentation-only scope disposition: reviewed local links and ran staged/unstaged
 `git diff --check`; existing source/build/test evidence remains valid. No application
 source, runtime resources, simulator size constraints or tests changed.
+
+
+## PR #276 review remediation — 2026-12-02
+
+Both findings reproduced before fixing: the coordinator integration test left
+`productionHasClosed` false with diagnostics active, and the landscape Close frame
+began at y=152.5 while Keep Recording extended to y=211.0. The [before capture](review-r2-before/)
+was opened and inspected. This is supported fullscreen iPad, not the owner's excluded
+375×486 window.
+
+R1 now notifies shadow production closure after durable completion. Explicit manual
+ending also stops diagnostics with the Flight identity guard; the coordinator checks
+its engine/generation again after awaiting that stop. Candidate closure keeps its
+existing bounded post-closure capture policy.
+
+R2 uses an actual vertical notice/cockpit layout instead of only adjusting the safe
+area. The checklist is bounded by its available height (up to its existing 760 pt),
+with its existing inner scroll area. When the landscape console does not fit, its
+instruments/frequencies scroll while Position Check and destination actions remain
+pinned. The normal arrangement remains the first ViewThatFits option. Shared
+bootstrap gained an opt-in to retain the automatically expanded checklist; default
+callers retain their previous behavior.
+
+Viewed all retained changed-state screenshots. Direct Figma comparison used current
+14:588 / 22:700 for landscape, 14:296 for portrait, and 14:539 for compact widths.
+Notice typography, spacing, native action hierarchy and semantics are preserved;
+checklist title/Close and complete destination action are visible. Frequency plan
+is reachable by a bounded console scroll. The existing contextual/native
+adaptations above still apply; no whole-cockpit pixel-match claim. White map content
+and long synthetic waypoint/frequency labels are fixture content. No assets changed.
+Default-size touch/legibility coverage is retained. No new animation was introduced;
+prior Reduce Motion checks remain valid. Human visual/product acceptance is pending.
+
+Effort for this review pass: approximately 5 minutes diagnosis/contract recovery,
+4 minutes implementation, 10 minutes tests/device runs, and 5 minutes evidence and
+delivery. Avoidable work: one intermediate two-test rerun after an unmatched scripted
+R1 replacement and an incomplete first layout fix (the fixed checklist height still
+overflowed); diagnosed from source/diff and rendered geometry, then corrected.
+One 440 pt export used a mistyped timestamp; corrected against the original result
+without rerunning tests. Required red reproductions and final broadened regressions
+are separate from these avoidable retries.

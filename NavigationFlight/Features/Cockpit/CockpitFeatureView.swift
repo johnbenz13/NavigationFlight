@@ -77,18 +77,20 @@ struct CockpitFeatureView: View {
     }
 
     private var presentedContent: some View {
-        content
-            .safeAreaBar(edge: .top, spacing: 0) {
-                if recordingCoordinator.completionSaving {
-                    completionNotice(.saving)
-                } else if recordingCoordinator.completionFailed && !hidesCompletionFailure {
-                    completionNotice(.failure)
-                } else if recordingCoordinator.showsCompletionReminder {
-                    completionNotice(.reminder)
-                } else if recordingCoordinator.isNavigationCompletionCommitted && recordingCoordinator.completionClosedAt == nil {
-                    completionNotice(.awaitingPhysical)
-                }
+        // Give the cockpit and its overlays actual bounds below the notice;
+        // a safe-area inset alone leaves top-aligned overlay children underneath it.
+        VStack(spacing: 0) {
+            if recordingCoordinator.completionSaving {
+                completionNotice(.saving)
+            } else if recordingCoordinator.completionFailed && !hidesCompletionFailure {
+                completionNotice(.failure)
+            } else if recordingCoordinator.showsCompletionReminder {
+                completionNotice(.reminder)
+            } else if recordingCoordinator.isNavigationCompletionCommitted && recordingCoordinator.completionClosedAt == nil {
+                completionNotice(.awaitingPhysical)
             }
+            content
+        }
             .task(id: state.flight?.id) {
                 if let id = state.flight?.id, let request = draftPersistence?.stagedDisarms[id],
                    state.pendingAmendmentManagementSave == nil {

@@ -66,7 +66,12 @@ final class FlightRecordingCoordinator {
             updateCompletion(committed)
             pendingCompletionIntent = nil
             status = committed.recording.map { Self.status(for: $0, degradations: storageDegradations) } ?? status
-            if committed.recording?.closure != nil {
+            if let closure = committed.recording?.closure {
+                arrivalShadow.productionClosed(closure, flightID: committed.flight.id)
+                if intent.action == .manualEnd {
+                    await arrivalShadow.stop(reason: "Pilot ended recording", expectedFlightID: committed.flight.id)
+                    guard self.engine === engine, captureGeneration == generation else { return }
+                }
                 recoveryCheckpointTask?.cancel()
                 recoveryCheckpointTask = nil
                 await stopRecordingLocationCapture()

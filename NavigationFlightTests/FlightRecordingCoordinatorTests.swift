@@ -5,6 +5,32 @@ import Testing
 @MainActor
 @Suite("Flight recording application coordination")
 struct FlightRecordingCoordinatorTests {
+    @Test("Manual completion closes diagnostics, stops both scopes and rejects restart")
+    func manualCompletionStopsShadow() async throws {
+        let fixture = makeFixture()
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let source = CompletionLocationSource()
+        let hub = AircraftLocationService(source: source)
+        let coordinator = FlightRecordingCoordinator(store: InMemoryFlightRecordingStore(),
+            wallClockNow: { fixture.startedAt.addingTimeInterval(30) }, arrivalShadowDirectory: directory)
+        await coordinator.arm(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot, locationHub: hub)
+        _ = try await coordinator.startLeg(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot,
+            at: fixture.startedAt, recordingID: UUID(), eventIDs: [UUID(), UUID()])
+        await coordinator.arrivalShadow.start()
+        #expect(coordinator.arrivalShadow.isCapturing)
+        await coordinator.refreshPhase()
+        await coordinator.completeFlight(try #require(coordinator.completionIntent(.manualEnd)))
+        #expect(coordinator.status == .closedComplete)
+        #expect(coordinator.arrivalShadow.productionHasClosed)
+        #expect(!coordinator.arrivalShadow.isCapturing)
+        #expect(await source.recordingStops == 1)
+        #expect(await source.shadowStops == 1)
+        await coordinator.arrivalShadow.start()
+        #expect(!coordinator.arrivalShadow.isCapturing)
+        #expect(await source.shadowStarts == 1)
+    }
+
     @Test("Late location callbacks cannot replace a committed ended status")
     func closedStatusSurvivesLateCallbacks() async throws {
         let fixture = makeFixture()
@@ -643,4 +669,17 @@ private extension PhysicalFlightDetectionPolicy {
         provisionalTimeout: .seconds(30),
         airborneLaunchWindow: .seconds(8)
     )
+}
+
+private actor CompletionLocationSource: AircraftLocationSource {
+    private(set) var recordingStops = 0
+    private(set) var shadowStops = 0
+    private(set) var shadowStarts = 0
+    nonisolated func updates() -> AsyncThrowingStream<LocationSourceEvent, Error> {
+        AsyncThrowingStream { _ in }
+    }
+    func requestWhenInUseAuthorization() async {}
+    func endRecordingActivity() { recordingStops += 1 }
+    func beginShadowActivity() { shadowStarts += 1 }
+    func endShadowActivity() { shadowStops += 1 }
 }

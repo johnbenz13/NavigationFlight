@@ -2780,6 +2780,29 @@ struct CockpitView: View {
     }
 
     private var landscapeControlPanel: some View {
+        ViewThatFits(in: .vertical) {
+            VStack(alignment: .leading, spacing: 12) {
+                landscapeInstrumentsAndFrequencies
+                Divider()
+                positionCheckAndProgressionControls
+            }
+            VStack(alignment: .leading, spacing: 12) {
+                // Keep reporting and Position Check available while the reminder
+                // reduces height. Instruments/frequencies retain their own viewport.
+                ScrollView {
+                    landscapeInstrumentsAndFrequencies
+                }
+                .accessibilityIdentifier("landscape-console-instruments")
+                Divider()
+                positionCheckAndProgressionControls
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 18)
+        .background(Color(.systemBackground)).overlay(alignment: .leading) { Divider() }
+    }
+
+    private var landscapeInstrumentsAndFrequencies: some View {
         VStack(alignment: .leading, spacing: 12) {
             activeLegInstrumentsHeader
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
@@ -2797,12 +2820,7 @@ struct CockpitView: View {
             .buttonStyle(.plain)
             .foregroundStyle(.tint)
             .accessibilityIdentifier("open-frequency-plan")
-            Divider()
-            positionCheckAndProgressionControls
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 18)
-        .background(Color(.systemBackground)).overlay(alignment: .leading) { Divider() }
     }
 
     private var headingMetric: some View {
@@ -3648,16 +3666,19 @@ private struct LegStartChecklistOverlay: View {
            let legStartedAt {
             Group {
                 if state.presentationState == .expanded, !isCompact {
-                    ZStack {
-                        ModalDismissBackdrop(onDismiss: onCollapse)
-                        LegStartChecklistCard(
-                            checklist: checklist,
-                            legStartedAt: legStartedAt,
-                            isCompact: false,
-                            onCollapse: onCollapse,
-                            onNoted: onNoted
-                        )
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    GeometryReader { geometry in
+                        ZStack {
+                            ModalDismissBackdrop(onDismiss: onCollapse)
+                            LegStartChecklistCard(
+                                checklist: checklist,
+                                legStartedAt: legStartedAt,
+                                isCompact: false,
+                                availableHeight: geometry.size.height,
+                                onCollapse: onCollapse,
+                                onNoted: onNoted
+                            )
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                        }
                     }
                 } else if state.presentationState == .collapsed {
                     Button(action: onReopen) {
@@ -3713,6 +3734,7 @@ private struct LegStartChecklistCard: View {
     let checklist: LegStartChecklistPresentation
     let legStartedAt: Date
     let isCompact: Bool
+    var availableHeight: CGFloat? = nil
     let onCollapse: () -> Void
     let onNoted: () -> Void
     private let primaryText = Color(red: 20 / 255, green: 26 / 255, blue: 36 / 255)
@@ -3773,7 +3795,7 @@ private struct LegStartChecklistCard: View {
         }
         .padding(.horizontal, isCompact ? 20 : 22)
         .padding(.vertical, isCompact ? 16 : 14)
-        .frame(width: isCompact ? nil : 380, height: isCompact ? nil : 760, alignment: .topLeading)
+        .frame(width: isCompact ? nil : 380, height: isCompact ? nil : min(760, availableHeight ?? 760), alignment: .topLeading)
         .frame(maxWidth: isCompact ? .infinity : nil, maxHeight: isCompact ? .infinity : nil, alignment: .topLeading)
         .background(
             Color(red: 251 / 255, green: 252 / 255, blue: 1).opacity(0.97),

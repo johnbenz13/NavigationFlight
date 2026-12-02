@@ -21,6 +21,50 @@ final class NavigationFlightUITests: XCTestCase {
     }
 
     @MainActor
+    func testCompletionReminderPreservesExpandedLandscapeControls() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape coverage")
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready",
+            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stopped"])
+        XCUIDevice.shared.orientation = .landscapeLeft
+        startAmendmentFixture(in: app, dismissChecklist: false)
+        let keep = app.buttons["completion-keep-recording"]
+        XCTAssertTrue(keep.waitForExistence(timeout: 5))
+        let close = app.buttons["leg-start-checklist-close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        captureEvidence("FC review expanded landscape")
+        XCTAssertGreaterThanOrEqual(close.frame.minY, keep.frame.maxY)
+        XCTAssertTrue(app.frame.contains(close.frame))
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 3))
+        app.buttons["leg-start-checklist-chip"].tap()
+        XCTAssertTrue(close.waitForExistence(timeout: 3))
+        XCTAssertGreaterThanOrEqual(close.frame.minY, keep.frame.maxY)
+        captureEvidence("FC review reopened landscape")
+        app.buttons["leg-start-checklist-noted"].tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 3))
+        let identify = app.buttons["waypoint-identified"]
+        XCTAssertTrue(identify.waitForExistence(timeout: 3))
+        XCTAssertTrue(identify.isHittable)
+        XCTAssertTrue(app.frame.contains(identify.frame))
+        XCTAssertGreaterThanOrEqual(identify.frame.height, 44)
+        captureEvidence("FC review destination landscape")
+        let instruments = app.scrollViews["landscape-console-instruments"]
+        let frequencies = app.buttons["open-frequency-plan"]
+        for _ in 0..<3 where !frequencies.isHittable { instruments.swipeUp() }
+        XCTAssertTrue(frequencies.isHittable)
+        XCTAssertTrue(app.frame.contains(frequencies.frame))
+        XCTAssertTrue(app.frame.contains(identify.frame))
+        captureEvidence("FC review frequencies landscape")
+        instruments.swipeDown()
+        identify.tap()
+        XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 3))
+        XCTAssertTrue(keep.exists)
+        captureEvidence("FC review identified landscape")
+    }
+
+    @MainActor
     private func verifyCompletionReminder(landscape: Bool = false) throws {
         defer { XCUIDevice.shared.orientation = .portrait }
         XCUIDevice.shared.orientation = .portrait
@@ -8001,7 +8045,7 @@ final class NavigationFlightUITests: XCTestCase {
     }
 
     @MainActor
-    private func startAmendmentFixture(in app: XCUIApplication) {
+    private func startAmendmentFixture(in app: XCUIApplication, dismissChecklist: Bool = true) {
         // XCTest worker clones can retain VoiceOver independently of the visible
         // simulator. Ordinary bootstrap taps require it off; speech tests enable
         // it explicitly after setup. Do not change the owner's simulator defaults.
@@ -8029,7 +8073,7 @@ final class NavigationFlightUITests: XCTestCase {
                 || app.buttons["pending-amendment-pencil"].isHittable
         }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 8), .completed)
-        if close.exists {
+        if dismissChecklist && close.exists {
             close.tap()
             XCTAssertTrue(close.waitForNonExistence(timeout: 4))
         }

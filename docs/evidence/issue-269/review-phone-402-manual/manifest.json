@@ -1,0 +1,62 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "AF581888-7EC0-4F82-8AFF-67A6A32D4158.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC detail complete portrait_0_07E58327-67BB-4826-A788-242D0F20937C.png",
+        "timestamp" : 1796202947.531
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "552E6F71-0B3F-4AB3-B082-B266578B3BEC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC library complete portrait_0_086F39C2-9985-44BB-B8AC-5BA311D07411.png",
+        "timestamp" : 1796202943.439
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B0429582-3EA0-416E-97C8-0D0F0A11403E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC manual ended portrait_0_DA923AE2-AB53-4FFF-9F77-1C5A03E876A1.png",
+        "timestamp" : 1796202938.923
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "3DA73142-B0ED-4767-A441-67D6D8D6D24B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC failure portrait_0_8322BB2C-7631-439C-AA67-EDF6D2DB9C5A.png",
+        "timestamp" : 1796202928.457
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "DA0B8E46-A00C-4249-9A6B-ECB61BBAF0CD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC saving portrait_0_4DEDD2E0-EC0C-4265-B3C7-66817E9FE1B4.png",
+        "timestamp" : 1796202924.07
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "DAE255FF-87CF-457A-8C4E-833C12BFEEEB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC manual both confirmation portrait_0_CB8E6B7E-429E-4E44-A257-52470E983698.png",
+        "timestamp" : 1796202916.577
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testManualCompletionCancellationAndRetry()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testManualCompletionCancellationAndRetry"
+  }
+]

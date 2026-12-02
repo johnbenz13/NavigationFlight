@@ -1,0 +1,10 @@
+{
+  "reviewedBase": "a009c3d8f18a77a4bb12c7f46143e36e6632d064",
+  "files": {
+    "NavigationFlight/Features/Cockpit/CockpitFeatureView.swift": "c9abad97de6e02b656ee531daea0048ed6ccc7b846d7adc8aed2d1b300618789",
+    "NavigationFlight/Features/Cockpit/CockpitView.swift": "510ebb58dafe3fc54651eccb8307fdd821f8e39c9de031fa371ba3492a7506e0",
+    "NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift": "749b9271d973d5e5eff45b1c2a1b3e50923c4bdef49fdbc65e77d4101de712c8",
+    "NavigationFlightTests/FlightRecordingCoordinatorTests.swift": "62eb4e0118b3e5b8c67c17aba7159023369518525a8601393e5ed5bf02610dbe",
+    "NavigationFlightUITests/NavigationFlightUITests.swift": "4158792b16215866431522a0cd955b341cb92075e79e69c9bca7b8b8d3f25785"
+  }
+}

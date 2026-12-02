@@ -1,0 +1,19 @@
+{
+  "codeRevision": "9bc1c64ad42750ef7fc12e4ee1fb49448fc4cb5f",
+  "device": "AP01-iPad-11-Reference",
+  "udid": "07C2B017-8241-45BD-B859-E82C930C634F",
+  "points": "834x1194 portrait",
+  "pidVerifiedAlive": 83506,
+  "libraryID": "pr-275-r1-prepared-handoff-preview-20261202",
+  "phaseFixture": "prepared",
+  "planFixture": "representative-v7 base64",
+  "appCodeHashes": "../verified-source.json",
+  "state": "Prepared Unknown/GPS stale disclosure open; no End Flight; Start Leg never tapped",
+  "host": "DeviceHub open; owner selects device and View Screen; host canvas selection unavailable",
+  "files": {
+    "preparing-hierarchy.txt": "3bee5ea3814eb9f5a56a57fc4e50cc391caa47c5bb8edcd42552d06dac233348",
+    "preparing.png": "d4b4a3fcca13e683854a924200fbc52bf7eb4bd2df0550b2713d6d2a780d0562",
+    "live-unknown-hierarchy.txt": "963a79468a1727ed975104fd1e0581092591898b3026b24a6c0f9d6649013297",
+    "live-unknown.png": "e79d378450c0f60f82f05b352e9b12856516421b1cb5548e4703c3af288614e7"
+  }
+}

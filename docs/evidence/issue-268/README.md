@@ -64,6 +64,8 @@ no iPhone landscape, Larger Text or new screen-reader gates.
 | Same R1 source; iPhone 17e 390 pt; 06:51:55 | Same prepared flow/adaptation | 1/1 passed; [provenance](review-r1/iphone-390/provenance.json) |
 | Same R1 source; iPhone 18 Pro Max 440 pt; 06:53:50 | Same prepared flow/adaptation | 1/1 passed; [provenance](review-r1/iphone-440/provenance.json) |
 | Same R1 source; iPad; 06:55:09 | Final BuildProject | Passed, zero errors; `BuildProject-Log-20261202-065509.txt` retained in ActionArtifacts/74709485-0DE8-471C-A69F-5C4D7B4F471B/BuildProject |
+| R1 code 9bc1c64; live iPad handoff | Preparing and expired Unknown, explicit buffering/no recording, Start retained/no ending action; matching executable/dylib hashes; PID83506 alive | Passed; [live capture/provenance](review-r1/handoff/provenance.json). DeviceHub open, owner selects reference iPad and View Screen |
+| R1 response on PR275 | Target/revision/finding/three remote embeds read back; actual GitHub body HTML rendered in WebKit and inspected | Passed; [published response](https://github.com/johnbenz13/NavigationFlight/pull/275#issuecomment-7335563491), [readback metadata](review-r1/publication.json). Preview CSS is custom; PR browser chrome not inspected |
 
 
 `FlightPhaseDetectorTests` covers GPS-only trends/hysteresis, all phases, qualified
@@ -176,8 +178,8 @@ verified interrupted panel and its compact wrapping is freshly checked above.
 R1 original capture hashes (20/20), local links and `git diff --check` passed.
 [Current R1 Swift/app hashes](review-r1/verified-source.json) distinguish this
 remediation from the original implementation manifest. Approximate R1 effort:
-review/authority 4m, implementation 4m, test/tool repair 2m, verification/evidence
-8m, delivery/handoff 8m; no application test/build reruns. A temporary WebKit
+review/authority 4m, implementation 4m, test/tool repair 4m, verification/evidence
+8m, delivery/handoff 10m; no application test/build reruns. A temporary WebKit
 publication verifier required actor-isolation correction, a visible window for
 image painting and removal of an unsupported JavaScript promise result (three
 avoidable tooling retries, about two minutes). No repository code or application
@@ -187,3 +189,14 @@ R1 generated patches also retain blank EOF context from the captured diff; the
 existing issue-scoped `.gitattributes` exception includes that exact-provenance
 case. The initial staged check caught this after the commit command had already
 been queued; corrected and rechecked before push, without altering the patches.
+
+R1 handoff tooling recovered an expired stored plan value (empty disposable library)
+and expired device sessions. A live Taxiing capture missed the short freshness
+window; it is not claimed as live evidence. One unnecessary fixture refresh had
+already begun when stopped; Taxiing is covered by all five committed UI flows.
+No application source or automated test/build rerun resulted. These avoidable
+handoff/tooling retries add roughly three minutes to the publication-renderer
+repairs recorded above. Current live preview is Prepared Unknown/GPS stale,
+fullscreen portrait, with no Start Leg action taken. Original captures, matching
+hashes and the publication readback are retained under review-r1. This follow-up
+is evidence/documentation only; the verified Swift source remains 9bc1c64.

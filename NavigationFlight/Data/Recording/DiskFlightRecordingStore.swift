@@ -387,7 +387,11 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
         let navigationState = snapshot.recording.navigationState == .complete ? "complete" : manifest.navigationState
         // Consistent retained evidence must remain readable without directory writes.
         // An interrupted journal commit still requires a durable manifest repair.
-        guard manifest.closure != closure || manifest.navigationState != navigationState ||
+        // Manifest ISO8601 dates have whole-second precision; the journal retains
+        // the exact confirmation time. Compare the representation we can persist.
+        let persistedClosure = try FlightRecordingCoding.encoder.encode(manifest.closure)
+        let projectedClosure = try FlightRecordingCoding.encoder.encode(closure)
+        guard persistedClosure != projectedClosure || manifest.navigationState != navigationState ||
                 manifest.nextEventSequence != snapshot.recording.nextEventSequence else { return }
         manifest.closure = closure
         manifest.navigationState = navigationState

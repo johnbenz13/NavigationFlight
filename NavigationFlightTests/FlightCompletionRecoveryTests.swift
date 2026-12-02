@@ -145,14 +145,27 @@ struct FlightCompletionRecoveryTests {
     }
 
     @Test("Reconciled completion evidence stays available without directory writes",
-           arguments: ["pending", "suppressed"])
+           arguments: ["pending", "suppressed", "completed-quarter", "completed-near-second"])
     func reconciledReadWithoutWrites(_ scenario: String) async throws {
         let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let store = DiskFlightRecordingStore(rootDirectory: root)
         try await CompletionRecoveryFixture.populateIfNeeded(store: store, sourceData: source(),
                                                              scenario: scenario, now: now)
-        let original = try #require(await store.packages().first?.snapshot)
+        let seeded = try #require(await store.packages().first?.snapshot)
+        let confirmedAt = now.addingTimeInterval(scenario == "completed-quarter" ? 0.25 : 0.999)
+        if scenario.hasPrefix("completed") {
+            let recording = seeded.recording
+            let ending = FlightCompletionRecord(operationID: UUID(), recordingID: recording.id,
+                flightID: recording.flightID, generation: UUID(), expectedSequence: recording.nextEventSequence,
+                action: .manualEnd, confirmedAt: confirmedAt, confirmsNavigation: true, candidate: nil)
+            let writer: any FlightRecordingStore = store
+            try await writer.commitCompletion(.init(record: ending, startedAt: recording.startedAt))
+        }
+        let original = try await store.readSnapshot(id: seeded.recording.id)
+        if scenario.hasPrefix("completed") {
+            #expect(original.recording.closure?.closedAt == confirmedAt)
+        }
         let directory = root.appending(path: original.recording.id.uuidString.lowercased())
         let manifestURL = directory.appending(path: "manifest.json")
         let manifest = try Data(contentsOf: manifestURL)

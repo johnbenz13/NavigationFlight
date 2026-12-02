@@ -144,6 +144,23 @@ complete**, and no acceptance, merge, release or closure is inferred.
 
 ### Review remediation R1 (2026-12-02)
 
+Follow-up [review](https://github.com/johnbenz13/NavigationFlight/pull/277#issuecomment-7350180641)
+found that the first fix below covered nil closures but missed fractional completed
+timestamps. It is superseded by comparing encoded closure representations with the
+existing manifest encoder, whose ISO8601 precision is whole seconds. Exact journal
+confirmation dates and the on-disk format remain unchanged; DTO equality removed.
+Extended no-directory-write cases at +0.25 and +0.999 seconds both reproduced the
+permission failure before the fix (`17:22:33`, 12 passed/2 failed). After the fix,
+BuildProject including test targets passed (`BuildProject-Log-20261202-172314.txt`)
+and [35/35 focused tests passed](r1-fractional-tests.txt), zero failures/skips,
+including both fractional completed cases and all four interrupted-write barriers.
+The completed cases additionally assert exact journal-derived closure timestamps.
+Result: `Test-NavigationFlight-2026.12.02_17-23-14-+0200.xcresult`.
+No presentation change; prior visual/resize acceptance limitations remain open.
+`git diff --check` passed. Follow-up effort approximately 5 minutes: diagnosis/test
+reproduction 2, implementation 1, verification 1, delivery 1. One avoidable narrow
+test invocation selected only one parameter; suite-level runs covered all cases.
+
 [Review finding](https://github.com/johnbenz13/NavigationFlight/pull/277#issuecomment-7349894277):
 fixed unnecessary manifest replacement on reconciled completion reads. The helper
 compares closure, navigation state and next sequence before writing; actual repair

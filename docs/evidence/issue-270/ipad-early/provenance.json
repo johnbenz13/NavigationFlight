@@ -1,0 +1,123 @@
+{
+  "exportedAt": "2026-12-02T12:57:56.319621+00:00",
+  "originalResultBundle": "/private/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/RunSomeTests/Test-NavigationFlight-2026.12.02_14-56-49-+0200.xcresult",
+  "resultInfoSHA256": "a6abb73078dbdeb9a16014462e41ba221294e982cc6de11a952a365e6d8953aa",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 3,
+        "passedTests": 6,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 1,
+    "finishTime": 1796216248.446,
+    "passedTests": 3,
+    "result": "Failed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796216209.151,
+    "statistics": [
+      {
+        "subtitle": "8 test runs",
+        "title": "3 tests ran with dynamic parameters"
+      }
+    ],
+    "testFailures": [
+      {
+        "failureText": "Expectation failed: recovery.state == .none\nrecovery.state \u2192 .single(NavigationFlight.RecoveryCandidate(recordingID: A70BCBFC-068D-4307-AE6D-C22985CC0AE0, flightPlanTitle: \"Coastal training navigation\", startedAt: 2027-01-15 07:58:00 +0000, lastActivityAt: Optional(2027-01-15 07:59:30 +0000), expiresAt: Optional(2027-01-15 08:04:30 +0000)))",
+        "targetName": "NavigationFlightTests",
+        "testIdentifier": 1,
+        "testIdentifierString": "FlightCompletionRecoveryTests/interruptedWrite(_:)",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests/interruptedWrite(_:)",
+        "testName": "Process death at completion barriers resolves one journal operation before recovery publishes"
+      }
+    ],
+    "title": "Test - NavigationFlight",
+    "topInsights": [
+      {
+        "category": "Common Failures",
+        "impact": "100% of failures",
+        "text": "3 runs of 1 test failed with Expectation failed: snapshot.recording.closure?.outcome == .complete"
+      },
+      {
+        "category": "Common Failures",
+        "impact": "100% of failures",
+        "text": "3 runs of 1 test failed with Expectation failed: snapshot.events.filter { $0.id == ending.operationID }.count == 1"
+      }
+    ],
+    "totalTestCount": 4
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "53b7977501d63faac02688920f218b8e46a3509f",
+    "status": "A  NavigationFlight/App/CompletionRecoveryFixture.swift\n M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift\n M NavigationFlight/Data/Recording/FlightRecordingStore.swift\n M NavigationFlight/Domain/Recording/FlightRecordingEngine.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\n M NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift\nA  NavigationFlightTests/FlightCompletionRecoveryTests.swift\n M NavigationFlightTests/FlightRecoveryCoordinatorTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n?? docs/evidence/issue-270/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletionReminderRecovery()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "E0922268-CAB8-476C-988F-7C084519A688.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "FC recovered pending_0_1E48B23F-BFF6-4E40-9E5F-BDF2D2EB2A75.png",
+        "timestamp": 1796216238.107
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "29259a4db42356e51ac0ab096f4c7957afe6692b47c6d2644e1994361983d90f"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletionReminderRecovery()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "C497CD36-0E23-4E4E-A9E7-2049FA5BF62E.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "FC recovered manual confirmation_0_F57865D6-5711-4E4A-8DC5-DB2123ED1972.png",
+        "timestamp": 1796216241.228
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "74468bf92ee61defb2b6e5beee73586da5bdf779445b67449ba4c46f8da7b334"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletionReminderRecovery()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "7A2C7D4D-5BE3-43AE-AB42-2A7D0E23528B.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "FC recovery gate pending_0_682D5A62-FBD0-4427-B88A-12684568C806.png",
+        "timestamp": 1796216222.151
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "fcce0149c871216262651c62af305b6750bbf7455ad6e5a86ed544d40ad2adb2"
+    }
+  ]
+}

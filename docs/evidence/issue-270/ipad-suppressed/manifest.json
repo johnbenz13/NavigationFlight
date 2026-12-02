@@ -1,0 +1,62 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "5B5E3F54-46CD-4487-988D-935977BC0064.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovery pilot confirmed_0_33336949-464C-4211-896B-F07EBB30FFE8.png",
+        "timestamp" : 1796216410.502
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "F196491F-E87B-4E5F-8680-FE3B066CA068.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovered manual confirmation_0_D5B9B4E5-BC2E-4A82-A4EA-5F3A5ECC67EB.png",
+        "timestamp" : 1796216402.184
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "365DD5B9-B475-40E7-8145-B52112BC65E0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovered disclosure_0_D5B4C71E-E51E-4986-AA5C-481B3AC01254.png",
+        "timestamp" : 1796216398.908
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "923FE324-AA73-4081-9B97-9C9AC1B5549B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovered suppressed_0_8FB7A22F-741C-4D28-8DE0-7EE607AC0592.png",
+        "timestamp" : 1796216395.59
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "E5D4271C-39C2-4F40-A802-AE27277B1A67.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovery incomplete confirmation_0_DB854C86-D070-45E4-BC5F-822EF0A0F5F3.png",
+        "timestamp" : 1796216381.714
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "AD77B640-C323-43FC-B70E-57197884962C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovery gate suppressed_0_B2672AD6-2C48-47D1-BA72-3065A698DBAB.png",
+        "timestamp" : 1796216378.96
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testSuppressedCompletionReminderRecovery()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testSuppressedCompletionReminderRecovery"
+  }
+]

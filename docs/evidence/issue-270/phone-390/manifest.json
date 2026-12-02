@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "223EC72E-037B-4B1E-9949-20DDA93A4B44.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovery pilot confirmed_0_B059B830-A67F-4E36-9C9B-37ADB0174DE0.png",
+        "timestamp" : 1796216835.837
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "1ED7DD88-B294-466E-A53A-0CAC8AB860F0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovered manual confirmation_0_C5A66BEE-3313-4B98-A1C8-2BD4035CF197.png",
+        "timestamp" : 1796216826.948
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "890B5CCC-B3BF-4158-A861-DFBAE3C90DD2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovered pending_0_303D0819-EF4E-46B2-8104-5780BCABBA0C.png",
+        "timestamp" : 1796216823.578
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "2EB65563-22CA-47DD-B215-5D139C2DE6B7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovery incomplete confirmation_0_ACEDB504-DC25-40B3-810A-1B49503B2F9F.png",
+        "timestamp" : 1796216806.445
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "3C00739F-BE88-4E43-A2F7-ECCB0CC29859.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovery gate pending_0_B82A7ABF-47ED-4D79-A719-E3DC96FCC30A.png",
+        "timestamp" : 1796216803.311
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCompletionReminderRecovery()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompletionReminderRecovery"
+  }
+]

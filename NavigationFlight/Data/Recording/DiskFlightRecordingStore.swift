@@ -476,7 +476,13 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
     private func readLockedSnapshot(at directory: URL, expectedID: UUID?) throws -> FlightRecordingReadSnapshot {
         let writer = try acquireWriter(in: directory, recordingID: expectedID)
         defer { Darwin.close(writer) }
-        return try readSnapshot(at: directory, expectedID: expectedID)
+        let snapshot = try readSnapshot(at: directory, expectedID: expectedID)
+        if snapshot.events.contains(where: { if case .flightCompletion = $0.payload { return true }; return false }) {
+            // Resolve an installed journal whose manifest acknowledgement was interrupted
+            // before recovery, export or the library can publish the committed operation.
+            try repairCompletionManifest(snapshot, directory: directory)
+        }
+        return snapshot
     }
 
     private func readSnapshot(

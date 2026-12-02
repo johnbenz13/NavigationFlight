@@ -1,0 +1,98 @@
+{
+  "activeTestPlanName": "NavigationFlight",
+  "counts": {
+    "expectedFailures": 0,
+    "failed": 3,
+    "notRun": 0,
+    "passed": 6,
+    "skipped": 0,
+    "total": 9
+  },
+  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/RunSomeTests/test-console-log-2026-12-02T14-56-49+02-00.txt",
+  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/RunSomeTests/0411B624-B3A2-40AE-B303-4C823941416E.txt",
+  "results": [
+    {
+      "displayName": "\"afterJournal\"",
+      "errorMessages": [
+        "NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift:113 FlightCompletionRecoveryTests/interruptedWrite(_:): Expectation failed: recovery.state == .none\nrecovery.state → .single(NavigationFlight.RecoveryCandidate(recordingID: A70BCBFC-068D-4307-AE6D-C22985CC0AE0, flightPlanTitle: \"Coastal training navigation\", startedAt: 2027-01-15 07:58:00 +0000, lastActivityAt: Optional(2027-01-15 07:59:30 +0000), expiresAt: Optional(2027-01-15 08:04:30 +0000)))",
+        "NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift:114 FlightCompletionRecoveryTests/interruptedWrite(_:): Expectation failed: snapshot.recording.closure?.outcome == .complete\nsnapshot.recording.closure?.outcome → nil",
+        "NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift:115 FlightCompletionRecoveryTests/interruptedWrite(_:): Expectation failed: snapshot.events.filter { $0.id == ending.operationID }.count == 1\nsnapshot.events.filter { $0.id == ending.operationID }.count → 0",
+        "NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift:116 FlightCompletionRecoveryTests/interruptedWrite(_:): Caught error: .operationFailed(id: Optional(A70BCBFC-068D-4307-AE6D-C22985CC0AE0))"
+      ],
+      "identifier": "FlightCompletionRecoveryTests/interruptedWrite(_:)",
+      "state": "Failed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"beforeManifest\"",
+      "errorMessages": [
+        "NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift:113 FlightCompletionRecoveryTests/interruptedWrite(_:): Expectation failed: recovery.state == .none\nrecovery.state → .single(NavigationFlight.RecoveryCandidate(recordingID: 9274B847-35CC-4799-9871-25E91A5F784A, flightPlanTitle: \"Coastal training navigation\", startedAt: 2027-01-15 07:58:00 +0000, lastActivityAt: Optional(2027-01-15 07:59:30 +0000), expiresAt: Optional(2027-01-15 08:04:30 +0000)))",
+        "NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift:114 FlightCompletionRecoveryTests/interruptedWrite(_:): Expectation failed: snapshot.recording.closure?.outcome == .complete\nsnapshot.recording.closure?.outcome → nil",
+        "NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift:115 FlightCompletionRecoveryTests/interruptedWrite(_:): Expectation failed: snapshot.events.filter { $0.id == ending.operationID }.count == 1\nsnapshot.events.filter { $0.id == ending.operationID }.count → 0",
+        "NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift:116 FlightCompletionRecoveryTests/interruptedWrite(_:): Caught error: .operationFailed(id: Optional(9274B847-35CC-4799-9871-25E91A5F784A))"
+      ],
+      "identifier": "FlightCompletionRecoveryTests/interruptedWrite(_:)",
+      "state": "Failed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"afterManifest\"",
+      "errorMessages": [
+        "NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift:113 FlightCompletionRecoveryTests/interruptedWrite(_:): Expectation failed: recovery.state == .none\nrecovery.state → .single(NavigationFlight.RecoveryCandidate(recordingID: 40C231F6-D2C7-43BE-8385-1F7FF6E3C093, flightPlanTitle: \"Coastal training navigation\", startedAt: 2027-01-15 07:58:00 +0000, lastActivityAt: Optional(2027-01-15 07:59:30 +0000), expiresAt: Optional(2027-01-15 08:04:30 +0000)))",
+        "NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift:114 FlightCompletionRecoveryTests/interruptedWrite(_:): Expectation failed: snapshot.recording.closure?.outcome == .complete\nsnapshot.recording.closure?.outcome → nil",
+        "NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift:115 FlightCompletionRecoveryTests/interruptedWrite(_:): Expectation failed: snapshot.events.filter { $0.id == ending.operationID }.count == 1\nsnapshot.events.filter { $0.id == ending.operationID }.count → 0",
+        "NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift:116 FlightCompletionRecoveryTests/interruptedWrite(_:): Caught error: .operationFailed(id: Optional(40C231F6-D2C7-43BE-8385-1F7FF6E3C093))"
+      ],
+      "identifier": "FlightCompletionRecoveryTests/interruptedWrite(_:)",
+      "state": "Failed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"pending\"",
+      "errorMessages": [],
+      "identifier": "FlightCompletionRecoveryTests/restoresReminder(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"suppressed\"",
+      "errorMessages": [],
+      "identifier": "FlightCompletionRecoveryTests/restoresReminder(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"pending\"",
+      "errorMessages": [],
+      "identifier": "FlightCompletionRecoveryTests/expiry(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"suppressed\"",
+      "errorMessages": [],
+      "identifier": "FlightCompletionRecoveryTests/expiry(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"beforeJournal\"",
+      "errorMessages": [],
+      "identifier": "FlightCompletionRecoveryTests/interruptedWrite(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "testCompletionReminderRecovery()",
+      "errorMessages": [],
+      "identifier": "NavigationFlightUITests/testCompletionReminderRecovery()",
+      "state": "Passed",
+      "targetName": "NavigationFlightUITests"
+    }
+  ],
+  "schemeName": "NavigationFlight",
+  "summary": "9 tests: 6 passed, 3 failed, 0 skipped, 0 expected failures, 0 not run",
+  "totalResults": 9,
+  "truncated": false,
+  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/RunSomeTests/Test-NavigationFlight-2026.12.02_14-56-49-+0200.xcresult"
+}

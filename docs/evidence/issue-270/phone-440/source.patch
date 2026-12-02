@@ -1,0 +1,794 @@
+diff --git a/GLOSSARY.md b/GLOSSARY.md
+index dd73b39..82ca713 100644
+--- a/GLOSSARY.md
++++ b/GLOSSARY.md
+@@ -112,6 +112,10 @@ Landing and sustained-stop evidence eligible for confirmation while it remains
+ current. A candidate or an advisory Stopped phase alone is not pilot consent to
+ finish navigation.
+ 
++**Unanswered completion reminder**:
++A retained request for pilot navigation confirmation, distinct from current physical-stop
++eligibility. Its absence of a response never means consent to finish a Flight.
++
+ ## Arrival detection development evidence
+ 
+ **Shadow capture**:
+diff --git a/NavigationFlight/App/CompletionRecoveryFixture.swift b/NavigationFlight/App/CompletionRecoveryFixture.swift
+new file mode 100644
+index 0000000..6d2360f
+--- /dev/null
++++ b/NavigationFlight/App/CompletionRecoveryFixture.swift
+@@ -0,0 +1,36 @@
++#if DEBUG
++import Foundation
++
++/// Disposable, synthetic checkpoints. Explicit dates make expiry testable without sleeping.
++enum CompletionRecoveryFixture {
++    static func populateIfNeeded(store: any FlightRecordingStore, sourceData: Data,
++                                 scenario: String, now: Date) async throws {
++        guard await store.packages().isEmpty else { return }
++        let plan = try FPLNavDecoder().decode(sourceData)
++        let startedAt = now.addingTimeInterval(-120)
++        let flight = Flight(flightPlanID: plan.id, legIDs: plan.legs.map(\.id),
++                            activeLegIndex: 0, executionMode: .noWind)
++        let engine = FlightRecordingEngine(store: store, flight: flight,
++            flightPlanSnapshot: .init(id: plan.id, title: plan.title,
++                                     legIDs: plan.legs.map(\.id), sourceData: sourceData))
++        await engine.arm()
++        let started = try await engine.promoteForStartLeg(at: startedAt, recordingID: UUID(),
++                                                         eventIDs: [UUID(), UUID()])
++        let candidate = FlightCompletionRecord.Candidate(id: UUID(),
++            landingEstimate: startedAt.addingTimeInterval(10),
++            landingConfirmedAt: startedAt.addingTimeInterval(20),
++            stopEstimate: startedAt.addingTimeInterval(30),
++            stopConfirmedAt: startedAt.addingTimeInterval(40),
++            policyVersion: "synthetic-recovery")
++        try await engine.installCompletionCandidateForTesting(candidate, receivedAt: .seconds(40))
++        if scenario == "suppressed" {
++            let snapshot = await engine.snapshot()
++            _ = try await engine.commitCompletion(.init(operationID: UUID(), flightID: flight.id,
++                recordingID: started.recording.id, generation: snapshot.completionGeneration,
++                action: .keepRecording, candidateID: candidate.id,
++                confirmedAt: startedAt.addingTimeInterval(41)), at: .seconds(41))
++        }
++        try await engine.checkpoint(recordingID: started.recording.id, at: now.addingTimeInterval(-30))
++    }
++}
++#endif
+diff --git a/NavigationFlight/App/RootView.swift b/NavigationFlight/App/RootView.swift
+index 9defcf8..3f1d9ac 100644
+--- a/NavigationFlight/App/RootView.swift
++++ b/NavigationFlight/App/RootView.swift
+@@ -23,9 +23,13 @@ struct RootView: View {
+     @State private var idleTimerCoordinator: IdleTimerCoordinator
+     @State private var flightRecordingCoordinator: FlightRecordingCoordinator
+     @State private var flightRecoveryCoordinator: FlightRecoveryCoordinator
++    @State private var isRestoringRecovery = false
+     @State private var amendmentDraftPersistence: AmendmentDraftPersistence
+     private let flightPlanLibrary: FlightPlanLibrary
+     private let flightRecordingLibrary: FlightRecordingLibrary
++#if DEBUG
++    private let completionRecoveryStore: any FlightRecordingStore
++#endif
+     private let flightPlanFileReader = FlightPlanFileReader()
+     private let debugLibrarySeedData: [Data]
+     private let debugImportData: Data?
+@@ -367,7 +371,13 @@ struct RootView: View {
+             )
+         )
+         flightRecordingLibrary = FlightRecordingLibrary(store: recordingStore)
++#if DEBUG
++        completionRecoveryStore = recordingStore
++        let fixtureNow = environment["NAVIGATION_FLIGHT_UI_TEST_RECOVERY_NOW"].flatMap(Double.init).map(Date.init(timeIntervalSince1970:))
++        let recoveryCoordinator = FlightRecoveryCoordinator(store: recordingStore, now: { fixtureNow ?? .now })
++#else
+         let recoveryCoordinator = FlightRecoveryCoordinator(store: recordingStore)
++#endif
+ #if DEBUG
+         if environment["NAVIGATION_FLIGHT_UI_TEST_FLIGHTS_STATE"] != nil {
+             recoveryCoordinator.dismissUnavailableRecovery()
+@@ -390,6 +400,7 @@ struct RootView: View {
+                     onEndAll: endAllRecoveredFlightsAsIncomplete,
+                     onDismissUnavailable: flightRecoveryCoordinator.dismissUnavailableRecovery
+                 )
++                .disabled(isRestoringRecovery)
+             }
+         }
+         .onChange(of: appState.cockpit.routeAmendmentDraft?.persistence) { previous, current in
+@@ -455,6 +466,18 @@ struct RootView: View {
+             }
+ #endif
+             await settingsController.bootstrap()
++#if DEBUG
++            let environment = ProcessInfo.processInfo.environment
++            if environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] != nil,
++               let scenario = environment["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_RECOVERY"],
++               let encoded = environment["NAVIGATION_FLIGHT_UI_TEST_PLAN"], let data = Data(base64Encoded: encoded),
++               let seconds = environment["NAVIGATION_FLIGHT_UI_TEST_RECOVERY_SEED_DATE"].flatMap(Double.init) {
++                do {
++                    try await CompletionRecoveryFixture.populateIfNeeded(store: completionRecoveryStore,
++                        sourceData: data, scenario: scenario, now: Date(timeIntervalSince1970: seconds))
++                } catch { preconditionFailure("Completion recovery fixture failed: \(error)") }
++            }
++#endif
+             if flightRecoveryCoordinator.state == .loading {
+                 await flightRecoveryCoordinator.bootstrap()
+             }
+@@ -673,7 +696,10 @@ struct RootView: View {
+     }
+ 
+     private func continueRecoveredFlight(id: UUID) {
++        guard !isRestoringRecovery else { return }
++        isRestoringRecovery = true
+         Task {
++            defer { isRestoringRecovery = false }
+             do {
+                 let timestamp = Date.now
+                 let recovered = try await flightRecoveryCoordinator.continueFlight(
+@@ -682,7 +708,7 @@ struct RootView: View {
+                     elapsed: flightRecoveryCoordinator.rebasedElapsed(for: id),
+                     eventID: UUID()
+                 )
+-                await flightRecordingCoordinator.restore(recovered)
++                try await flightRecordingCoordinator.restore(recovered)
+                 let draft = await amendmentDraftPersistence.recover(
+                     flight: recovered.flight,
+                     route: recovered.flight.routeForAmendment(in: recovered.flightPlan),
+@@ -699,6 +725,7 @@ struct RootView: View {
+                     cockpit.restoreAmendmentDraft(draft)
+                     appState.updateCockpit(cockpit)
+                 }
++                flightRecoveryCoordinator.finishRestoration(id: id)
+             } catch {
+                 await flightRecoveryCoordinator.bootstrap()
+             }
+diff --git a/NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift b/NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift
+index b466355..be399a3 100644
+--- a/NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift
++++ b/NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift
+@@ -476,7 +476,13 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
+     private func readLockedSnapshot(at directory: URL, expectedID: UUID?) throws -> FlightRecordingReadSnapshot {
+         let writer = try acquireWriter(in: directory, recordingID: expectedID)
+         defer { Darwin.close(writer) }
+-        return try readSnapshot(at: directory, expectedID: expectedID)
++        let snapshot = try readSnapshot(at: directory, expectedID: expectedID)
++        if snapshot.events.contains(where: { if case .flightCompletion = $0.payload { return true }; return false }) {
++            // Resolve an installed journal whose manifest acknowledgement was interrupted
++            // before recovery, export or the library can publish the committed operation.
++            try repairCompletionManifest(snapshot, directory: directory)
++        }
++        return snapshot
+     }
+ 
+     private func readSnapshot(
+diff --git a/NavigationFlight/Data/Recording/FlightRecordingStore.swift b/NavigationFlight/Data/Recording/FlightRecordingStore.swift
+index 1a01b1b..f937b3c 100644
+--- a/NavigationFlight/Data/Recording/FlightRecordingStore.swift
++++ b/NavigationFlight/Data/Recording/FlightRecordingStore.swift
+@@ -242,6 +242,15 @@ nonisolated struct FlightRecordingReadSnapshot: Equatable, Sendable {
+     let evidenceSummary: FlightRecordingEvidenceSummary
+     let detectorPolicy: PhysicalFlightDetectionPolicySnapshot?
+ 
++    /// The journal is authority. Historical reminder evidence survives loss of live stop eligibility.
++    var pendingCompletionRecord: FlightCompletionRecord? {
++        guard recording.closure == nil else { return nil }
++        return events.reversed().compactMap { event in
++            if case .flightCompletion(let record) = event.payload { return record }
++            return nil
++        }.first
++    }
++
+     var latestDurableEvidenceAt: Date {
+         max(
+             recording.startedAt,
+diff --git a/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift b/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift
+index 92273a8..d888fef 100644
+--- a/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift
++++ b/NavigationFlight/Domain/Recording/FlightRecordingEngine.swift
+@@ -69,6 +69,7 @@ nonisolated struct FlightRecordingEngineSnapshot: Equatable, Sendable {
+     var phase: FlightPhaseSnapshot = .unknown
+     var completionCandidate: FlightCompletionRecord.Candidate? = nil
+     var completionSuppressed = false
++    var completionRequiresManualConfirmation = false
+     var completionGeneration = UUID()
+ }
+ 
+@@ -154,13 +155,17 @@ actor FlightRecordingEngine {
+         detectorPolicy: PhysicalFlightDetectionPolicy = .production,
+         detectorPolicySnapshot: PhysicalFlightDetectionPolicySnapshot? = nil,
+         storageDegradations: Set<RecordingStorageDegradation> = [],
+-        recoveredCockpitContext: RecordingCockpitContext? = nil
++        recoveredCockpitContext: RecordingCockpitContext? = nil,
++        recoveredCompletionRecord: FlightCompletionRecord? = nil
+     ) {
+         self.store = store
+         flight = recoveredFlight
+         flightPlanSnapshot = recoveredRecording.flightPlanSnapshot
+         recording = recoveredRecording
+         cockpitContext = recoveredCockpitContext
++        // A recovered reminder is durable history, never fresh automatic stop authority.
++        completionCandidate = recoveredCompletionRecord?.candidate
++        completionSuppressed = recoveredCompletionRecord?.action == .keepRecording
+         self.storageDegradations = storageDegradations
+         let restoredPolicy = detectorPolicySnapshot
+             ?? PhysicalFlightDetectionPolicySnapshot(policy: detectorPolicy)
+@@ -1442,6 +1447,7 @@ actor FlightRecordingEngine {
+             phase: phaseDetector.snapshot,
+             completionCandidate: recording?.closure == nil ? completionCandidate : nil,
+             completionSuppressed: completionSuppressed,
++            completionRequiresManualConfirmation: completionCandidate != nil && completionCandidateReceivedAt == nil,
+             completionGeneration: completionGeneration
+         )
+     }
+@@ -1453,10 +1459,9 @@ actor FlightRecordingEngine {
+     }
+ 
+     private func invalidateCompletionCandidate() {
+-        guard completionCandidate != nil else { return }
+-        completionCandidate = nil
++        guard completionCandidateReceivedAt != nil else { return }
++        // Revoke current authorization without erasing an unanswered reminder or suppression.
+         completionCandidateReceivedAt = nil
+-        completionSuppressed = false
+         completionGeneration = UUID()
+     }
+ 
+@@ -1496,7 +1501,8 @@ actor FlightRecordingEngine {
+         guard let recording, recording.closure == nil, intent.recordingID == recording.id,
+               intent.flightID == recording.flightID, intent.generation == completionGeneration,
+               intent.action == .manualEnd || (intent.candidateID != nil && intent.candidateID == completionCandidate?.id),
+-              intent.action != .candidateAvailable else { throw EngineError.staleCompletion }
++              intent.action != .candidateAvailable,
++              intent.action != .detectedEnd || completionCandidateReceivedAt != nil else { throw EngineError.staleCompletion }
+         let record = FlightCompletionRecord(
+             operationID: intent.operationID, recordingID: recording.id, flightID: recording.flightID,
+             generation: completionGeneration, expectedSequence: recording.nextEventSequence, action: intent.action,
+@@ -1545,7 +1551,7 @@ actor FlightRecordingEngine {
+ #if DEBUG
+     /// Only synthetic callers can supply candidate authority before #273 release.
+     func refreshCompletionFixture(at time: Duration) {
+-        if completionCandidate != nil { completionCandidateReceivedAt = time }
++        if completionCandidateReceivedAt != nil { completionCandidateReceivedAt = time }
+         if phaseDetector.snapshot.phase == .stopped {
+             var phase = phaseDetector.snapshot
+             phase.receivedAt = time
+diff --git a/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift b/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
+index a88f1b8..9cf34ad 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
+@@ -508,6 +508,11 @@ struct CockpitFeatureView: View {
+     }
+ 
+     private func performCompletion(_ action: FlightCompletionRecord.Action) {
++        if action == .detectedEnd && recordingCoordinator.completionRequiresManualConfirmation {
++            endingIntent = recordingCoordinator.completionIntent(.manualEnd)
++            isEndRecordingConfirmationPresented = endingIntent != nil
++            return
++        }
+         guard let intent = recordingCoordinator.completionIntent(action) else { return }
+         hidesCompletionFailure = false
+         Task { await recordingCoordinator.completeFlight(intent) }
+diff --git a/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift b/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
+index 7d074cc..ccf6b07 100644
+--- a/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
++++ b/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
+@@ -33,6 +33,7 @@ final class FlightRecordingCoordinator {
+     private(set) var phaseSnapshot = FlightPhaseSnapshot.unknown
+     private(set) var completionCandidate: FlightCompletionRecord.Candidate?
+     private(set) var completionSuppressed = false
++    private(set) var completionRequiresManualConfirmation = false
+     private var completionGeneration = UUID()
+     private(set) var completionSaving = false
+     private(set) var completionFailed = false
+@@ -95,6 +96,7 @@ final class FlightRecordingCoordinator {
+     private func updateCompletion(_ snapshot: FlightRecordingEngineSnapshot) {
+         completionCandidate = snapshot.completionCandidate
+         completionSuppressed = snapshot.completionSuppressed
++        completionRequiresManualConfirmation = snapshot.completionRequiresManualConfirmation
+         completionGeneration = snapshot.completionGeneration
+     }
+ 
+@@ -155,6 +157,7 @@ final class FlightRecordingCoordinator {
+             phase: phaseSnapshot,
+             completionCandidate: completionCandidate,
+             completionSuppressed: completionSuppressed,
++            completionRequiresManualConfirmation: completionRequiresManualConfirmation,
+             completionGeneration: completionGeneration
+         )
+     }
+@@ -233,26 +236,28 @@ final class FlightRecordingCoordinator {
+         }
+     }
+ 
+-    func restore(_ recovered: RecoveredFlight) async {
++    func restore(_ recovered: RecoveredFlight) async throws {
+         invalidatePhaseCapture()
+         let generation = captureGeneration
+         await arrivalShadow.configure(flightID: nil, hub: nil)
+         locationConsumptionTask?.cancel()
+         locationConsumptionTask = nil
+         recordingLocationHub = nil
+-        let stored = try? await store.readSnapshot(id: recovered.recording.id)
+-        let degradations: Set<RecordingStorageDegradation> = Set(stored?.events.compactMap { event in
++        // Do not publish a recovered reminder if its package became unreadable during handoff.
++        let stored = try await store.readSnapshot(id: recovered.recording.id)
++        let degradations: Set<RecordingStorageDegradation> = Set(stored.events.compactMap { event in
+             guard case .storageDegraded(let reason) = event.payload else { return nil }
+             return reason
+-        } ?? [])
++        })
+         let candidate = FlightRecordingEngine(
+             store: store,
+             recoveredFlight: recovered.flight,
+             recoveredRecording: recovered.recording,
+             detectorPolicy: detectorPolicy,
+-            detectorPolicySnapshot: stored?.detectorPolicy,
++            detectorPolicySnapshot: stored.detectorPolicy,
+             storageDegradations: degradations,
+-            recoveredCockpitContext: recovered.cockpitContext
++            recoveredCockpitContext: recovered.cockpitContext,
++            recoveredCompletionRecord: recovered.completionRecord
+         )
+         await candidate.arm()
+         let completion = await candidate.snapshot()
+@@ -717,6 +722,7 @@ final class FlightRecordingCoordinator {
+         phaseSnapshot = .unknown
+         completionCandidate = nil
+         completionSuppressed = false
++        completionRequiresManualConfirmation = false
+         completionFailed = false
+         pendingCompletionIntent = nil
+     }
+diff --git a/NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift b/NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift
+index c9cf1fc..45f2a3d 100644
+--- a/NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift
++++ b/NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift
+@@ -45,6 +45,7 @@ nonisolated struct RecoveredFlight: Equatable, Sendable {
+     let flightPlan: FlightPlan
+     let flight: Flight
+     let recording: FlightRecording
++    var completionRecord: FlightCompletionRecord? = nil
+     var cockpitContext: RecordingCockpitContext? = nil
+     var lastAmendmentSequence: UInt64? = nil
+     var cancelledAmendmentOperations: [UUID: UInt64] = [:]
+@@ -325,12 +326,13 @@ final class FlightRecoveryCoordinator {
+                 cause: .supersededDuringRecovery
+             )
+         }
+-        state = .none
+-        selectedRecordingID = nil
++        // Keep the gate until the runtime engine and cockpit have both adopted this Flight.
++        selectedRecordingID = id
+         return RecoveredFlight(
+             flightPlan: flightPlan,
+             flight: flight,
+             recording: recording,
++            completionRecord: snapshot.pendingCompletionRecord,
+             cockpitContext: try replayCockpitContext(snapshot: snapshot, flight: flight),
+             lastAmendmentSequence: try RouteBoundaryJournalProjection(
+                 recordingID: snapshot.recording.id, events: snapshot.events,
+@@ -343,6 +345,12 @@ final class FlightRecoveryCoordinator {
+         )
+     }
+ 
++    func finishRestoration(id: UUID) {
++        guard selectedRecordingID == id else { return }
++        state = .none
++        selectedRecordingID = nil
++    }
++
+     func endAllAsIncomplete() async throws {
+         for result in await store.packages() {
+             guard case .available(let snapshot) = result,
+@@ -392,8 +400,8 @@ final class FlightRecoveryCoordinator {
+             where !undoneEventIDs.contains(event.id) && !routeEvidenceIDs.contains(event.id) {
+                 switch event.payload {
+                 case .flightCompletion:
+-                    // Completion never synthesizes route reports. Pending reminder
+-                    // recovery projection belongs to #270; closed snapshots stay closed.
++                    // Completion never synthesizes route reports. The durable pending
++                    // reminder is carried separately from navigation and transient UI.
+                     break
+                 case .legStarted(let legID):
+                     guard let index = flight.legIDs.firstIndex(of: legID) else {
+diff --git a/NavigationFlightTests/FlightCompletionRecoveryTests.swift b/NavigationFlightTests/FlightCompletionRecoveryTests.swift
+new file mode 100644
+index 0000000..f656852
+--- /dev/null
++++ b/NavigationFlightTests/FlightCompletionRecoveryTests.swift
+@@ -0,0 +1,158 @@
++import Foundation
++import Synchronization
++import Testing
++@testable import NavigationFlight
++
++@Suite("Completion reminder recovery")
++@MainActor
++struct FlightCompletionRecoveryTests {
++    private let now = Date(timeIntervalSince1970: 1_800_000_000)
++
++    @Test("Continue restores pending evidence and suppression without granting current stop authority",
++           arguments: ["pending", "suppressed"])
++    func restoresReminder(_ scenario: String) async throws {
++        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
++        defer { try? FileManager.default.removeItem(at: root) }
++        let store = DiskFlightRecordingStore(rootDirectory: root)
++        try await CompletionRecoveryFixture.populateIfNeeded(store: store, sourceData: source(),
++                                                             scenario: scenario, now: now)
++        let original = try #require(await store.packages().first?.snapshot)
++        let recovery = FlightRecoveryCoordinator(store: DiskFlightRecordingStore(rootDirectory: root), now: { now })
++        await recovery.bootstrap()
++        let before = try await store.readSnapshot(id: original.recording.id)
++        await recovery.bootstrap()
++        #expect(try await store.readSnapshot(id: original.recording.id) == before)
++        let restored = try await recovery.continueFlight(id: original.recording.id, at: now,
++                                                         elapsed: .seconds(120), eventID: UUID())
++        #expect(restored.completionRecord == original.pendingCompletionRecord)
++        #expect(restored.recording.recoveryWindowSeconds == original.recording.recoveryWindowSeconds)
++        #expect(recovery.state != .none)
++        let runtime = FlightRecordingCoordinator(store: store, monotonicNow: { .seconds(1_000) },
++                                                 wallClockNow: { now })
++        try await runtime.restore(restored)
++        #expect(runtime.completionCandidate == original.pendingCompletionRecord?.candidate)
++        #expect(runtime.completionSuppressed == (scenario == "suppressed"))
++        #expect(runtime.showsCompletionReminder == (scenario == "pending"))
++        #expect(runtime.completionRequiresManualConfirmation)
++        #expect(runtime.snapshot.phase.phase == .unknown)
++        #expect(runtime.snapshot.recording?.navigationState != .complete)
++        recovery.finishRestoration(id: UUID())
++        #expect(recovery.state != .none)
++        recovery.finishRestoration(id: restored.recording.id)
++        #expect(recovery.state == .none)
++        await runtime.refreshPhase()
++        #expect(runtime.completionCandidate == original.pendingCompletionRecord?.candidate)
++        #expect(runtime.completionSuppressed == (scenario == "suppressed"))
++        let historical = try #require(runtime.completionIntent(.detectedEnd))
++        await runtime.completeFlight(historical)
++        #expect(runtime.snapshot.recording?.closure == nil)
++        let manual = try #require(runtime.completionIntent(.manualEnd))
++        await runtime.completeFlight(manual)
++        let ended = try await store.readSnapshot(id: restored.recording.id)
++        #expect(ended.recording.closure?.outcome == .complete)
++        #expect(ended.recording.closure?.cause == .manual)
++        #expect(ended.events.compactMap { event -> FlightCompletionRecord? in
++            if case .flightCompletion(let record) = event.payload { return record }; return nil
++        }.first?.candidate == original.pendingCompletionRecord?.candidate)
++        #expect(ended.events.last?.occurredAt == now)
++        #expect(ended.events.filter { if case .flightCompletion(let record) = $0.payload { return record.endsFlight }; return false }.count == 1)
++        #expect(!ended.events.contains { if case .waypointReached = $0.payload { return true }; return false })
++    }
++
++    @Test("Gate reads do not extend captured expiry; silence closes Incomplete once", arguments: ["pending", "suppressed"])
++    func expiry(_ scenario: String) async throws {
++        let store = InMemoryFlightRecordingStore()
++        try await CompletionRecoveryFixture.populateIfNeeded(store: store, sourceData: source(),
++                                                             scenario: scenario, now: now)
++        let initial = try #require(await store.packages().first?.snapshot)
++        let deadline = initial.latestDurableEvidenceAt.addingTimeInterval(initial.recording.recoveryWindowSeconds)
++        let recovery = FlightRecoveryCoordinator(store: store, now: { deadline })
++        await recovery.bootstrap()
++        #expect(recovery.state == .reconciledExpired(count: 1))
++        let ended = try await store.readSnapshot(id: initial.recording.id)
++        #expect(ended.recording.closure?.outcome == .incomplete)
++        #expect(ended.recording.closure?.cause == .recoveryExpired)
++        #expect(ended.recording.navigationState != .complete)
++        #expect(ended.recording.closure?.closedAt == initial.latestDurableEvidenceAt)
++        await recovery.bootstrap()
++        #expect(try await store.readSnapshot(id: initial.recording.id) == ended)
++        await #expect(throws: (any Error).self) {
++            try await recovery.continueFlight(id: initial.recording.id, at: deadline,
++                                               elapsed: .seconds(400), eventID: UUID())
++        }
++    }
++
++    @Test("Process death at completion barriers resolves one journal operation before recovery publishes",
++           arguments: ["beforeJournal", "afterJournal", "beforeManifest", "afterManifest"])
++    func interruptedWrite(_ stage: String) async throws {
++        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
++        defer { try? FileManager.default.removeItem(at: root) }
++        let clean = DiskFlightRecordingStore(rootDirectory: root)
++        try await CompletionRecoveryFixture.populateIfNeeded(store: clean, sourceData: source(),
++                                                             scenario: "pending", now: now)
++        let initial = try #require(await clean.packages().first?.snapshot)
++        let recording = initial.recording
++        let ending = FlightCompletionRecord(operationID: UUID(), recordingID: recording.id,
++            flightID: recording.flightID, generation: UUID(), expectedSequence: recording.nextEventSequence,
++            action: .manualEnd, confirmedAt: now, confirmsNavigation: true, candidate: nil)
++        let reached = Mutex(false)
++        let crashing: any FlightRecordingStore = DiskFlightRecordingStore(rootDirectory: root, completionBarrier: { barrier in
++            if barrier == stage {
++                reached.withLock { $0 = true }
++                throw FlightRecordingStoreError.operationFailed(id: nil)
++            }
++        })
++        await #expect(throws: (any Error).self) {
++            try await crashing.commitCompletion(.init(record: ending, startedAt: recording.startedAt))
++        }
++        #expect(reached.withLock { $0 })
++        let reopened: any FlightRecordingStore = DiskFlightRecordingStore(rootDirectory: root)
++        let recovery = FlightRecoveryCoordinator(store: reopened, now: { now })
++        await recovery.bootstrap()
++        let snapshot = try await reopened.readSnapshot(id: recording.id)
++        if stage == "beforeJournal" {
++            #expect(snapshot.recording.closure == nil)
++            #expect(snapshot.pendingCompletionRecord == initial.pendingCompletionRecord)
++            #expect(recovery.state != .none)
++        } else {
++            #expect(recovery.state == .none)
++            #expect(snapshot.recording.closure?.outcome == .complete)
++            #expect(snapshot.events.filter { $0.id == ending.operationID }.count == 1)
++            try await reopened.commitCompletion(.init(record: ending, startedAt: recording.startedAt))
++            #expect(try await reopened.readSnapshot(id: recording.id) == snapshot)
++        }
++    }
++
++    @Test("A package lost or unreadable during runtime handoff never publishes a reminder",
++           arguments: [false, true])
++    func unreadableRuntimeHandoff(_ readFailure: Bool) async throws {
++        let store = InMemoryFlightRecordingStore()
++        try await CompletionRecoveryFixture.populateIfNeeded(store: store, sourceData: source(),
++                                                             scenario: "pending", now: now)
++        let snapshot = try #require(await store.packages().first?.snapshot)
++        let recovery = FlightRecoveryCoordinator(store: store, now: { now })
++        await recovery.bootstrap()
++        let recovered = try await recovery.continueFlight(id: snapshot.recording.id, at: now,
++                                                           elapsed: .seconds(120), eventID: UUID())
++        let unavailable = InMemoryFlightRecordingStore(failReadOnCall: readFailure ? 1 : nil,
++            packageResults: readFailure ? [.available(snapshot)] : [])
++        let runtime = FlightRecordingCoordinator(store: unavailable)
++        await #expect(throws: (any Error).self) { try await runtime.restore(recovered) }
++        #expect(runtime.activeRecordingID == nil)
++        #expect(runtime.completionCandidate == nil)
++        #expect(!runtime.showsCompletionReminder)
++        #expect(recovery.state != .none)
++    }
++
++    private func source() throws -> Data {
++        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
++        return try Data(contentsOf: root.appending(path: "Fixtures/FPLNav/V7/Official/representative-v7.fplnav"))
++    }
++}
++
++private extension FlightRecordingPackageResult {
++    var snapshot: FlightRecordingReadSnapshot? {
++        if case .available(let snapshot) = self { return snapshot }
++        return nil
++    }
++}
+diff --git a/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift b/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+index 4364618..acc0c39 100644
+--- a/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
++++ b/NavigationFlightTests/FlightRecoveryCoordinatorTests.swift
+@@ -322,7 +322,7 @@ struct FlightRecoveryCoordinatorTests {
+             flightPlanSnapshot: .init(id: plan.id, title: plan.title, legIDs: initial.legIDs, sourceData: source))
+         let started = try await seed.promoteForStartLeg(at: time, recordingID: UUID(), eventIDs: [UUID(), UUID()])
+         let coordinator = FlightRecordingCoordinator(store: store)
+-        await coordinator.restore(.init(flightPlan: plan, flight: started.flight,
++        try await coordinator.restore(.init(flightPlan: plan, flight: started.flight,
+             recording: started.recording, cockpitContext: started.cockpitContext))
+         let amendment = try makePendingAmendment(flight: started.flight, plan: plan, rejoinIndex: 1)
+         let armed = try await coordinator.commitNavigation(.confirmPendingAmendment(amendment, plan: plan,
+@@ -347,7 +347,7 @@ struct FlightRecoveryCoordinatorTests {
+         let replacement = Flight(id: sameFlight ? initial.id : UUID(), flightPlanID: plan.id,
+             legIDs: initial.legIDs, activeLegIndex: 0, executionMode: .noWind)
+         if sameFlight {
+-            await coordinator.restore(.init(flightPlan: plan, flight: boundary.flight,
++            try await coordinator.restore(.init(flightPlan: plan, flight: boundary.flight,
+                 recording: boundary.recording, cockpitContext: boundary.cockpitContext))
+         } else {
+             await coordinator.arm(flight: replacement, flightPlanSnapshot: started.recording.flightPlanSnapshot)
+@@ -1632,7 +1632,7 @@ struct FlightRecoveryCoordinatorTests {
+         let coordinator = FlightRecordingCoordinator(
+             store: store, wallClockNow: { now.withLock { $0 } }, recoveryCheckpointInterval: 0.25
+         )
+-        await coordinator.restore(RecoveredFlight(
++        try await coordinator.restore(RecoveredFlight(
+             flightPlan: plan, flight: started.flight, recording: started.recording, cockpitContext: started.cockpitContext
+         ))
+         let amendment = try makePendingAmendment(flight: started.flight, plan: plan)
+@@ -2276,12 +2276,14 @@ struct FlightRecoveryCoordinatorTests {
+         #expect(appState.cockpit.pendingReachUndo == nil)
+         #expect(appState.positionCheckPermissionEducation == .completed)
+         let runtimeCoordinator = FlightRecordingCoordinator(store: store)
+-        await runtimeCoordinator.restore(recovered)
++        try await runtimeCoordinator.restore(recovered)
+         #expect(runtimeCoordinator.snapshot.flight == recovered.flight)
+         #expect(runtimeCoordinator.snapshot.recording == recovered.recording)
+         #expect(runtimeCoordinator.status == .recordingGPSUnavailable)
+         let stored = try await store.readSnapshot(id: promotion.recording.id)
+         #expect(stored.events.last?.payload == .recoveryContinued)
++        #expect(coordinator.state != .none)
++        coordinator.finishRestoration(id: promotion.recording.id)
+         #expect(coordinator.state == .none)
+     }
+ 
+@@ -2387,7 +2389,7 @@ struct FlightRecoveryCoordinatorTests {
+         #expect(recovered.flight.pilotETAState(targetKey: destinationTarget)?.isEditing == false)
+         #expect(recovered.flight.pilotHeadingState(for: legID)?.isEditing == false)
+         let runtime = FlightRecordingCoordinator(store: store)
+-        await runtime.restore(recovered)
++        try await runtime.restore(recovered)
+         try await runtime.prepareForFlightReplacement(
+             at: startedAt.addingTimeInterval(130),
+             eventIDs: [UUID(), UUID()]
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index e9901d9..962ba6a 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -9,6 +9,110 @@ import XCTest
+ 
+ final class NavigationFlightUITests: XCTestCase {
+ 
++    @MainActor
++    func testCompletionReminderRecovery() throws {
++        try verifyCompletionRecovery()
++    }
++
++    @MainActor
++    func testSuppressedCompletionReminderRecovery() throws {
++        try verifyCompletionRecovery(suppressed: true)
++    }
++
++    @MainActor
++    func testCompletionReminderRecoveryLandscape() throws {
++        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape coverage")
++        try verifyCompletionRecovery(landscape: true)
++    }
++
++    @MainActor
++    func testCompletionRecoveryExpiredWindow() throws {
++        XCUIDevice.shared.orientation = .portrait
++        let date = Date().timeIntervalSince1970
++        let app = recoveryApp(state: nil, planData: try oneLegPlanData(), fixtureEnvironment: [
++            "NAVIGATION_FLIGHT_UI_TEST_COMPLETION_RECOVERY": "pending",
++            "NAVIGATION_FLIGHT_UI_TEST_RECOVERY_SEED_DATE": String(date),
++            "NAVIGATION_FLIGHT_UI_TEST_RECOVERY_NOW": String(date + 300)
++        ])
++        XCTAssertTrue(app.staticTexts["Old Flights were saved"].waitForExistence(timeout: 8))
++        XCTAssertFalse(app.buttons["Continue Flight"].exists)
++        captureEvidence("FC recovery expired")
++        app.terminate()
++        app.launch()
++        XCTAssertTrue(tab(named: "Flights", in: app).waitForExistence(timeout: 8))
++        tab(named: "Flights", in: app).tap()
++        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Incomplete")).firstMatch.waitForExistence(timeout: 5))
++        captureEvidence("FC expired durable library")
++    }
++
++    @MainActor
++    private func verifyCompletionRecovery(suppressed: Bool = false, landscape: Bool = false) throws {
++        defer { XCUIDevice.shared.orientation = .portrait }
++        XCUIDevice.shared.orientation = .portrait
++        let date = Date().timeIntervalSince1970
++        let app = recoveryApp(state: nil, planData: try oneLegPlanData(), fixtureEnvironment: [
++            "NAVIGATION_FLIGHT_UI_TEST_COMPLETION_RECOVERY": suppressed ? "suppressed" : "pending",
++            "NAVIGATION_FLIGHT_UI_TEST_RECOVERY_SEED_DATE": String(date),
++            "NAVIGATION_FLIGHT_UI_TEST_RECOVERY_NOW": String(date)
++        ])
++        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
++        let label = suppressed ? "suppressed" : "pending"
++        XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
++        XCTAssertFalse(tab(named: "Cockpit", in: app).exists)
++        captureEvidence("FC recovery gate \(label)")
++        app.buttons["End as Incomplete"].tap()
++        XCTAssertTrue(app.staticTexts["End this Flight as incomplete?"].waitForExistence(timeout: 3))
++        captureEvidence("FC recovery incomplete confirmation")
++        if app.buttons["Cancel"].exists { app.buttons["Cancel"].tap() }
++        else { app.coordinate(withNormalizedOffset: .init(dx: 0.05, dy: 0.4)).tap() }
++        XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 3))
++        // Cold relaunch must preserve the same unresolved reminder and suppression.
++        app.terminate()
++        app.launch()
++        XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
++        app.buttons["Continue Flight"].tap()
++        XCTAssertTrue(app.buttons["recording-status"].waitForExistence(timeout: 8))
++        dismissCockpitSidebar(in: app)
++        let close = app.buttons["leg-start-checklist-close"]
++        if close.exists { close.tap() }
++        let confirm = app.buttons["completion-confirm-navigation"]
++        if suppressed { XCTAssertFalse(confirm.exists) }
++        else {
++            XCTAssertTrue(confirm.waitForExistence(timeout: 4))
++            XCTAssertTrue(confirm.isHittable)
++            XCTAssertGreaterThanOrEqual(confirm.frame.height, 44)
++            XCTAssertTrue(app.frame.contains(confirm.frame))
++        }
++        let status = app.buttons["recording-status"]
++        XCTAssertFalse(status.label.contains("Prepared"))
++        XCTAssertFalse(status.label.contains("ended"))
++        captureEvidence("FC recovered \(label)")
++        if suppressed {
++            status.tap()
++            let disclosure = app.buttons["disclosure-complete-navigation"]
++            XCTAssertTrue(disclosure.waitForExistence(timeout: 3))
++            XCTAssertTrue(app.staticTexts["recording-phase"].label.contains("Unknown"))
++            captureEvidence("FC recovered disclosure")
++            disclosure.tap()
++        } else { confirm.tap() }
++        let alert = app.alerts["End this Flight?"]
++        XCTAssertTrue(alert.waitForExistence(timeout: 4))
++        XCTAssertTrue(alert.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "I have landed and stopped, and navigation is finished.")).firstMatch.exists)
++        captureEvidence("FC recovered manual confirmation")
++        alert.buttons["Cancel"].tap()
++        XCTAssertTrue(alert.waitForNonExistence(timeout: 3))
++        XCTAssertFalse(status.label.contains("ended"))
++        if suppressed {
++            status.tap()
++            app.buttons["disclosure-complete-navigation"].tap()
++        } else { confirm.tap() }
++        XCTAssertTrue(alert.waitForExistence(timeout: 3))
++        alert.buttons["Confirm & End Flight"].tap()
++        expectation(for: NSPredicate(format: "label == %@", "Recording ended · Complete"), evaluatedWith: status)
++        waitForExpectations(timeout: 5)
++        captureEvidence("FC recovery pilot confirmed")
++    }
++
+     @MainActor
+     func testCompletionReminderActions() throws {
+         try verifyCompletionReminder()
+@@ -191,20 +295,21 @@ final class NavigationFlightUITests: XCTestCase {
+         let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready",
+             fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stale"])
+         startAmendmentFixture(in: app)
+-        XCTAssertTrue(app.buttons["completion-confirm-navigation"].waitForNonExistence(timeout: 8))
+         let status = app.buttons["recording-status"]
+-        XCTAssertFalse(status.label.contains("ended"))
+         status.tap()
+-        XCTAssertFalse(app.buttons["disclosure-complete-navigation"].exists)
+-        XCTAssertTrue(app.buttons["end-recording"].waitForExistence(timeout: 3))
++        let phase = app.staticTexts["recording-phase"]
++        expectation(for: NSPredicate(format: "label CONTAINS %@", "Unknown"), evaluatedWith: phase)
++        waitForExpectations(timeout: 8)
++        let complete = app.buttons["disclosure-complete-navigation"]
++        XCTAssertTrue(complete.exists)
++        XCTAssertFalse(status.label.contains("ended"))
+         captureEvidence("FC stale candidate manual fallback")
+-        app.buttons["end-recording"].tap()
++        complete.tap()
+         XCTAssertTrue(app.alerts["End this Flight?"].waitForExistence(timeout: 3))
+         app.alerts.buttons["Cancel"].tap()
+         XCTAssertTrue(app.alerts["End this Flight?"].waitForNonExistence(timeout: 3))
+         XCTAssertFalse(status.label.contains("ended"))
+-        status.tap()
+-        XCTAssertTrue(app.buttons["end-recording"].waitForExistence(timeout: 3))
++        XCTAssertTrue(app.buttons["completion-confirm-navigation"].exists)
+     }
+ 
+     @MainActor
+@@ -1911,7 +2016,8 @@ final class NavigationFlightUITests: XCTestCase {
+         XCTAssertTrue(tab(named: "Cockpit", in: app).waitForExistence(timeout: 5))
+         let status = app.buttons["recording-status"]
+         XCTAssertTrue(status.waitForExistence(timeout: 5))
+-        XCTAssertEqual(status.label, "Recording · No GPS")
++        // Live location callbacks may report a gap immediately after restoration.
++        XCTAssertTrue(["Recording · No GPS", "Recording · GPS Gap"].contains(status.label), status.label)
+         XCTAssertFalse(app.staticTexts["Continue your flight?"].exists)
+     }
+ 
+@@ -7944,10 +8050,11 @@ final class NavigationFlightUITests: XCTestCase {
+     }
+ 
+     @MainActor
+-    private func recoveryApp(state: String, planData: Data?) -> XCUIApplication {
++    private func recoveryApp(state: String?, planData: Data?, fixtureEnvironment: [String: String] = [:]) -> XCUIApplication {
+         let app = XCUIApplication()
+         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = UUID().uuidString
+-        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_RECOVERY_STATE"] = state
++        if let state { app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_RECOVERY_STATE"] = state }
++        for (key, value) in fixtureEnvironment { app.launchEnvironment[key] = value }
+         if let planData {
+             app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_PLAN"] = planData.base64EncodedString()
+         }
+diff --git a/docs/features/LANDED-FLIGHT-COMPLETION_DELIVERY.md b/docs/features/LANDED-FLIGHT-COMPLETION_DELIVERY.md
+index 2f329cb..e9ef30a 100644
+--- a/docs/features/LANDED-FLIGHT-COMPLETION_DELIVERY.md
++++ b/docs/features/LANDED-FLIGHT-COMPLETION_DELIVERY.md
+@@ -31,7 +31,7 @@ not validation or release of the replacement detector.
+ Synthetic candidate flows cover navigation-first and landing-first orderings,
+ late confirmation with separately retained estimates, persistent nonmodal reminder,
+ Keep Recording suppression and completion reopened through Recording. Suppression
+-is retained durably in the journal. Its recovery projection belongs to #270.
++is retained durably in the journal. Its recovery projection is described in [#270 delivery notes](UNANSWERED-COMPLETION-REMINDER-RECOVERY_DELIVERY.md).
+ Summary/Return to Flight presentation belongs to #271, continuation to #272,
+ and held-out calibration/production activation to #273. No private flight bundles,
+ new sensor permissions, live operational track/position, or terrain downloads

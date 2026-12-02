@@ -1,0 +1,176 @@
+{
+  "activeTestPlanName": "NavigationFlight",
+  "counts": {
+    "expectedFailures": 0,
+    "failed": 1,
+    "notRun": 0,
+    "passed": 21,
+    "skipped": 0,
+    "total": 22
+  },
+  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/RunSomeTests/test-console-log-2026-12-02T14-58-39+02-00.txt",
+  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/RunSomeTests/7CF3D6DE-1E4B-45F5-A3B6-F395016D157D.txt",
+  "results": [
+    {
+      "displayName": "testSingleRecoveryRequiresChoiceAndContinueOpensRestoredCockpit()",
+      "errorMessages": [
+        "NavigationFlight/NavigationFlightUITests/NavigationFlightUITests.swift:2019 NavigationFlightUITests/testSingleRecoveryRequiresChoiceAndContinueOpensRestoredCockpit(): XCTAssertEqual failed: (\"Recording · GPS Gap\") is not equal to (\"Recording · No GPS\")"
+      ],
+      "identifier": "NavigationFlightUITests/testSingleRecoveryRequiresChoiceAndContinueOpensRestoredCockpit()",
+      "state": "Failed",
+      "targetName": "NavigationFlightUITests"
+    },
+    {
+      "displayName": "\"pending\"",
+      "errorMessages": [],
+      "identifier": "FlightCompletionRecoveryTests/restoresReminder(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"suppressed\"",
+      "errorMessages": [],
+      "identifier": "FlightCompletionRecoveryTests/restoresReminder(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"pending\"",
+      "errorMessages": [],
+      "identifier": "FlightCompletionRecoveryTests/expiry(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"suppressed\"",
+      "errorMessages": [],
+      "identifier": "FlightCompletionRecoveryTests/expiry(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"beforeJournal\"",
+      "errorMessages": [],
+      "identifier": "FlightCompletionRecoveryTests/interruptedWrite(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"afterJournal\"",
+      "errorMessages": [],
+      "identifier": "FlightCompletionRecoveryTests/interruptedWrite(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"beforeManifest\"",
+      "errorMessages": [],
+      "identifier": "FlightCompletionRecoveryTests/interruptedWrite(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"afterManifest\"",
+      "errorMessages": [],
+      "identifier": "FlightCompletionRecoveryTests/interruptedWrite(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Manual ending confirms both conditions without fabricating route reports; retries and walking do not rearm",
+      "errorMessages": [],
+      "identifier": "FlightCompletionTests/manualEnding()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Late navigation confirmation retains estimates and records the actual later pilot time",
+      "errorMessages": [],
+      "identifier": "FlightCompletionTests/landingFirst()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Navigation first preserves capture until a test-gated qualified stop; advisory Stopped never closes",
+      "errorMessages": [],
+      "identifier": "FlightCompletionTests/navigationFirst()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Keep Recording persists suppression; new candidates can remind; expired and moving candidates cannot confirm",
+      "errorMessages": [],
+      "identifier": "FlightCompletionTests/suppressionAndStaleCandidates()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"beforeJournal\"",
+      "errorMessages": [],
+      "identifier": "FlightCompletionTests/diskBarriers(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"afterJournal\"",
+      "errorMessages": [],
+      "identifier": "FlightCompletionTests/diskBarriers(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"beforeManifest\"",
+      "errorMessages": [],
+      "identifier": "FlightCompletionTests/diskBarriers(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "\"afterManifest\"",
+      "errorMessages": [],
+      "identifier": "FlightCompletionTests/diskBarriers(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Uncertain write outcomes stay unpublished until identical retry can reconcile",
+      "errorMessages": [],
+      "identifier": "FlightCompletionTests/uncertainOutcome()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "An uncertain candidate ending rejects a retry with changed candidate identity",
+      "errorMessages": [],
+      "identifier": "FlightCompletionTests/uncertainCandidateIdentity()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Identity and generation mismatches leave completion unchanged",
+      "errorMessages": [],
+      "identifier": "FlightCompletionTests/staleIdentity()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "testSuppressedCompletionReminderRecovery()",
+      "errorMessages": [],
+      "identifier": "NavigationFlightUITests/testSuppressedCompletionReminderRecovery()",
+      "state": "Passed",
+      "targetName": "NavigationFlightUITests"
+    },
+    {
+      "displayName": "testCompletionRecoveryExpiredWindow()",
+      "errorMessages": [],
+      "identifier": "NavigationFlightUITests/testCompletionRecoveryExpiredWindow()",
+      "state": "Passed",
+      "targetName": "NavigationFlightUITests"
+    }
+  ],
+  "schemeName": "NavigationFlight",
+  "summary": "22 tests: 21 passed, 1 failed, 0 skipped, 0 expected failures, 0 not run",
+  "totalResults": 22,
+  "truncated": false,
+  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/RunSomeTests/Test-NavigationFlight-2026.12.02_14-58-39-+0200.xcresult"
+}

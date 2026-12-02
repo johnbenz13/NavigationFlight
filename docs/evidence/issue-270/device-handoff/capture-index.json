@@ -1,0 +1,90 @@
+[
+  {
+    "name": "reduce-on",
+    "applicationState": "NotRun",
+    "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_00_916-hierarchy.txt",
+    "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_00_916-logs.txt",
+    "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_00_916-screenshot.png",
+    "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_00_916-thumbnailScreenshot.png"
+  },
+  {
+    "name": "gate-final",
+    "applicationState": "NotRun",
+    "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_07_957-hierarchy.txt",
+    "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_07_957-logs.txt",
+    "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_07_957-screenshot.png",
+    "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_07_957-thumbnailScreenshot.png"
+  },
+  {
+    "name": "reminder-clear",
+    "applicationState": "NotRun",
+    "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_28_199-hierarchy.txt",
+    "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_28_199-logs.txt",
+    "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_28_199-screenshot.png",
+    "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_28_199-thumbnailScreenshot.png"
+  },
+  {
+    "name": "keep",
+    "applicationState": "NotRun",
+    "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_33_051-hierarchy.txt",
+    "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_33_051-logs.txt",
+    "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_33_051-screenshot.png",
+    "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_33_051-thumbnailScreenshot.png"
+  },
+  {
+    "name": "disclosure",
+    "applicationState": "NotRun",
+    "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_39_600-hierarchy.txt",
+    "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_39_600-logs.txt",
+    "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_39_600-screenshot.png",
+    "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_39_600-thumbnailScreenshot.png"
+  },
+  {
+    "name": "manual-alert",
+    "applicationState": "NotRun",
+    "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_56_222-hierarchy.txt",
+    "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_56_222-logs.txt",
+    "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_56_222-screenshot.png",
+    "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_06_56_222-thumbnailScreenshot.png"
+  },
+  {
+    "name": "cancel",
+    "applicationState": "NotRun",
+    "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_07_01_555-hierarchy.txt",
+    "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_07_01_555-logs.txt",
+    "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_07_01_555-screenshot.png",
+    "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_07_01_555-thumbnailScreenshot.png"
+  },
+  {
+    "name": "confirmed",
+    "applicationState": "NotRun",
+    "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_07_15_378-hierarchy.txt",
+    "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_07_15_378-logs.txt",
+    "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_07_15_378-screenshot.png",
+    "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_07_15_378-thumbnailScreenshot.png"
+  },
+  {
+    "name": "reduce-off",
+    "applicationState": "NotRun",
+    "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_07_37_019-hierarchy.txt",
+    "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_07_37_019-logs.txt",
+    "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_07_37_019-screenshot.png",
+    "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_07_37_019-thumbnailScreenshot.png"
+  },
+  {
+    "name": "handoff",
+    "applicationState": "NotRun",
+    "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_08_01_461-hierarchy.txt",
+    "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_08_01_461-logs.txt",
+    "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_08_01_461-screenshot.png",
+    "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_08_01_461-thumbnailScreenshot.png"
+  },
+  {
+    "name": "resize",
+    "applicationState": "NotRun",
+    "hierarchyPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_08_11_765-hierarchy.txt",
+    "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_08_11_765-logs.txt",
+    "screenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_08_11_765-screenshot.png",
+    "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/DeviceInteractionSynthesize/issue270-final-ipad-15_08_11_765-thumbnailScreenshot.png"
+  }
+]

@@ -10,6 +10,110 @@ import XCTest
 final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
+    func testCompletionReminderRecovery() throws {
+        try verifyCompletionRecovery()
+    }
+
+    @MainActor
+    func testSuppressedCompletionReminderRecovery() throws {
+        try verifyCompletionRecovery(suppressed: true)
+    }
+
+    @MainActor
+    func testCompletionReminderRecoveryLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape coverage")
+        try verifyCompletionRecovery(landscape: true)
+    }
+
+    @MainActor
+    func testCompletionRecoveryExpiredWindow() throws {
+        XCUIDevice.shared.orientation = .portrait
+        let date = Date().timeIntervalSince1970
+        let app = recoveryApp(state: nil, planData: try oneLegPlanData(), fixtureEnvironment: [
+            "NAVIGATION_FLIGHT_UI_TEST_COMPLETION_RECOVERY": "pending",
+            "NAVIGATION_FLIGHT_UI_TEST_RECOVERY_SEED_DATE": String(date),
+            "NAVIGATION_FLIGHT_UI_TEST_RECOVERY_NOW": String(date + 300)
+        ])
+        XCTAssertTrue(app.staticTexts["Old Flights were saved"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["Continue Flight"].exists)
+        captureEvidence("FC recovery expired")
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(tab(named: "Flights", in: app).waitForExistence(timeout: 8))
+        tab(named: "Flights", in: app).tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Incomplete")).firstMatch.waitForExistence(timeout: 5))
+        captureEvidence("FC expired durable library")
+    }
+
+    @MainActor
+    private func verifyCompletionRecovery(suppressed: Bool = false, landscape: Bool = false) throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .portrait
+        let date = Date().timeIntervalSince1970
+        let app = recoveryApp(state: nil, planData: try oneLegPlanData(), fixtureEnvironment: [
+            "NAVIGATION_FLIGHT_UI_TEST_COMPLETION_RECOVERY": suppressed ? "suppressed" : "pending",
+            "NAVIGATION_FLIGHT_UI_TEST_RECOVERY_SEED_DATE": String(date),
+            "NAVIGATION_FLIGHT_UI_TEST_RECOVERY_NOW": String(date)
+        ])
+        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
+        let label = suppressed ? "suppressed" : "pending"
+        XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
+        XCTAssertFalse(tab(named: "Cockpit", in: app).exists)
+        captureEvidence("FC recovery gate \(label)")
+        app.buttons["End as Incomplete"].tap()
+        XCTAssertTrue(app.staticTexts["End this Flight as incomplete?"].waitForExistence(timeout: 3))
+        captureEvidence("FC recovery incomplete confirmation")
+        if app.buttons["Cancel"].exists { app.buttons["Cancel"].tap() }
+        else { app.coordinate(withNormalizedOffset: .init(dx: 0.05, dy: 0.4)).tap() }
+        XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 3))
+        // Cold relaunch must preserve the same unresolved reminder and suppression.
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
+        app.buttons["Continue Flight"].tap()
+        XCTAssertTrue(app.buttons["recording-status"].waitForExistence(timeout: 8))
+        dismissCockpitSidebar(in: app)
+        let close = app.buttons["leg-start-checklist-close"]
+        if close.exists { close.tap() }
+        let confirm = app.buttons["completion-confirm-navigation"]
+        if suppressed { XCTAssertFalse(confirm.exists) }
+        else {
+            XCTAssertTrue(confirm.waitForExistence(timeout: 4))
+            XCTAssertTrue(confirm.isHittable)
+            XCTAssertGreaterThanOrEqual(confirm.frame.height, 44)
+            XCTAssertTrue(app.frame.contains(confirm.frame))
+        }
+        let status = app.buttons["recording-status"]
+        XCTAssertFalse(status.label.contains("Prepared"))
+        XCTAssertFalse(status.label.contains("ended"))
+        captureEvidence("FC recovered \(label)")
+        if suppressed {
+            status.tap()
+            let disclosure = app.buttons["disclosure-complete-navigation"]
+            XCTAssertTrue(disclosure.waitForExistence(timeout: 3))
+            XCTAssertTrue(app.staticTexts["recording-phase"].label.contains("Unknown"))
+            captureEvidence("FC recovered disclosure")
+            disclosure.tap()
+        } else { confirm.tap() }
+        let alert = app.alerts["End this Flight?"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 4))
+        XCTAssertTrue(alert.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "I have landed and stopped, and navigation is finished.")).firstMatch.exists)
+        captureEvidence("FC recovered manual confirmation")
+        alert.buttons["Cancel"].tap()
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 3))
+        XCTAssertFalse(status.label.contains("ended"))
+        if suppressed {
+            status.tap()
+            app.buttons["disclosure-complete-navigation"].tap()
+        } else { confirm.tap() }
+        XCTAssertTrue(alert.waitForExistence(timeout: 3))
+        alert.buttons["Confirm & End Flight"].tap()
+        expectation(for: NSPredicate(format: "label == %@", "Recording ended · Complete"), evaluatedWith: status)
+        waitForExpectations(timeout: 5)
+        captureEvidence("FC recovery pilot confirmed")
+    }
+
+    @MainActor
     func testCompletionReminderActions() throws {
         try verifyCompletionReminder()
     }
@@ -191,20 +295,21 @@ final class NavigationFlightUITests: XCTestCase {
         let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready",
             fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stale"])
         startAmendmentFixture(in: app)
-        XCTAssertTrue(app.buttons["completion-confirm-navigation"].waitForNonExistence(timeout: 8))
         let status = app.buttons["recording-status"]
-        XCTAssertFalse(status.label.contains("ended"))
         status.tap()
-        XCTAssertFalse(app.buttons["disclosure-complete-navigation"].exists)
-        XCTAssertTrue(app.buttons["end-recording"].waitForExistence(timeout: 3))
+        let phase = app.staticTexts["recording-phase"]
+        expectation(for: NSPredicate(format: "label CONTAINS %@", "Unknown"), evaluatedWith: phase)
+        waitForExpectations(timeout: 8)
+        let complete = app.buttons["disclosure-complete-navigation"]
+        XCTAssertTrue(complete.exists)
+        XCTAssertFalse(status.label.contains("ended"))
         captureEvidence("FC stale candidate manual fallback")
-        app.buttons["end-recording"].tap()
+        complete.tap()
         XCTAssertTrue(app.alerts["End this Flight?"].waitForExistence(timeout: 3))
         app.alerts.buttons["Cancel"].tap()
         XCTAssertTrue(app.alerts["End this Flight?"].waitForNonExistence(timeout: 3))
         XCTAssertFalse(status.label.contains("ended"))
-        status.tap()
-        XCTAssertTrue(app.buttons["end-recording"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["completion-confirm-navigation"].exists)
     }
 
     @MainActor
@@ -1911,7 +2016,8 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertTrue(tab(named: "Cockpit", in: app).waitForExistence(timeout: 5))
         let status = app.buttons["recording-status"]
         XCTAssertTrue(status.waitForExistence(timeout: 5))
-        XCTAssertEqual(status.label, "Recording · No GPS")
+        // Live location callbacks may report a gap immediately after restoration.
+        XCTAssertTrue(["Recording · No GPS", "Recording · GPS Gap"].contains(status.label), status.label)
         XCTAssertFalse(app.staticTexts["Continue your flight?"].exists)
     }
 
@@ -7944,10 +8050,11 @@ final class NavigationFlightUITests: XCTestCase {
     }
 
     @MainActor
-    private func recoveryApp(state: String, planData: Data?) -> XCUIApplication {
+    private func recoveryApp(state: String?, planData: Data?, fixtureEnvironment: [String: String] = [:]) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = UUID().uuidString
-        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_RECOVERY_STATE"] = state
+        if let state { app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_RECOVERY_STATE"] = state }
+        for (key, value) in fixtureEnvironment { app.launchEnvironment[key] = value }
         if let planData {
             app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_PLAN"] = planData.base64EncodedString()
         }

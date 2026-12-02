@@ -1,0 +1,721 @@
+{
+  "activeTestPlanName": "NavigationFlight",
+  "counts": {
+    "expectedFailures": 0,
+    "failed": 0,
+    "notRun": 0,
+    "passed": 194,
+    "skipped": 0,
+    "total": 194
+  },
+  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/RunSomeTests/test-console-log-2026-12-02T15-00-46+02-00.txt",
+  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/RunSomeTests/759E6B59-530D-485F-AF66-635C5D0D2B9D.txt",
+  "message": "Results truncated to 100 of 194 tests. Failed tests shown first. Full logs available at /var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/RunSomeTests/759E6B59-530D-485F-AF66-635C5D0D2B9D.txt.",
+  "results": [
+    {
+      "displayName": "false, (NavigationFlight.RouteAmendmentMode.manual, 0)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, (NavigationFlight.RouteAmendmentMode.manual, 1)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, (NavigationFlight.RouteAmendmentMode.manual, 2)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, (NavigationFlight.RouteAmendmentMode.manual, 3)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, (NavigationFlight.RouteAmendmentMode.assisted, 0)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, (NavigationFlight.RouteAmendmentMode.assisted, 1)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, (NavigationFlight.RouteAmendmentMode.assisted, 2)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, (NavigationFlight.RouteAmendmentMode.assisted, 3)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, (NavigationFlight.RouteAmendmentMode.manual, 0)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, (NavigationFlight.RouteAmendmentMode.manual, 1)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, (NavigationFlight.RouteAmendmentMode.manual, 2)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, (NavigationFlight.RouteAmendmentMode.manual, 3)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, (NavigationFlight.RouteAmendmentMode.assisted, 0)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, (NavigationFlight.RouteAmendmentMode.assisted, 1)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, (NavigationFlight.RouteAmendmentMode.assisted, 2)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, (NavigationFlight.RouteAmendmentMode.assisted, 3)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/armedOperationalSuccessors(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/boundaryFeatureOffer(manual:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/boundaryFeatureOffer(manual:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/ordinaryReachUndoPreservesPassiveDrift(manual:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/ordinaryReachUndoPreservesPassiveDrift(manual:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/boundaryUndoPublicationFence(sameFlight:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/boundaryUndoPublicationFence(sameFlight:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, 0",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/boundaryUndoFailures(rejoin:phase:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, 1",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/boundaryUndoFailures(rejoin:phase:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, 2",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/boundaryUndoFailures(rejoin:phase:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, 3",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/boundaryUndoFailures(rejoin:phase:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, 0",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/boundaryUndoFailures(rejoin:phase:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, 1",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/boundaryUndoFailures(rejoin:phase:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, 2",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/boundaryUndoFailures(rejoin:phase:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, 3",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/boundaryUndoFailures(rejoin:phase:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, .fiveSeconds",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/configuredBoundaryWindow(rejoin:duration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, .tenSeconds",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/configuredBoundaryWindow(rejoin:duration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, .twentySeconds",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/configuredBoundaryWindow(rejoin:duration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, .fiveSeconds",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/configuredBoundaryWindow(rejoin:duration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, .tenSeconds",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/configuredBoundaryWindow(rejoin:duration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, .twentySeconds",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/configuredBoundaryWindow(rejoin:duration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, (0, false)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, (1, false)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, (2, false)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, (3, false)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, (0, true)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, (1, true)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, (2, true)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, (3, true)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, (0, false)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, (1, false)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, (2, false)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, (3, false)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, (0, true)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, (1, true)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, (2, true)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, (3, true)",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledBoundaryUndo(manual:configuration:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, 0.5",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledDepartureRespectsProgression(manual:fraction:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, 1.0",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledDepartureRespectsProgression(manual:fraction:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, 0.5",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledDepartureRespectsProgression(manual:fraction:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, 1.0",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledDepartureRespectsProgression(manual:fraction:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "0.0",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/startNowAndFlyReplacementSuccessor(departureFraction:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "0.5",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/startNowAndFlyReplacementSuccessor(departureFraction:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, 0",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/rejoinRetainedRoute(manual:scenario:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, 1",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/rejoinRetainedRoute(manual:scenario:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, 2",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/rejoinRetainedRoute(manual:scenario:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, 3",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/rejoinRetainedRoute(manual:scenario:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, 0",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/rejoinRetainedRoute(manual:scenario:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, 1",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/rejoinRetainedRoute(manual:scenario:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, 2",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/rejoinRetainedRoute(manual:scenario:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, 3",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/rejoinRetainedRoute(manual:scenario:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "An omitted first-leg frequency keeps the first listed source reference across phases",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/amendmentKeepsListedFrequencyReference()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Failure writing an arrival companion preserves the pending route and identical retry commits once",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/scheduledDepartureDoesNotPublishPartialJournal()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "A later partway departure leaves the preceding leg operational and shortens the manually started successor",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/pendingAmendmentOnLaterLeg()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/pendingAmendmentOriginalReach(manual:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/pendingAmendmentOriginalReach(manual:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, false",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/disarmFailureAndUncertainOutcomeAreIdempotent(manual:uncertain:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false, true",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/disarmFailureAndUncertainOutcomeAreIdempotent(manual:uncertain:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, false",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/disarmFailureAndUncertainOutcomeAreIdempotent(manual:uncertain:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true, true",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/disarmFailureAndUncertainOutcomeAreIdempotent(manual:uncertain:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Replacement keeps the old pending amendment until confirmation, and cancellation restores the original timer",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/pendingAmendmentReplacementAndCancellation()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "0.5",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/managedAmendmentRejoinsAndKeepsDraftingAvailable(rejoinFraction:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "1.0",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/managedAmendmentRejoinsAndKeepsDraftingAvailable(rejoinFraction:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "An activated amendment exposes accepted values without permitting a further draft",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/draftAfterActivationUsesRemainingRoute()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "A pending amendment is invisible until its writer finishes and queued checkpoints preserve it",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/pendingAmendmentSerializesWithCheckpoint()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Track samples and checkpointing survive an uncertain route write and refused replacement",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/pendingAmendmentUncertainWriteRetainsRecording()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Checkpoint expiry uses the newest durable amendment or track activity",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/pendingAmendmentCheckpointExpiryUsesDurableActivity()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "false",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/pendingAmendmentDiskRecovery(loseAcknowledgment:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "true",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/pendingAmendmentDiskRecovery(loseAcknowledgment:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "A failed first install exposes the old route and an identical retry can commit",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/pendingAmendmentRetryAfterInterruptedUpgrade()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Readable but invalid committed geometry can be closed through recovery",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/invalidPendingAmendmentEndsIncomplete()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "A malformed Reach Undo cannot conceal a committed amendment during recovery",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/undoLinkToConfirmationFailsClosed()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Bootstrap expires a recording whose captured recovery window elapsed",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/bootstrapExpiresStaleRecording()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "The exact recovery cutoff is expired and cannot be continued",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/exactCutoffIsExpired()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "A future durable timestamp fails closed",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/futureEvidenceFailsClosed()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Continue revalidates freshness at command time",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/continueRevalidatesFreshness()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "A durable checkpoint extends eligibility without relaunch refreshing it",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/checkpointDefinesFreshness()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Each Flight keeps the recovery window captured when recording began",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/capturedRecoveryWindowControlsEligibility()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Bootstrap presents every recoverable package without selecting one",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/bootstrapPresentsRecoverablePackagesWithoutSelection()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Bootstrap does not offer Continue for a package without an immutable Flight Plan",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/bootstrapRejectsPackageWithoutImmutableFlightPlan()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Ending a recovery appends its incomplete closure before removing the launch gate",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/endAsIncompleteIsDurable()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Recovery elapsed time rebases from persisted monotonic time, not wall clock",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/elapsedTimeUsesPersistedMonotonicBasis()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Continue restores the captured Flight Plan and active leg before opening Cockpit",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/continueRestoresCapturedPlanAndActiveLeg()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": "Replay restores committed navigation facts and excludes transient editors and undo",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/replayRestoresCommittedNavigationFacts()",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    },
+    {
+      "displayName": ".tzeKivun",
+      "errorMessages": [],
+      "identifier": "FlightRecoveryCoordinatorTests/checklistDiskRecovery(_:)",
+      "state": "Passed",
+      "targetName": "NavigationFlightTests"
+    }
+  ],
+  "schemeName": "NavigationFlight",
+  "summary": "194 tests: 194 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
+  "totalResults": 194,
+  "truncated": true,
+  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/RunSomeTests/Test-NavigationFlight-2026.12.02_15-00-46-+0200.xcresult"
+}

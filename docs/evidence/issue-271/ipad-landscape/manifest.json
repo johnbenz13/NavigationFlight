@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "2D17A6FA-B164-4C58-AAF8-F3EFD401C54F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "271 partial summary landscape_0_6BAC30E7-055D-4A64-8C25-F1819B6D8363.png",
+        "timestamp" : 1796243138.972
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCompletedSummaryLandscape()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompletedSummaryLandscape"
+  }
+]

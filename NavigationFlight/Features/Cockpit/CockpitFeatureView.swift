@@ -13,6 +13,11 @@ struct CockpitFeatureView: View {
     @State private var isEndRecordingConfirmationPresented = false
     @State private var endingIntent: FlightCompletionIntent?
     @State private var hidesCompletionFailure = false
+    @State private var completedSummary: FlightCompletionSummary?
+    @State private var returnsToCompletedCockpit = false
+    @State private var explicitlyRequestedSummary = false
+    @State private var summaryRequest = UUID()
+    @State private var hasPilotPresentation = false
     @State private var progressionNotice: CockpitProgressionNotice?
     @State private var departureAlert: UUID?
     @State private var isRouteBoundaryFailurePresented = false
@@ -38,6 +43,7 @@ struct CockpitFeatureView: View {
     private let locationService: AircraftLocationService
     private let isSectionSelected: Bool
     private let recordingCoordinator: FlightRecordingCoordinator
+    private let recordingLibrary: FlightRecordingLibrary
     private let draftPersistence: AmendmentDraftPersistence?
     private let chartCatalog: ChartCatalog?
     private let chartResources: ChartResources
@@ -50,6 +56,7 @@ struct CockpitFeatureView: View {
         positionCheckTiming: PositionCheckTiming = .standard,
         isSectionSelected: Bool,
         recordingCoordinator: FlightRecordingCoordinator,
+        recordingLibrary: FlightRecordingLibrary,
         draftPersistence: AmendmentDraftPersistence? = nil,
         checklistSelection: @escaping () -> StartChecklistSelection = { .tzeKivun },
         amendmentMode: @escaping () -> RouteAmendmentMode,
@@ -69,6 +76,7 @@ struct CockpitFeatureView: View {
         _positionCheckCoordinator = State(initialValue: PositionCheckCoordinator(timing: positionCheckTiming))
         self.isSectionSelected = isSectionSelected
         self.recordingCoordinator = recordingCoordinator
+        self.recordingLibrary = recordingLibrary
         self.draftPersistence = draftPersistence
         self.chartCatalog = chartCatalog
         self.chartResources = chartResources
@@ -193,7 +201,23 @@ struct CockpitFeatureView: View {
     }
 
     var body: some View {
-        presentedContent
+        ZStack {
+            presentedContent
+                .allowsHitTesting(!showsCompletedSummary)
+            if showsCompletedSummary, let completedSummary {
+                FlightCompletionSummaryView(summary: completedSummary, library: recordingLibrary) {
+                    explicitlyRequestedSummary = false
+                    returnsToCompletedCockpit = true
+                }
+            }
+        }
+            .toolbar(showsCompletedSummary ? .hidden : .automatic, for: .tabBar)
+            .task(id: summaryLoadKey) {
+                completedSummary = nil
+                explicitlyRequestedSummary = false
+                returnsToCompletedCockpit = false
+                await loadCompletedSummary()
+            }
             .alert("Undo could not be saved", isPresented: $isUndoFailurePresented) {
                 Button("Keep flying", role: .cancel) {
                     recordingCoordinator.abandonConfirmedAbsentBoundaryUndo()
@@ -216,6 +240,33 @@ struct CockpitFeatureView: View {
                 }
                 await locationService.stopMonitoring()
             }
+    }
+
+    private var showsCompletedSummary: Bool {
+        completedSummary?.flightID == state.flight?.id && completedSummary != nil && !returnsToCompletedCockpit
+            && (explicitlyRequestedSummary || (!hasPilotPresentation && state.activeLegStartChecklist?.presentationState != .expanded))
+    }
+
+    private var summaryLoadKey: String {
+        let recording = recordingCoordinator.completedRecording
+        return "\(recording?.id.uuidString ?? "none"):\(recording?.nextEventSequence ?? 0):\(summaryRequest)"
+    }
+
+    private func loadCompletedSummary() async {
+        guard let recording = recordingCoordinator.completedRecording,
+              recording.flightID == state.flight?.id else { return }
+        do {
+            let summary = try await recordingLibrary.completionSummary(id: recording.id)
+            guard !Task.isCancelled, recordingCoordinator.completedRecording?.id == recording.id,
+                  state.flight?.id == recording.flightID else { return }
+            completedSummary = summary
+        } catch is CancellationError {
+            return
+        } catch {
+            guard !Task.isCancelled, state.flight?.id == recording.flightID else { return }
+            presentedError = .init(title: "Couldn’t Open Flight Summary",
+                                   message: "Your completed Flight is preserved. Return to the cockpit and try View Flight Summary again.")
+        }
     }
 
     private func presentDepartureAlertIfNeeded() {
@@ -341,6 +392,13 @@ struct CockpitFeatureView: View {
 #if DEBUG
                             Task { await recordingCoordinator.advancePhaseDisclosureFixture() }
 #endif
+                        },
+                        onPresentationActivityChanged: { hasPilotPresentation = $0 },
+                        offersFlightSummary: recordingCoordinator.effectiveStatus == .closedComplete,
+                        onViewFlightSummary: {
+                            explicitlyRequestedSummary = true
+                            returnsToCompletedCockpit = false
+                            if completedSummary == nil { summaryRequest = UUID() }
                         },
                         onNavigationComplete: completeNavigation,
                         onStartLeg: startLeg,

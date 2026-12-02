@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "6763B4BE-A7DF-4D3A-9150-3CF5FF385BE5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "271 debrief portrait_0_1B9284CA-23B6-4101-9F99-03D1EE1F6104.png",
+        "timestamp" : 1796242279.694
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "3DC0B2AE-1B13-4AE9-9510-AFC73561C7A4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "271 returned cockpit portrait_0_969FCE58-340D-483A-B76B-70A3A759C18B.png",
+        "timestamp" : 1796242274.657
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "F1ADEF9E-2E84-4AC3-A2D0-2E4EE2BD72DA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "271 summary portrait_0_D95E1FE8-89BB-47E6-91BA-34099C1E3E81.png",
+        "timestamp" : 1796242271.659
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCompletedFlightSummaryPrimary()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompletedFlightSummaryPrimary"
+  }
+]

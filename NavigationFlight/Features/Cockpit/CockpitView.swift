@@ -233,6 +233,9 @@ struct CockpitView: View {
     var onPositionCheckAction: (PositionCheckControlAction, CockpitRestoration) async -> Void = { _, _ in }
     var onEndRecording: () -> Void = {}
     var onRecordingDisclosure: () -> Void = {}
+    var onPresentationActivityChanged: (Bool) -> Void = { _ in }
+    var offersFlightSummary = false
+    var onViewFlightSummary: () -> Void = {}
     var onNavigationComplete: () -> Void = {}
     let onStartLeg: () -> Void
     let onIdentifyDestination: () -> Void
@@ -313,6 +316,13 @@ struct CockpitView: View {
     }
 
     private var isEditingRouteAmendment: Bool { amendmentMapPresentation != nil }
+
+    private var hasPilotPresentation: Bool {
+        cockpitPresentationState.activeDisclosure != nil || cockpitPresentationState.chartTransition != nil
+            || isRecordingStatusPresented || showsCompactFrequencies || isCompactChecklistPresented
+            || checklistState?.presentationState == .expanded || activeHeadingState?.isEditing == true
+            || isEditingRouteAmendment || selectedMapCallout != nil
+    }
 
     private var amendmentFocusAnchor: RouteAmendmentAnchor? {
         if case .confirmRejoin(let anchor) = routeAmendmentDraft?.step { return anchor }
@@ -484,6 +494,9 @@ struct CockpitView: View {
                     }
                 }
             }
+        }
+        .onChange(of: hasPilotPresentation, initial: true) { _, active in
+            onPresentationActivityChanged(active)
         }
         .sheet(isPresented: compactMapToolsBinding, onDismiss: {
             cockpitPresentationState.mapSheetDidDismiss()
@@ -1899,7 +1912,10 @@ struct CockpitView: View {
             .accessibilityHint("Records reaching this waypoint and advances the navigation plan")
             .accessibilityIdentifier("waypoint-reached")
         case .completed:
-            if isNavigationCompletionCommitted {
+            if offersFlightSummary {
+                compactPrimaryAction("View Flight Summary", action: onViewFlightSummary)
+                    .accessibilityIdentifier("view-flight-summary")
+            } else if isNavigationCompletionCommitted {
                 Text(isFlightEnded ? "Flight completed · Recording ended" : "Navigation complete · Recording continues")
                     .font(usesAlignedPhoneActions ? .subheadline.weight(.semibold) : .headline)
                     .foregroundStyle(.secondary)
@@ -3214,7 +3230,14 @@ struct CockpitView: View {
                 }
             }
         case .completed:
-            if isNavigationCompletionCommitted {
+            if offersFlightSummary {
+                Button(action: onViewFlightSummary) {
+                    Text("View Flight Summary").frame(maxWidth: .infinity)
+                }
+                    .controlSize(.large)
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("view-flight-summary")
+            } else if isNavigationCompletionCommitted {
                 Label(isFlightEnded ? "Flight Completed · Recording Ended" : "Navigation Complete · Recording Continues", systemImage: "checkmark.circle.fill")
                     .font(.headline).frame(maxWidth: .infinity, minHeight: 50)
                     .foregroundStyle(.secondary)

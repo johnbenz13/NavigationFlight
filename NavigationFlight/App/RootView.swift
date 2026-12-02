@@ -496,6 +496,7 @@ struct RootView: View {
                     positionCheckTiming: positionCheckTiming,
                     isSectionSelected: appState.selectedAppSection == .cockpit,
                     recordingCoordinator: flightRecordingCoordinator,
+                    recordingLibrary: flightRecordingLibrary,
                     draftPersistence: amendmentDraftPersistence,
                     checklistSelection: { settingsController.preferences.startChecklist },
                     amendmentMode: { settingsController.preferences.routeAmendmentMode },

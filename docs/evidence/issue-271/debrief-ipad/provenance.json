@@ -1,0 +1,110 @@
+{
+  "exportedAt": "2026-12-02T20:19:42.664462+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.12.02_22-17-18-+0200.xcresult",
+  "resultInfoSHA256": "840b1041b6265cb31301a1eb33ac4d6dd69814f322bb54ffcd866ffcab2ba995",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 2,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 2,
+    "finishTime": 1796242759.481,
+    "passedTests": 1,
+    "result": "Failed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796242638.384,
+    "statistics": [],
+    "testFailures": [
+      {
+        "failureText": "Asynchronous wait failed: Exceeded timeout of 10 seconds, with unfulfilled expectations: \"Expect predicate `value == \"Historical map loaded\"` for object \"completion-overview\" Other\".",
+        "targetName": "NavigationFlightUITests",
+        "testIdentifier": 2,
+        "testIdentifierString": "NavigationFlightUITests/testCompletedSummaryEvidenceStates()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompletedSummaryEvidenceStates",
+        "testName": "testCompletedSummaryEvidenceStates()"
+      },
+      {
+        "failureText": "Asynchronous wait failed: Exceeded timeout of 10 seconds, with unfulfilled expectations: \"Expect predicate `value == \"Historical map loaded\"` for object \"completion-overview\" Other\".",
+        "targetName": "NavigationFlightUITests",
+        "testIdentifier": 3,
+        "testIdentifierString": "NavigationFlightUITests/testCompletedSummaryLandscape()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompletedSummaryLandscape",
+        "testName": "testCompletedSummaryLandscape()"
+      }
+    ],
+    "title": "Test - NavigationFlight",
+    "topInsights": [
+      {
+        "category": "Common Failures",
+        "impact": "100% of failures",
+        "text": "2 runs of 2 tests failed with Asynchronous wait failed: Exceeded timeout of 10 seconds, with unfulfilled expectations: \"Expect predicate `value == \"Historical map loaded\"` for object \"completion-overview\" Other\"."
+      }
+    ],
+    "totalTestCount": 3
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "dc03d4fdfb7770412a92a3edcaf148dc3ac993bc",
+    "status": "A  NavigationFlight/App/CompletedFlightSummaryFixture.swift\n M NavigationFlight/App/RootView.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\nAM NavigationFlight/Features/Flights/CompletedFlightDebriefView.swift\nAM NavigationFlight/Features/Flights/FlightCompletionOverview.swift\nAM NavigationFlight/Features/Flights/FlightCompletionSummary.swift\nAM NavigationFlight/Features/Flights/FlightCompletionSummaryView.swift\n M NavigationFlight/Features/Flights/FlightRecordingLibrary.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\nAM NavigationFlightTests/FlightCompletionSummaryTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n?? docs/evidence/issue-271/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletedSummaryDebriefFailureAndCancel()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "9F117E9F-1E95-4DFE-8BE7-E4C0A6591C60.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "271 debrief failure portrait_0_B3075A88-1FDA-41A0-B7C4-F99AD6D1ED5C.png",
+        "timestamp": 1796242682.56
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "abd39786196d7290e28dd5a247e61c5b0f194488c3fdd3cd8a7477d0c938cfc0"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletedSummaryDebriefFailureAndCancel()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "6F8885FA-450A-46CD-ADC5-A87AF1FDFB99.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "271 debrief loading portrait_0_010DBDF6-7B4B-4418-A53F-AFE054EBAF5B.png",
+        "timestamp": 1796242705.581
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "ea94cd6cd6ef865d27bd59ad8b658b2da2fce6802703ba18ce728b5dd19585f3"
+    }
+  ],
+  "sourcePatchArchive": {
+    "path": "source.patch.gz",
+    "uncompressedSHA256": "3be27375b80540988d2643535ac8d46120e7ac6bd432311b9c1d93261179899b",
+    "note": "Lossless gzip preserves diff context whitespace; gunzip -c source.patch.gz reconstructs the exported patch."
+  }
+}

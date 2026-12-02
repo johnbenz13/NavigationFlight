@@ -1,6 +1,7 @@
 # Landed Flight completion — #269 delivery notes
 
-Implementation is in progress; short-window map/console adaptation requires an owner design decision before delivery. Governing authority is
+Implementation is ready for human product/visual review. The owner excluded the
+very small resized iPad window finding after reviewing its capture. Governing authority is
 the [approved product specification](https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/features/FLIGHT-COMPLETION-AND-DETECTED-PHASES_SPEC.md)
 (FC-001–007/013/016/024/026/028), the
 [approved technical direction](https://github.com/johnbenz13/NavigationFlight/blob/8975c1832f916c3b0a68ff84d22104eb1f48f351/docs/technical/FLIGHT-COMPLETION-AND-DETECTED-PHASES-TECHNICAL-DESIGN.md),
@@ -82,3 +83,11 @@ Default system text size only; no iPhone landscape, Larger Text, or new
 screen-reader gates. Legibility, contrast, native 44 pt actions, supported iPad/
 phone widths and Reduce Motion remain in scope. Human visual/product acceptance,
 PR approval, merge and issue closure are separate owner decisions.
+
+
+Owner scope decision, 2026-12-02: after reviewing the 375×486 pt capture in PR #276,
+John marked that very small resized iPad use case irrelevant to cockpit use. Its
+map/console crowding is explicitly out of scope and no longer an acceptance blocker.
+No scrolling-console redesign or minimum-window constraint is introduced. The
+supported iPad portrait/landscape and iPhone 390/402/440 pt validation remains in
+force. This disposition does not approve the full implementation, merge or closure.

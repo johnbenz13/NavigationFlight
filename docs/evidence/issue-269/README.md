@@ -1,6 +1,6 @@
 # Issue #269 — finish a landed Flight
 
-Implementation in progress; **short-window design decision pending**, not accepted or merged.
+Implementation ready for human product/visual review; **375×486 pt resized iPad finding excluded by owner decision**, not accepted or merged.
 Base `e8cb149ef4f5ecaaf7fd0db6ed8327bee0d15c3d`; branch `feature/finish-a-landed-flight`.
 Approved product/technical/design authority: immutable planning commit
 `8975c1832f916c3b0a68ff84d22104eb1f48f351`, linked by [#269](https://github.com/johnbenz13/NavigationFlight/issues/269).
@@ -95,7 +95,7 @@ every later source edit was compiled into an earlier run.
 | iPad 834×1194 portrait / 1194×834 landscape, default text, iOS27.2 | Final reminder/suppression/disclosure/ended, manual cancel/save/failure/return/retry/library/detail, stale fallback: 4/4 pass at 09:39; physical-only cancel/reopen pass in earlier unchanged presentation run. [Summary](validation/ipadColorsFinal269.json); `ipad-final-*`, `ipad-stale`, `ipad-navigation-first`. |
 | iPhone 16 Pro 402 pt, default text, iOS27.2 | Reminder and manual flows 2/2 at 09:32; physical-only 1/1 after native-alert synchronization; final corrected saving + stale fallback 2/2 at 09:42. [Final summary](validation/phone402SavingFinal269.json); `phone-402*`. |
 | iPhone 17e 390 pt / iPhone 18 Pro Max 440 pt, default text, iOS27.2 | Reminder + manual cancel/failure/retry/ended/library/detail: 2/2 each. [390](validation/phone390Final269.json), [440](validation/phone440Final269.json). Saving captures from the old short fixture delay are excluded as evidence. |
-| Resizing / Reduce Motion / live handoff | Native title overlap and forced-arrow popover clipping fixed and directly inspected at375×486; 50.5pt actions. **Short window still hides map/clips lower console: design decision requested; blocks delivery acceptance.** Actual Reduce Motion enabled reminder/Keep/completion and manual Cancel/reopen pass; restored off. Fresh full834×1194 iPad reminder running PID72764 in DeviceHub; [provenance](final-device/provenance.json). |
+| Resizing / Reduce Motion / live handoff | Native title overlap and forced-arrow popover clipping fixed and directly inspected at375×486; 50.5pt actions. **Owner reviewed the capture on 2026-12-02 and excluded this very small resized iPad use case; the finding is irrelevant to acceptance and no longer blocks delivery.** Actual Reduce Motion enabled reminder/Keep/completion and manual Cancel/reopen pass; restored off. Fresh full834×1194 iPad reminder running PID72764 in DeviceHub; [provenance](final-device/provenance.json). |
 | Documentation links, source hash audit, staged/unstaged `git diff --check` | Passed at the pre-decision checkpoint. `verified-source.json` identifies current Swift inputs. |
 
 The earlier `ipad-*` and `phone-402-manual` captures are retained for provenance,
@@ -129,7 +129,7 @@ owner-wait time excluded). Avoidable reruns came from early snapshot access, AX
 identifier/query setup, late-callback/library projection defects, short saving
 fixture timing, one same-device overlap, and the compact alert presentation race.
 Resizing rechecks diagnosed native window-control/arrow placement separately; the
-remaining short-height layout is awaiting an owner decision.
+remaining short-height layout was subsequently excluded by the owner after capture review.
 Human product/visual approval, PR approval, merge and issue closure remain separate.
 No raw owner bundles, detector accuracy claims, physical-device/background-capture
 validation, larger-text or new screen-reader acceptance gates are included.
@@ -144,9 +144,12 @@ hardcoded control height is used. See [Apple guidance](https://developer.apple.c
 [Notice](final-device/minimum-window-notice-fixed-screenshot.png) and
 [disclosure](final-device/minimum-window-disclosure-fixed-screenshot.png) confirm
 those fixes; the notice image also exposes remaining map/console space loss.
-The owner was asked to approve a scrolling console in short windows or a larger
-minimum size, because DC-19/22:700 does not specify a short-height console layout.
-This is an unresolved design requirement, not an accepted exclusion.
+The owner was asked to resolve the short-height console layout. After reviewing
+the capture, John decided on 2026-12-02 that this very small resized iPad window is
+not a supported cockpit use case and marked the finding irrelevant. This is now an
+explicit owner-approved scope exclusion. No scrolling-console redesign or larger
+minimum-window constraint is required. Supported iPad portrait/landscape and iPhone
+390/402/440 pt coverage remain unchanged; this does not exclude compact phones.
 
 The test helper actor's compiler error recurred during incremental test compilation;
 explicit completion protocol witnesses remove reliance on the synthesized/default
@@ -173,6 +176,11 @@ Cancel/reopen, saving, failed save, cockpit return, Retry, ended cockpit and
 Complete library/detail with pilot-confirmed provenance. [Summary](validation/precisionUI269.json)
 and [captures](phone-402-precision-manual/). Build-for-testing passed10:11:35;
 [latest138-check regression summary](validation/precisionRegression269.json).
-Owner requested publication of the current checkpoint on2026-12-02 despite the
-unresolved short-window design requirement. A draft PR will carry the capture and
-results for review; no acceptance, merge or issue closure is claimed.
+Owner requested checkpoint publication on 2026-12-02; draft PR #276 carries the
+capture and results. After reviewing that capture, the owner marked the very small
+resized iPad use case irrelevant. The short-window blocker is removed; broader
+human product/visual acceptance, merge and issue closure are not claimed.
+
+Documentation-only scope disposition: reviewed local links and ran staged/unstaged
+`git diff --check`; existing source/build/test evidence remains valid. No application
+source, runtime resources, simulator size constraints or tests changed.

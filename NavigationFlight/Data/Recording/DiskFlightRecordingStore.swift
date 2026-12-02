@@ -383,8 +383,18 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
         let temporary = directory.appending(path: ".completion-manifest-\(UUID()).tmp")
         defer { try? fileManager.removeItem(at: temporary) }
         var manifest = try FlightRecordingCoding.decoder.decode(FlightRecordingManifestDTO.self, from: Data(contentsOf: url))
-        manifest.closure = snapshot.recording.closure.map(FlightRecordingClosureDTO.init)
-        if snapshot.recording.navigationState == .complete { manifest.navigationState = "complete" }
+        let closure = snapshot.recording.closure.map(FlightRecordingClosureDTO.init)
+        let navigationState = snapshot.recording.navigationState == .complete ? "complete" : manifest.navigationState
+        // Consistent retained evidence must remain readable without directory writes.
+        // An interrupted journal commit still requires a durable manifest repair.
+        // Manifest ISO8601 dates have whole-second precision; the journal retains
+        // the exact confirmation time. Compare the representation we can persist.
+        let persistedClosure = try FlightRecordingCoding.encoder.encode(manifest.closure)
+        let projectedClosure = try FlightRecordingCoding.encoder.encode(closure)
+        guard persistedClosure != projectedClosure || manifest.navigationState != navigationState ||
+                manifest.nextEventSequence != snapshot.recording.nextEventSequence else { return }
+        manifest.closure = closure
+        manifest.navigationState = navigationState
         manifest.nextEventSequence = snapshot.recording.nextEventSequence
         try writeAndSynchronize(FlightRecordingCoding.encoder.encode(manifest), to: temporary)
         try renameFile(temporary, to: url)
@@ -476,7 +486,13 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
     private func readLockedSnapshot(at directory: URL, expectedID: UUID?) throws -> FlightRecordingReadSnapshot {
         let writer = try acquireWriter(in: directory, recordingID: expectedID)
         defer { Darwin.close(writer) }
-        return try readSnapshot(at: directory, expectedID: expectedID)
+        let snapshot = try readSnapshot(at: directory, expectedID: expectedID)
+        if snapshot.events.contains(where: { if case .flightCompletion = $0.payload { return true }; return false }) {
+            // Resolve an installed journal whose manifest acknowledgement was interrupted
+            // before recovery, export or the library can publish the committed operation.
+            try repairCompletionManifest(snapshot, directory: directory)
+        }
+        return snapshot
     }
 
     private func readSnapshot(

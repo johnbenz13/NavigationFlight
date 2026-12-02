@@ -1,0 +1,407 @@
+================================================================================
+TEST RESULTS SUMMARY
+================================================================================
+Generated: 2026-12-02T15:16:27Z
+Total Results: 33
+================================================================================
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 1/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightCompletionRecoveryTests/restoresReminder(_:)
+TEST_DISPLAY_NAME: "pending"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift
+TEST_LINE_NUMBER: 10
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 2/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightCompletionRecoveryTests/restoresReminder(_:)
+TEST_DISPLAY_NAME: "suppressed"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift
+TEST_LINE_NUMBER: 10
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 3/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightCompletionRecoveryTests/expiry(_:)
+TEST_DISPLAY_NAME: "pending"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift
+TEST_LINE_NUMBER: 61
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 4/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightCompletionRecoveryTests/expiry(_:)
+TEST_DISPLAY_NAME: "suppressed"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift
+TEST_LINE_NUMBER: 61
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 5/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightCompletionRecoveryTests/interruptedWrite(_:)
+TEST_DISPLAY_NAME: "beforeJournal"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift
+TEST_LINE_NUMBER: 84
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 6/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightCompletionRecoveryTests/interruptedWrite(_:)
+TEST_DISPLAY_NAME: "afterJournal"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift
+TEST_LINE_NUMBER: 84
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 7/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightCompletionRecoveryTests/interruptedWrite(_:)
+TEST_DISPLAY_NAME: "beforeManifest"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift
+TEST_LINE_NUMBER: 84
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 8/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightCompletionRecoveryTests/interruptedWrite(_:)
+TEST_DISPLAY_NAME: "afterManifest"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift
+TEST_LINE_NUMBER: 84
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 9/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightCompletionRecoveryTests/unreadableRuntimeHandoff(_:)
+TEST_DISPLAY_NAME: false
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift
+TEST_LINE_NUMBER: 125
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 10/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightCompletionRecoveryTests/unreadableRuntimeHandoff(_:)
+TEST_DISPLAY_NAME: true
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift
+TEST_LINE_NUMBER: 125
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 11/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightCompletionRecoveryTests/reconciledReadWithoutWrites(_:)
+TEST_DISPLAY_NAME: "pending"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift
+TEST_LINE_NUMBER: 146
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 12/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: FlightCompletionRecoveryTests/reconciledReadWithoutWrites(_:)
+TEST_DISPLAY_NAME: "suppressed"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/FlightCompletionRecoveryTests.swift
+TEST_LINE_NUMBER: 146
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 13/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/trackBatchChecksumAndTornTail()
+TEST_DISPLAY_NAME: Checksummed track batches round-trip and a torn tail preserves prior samples
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 8
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 14/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/supplementalTrackPayloadRoundTrip()
+TEST_DISPLAY_NAME: Track payload version three round-trips optional supplemental evidence
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 37
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 15/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/preciseTrackTimestamps()
+TEST_DISPLAY_NAME: Disk track payload preserves conflicting fixes at distinct subsecond timestamps
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 57
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 16/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/legacyTrackChecksum()
+TEST_DISPLAY_NAME: A legacy v2 track envelope keeps its original checksum representation
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 75
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 17/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/legacyTrackSampleMigration()
+TEST_DISPLAY_NAME: Legacy track samples decode with supplemental evidence unavailable
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 93
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 18/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/configuredSynchronizationInterval()
+TEST_DISPLAY_NAME: Track synchronization is triggered at the configured five-second boundary
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 111
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 19/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/atomicCreation()
+TEST_DISPLAY_NAME: Package creation is atomic and persists versioned immutable inputs
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 141
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 20/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/detectorPolicyPersistence()
+TEST_DISPLAY_NAME: Manifest version two preserves the detector policy through checkpoint and closure
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 163
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 21/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/legacyManifestHasUnavailableDetectorPolicy()
+TEST_DISPLAY_NAME: Legacy manifest remains readable with detector policy unavailable
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 203
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 22/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/corruptSummaryCacheFallsBackToEvidence()
+TEST_DISPLAY_NAME: Missing or corrupt summary cache is recalculated without corrupting the package
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 224
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 23/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/activeRecordingDeletionGuard()
+TEST_DISPLAY_NAME: An active recording cannot be deleted, while a closed recording can
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 248
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 24/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/applicationSupportCreation()
+TEST_DISPLAY_NAME: Package creation succeeds in the application support hierarchy
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 270
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 25/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/failedCreationLeavesNoPackage()
+TEST_DISPLAY_NAME: Failed atomic installation exposes no partial package
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 292
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 26/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/synchronizedAppend()
+TEST_DISPLAY_NAME: Synchronized append preserves sequence order
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 308
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 27/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/unsupportedVersion()
+TEST_DISPLAY_NAME: Unsupported package versions are preserved and reported
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 330
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 28/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/failedClosePreservesPackage()
+TEST_DISPLAY_NAME: Failed close preserves the open manifest and complete journal
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 349
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 29/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/successfulClose()
+TEST_DISPLAY_NAME: Successful close publishes the closure and next journal sequence together
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 374
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 30/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/activePackageRemovalIsRejected()
+TEST_DISPLAY_NAME: Removal rejects a package whose durable manifest is still active
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 401
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 31/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/closedPackageRemovalIsDurable()
+TEST_DISPLAY_NAME: Removal deletes the complete closed package and reports success only after durable absence
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 415
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 32/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/corruptPackageRemoval()
+TEST_DISPLAY_NAME: Corrupt packages remain removable when their identity is known
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 437
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 33/33
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: DiskFlightRecordingStoreTests/failedRemovalPreservesPackage()
+TEST_DISPLAY_NAME: Failed removal preserves every package file
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift
+TEST_LINE_NUMBER: 451
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+
+================================================================================
+END OF TEST RESULTS SUMMARY
+================================================================================

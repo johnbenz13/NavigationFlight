@@ -33,6 +33,7 @@ final class FlightRecordingCoordinator {
     private(set) var phaseSnapshot = FlightPhaseSnapshot.unknown
     private(set) var completionCandidate: FlightCompletionRecord.Candidate?
     private(set) var completionSuppressed = false
+    private(set) var completionRequiresManualConfirmation = false
     private var completionGeneration = UUID()
     private(set) var completionSaving = false
     private(set) var completionFailed = false
@@ -95,6 +96,7 @@ final class FlightRecordingCoordinator {
     private func updateCompletion(_ snapshot: FlightRecordingEngineSnapshot) {
         completionCandidate = snapshot.completionCandidate
         completionSuppressed = snapshot.completionSuppressed
+        completionRequiresManualConfirmation = snapshot.completionRequiresManualConfirmation
         completionGeneration = snapshot.completionGeneration
     }
 
@@ -155,6 +157,7 @@ final class FlightRecordingCoordinator {
             phase: phaseSnapshot,
             completionCandidate: completionCandidate,
             completionSuppressed: completionSuppressed,
+            completionRequiresManualConfirmation: completionRequiresManualConfirmation,
             completionGeneration: completionGeneration
         )
     }
@@ -233,26 +236,28 @@ final class FlightRecordingCoordinator {
         }
     }
 
-    func restore(_ recovered: RecoveredFlight) async {
+    func restore(_ recovered: RecoveredFlight) async throws {
         invalidatePhaseCapture()
         let generation = captureGeneration
         await arrivalShadow.configure(flightID: nil, hub: nil)
         locationConsumptionTask?.cancel()
         locationConsumptionTask = nil
         recordingLocationHub = nil
-        let stored = try? await store.readSnapshot(id: recovered.recording.id)
-        let degradations: Set<RecordingStorageDegradation> = Set(stored?.events.compactMap { event in
+        // Do not publish a recovered reminder if its package became unreadable during handoff.
+        let stored = try await store.readSnapshot(id: recovered.recording.id)
+        let degradations: Set<RecordingStorageDegradation> = Set(stored.events.compactMap { event in
             guard case .storageDegraded(let reason) = event.payload else { return nil }
             return reason
-        } ?? [])
+        })
         let candidate = FlightRecordingEngine(
             store: store,
             recoveredFlight: recovered.flight,
             recoveredRecording: recovered.recording,
             detectorPolicy: detectorPolicy,
-            detectorPolicySnapshot: stored?.detectorPolicy,
+            detectorPolicySnapshot: stored.detectorPolicy,
             storageDegradations: degradations,
-            recoveredCockpitContext: recovered.cockpitContext
+            recoveredCockpitContext: recovered.cockpitContext,
+            recoveredCompletionRecord: recovered.completionRecord
         )
         await candidate.arm()
         let completion = await candidate.snapshot()
@@ -717,6 +722,7 @@ final class FlightRecordingCoordinator {
         phaseSnapshot = .unknown
         completionCandidate = nil
         completionSuppressed = false
+        completionRequiresManualConfirmation = false
         completionFailed = false
         pendingCompletionIntent = nil
     }

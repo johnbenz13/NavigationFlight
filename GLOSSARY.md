@@ -112,6 +112,10 @@ Landing and sustained-stop evidence eligible for confirmation while it remains
 current. A candidate or an advisory Stopped phase alone is not pilot consent to
 finish navigation.
 
+**Unanswered completion reminder**:
+A retained request for pilot navigation confirmation, distinct from current physical-stop
+eligibility. Its absence of a response never means consent to finish a Flight.
+
 ## Arrival detection development evidence
 
 **Shadow capture**:

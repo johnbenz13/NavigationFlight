@@ -1,0 +1,96 @@
+{
+  "exportedAt": "2026-12-02T13:01:57.958433+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.12.02_14-58-39-+0200.xcresult",
+  "resultInfoSHA256": "4907ed4f5be2513685ab3570a9bf1a9c3fd7671f3b4e09fe59608a283f1edda2",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 1,
+        "passedTests": 21,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 1,
+    "finishTime": 1796216410.86,
+    "passedTests": 13,
+    "result": "Failed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796216319.169,
+    "statistics": [
+      {
+        "subtitle": "12 test runs",
+        "title": "4 tests ran with dynamic parameters"
+      }
+    ],
+    "testFailures": [
+      {
+        "failureText": "XCTAssertEqual failed: (\"Recording \u00b7 GPS Gap\") is not equal to (\"Recording \u00b7 No GPS\")",
+        "targetName": "NavigationFlightUITests",
+        "testIdentifier": 2,
+        "testIdentifierString": "NavigationFlightUITests/testSingleRecoveryRequiresChoiceAndContinueOpensRestoredCockpit()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testSingleRecoveryRequiresChoiceAndContinueOpensRestoredCockpit",
+        "testName": "testSingleRecoveryRequiresChoiceAndContinueOpensRestoredCockpit()"
+      }
+    ],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 14
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "53b7977501d63faac02688920f218b8e46a3509f",
+    "status": "A  NavigationFlight/App/CompletionRecoveryFixture.swift\n M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift\n M NavigationFlight/Data/Recording/FlightRecordingStore.swift\n M NavigationFlight/Domain/Recording/FlightRecordingEngine.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\n M NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift\nAM NavigationFlightTests/FlightCompletionRecoveryTests.swift\n M NavigationFlightTests/FlightRecoveryCoordinatorTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n?? docs/evidence/issue-270/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletionRecoveryExpiredWindow()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "C9388732-5A13-48AC-B727-B7C93153C810.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "FC recovery expired_0_DB77A238-2FA8-4845-ACD1-140FD454D521.png",
+        "timestamp": 1796216344.004
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "e93e2856125bdaeed98d3444222d911c299c72f4f386d2ff098ef898aa1674a1"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletionRecoveryExpiredWindow()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "27CFF982-2208-4050-A439-B552858C22B7.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "FC expired durable library_0_B7981B3D-1F36-4EE8-8FAF-4D72F0B693C2.png",
+        "timestamp": 1796216357.177
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "30893544fef8a73861d20b85a0159cb374a0b0afafdc5316e6ad5a826855ccbc"
+    }
+  ]
+}

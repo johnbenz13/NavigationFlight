@@ -1,0 +1,34 @@
+{
+  "activeTestPlanName": "NavigationFlight",
+  "counts": {
+    "expectedFailures": 0,
+    "failed": 0,
+    "notRun": 0,
+    "passed": 2,
+    "skipped": 0,
+    "total": 2
+  },
+  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/RunSomeTests/test-console-log-2026-12-02T15-13-23+02-00.txt",
+  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/RunSomeTests/1F3A4F94-7EC7-4FF5-82FC-4F691138EE3B.txt",
+  "results": [
+    {
+      "displayName": "testUnsupportedAndCorruptRecoveriesRemainExplicitLaunchStates()",
+      "errorMessages": [],
+      "identifier": "NavigationFlightUITests/testUnsupportedAndCorruptRecoveriesRemainExplicitLaunchStates()",
+      "state": "Passed",
+      "targetName": "NavigationFlightUITests"
+    },
+    {
+      "displayName": "testMultipleRecoveriesAreListedWithoutAutomaticSelection()",
+      "errorMessages": [],
+      "identifier": "NavigationFlightUITests/testMultipleRecoveriesAreListedWithoutAutomaticSelection()",
+      "state": "Passed",
+      "targetName": "NavigationFlightUITests"
+    }
+  ],
+  "schemeName": "NavigationFlight",
+  "summary": "2 tests: 2 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
+  "totalResults": 2,
+  "truncated": false,
+  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/E72AFC92-66C7-4442-ACFF-9C88DF48054A/RunSomeTests/Test-NavigationFlight-2026.12.02_15-13-23-+0200.xcresult"
+}

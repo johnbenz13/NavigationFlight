@@ -69,6 +69,7 @@ nonisolated struct FlightRecordingEngineSnapshot: Equatable, Sendable {
     var phase: FlightPhaseSnapshot = .unknown
     var completionCandidate: FlightCompletionRecord.Candidate? = nil
     var completionSuppressed = false
+    var completionRequiresManualConfirmation = false
     var completionGeneration = UUID()
 }
 
@@ -154,13 +155,17 @@ actor FlightRecordingEngine {
         detectorPolicy: PhysicalFlightDetectionPolicy = .production,
         detectorPolicySnapshot: PhysicalFlightDetectionPolicySnapshot? = nil,
         storageDegradations: Set<RecordingStorageDegradation> = [],
-        recoveredCockpitContext: RecordingCockpitContext? = nil
+        recoveredCockpitContext: RecordingCockpitContext? = nil,
+        recoveredCompletionRecord: FlightCompletionRecord? = nil
     ) {
         self.store = store
         flight = recoveredFlight
         flightPlanSnapshot = recoveredRecording.flightPlanSnapshot
         recording = recoveredRecording
         cockpitContext = recoveredCockpitContext
+        // A recovered reminder is durable history, never fresh automatic stop authority.
+        completionCandidate = recoveredCompletionRecord?.candidate
+        completionSuppressed = recoveredCompletionRecord?.action == .keepRecording
         self.storageDegradations = storageDegradations
         let restoredPolicy = detectorPolicySnapshot
             ?? PhysicalFlightDetectionPolicySnapshot(policy: detectorPolicy)
@@ -1442,6 +1447,7 @@ actor FlightRecordingEngine {
             phase: phaseDetector.snapshot,
             completionCandidate: recording?.closure == nil ? completionCandidate : nil,
             completionSuppressed: completionSuppressed,
+            completionRequiresManualConfirmation: completionCandidate != nil && completionCandidateReceivedAt == nil,
             completionGeneration: completionGeneration
         )
     }
@@ -1453,10 +1459,9 @@ actor FlightRecordingEngine {
     }
 
     private func invalidateCompletionCandidate() {
-        guard completionCandidate != nil else { return }
-        completionCandidate = nil
+        guard completionCandidateReceivedAt != nil else { return }
+        // Revoke current authorization without erasing an unanswered reminder or suppression.
         completionCandidateReceivedAt = nil
-        completionSuppressed = false
         completionGeneration = UUID()
     }
 
@@ -1496,7 +1501,8 @@ actor FlightRecordingEngine {
         guard let recording, recording.closure == nil, intent.recordingID == recording.id,
               intent.flightID == recording.flightID, intent.generation == completionGeneration,
               intent.action == .manualEnd || (intent.candidateID != nil && intent.candidateID == completionCandidate?.id),
-              intent.action != .candidateAvailable else { throw EngineError.staleCompletion }
+              intent.action != .candidateAvailable,
+              intent.action != .detectedEnd || completionCandidateReceivedAt != nil else { throw EngineError.staleCompletion }
         let record = FlightCompletionRecord(
             operationID: intent.operationID, recordingID: recording.id, flightID: recording.flightID,
             generation: completionGeneration, expectedSequence: recording.nextEventSequence, action: intent.action,
@@ -1545,7 +1551,7 @@ actor FlightRecordingEngine {
 #if DEBUG
     /// Only synthetic callers can supply candidate authority before #273 release.
     func refreshCompletionFixture(at time: Duration) {
-        if completionCandidate != nil { completionCandidateReceivedAt = time }
+        if completionCandidateReceivedAt != nil { completionCandidateReceivedAt = time }
         if phaseDetector.snapshot.phase == .stopped {
             var phase = phaseDetector.snapshot
             phase.receivedAt = time

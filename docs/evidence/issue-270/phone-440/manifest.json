@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "1694489B-70CB-4866-B3C3-12D60EF7A442.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovery pilot confirmed_0_979F65B4-CD35-4143-A8D8-CA4B538D0C9E.png",
+        "timestamp" : 1796217048.124
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "D47D6D73-A699-4C27-96E7-B733487EA2F1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovered manual confirmation_0_3376A875-F547-4702-B2FE-1BC8CBA851F6.png",
+        "timestamp" : 1796217039.873
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "4F5970D8-22F9-4D09-93A7-AC99ED37AE44.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovered pending_0_7F83CD0D-7EC6-45BA-A5CF-43D380D1CD3E.png",
+        "timestamp" : 1796217036.066
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "D85A4723-5396-4684-ABA6-4743C3674D6B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovery incomplete confirmation_0_96C51DDF-BF9B-44A3-973B-1A0040B9C7C2.png",
+        "timestamp" : 1796217014.275
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B77B053C-411B-4CEB-95B1-2B39A572310F",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "7C198091-92CA-46A0-88FC-C85568E1A4EE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovery gate pending_0_1C487E67-FEED-4DD6-A36D-819097BE02D0.png",
+        "timestamp" : 1796217010.653
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCompletionReminderRecovery()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompletionReminderRecovery"
+  }
+]

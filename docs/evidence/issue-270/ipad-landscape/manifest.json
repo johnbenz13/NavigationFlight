@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "312A48B7-1FA1-49BD-B8EA-E5E2995BAF5E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovery pilot confirmed_0_7F207CA6-8B16-4B08-B44C-656C7C1091BB.png",
+        "timestamp" : 1796216501.446
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "1773E20A-E944-43F3-AE46-299BA13568BD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovered manual confirmation_0_66CF55AC-96FD-4004-8978-7EDBC8A58DE9.png",
+        "timestamp" : 1796216493.711
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "C98E810A-C161-4CD2-B9A2-99C233A77CF7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovered pending_0_6CDBA140-91EC-43E6-A098-26A0C32418FD.png",
+        "timestamp" : 1796216490.465
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "9C064827-E929-4891-9437-933954CA51C1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovery incomplete confirmation_0_D6F97618-3105-4A7D-A10E-51BF59431D32.png",
+        "timestamp" : 1796216473.248
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "A3CCD2B7-ACFC-4060-A112-5F8FDF1C935E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "FC recovery gate pending_0_AA280E16-DB69-43C8-BF0C-54417F4B052D.png",
+        "timestamp" : 1796216470.361
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCompletionReminderRecoveryLandscape()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompletionReminderRecoveryLandscape"
+  }
+]

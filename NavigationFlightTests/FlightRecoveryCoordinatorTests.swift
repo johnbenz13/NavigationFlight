@@ -322,7 +322,7 @@ struct FlightRecoveryCoordinatorTests {
             flightPlanSnapshot: .init(id: plan.id, title: plan.title, legIDs: initial.legIDs, sourceData: source))
         let started = try await seed.promoteForStartLeg(at: time, recordingID: UUID(), eventIDs: [UUID(), UUID()])
         let coordinator = FlightRecordingCoordinator(store: store)
-        await coordinator.restore(.init(flightPlan: plan, flight: started.flight,
+        try await coordinator.restore(.init(flightPlan: plan, flight: started.flight,
             recording: started.recording, cockpitContext: started.cockpitContext))
         let amendment = try makePendingAmendment(flight: started.flight, plan: plan, rejoinIndex: 1)
         let armed = try await coordinator.commitNavigation(.confirmPendingAmendment(amendment, plan: plan,
@@ -347,7 +347,7 @@ struct FlightRecoveryCoordinatorTests {
         let replacement = Flight(id: sameFlight ? initial.id : UUID(), flightPlanID: plan.id,
             legIDs: initial.legIDs, activeLegIndex: 0, executionMode: .noWind)
         if sameFlight {
-            await coordinator.restore(.init(flightPlan: plan, flight: boundary.flight,
+            try await coordinator.restore(.init(flightPlan: plan, flight: boundary.flight,
                 recording: boundary.recording, cockpitContext: boundary.cockpitContext))
         } else {
             await coordinator.arm(flight: replacement, flightPlanSnapshot: started.recording.flightPlanSnapshot)
@@ -1632,7 +1632,7 @@ struct FlightRecoveryCoordinatorTests {
         let coordinator = FlightRecordingCoordinator(
             store: store, wallClockNow: { now.withLock { $0 } }, recoveryCheckpointInterval: 0.25
         )
-        await coordinator.restore(RecoveredFlight(
+        try await coordinator.restore(RecoveredFlight(
             flightPlan: plan, flight: started.flight, recording: started.recording, cockpitContext: started.cockpitContext
         ))
         let amendment = try makePendingAmendment(flight: started.flight, plan: plan)
@@ -2276,12 +2276,14 @@ struct FlightRecoveryCoordinatorTests {
         #expect(appState.cockpit.pendingReachUndo == nil)
         #expect(appState.positionCheckPermissionEducation == .completed)
         let runtimeCoordinator = FlightRecordingCoordinator(store: store)
-        await runtimeCoordinator.restore(recovered)
+        try await runtimeCoordinator.restore(recovered)
         #expect(runtimeCoordinator.snapshot.flight == recovered.flight)
         #expect(runtimeCoordinator.snapshot.recording == recovered.recording)
         #expect(runtimeCoordinator.status == .recordingGPSUnavailable)
         let stored = try await store.readSnapshot(id: promotion.recording.id)
         #expect(stored.events.last?.payload == .recoveryContinued)
+        #expect(coordinator.state != .none)
+        coordinator.finishRestoration(id: promotion.recording.id)
         #expect(coordinator.state == .none)
     }
 
@@ -2387,7 +2389,7 @@ struct FlightRecoveryCoordinatorTests {
         #expect(recovered.flight.pilotETAState(targetKey: destinationTarget)?.isEditing == false)
         #expect(recovered.flight.pilotHeadingState(for: legID)?.isEditing == false)
         let runtime = FlightRecordingCoordinator(store: store)
-        await runtime.restore(recovered)
+        try await runtime.restore(recovered)
         try await runtime.prepareForFlightReplacement(
             at: startedAt.addingTimeInterval(130),
             eventIDs: [UUID(), UUID()]

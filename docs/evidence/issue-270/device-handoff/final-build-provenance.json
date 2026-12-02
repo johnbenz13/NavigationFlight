@@ -1,0 +1,14 @@
+{
+  "NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID": "ce9688ba-094f-4912-8583-06c7bc1df899",
+  "NAVIGATION_FLIGHT_UI_TEST_COMPLETION_RECOVERY": "pending",
+  "NAVIGATION_FLIGHT_UI_TEST_RECOVERY_SEED_DATE": "1796217012.293416",
+  "NAVIGATION_FLIGHT_UI_TEST_RECOVERY_NOW": "1796217012.293416",
+  "appPath": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Build/Products/Debug-iphonesimulator/NavigationFlight.app",
+  "executableSHA256": "5b656ebed0bb740610a93d4a60b547bd3e1a9df3e87d7a3c7b518d04484d65b7",
+  "build": "BuildProject successful 2026-12-02 15:08:48; final unreadable-package guard change",
+  "bundleID": "com.bensaidj.NavigationFlight",
+  "deviceUDID": "07C2B017-8241-45BD-B859-E82C930C634F",
+  "configuration": "Debug-iphonesimulator",
+  "gitHEAD": "53b7977501d63faac02688920f218b8e46a3509f",
+  "workingTree": "uncommitted issue-270 implementation"
+}

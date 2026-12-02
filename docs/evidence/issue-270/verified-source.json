@@ -1,0 +1,17 @@
+{
+  "baseRevision": "53b7977501d63faac02688920f218b8e46a3509f",
+  "workingTree": "issue-270 implementation; source unchanged after final successful BuildProject at15:08:48",
+  "files": {
+    "NavigationFlight/App/CompletionRecoveryFixture.swift": "c8d43f719787bc2a4ec3d4b3ef922bce009076714c39ca9e56710f8e767e9eb1",
+    "NavigationFlight/App/RootView.swift": "98b9a7bd2f00686dbd6080c018551d30682271dca51c8a8346cd55639a8b338b",
+    "NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift": "3a5fdbf2d14f8575f1201fd9b82ab93e8c1a1aff52d689e270d988c3fc1a3020",
+    "NavigationFlight/Data/Recording/FlightRecordingStore.swift": "884bf79f8cd3ba543cb3a5bbd34ee918201b2299374640dc1b56f54e177aa3fe",
+    "NavigationFlight/Domain/Recording/FlightRecordingEngine.swift": "1c1ff8b876fd818f664e5467839628115e881bf83da4f44b465357e71a99d440",
+    "NavigationFlight/Features/Cockpit/CockpitFeatureView.swift": "f5efc2a60b4367c828b19982ac8428acd2a2e8c9f49d886564fd143456d4600b",
+    "NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift": "44b36642331a096ab2c24f86b9f116a0f05660390b141452c53332dc812a57b1",
+    "NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift": "b89417e4a1f72195f18fb00162a221b1baef0b964bce5f5e5afc562d0de53ecb",
+    "NavigationFlightTests/FlightCompletionRecoveryTests.swift": "858884bbec279fac70ddaf54a2a1e06a1981afc27e14b3976fb3a29411a96ce3",
+    "NavigationFlightTests/FlightRecoveryCoordinatorTests.swift": "981343cb3df1e20facd901c10e193e12eaa36ad56e8eda5fcf52be8be829c445",
+    "NavigationFlightUITests/NavigationFlightUITests.swift": "1780f88ea1a6b1b36ff9642a778996946cf94d1b0617e694021a9e0a1a7aad46"
+  }
+}

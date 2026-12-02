@@ -31,7 +31,7 @@ not validation or release of the replacement detector.
 Synthetic candidate flows cover navigation-first and landing-first orderings,
 late confirmation with separately retained estimates, persistent nonmodal reminder,
 Keep Recording suppression and completion reopened through Recording. Suppression
-is retained durably in the journal. Its recovery projection belongs to #270.
+is retained durably in the journal. Its recovery projection is described in [#270 delivery notes](UNANSWERED-COMPLETION-REMINDER-RECOVERY_DELIVERY.md).
 Summary/Return to Flight presentation belongs to #271, continuation to #272,
 and held-out calibration/production activation to #273. No private flight bundles,
 new sensor permissions, live operational track/position, or terrain downloads

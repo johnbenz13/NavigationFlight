@@ -1,0 +1,82 @@
+{
+  "exportedAt": "2026-12-02T13:10:09.569846+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.12.02_15-02-48-+0200.xcresult",
+  "resultInfoSHA256": "62b33f6f4282e2a9edb738a4e183a4717f0884168218e8f4841361fbb570c259",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+          "deviceName": "AP01-iPhone-16-Pro",
+          "modelName": "iPhone 16 Pro",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 4,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796216733.712,
+    "passedTests": 4,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796216568.139,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 4
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "53b7977501d63faac02688920f218b8e46a3509f",
+    "status": " M GLOSSARY.md\nA  NavigationFlight/App/CompletionRecoveryFixture.swift\n M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift\n M NavigationFlight/Data/Recording/FlightRecordingStore.swift\n M NavigationFlight/Domain/Recording/FlightRecordingEngine.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\n M NavigationFlight/Features/Recording/FlightRecoveryCoordinator.swift\nAM NavigationFlightTests/FlightCompletionRecoveryTests.swift\n M NavigationFlightTests/FlightRecoveryCoordinatorTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M docs/features/LANDED-FLIGHT-COMPLETION_DELIVERY.md\n?? docs/evidence/issue-270/\n?? docs/features/UNANSWERED-COMPLETION-REMINDER-RECOVERY_DELIVERY.md\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testSuppressedCompletionReminderRecovery()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "A94C8573-6E2E-4DD8-9AAE-E544D0735C0A.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "FC recovered suppressed_0_C9AA8769-AAEA-4FC0-A5DB-6BE360B8B593.png",
+        "timestamp": 1796216717.753
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "7a8f61df7f3b35b4c4188a1951c0b023cf2fe56f50e49ca0a82a24362429d991"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testSuppressedCompletionReminderRecovery()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "868B0429-D5C6-4295-B11E-EA3CD8376278.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "FC recovered disclosure_0_DE662B1C-0181-4D4E-9E5D-633AD2618D08.png",
+        "timestamp": 1796216721.404
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "95c9c85f5eedfed737a6ee7d017d83db98cf4be22b61ee3362461c87ff5ead59"
+    }
+  ]
+}

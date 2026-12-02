@@ -23,9 +23,13 @@ struct RootView: View {
     @State private var idleTimerCoordinator: IdleTimerCoordinator
     @State private var flightRecordingCoordinator: FlightRecordingCoordinator
     @State private var flightRecoveryCoordinator: FlightRecoveryCoordinator
+    @State private var isRestoringRecovery = false
     @State private var amendmentDraftPersistence: AmendmentDraftPersistence
     private let flightPlanLibrary: FlightPlanLibrary
     private let flightRecordingLibrary: FlightRecordingLibrary
+#if DEBUG
+    private let completionRecoveryStore: any FlightRecordingStore
+#endif
     private let flightPlanFileReader = FlightPlanFileReader()
     private let debugLibrarySeedData: [Data]
     private let debugImportData: Data?
@@ -367,7 +371,13 @@ struct RootView: View {
             )
         )
         flightRecordingLibrary = FlightRecordingLibrary(store: recordingStore)
+#if DEBUG
+        completionRecoveryStore = recordingStore
+        let fixtureNow = environment["NAVIGATION_FLIGHT_UI_TEST_RECOVERY_NOW"].flatMap(Double.init).map(Date.init(timeIntervalSince1970:))
+        let recoveryCoordinator = FlightRecoveryCoordinator(store: recordingStore, now: { fixtureNow ?? .now })
+#else
         let recoveryCoordinator = FlightRecoveryCoordinator(store: recordingStore)
+#endif
 #if DEBUG
         if environment["NAVIGATION_FLIGHT_UI_TEST_FLIGHTS_STATE"] != nil {
             recoveryCoordinator.dismissUnavailableRecovery()
@@ -390,6 +400,7 @@ struct RootView: View {
                     onEndAll: endAllRecoveredFlightsAsIncomplete,
                     onDismissUnavailable: flightRecoveryCoordinator.dismissUnavailableRecovery
                 )
+                .disabled(isRestoringRecovery)
             }
         }
         .onChange(of: appState.cockpit.routeAmendmentDraft?.persistence) { previous, current in
@@ -455,6 +466,18 @@ struct RootView: View {
             }
 #endif
             await settingsController.bootstrap()
+#if DEBUG
+            let environment = ProcessInfo.processInfo.environment
+            if environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] != nil,
+               let scenario = environment["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_RECOVERY"],
+               let encoded = environment["NAVIGATION_FLIGHT_UI_TEST_PLAN"], let data = Data(base64Encoded: encoded),
+               let seconds = environment["NAVIGATION_FLIGHT_UI_TEST_RECOVERY_SEED_DATE"].flatMap(Double.init) {
+                do {
+                    try await CompletionRecoveryFixture.populateIfNeeded(store: completionRecoveryStore,
+                        sourceData: data, scenario: scenario, now: Date(timeIntervalSince1970: seconds))
+                } catch { preconditionFailure("Completion recovery fixture failed: \(error)") }
+            }
+#endif
             if flightRecoveryCoordinator.state == .loading {
                 await flightRecoveryCoordinator.bootstrap()
             }
@@ -673,7 +696,10 @@ struct RootView: View {
     }
 
     private func continueRecoveredFlight(id: UUID) {
+        guard !isRestoringRecovery else { return }
+        isRestoringRecovery = true
         Task {
+            defer { isRestoringRecovery = false }
             do {
                 let timestamp = Date.now
                 let recovered = try await flightRecoveryCoordinator.continueFlight(
@@ -682,7 +708,7 @@ struct RootView: View {
                     elapsed: flightRecoveryCoordinator.rebasedElapsed(for: id),
                     eventID: UUID()
                 )
-                await flightRecordingCoordinator.restore(recovered)
+                try await flightRecordingCoordinator.restore(recovered)
                 let draft = await amendmentDraftPersistence.recover(
                     flight: recovered.flight,
                     route: recovered.flight.routeForAmendment(in: recovered.flightPlan),
@@ -699,6 +725,7 @@ struct RootView: View {
                     cockpit.restoreAmendmentDraft(draft)
                     appState.updateCockpit(cockpit)
                 }
+                flightRecoveryCoordinator.finishRestoration(id: id)
             } catch {
                 await flightRecoveryCoordinator.bootstrap()
             }

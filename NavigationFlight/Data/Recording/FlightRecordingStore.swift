@@ -242,6 +242,15 @@ nonisolated struct FlightRecordingReadSnapshot: Equatable, Sendable {
     let evidenceSummary: FlightRecordingEvidenceSummary
     let detectorPolicy: PhysicalFlightDetectionPolicySnapshot?
 
+    /// The journal is authority. Historical reminder evidence survives loss of live stop eligibility.
+    var pendingCompletionRecord: FlightCompletionRecord? {
+        guard recording.closure == nil else { return nil }
+        return events.reversed().compactMap { event in
+            if case .flightCompletion(let record) = event.payload { return record }
+            return nil
+        }.first
+    }
+
     var latestDurableEvidenceAt: Date {
         max(
             recording.startedAt,

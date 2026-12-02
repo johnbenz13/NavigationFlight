@@ -508,6 +508,11 @@ struct CockpitFeatureView: View {
     }
 
     private func performCompletion(_ action: FlightCompletionRecord.Action) {
+        if action == .detectedEnd && recordingCoordinator.completionRequiresManualConfirmation {
+            endingIntent = recordingCoordinator.completionIntent(.manualEnd)
+            isEndRecordingConfirmationPresented = endingIntent != nil
+            return
+        }
         guard let intent = recordingCoordinator.completionIntent(action) else { return }
         hidesCompletionFailure = false
         Task { await recordingCoordinator.completeFlight(intent) }

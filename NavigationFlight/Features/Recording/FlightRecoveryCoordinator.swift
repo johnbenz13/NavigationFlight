@@ -45,6 +45,7 @@ nonisolated struct RecoveredFlight: Equatable, Sendable {
     let flightPlan: FlightPlan
     let flight: Flight
     let recording: FlightRecording
+    var completionRecord: FlightCompletionRecord? = nil
     var cockpitContext: RecordingCockpitContext? = nil
     var lastAmendmentSequence: UInt64? = nil
     var cancelledAmendmentOperations: [UUID: UInt64] = [:]
@@ -325,12 +326,13 @@ final class FlightRecoveryCoordinator {
                 cause: .supersededDuringRecovery
             )
         }
-        state = .none
-        selectedRecordingID = nil
+        // Keep the gate until the runtime engine and cockpit have both adopted this Flight.
+        selectedRecordingID = id
         return RecoveredFlight(
             flightPlan: flightPlan,
             flight: flight,
             recording: recording,
+            completionRecord: snapshot.pendingCompletionRecord,
             cockpitContext: try replayCockpitContext(snapshot: snapshot, flight: flight),
             lastAmendmentSequence: try RouteBoundaryJournalProjection(
                 recordingID: snapshot.recording.id, events: snapshot.events,
@@ -341,6 +343,12 @@ final class FlightRecoveryCoordinator {
                 return nil
             })
         )
+    }
+
+    func finishRestoration(id: UUID) {
+        guard selectedRecordingID == id else { return }
+        state = .none
+        selectedRecordingID = nil
     }
 
     func endAllAsIncomplete() async throws {
@@ -392,8 +400,8 @@ final class FlightRecoveryCoordinator {
             where !undoneEventIDs.contains(event.id) && !routeEvidenceIDs.contains(event.id) {
                 switch event.payload {
                 case .flightCompletion:
-                    // Completion never synthesizes route reports. Pending reminder
-                    // recovery projection belongs to #270; closed snapshots stay closed.
+                    // Completion never synthesizes route reports. The durable pending
+                    // reminder is carried separately from navigation and transient UI.
                     break
                 case .legStarted(let legID):
                     guard let index = flight.legIDs.firstIndex(of: legID) else {

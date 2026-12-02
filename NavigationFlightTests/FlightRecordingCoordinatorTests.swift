@@ -480,6 +480,34 @@ struct FlightRecordingCoordinatorTests {
         #expect(coordinator.status == .ready)
     }
 
+    @Test("Prepared sensing discloses ground phases and expiry without starting recording")
+    func preparedPhaseDisclosure() async {
+        let fixture = makeFixture()
+        let store = InMemoryFlightRecordingStore()
+        let clock = ManualMonotonicClock()
+        let coordinator = FlightRecordingCoordinator(store: store, monotonicNow: clock.now)
+        await coordinator.arm(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot)
+        #expect(coordinator.phaseSnapshot.phase == .unknown)
+        await coordinator.handleLocationEvent(.sample(sample(speed: 0, altitude: 100, at: fixture.startedAt), receivedAt: fixture.startedAt))
+        #expect(coordinator.phaseSnapshot.phase == .preparing)
+        for second in 1...22 {
+            clock.advance(by: .seconds(1))
+            let date = fixture.startedAt.addingTimeInterval(Double(second))
+            await coordinator.handleLocationEvent(.sample(sample(speed: 4, altitude: 100, at: date), receivedAt: date))
+        }
+        #expect(coordinator.phaseSnapshot.phase == .taxiing)
+        #expect(coordinator.phaseSnapshot.gps == .receiving)
+        clock.advance(by: .seconds(6))
+        await coordinator.refreshPhase()
+        #expect(coordinator.phaseSnapshot.phase == .unknown)
+        #expect(coordinator.phaseSnapshot.gps == .stale)
+        #expect(coordinator.effectiveStatus == .prepared)
+        #expect(coordinator.snapshot.recording == nil)
+        #expect(coordinator.snapshot.flight == fixture.flight)
+        #expect(await store.packages().isEmpty)
+        await coordinator.disarm()
+    }
+
     @Test("Suspended old capture cannot publish after cancellation or Flight replacement", arguments: ["cancel", "replace", "disarm"])
     func staleCapturePublication(action: String) async {
         let old = makeFixture()

@@ -129,6 +129,16 @@ struct FlightPhaseDetectorTests {
         #expect(optional.advisory == "Other evidence supports this advisory phase. Terrain and barometer are optional.")
     }
 
+    @Test("Prepared presentation distinguishes sensing from durable recording", arguments: [FlightPhaseSnapshot.GPSAvailability.receiving, .unavailable, .stale])
+    func preparedPresentation(gps: FlightPhaseSnapshot.GPSAvailability) {
+        let projection = FlightPhasePresentation(snapshot: .init(phase: gps == .receiving ? .taxiing : .unknown, gps: gps), status: .prepared)
+        #expect(projection.disclosureTitle == "Prepared · Sensing")
+        #expect(projection.availability == (gps == .receiving ? "GPS receiving · Sensing" : gps == .stale ? "GPS stale · Sensing" : "GPS unavailable · Sensing"))
+        let status = RecordingStatusPresentation(status: .prepared)
+        #expect(!status.showsEndRecordingAction)
+        #expect(status.detail == "Recording has not started. Location is monitored and recent samples are held for up to two minutes. Position remains hidden.")
+    }
+
     private func fix(_ time: Int, speed: Double = 35, slope: Double = 0) -> ArrivalDetectionExperiment.Observation {
         let date = Date(timeIntervalSince1970: Double(time))
         return .init(sample: .init(coordinate: .init(latitudeDegrees: 32, longitudeDegrees: 34.8),

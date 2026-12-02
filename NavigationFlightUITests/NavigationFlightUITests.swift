@@ -10,6 +10,69 @@ import XCTest
 final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
+    func testPreparedPhaseDisclosureBeforeStartLeg() throws {
+        try verifyPreparedPhaseDisclosure()
+    }
+
+    @MainActor
+    func testPreparedPhaseDisclosureBeforeStartLegLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape coverage")
+        try verifyPreparedPhaseDisclosure(landscape: true)
+    }
+
+    @MainActor
+    private func verifyPreparedPhaseDisclosure(landscape: Bool = false) throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchCockpit(planData: try oneLegPlanData(),
+                               fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_PHASE_DISCLOSURE": "prepared"])
+        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
+        dismissCockpitSidebar(in: app)
+        let status = app.buttons["recording-status"]
+        let phase = app.staticTexts["recording-phase"]
+        let availability = app.staticTexts["recording-availability"]
+        let orientation = landscape ? "landscape" : "portrait"
+        func assertPrepared() {
+            XCTAssertEqual(status.label, "Prepared · Sensing")
+            XCTAssertTrue(app.buttons["start-leg"].exists)
+            XCTAssertFalse(app.buttons["end-recording"].exists)
+            XCTAssertTrue(app.staticTexts["Recording has not started. Location is monitored and recent samples are held for up to two minutes. Position remains hidden."].exists)
+        }
+        func dismissDisclosure() {
+            app.coordinate(withNormalizedOffset: .init(dx: 0.05, dy: 0.4)).tap()
+            XCTAssertTrue(phase.waitForNonExistence(timeout: 3))
+        }
+        status.tap()
+        XCTAssertTrue(phase.waitForExistence(timeout: 3))
+        let preparing = NSPredicate(format: "label == %@", "Detected phase · Preparing")
+        expectation(for: preparing, evaluatedWith: phase)
+        waitForExpectations(timeout: 5)
+        XCTAssertEqual(availability.label, "GPS receiving · Sensing")
+        assertPrepared()
+        captureEvidence("R1 prepared Preparing \(orientation)")
+        dismissDisclosure()
+        status.tap()
+        expectation(for: NSPredicate(format: "label == %@", "Detected phase · Taxiing"), evaluatedWith: phase)
+        waitForExpectations(timeout: 28)
+        XCTAssertEqual(availability.label, "GPS receiving · Sensing")
+        assertPrepared()
+        captureEvidence("R1 prepared Taxiing \(orientation)")
+        expectation(for: NSPredicate(format: "label == %@", "Detected phase · Unknown"), evaluatedWith: phase)
+        waitForExpectations(timeout: 10)
+        XCTAssertEqual(availability.label, "GPS stale · Sensing")
+        assertPrepared()
+        captureEvidence("R1 prepared expired \(orientation)")
+        dismissDisclosure()
+        status.tap()
+        XCTAssertTrue(phase.waitForExistence(timeout: 3))
+        XCTAssertEqual(phase.label, "Detected phase · Unknown")
+        assertPrepared()
+        captureEvidence("R1 prepared reopened \(orientation)")
+        dismissDisclosure()
+        XCTAssertTrue(app.buttons["start-leg"].isHittable)
+    }
+
+    @MainActor
     func testPhaseDisclosureMatrix() throws {
         try verifyPhaseDisclosureMatrix()
     }

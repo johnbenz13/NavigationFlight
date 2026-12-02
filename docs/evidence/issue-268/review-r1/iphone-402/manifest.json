@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B98C4A98-E899-4610-BCCF-963C0537AD63.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R1 prepared reopened portrait_0_F651F628-AC4E-4A5E-8FA3-01E9F1378F4C.png",
+        "timestamp" : 1796187056.407
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "42341D00-48E6-449B-8351-4A5B846D1770.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R1 prepared expired portrait_0_D1272F56-6F43-46E2-9E39-89C00D6910DF.png",
+        "timestamp" : 1796187051
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "216C10CD-FBFC-4266-A0E4-90CD9C350FA5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R1 prepared Taxiing portrait_0_394382F6-AA20-4F1E-B4B4-59F9B93A1D15.png",
+        "timestamp" : 1796187044.215
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B02E816E-7F2D-4B74-B9C0-3F5CB9D55A4F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R1 prepared Preparing portrait_0_712AA2ED-A024-49CF-879F-B1385A4B9DB4.png",
+        "timestamp" : 1796187019.399
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPreparedPhaseDisclosureBeforeStartLeg()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPreparedPhaseDisclosureBeforeStartLeg"
+  }
+]

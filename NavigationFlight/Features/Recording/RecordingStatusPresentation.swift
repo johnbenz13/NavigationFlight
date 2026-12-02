@@ -75,7 +75,7 @@ nonisolated struct RecordingStatusPresentation: Equatable, Sendable {
         case .prepared:
             title = "Prepared · Sensing"
             compactTitle = "PREPARED"
-            detail = "Location is monitored and recent samples are held for up to two minutes. Position remains hidden."
+            detail = "Recording has not started. Location is monitored and recent samples are held for up to two minutes. Position remains hidden."
             systemImage = "location.circle"
             tone = .caution
             showsEndRecordingAction = false

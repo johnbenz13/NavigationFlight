@@ -311,6 +311,31 @@ final class FlightRecordingCoordinator {
               let mode = environment["NAVIGATION_FLIGHT_UI_TEST_PHASE_DISCLOSURE"],
               let engine else { return }
         let generation = captureGeneration
+        if mode == "prepared" {
+            // Exercise the real armed engine before Start Leg. Ground support
+            // accumulates in real time; never override phase/status or create a package.
+            let index = phaseFixtureIndex
+            phaseFixtureIndex += 1
+            guard index < 2 else { return }
+            let count = index == 0 ? 1 : 22
+            for offset in 0..<count {
+                guard self.engine === engine, generation == captureGeneration,
+                      status == .prepared, !Task.isCancelled else { return }
+                let date = wallClockNow()
+                let sample = AircraftLocationSample(
+                    coordinate: .init(latitudeDegrees: 32, longitudeDegrees: 34.8),
+                    observedAt: date, horizontalAccuracyMeters: 3, altitudeMeters: 100,
+                    verticalAccuracyMeters: 5, trueCourseDegrees: nil, courseAccuracyDegrees: nil,
+                    groundSpeedMetersPerSecond: index == 0 ? 0 : 4, speedAccuracyMetersPerSecond: 0.2
+                )
+                await handleLocationEvent(.sample(sample, receivedAt: date))
+                if offset + 1 < count {
+                    do { try await Task.sleep(for: .seconds(1)) }
+                    catch { return }
+                }
+            }
+            return
+        }
         if mode == "expiry" {
             if phaseFixtureIndex == 0 {
                 let date = wallClockNow()

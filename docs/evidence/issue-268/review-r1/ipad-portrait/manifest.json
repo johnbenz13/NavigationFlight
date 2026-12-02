@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "49E5BE54-2000-4705-BCBD-E5224C2781F1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R1 prepared reopened portrait_0_4CC3F49A-022D-455B-9607-EDE0740135A8.png",
+        "timestamp" : 1796186807.852
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "2D5F68E0-415C-46B7-A513-9EFE53E415D9.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R1 prepared expired portrait_0_B5E6135B-4901-4AB1-88E7-C13A4152C3F6.png",
+        "timestamp" : 1796186802.345
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "52128349-A31E-4D7C-9C4C-B46C8F646E5D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R1 prepared Taxiing portrait_0_97086404-A9CD-49EB-A460-2181AEBCF486.png",
+        "timestamp" : 1796186795.563
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "8DFF532E-3858-4333-A836-7666929A8403.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R1 prepared Preparing portrait_0_B45113F3-AAF0-4DD6-9DB8-D4D1F02AC4F9.png",
+        "timestamp" : 1796186770.218
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPreparedPhaseDisclosureBeforeStartLeg()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPreparedPhaseDisclosureBeforeStartLeg"
+  }
+]

@@ -2,13 +2,24 @@ import Foundation
 
 nonisolated struct FlightPhasePresentation: Equatable, Sendable {
     let phase: DetectedFlightPhase
+    let disclosureTitle: LocalizedStringResource
     let availability: LocalizedStringResource
     let advisory: LocalizedStringResource
     let compactAdvisory: LocalizedStringResource
 
     init(snapshot: FlightPhaseSnapshot, status: RecordingStatus) {
         phase = snapshot.phase
+        disclosureTitle = status == .prepared ? "Prepared · Sensing" : "Recording"
         switch status {
+        case .prepared:
+            switch snapshot.gps {
+            case .receiving: availability = "GPS receiving · Sensing"
+            case .unavailable: availability = "GPS unavailable · Sensing"
+            case .stale: availability = "GPS stale · Sensing"
+            }
+            advisory = snapshot.gps == .stale
+                ? "Last phase is not presented as current."
+                : Self.advisory(for: snapshot.phase)
         case .recordingDegraded, .recordingLowStorage, .checklistPersistenceFailed:
             availability = "Recording interrupted"
             advisory = "Recording needs attention. No automatic completion is declared."

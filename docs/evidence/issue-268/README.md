@@ -16,7 +16,7 @@ Owner clarification in this implementation conversation: Stopped retains
 
 | Criterion / state | Observable result / fixture | Authority | Verification |
 | --- | --- | --- | --- |
-| Synthetic disclosure | Inject phase/quality times, absent/conflicting barometer, no GPS, stale and interrupted; reopen details | FC-012/026; 15:315 | Objective checks passed below; human visual acceptance pending |
+| Synthetic disclosure | Inject phase/quality times, absent/conflicting barometer, no GPS, stale and interrupted; reopen details; R1 also exercises real ground samples before Start Leg | FC-012/026; 15:315 | Objective checks passed below; human visual acceptance pending |
 | Every phase | Preparing, Taxiing, Takeoff, Climbing, Cruising, Descending, Landing, Stopped, Unknown; explicit labels and palette | FC-019/026; 15:315 | Objective checks passed below; human visual acceptance pending |
 | Freshness | Callback silence expires to Unknown; optional absence alone does not; Navigation Complete preserves capture/cockpit | FC-001/006/022/026; 14:384 | Objective checks passed below; human visual acceptance pending |
 | Lifecycle | Flight replacement/disarm cancels old capture/expiry publication; no new owner/walking classifier | Approved technical design: Observations and time / Module ownership | Objective checks passed below; human visual acceptance pending |
@@ -58,6 +58,12 @@ no iPhone landscape, Larger Text or new screen-reader gates.
 | Final app; iPhone 18 Pro Max 27.2, 440 pt; 01:09:05 | Same compact adaptation and interactions | 1/1 passed; [provenance](iphone-440/provenance.json), 1320 px at 3× |
 | Final app; iPad resized 391×904; Reduce Motion ON | Descending and longest interrupted panel, wrapping/action bounds | Passed; [Descending](device-handoff/resized-descending.png), [interrupted](device-handoff/resized-interrupted.png); End Flight 318×50.5 pt, full panel 350×272.5 pt including arrow; [post-dismissal Map tools](device-handoff/resized-map-tools.png) |
 | Final source; iPad destination; 01:11:15 | Xcode BuildProject | Passed, zero errors; `BuildProject-Log-20261202-011115.txt` retained in ActionArtifacts |
+| R1 source; iPad portrait; 06:45:30 | New pre-Start-Leg Preparing/Taxiing/expiry/reopen UI plus entire detector/presentation and coordinator suites | 40/40 passed; [provenance](review-r1/ipad-portrait/provenance.json); no durable package in integration test |
+| Same R1 source; iPad; 06:47:09 | Prepared landscape flow plus existing compact recording disclosure and prepared/gap/resumed regressions | 3/3 passed; [landscape provenance](review-r1/ipad-landscape/provenance.json) |
+| Same R1 source; iPhone 16 Pro 402 pt; 06:49:46 | Prepared Preparing/Taxiing/Unknown with real cancellation/reopen, Start retained and no ending action | 1/1 passed; [provenance](review-r1/iphone-402/provenance.json) |
+| Same R1 source; iPhone 17e 390 pt; 06:51:55 | Same prepared flow/adaptation | 1/1 passed; [provenance](review-r1/iphone-390/provenance.json) |
+| Same R1 source; iPhone 18 Pro Max 440 pt; 06:53:50 | Same prepared flow/adaptation | 1/1 passed; [provenance](review-r1/iphone-440/provenance.json) |
+| Same R1 source; iPad; 06:55:09 | Final BuildProject | Passed, zero errors; `BuildProject-Log-20261202-065509.txt` retained in ActionArtifacts/74709485-0DE8-471C-A69F-5C4D7B4F471B/BuildProject |
 
 
 `FlightPhaseDetectorTests` covers GPS-only trends/hysteresis, all phases, qualified
@@ -73,8 +79,8 @@ Final iPhone evidence: [402 pt phase matrix](iphone-402/provenance.json),
 [callback-free expiry](expiry/provenance.json),
 [navigation-complete preservation](navigation-complete/provenance.json).
 Each export retains original screenshot hashes, test/device metadata and source
-diff. The [verified source manifest](verified-source.json) records final Swift
-file hashes plus executable/debug-library hashes for the matching built app. Original XCResults remain at the paths in provenance.
+diff. The [verified source manifest](verified-source.json) records the original implementation Swift
+file hashes at `886cc23` plus executable/debug-library hashes for the matching built app. Original XCResults remain at the paths in provenance.
 
 Phase states 0–8 pair with Figma 15:319/334/349/365/380/395/411/426/441;
 state 9 pairs with 15:472 (optional sensors), 10 with 15:441 (conflicting
@@ -133,6 +139,51 @@ tap and Map tools access passed. No application change or test-suite rerun.
 [Per-state visual pairings](visual-comparison.json) record bounded matches and
 the interrupted-state extra-error-detail discrepancy explicitly; all human
 visual acceptance remains pending. The [fullscreen preview](device-handoff/fullscreen-preview.png)
-is running on AP01-iPad-11-Reference with disposable synthetic data. DeviceHub
-is open; select that device and View Screen to interact. Host canvas selection
-could not be verified through the available tools.
+records the initial handoff on AP01-iPad-11-Reference with disposable synthetic
+data. Updated R1 source and evidence are recorded below. Host canvas selection could not
+be verified through the available tools.
+
+
+Review remediation R1 ([originating finding](https://github.com/johnbenz13/NavigationFlight/pull/275#issuecomment-7329392042)):
+reviewed head `886cc23`; clean matching PR branch. Source reproduced the prepared
+projection omission regardless of sensor snapshot. Current Figma 15:315 was
+retrieved and directly inspected before edits: reuse Preparing/Taxiing/Unknown
+labels, palette, native typography/material and 350 pt component. The prepared
+adaptation must retain the existing Prepared · Sensing heading, buffer explanation
+and absent End Flight action, with GPS availability labelled Sensing rather than
+Recording active/continues. This is an explicit lifecycle adaptation to the review
+contract; no recording or closure policy changes.
+
+R1 changes project advisory phase while prepared, add explicit not-yet-recording
+copy and exercise stationary/22-second ground input through the normal capture
+path (no injected phase or status). Focused integration asserts no package,
+unchanged Flight and prepared status after callback-free expiry. UI checks retain
+Start Leg, no ending action and a real dismissal/reopen after expiry. R1 is fixed and verified objectively; human visual acceptance remains pending.
+The [R1 state pairings](review-r1/visual-comparison.json) identify all 20 fresh
+full-screen captures and exact reused Figma components. The prepared heading,
+sensing wording and absent action are lifecycle adaptations required by R1.
+Synthetic samples bypass hardware location input; the unchanged Position Check
+may therefore show native permission/unavailable state. No chart artwork fidelity
+or hardware/background calibration is claimed.
+
+R1 verification had no failed tests or avoidable application reruns. Previous
+closure/map/phase-matrix evidence is reused for unchanged paths; current focused
+suites and recorded-state regression cover shared presentation changes. Existing
+Reduce Motion/native popover and resized-window evidence remains applicable: no
+new animation or geometry mechanism, prepared panel is shorter than the already
+verified interrupted panel and its compact wrapping is freshly checked above.
+
+R1 original capture hashes (20/20), local links and `git diff --check` passed.
+[Current R1 Swift/app hashes](review-r1/verified-source.json) distinguish this
+remediation from the original implementation manifest. Approximate R1 effort:
+review/authority 4m, implementation 4m, test/tool repair 2m, verification/evidence
+8m, delivery/handoff 8m; no application test/build reruns. A temporary WebKit
+publication verifier required actor-isolation correction, a visible window for
+image painting and removal of an unsupported JavaScript promise result (three
+avoidable tooling retries, about two minutes). No repository code or application
+checks changed for those retries.
+
+R1 generated patches also retain blank EOF context from the captured diff; the
+existing issue-scoped `.gitattributes` exception includes that exact-provenance
+case. The initial staged check caught this after the commit command had already
+been queued; corrected and rechecked before push, without altering the patches.

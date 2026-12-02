@@ -8,10 +8,14 @@ These approved planning artifacts live on their published planning branch, not
 current main. This note records the delivered slice rather than importing the
 other six planned slices into main.
 
-Recording details disclose Preparing, Taxiing, Takeoff, Climbing, Cruising,
-Descending, Landing, Stopped or Unknown. Phase is advisory and is independent
+Prepared sensing and recording details disclose Preparing, Taxiing, Takeoff,
+Climbing, Cruising, Descending, Landing, Stopped or Unknown. Phase is advisory and is independent
 of GPS availability, recording/storage health, navigation completion and durable
-physical facts. Descending never implies touchdown. Optional barometer/terrain
+physical facts. While armed before Start Leg, the disclosure remains Prepared ·
+Sensing, explains that samples are buffered and recording has not started, and
+exposes no End Flight action. Preparing/Taxiing/Unknown are projected from the
+same engine and freshness lifecycle without creating a recording package.
+Descending never implies touchdown. Optional barometer/terrain
 absence does not by itself prevent a GPS-supported phase. Invalid or expired
 support displays Unknown. Navigation Complete alone preserves capture/cockpit.
 

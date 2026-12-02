@@ -8,7 +8,7 @@ struct RecordingDisclosureView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Recording")
+            Text(phase.disclosureTitle)
                 .font(.title2.bold())
             Text(phase.title)
                 .font(.body)

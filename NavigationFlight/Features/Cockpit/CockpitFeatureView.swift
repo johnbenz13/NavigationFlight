@@ -286,7 +286,7 @@ struct CockpitFeatureView: View {
                         progressionNotice: progressionNotice,
                         positionCheck: positionCheck,
                         recordingStatus: RecordingStatusPresentation(status: recordingCoordinator.effectiveStatus),
-                        recordingPhase: [.ready, .prepared, .closedComplete, .closedIncomplete].contains(recordingCoordinator.effectiveStatus)
+                        recordingPhase: [.ready, .closedComplete, .closedIncomplete].contains(recordingCoordinator.effectiveStatus)
                             ? nil : FlightPhasePresentation(snapshot: recordingCoordinator.phaseSnapshot,
                                                             status: recordingCoordinator.effectiveStatus),
                         isRecordingCommitInFlight: recordingCoordinator.isCommitting,

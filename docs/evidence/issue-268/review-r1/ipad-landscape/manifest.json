@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "0BECC71A-BE38-42D7-9E54-58EE794305CD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R1 prepared reopened landscape_0_3E06C014-2782-4E54-BBBA-5037B2AA0159.png",
+        "timestamp" : 1796186959.442
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "4FD25A37-CCAF-4927-8B1B-41012BAC0AE1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R1 prepared expired landscape_0_2DC631BB-F41F-4B4C-B2C2-A5AE237A013B.png",
+        "timestamp" : 1796186954.016
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "CEE3EC02-26D4-42DC-8228-716FDC2D014A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R1 prepared Taxiing landscape_0_87DF9D96-0AA0-4552-9F76-207E4DE2C48F.png",
+        "timestamp" : 1796186947.281
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "BAF14017-077D-44C0-9E50-A2900A018273.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R1 prepared Preparing landscape_0_25DEF04C-E5EC-4010-AA71-2ECBB6D329E8.png",
+        "timestamp" : 1796186921.822
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPreparedPhaseDisclosureBeforeStartLegLandscape()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPreparedPhaseDisclosureBeforeStartLegLandscape"
+  }
+]

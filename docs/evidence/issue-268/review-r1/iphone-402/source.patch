@@ -1,0 +1,294 @@
+diff --git a/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift b/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
+index a26ad2e..dfcdc93 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitFeatureView.swift
+@@ -286,7 +286,7 @@ struct CockpitFeatureView: View {
+                         progressionNotice: progressionNotice,
+                         positionCheck: positionCheck,
+                         recordingStatus: RecordingStatusPresentation(status: recordingCoordinator.effectiveStatus),
+-                        recordingPhase: [.ready, .prepared, .closedComplete, .closedIncomplete].contains(recordingCoordinator.effectiveStatus)
++                        recordingPhase: [.ready, .closedComplete, .closedIncomplete].contains(recordingCoordinator.effectiveStatus)
+                             ? nil : FlightPhasePresentation(snapshot: recordingCoordinator.phaseSnapshot,
+                                                             status: recordingCoordinator.effectiveStatus),
+                         isRecordingCommitInFlight: recordingCoordinator.isCommitting,
+diff --git a/NavigationFlight/Features/Recording/FlightPhasePresentation.swift b/NavigationFlight/Features/Recording/FlightPhasePresentation.swift
+index f7f6eb2..6de5c7e 100644
+--- a/NavigationFlight/Features/Recording/FlightPhasePresentation.swift
++++ b/NavigationFlight/Features/Recording/FlightPhasePresentation.swift
+@@ -2,13 +2,24 @@ import Foundation
+ 
+ nonisolated struct FlightPhasePresentation: Equatable, Sendable {
+     let phase: DetectedFlightPhase
++    let disclosureTitle: LocalizedStringResource
+     let availability: LocalizedStringResource
+     let advisory: LocalizedStringResource
+     let compactAdvisory: LocalizedStringResource
+ 
+     init(snapshot: FlightPhaseSnapshot, status: RecordingStatus) {
+         phase = snapshot.phase
++        disclosureTitle = status == .prepared ? "Prepared · Sensing" : "Recording"
+         switch status {
++        case .prepared:
++            switch snapshot.gps {
++            case .receiving: availability = "GPS receiving · Sensing"
++            case .unavailable: availability = "GPS unavailable · Sensing"
++            case .stale: availability = "GPS stale · Sensing"
++            }
++            advisory = snapshot.gps == .stale
++                ? "Last phase is not presented as current."
++                : Self.advisory(for: snapshot.phase)
+         case .recordingDegraded, .recordingLowStorage, .checklistPersistenceFailed:
+             availability = "Recording interrupted"
+             advisory = "Recording needs attention. No automatic completion is declared."
+diff --git a/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift b/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
+index 39ad3a7..a5326db 100644
+--- a/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
++++ b/NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift
+@@ -311,6 +311,31 @@ final class FlightRecordingCoordinator {
+               let mode = environment["NAVIGATION_FLIGHT_UI_TEST_PHASE_DISCLOSURE"],
+               let engine else { return }
+         let generation = captureGeneration
++        if mode == "prepared" {
++            // Exercise the real armed engine before Start Leg. Ground support
++            // accumulates in real time; never override phase/status or create a package.
++            let index = phaseFixtureIndex
++            phaseFixtureIndex += 1
++            guard index < 2 else { return }
++            let count = index == 0 ? 1 : 22
++            for offset in 0..<count {
++                guard self.engine === engine, generation == captureGeneration,
++                      status == .prepared, !Task.isCancelled else { return }
++                let date = wallClockNow()
++                let sample = AircraftLocationSample(
++                    coordinate: .init(latitudeDegrees: 32, longitudeDegrees: 34.8),
++                    observedAt: date, horizontalAccuracyMeters: 3, altitudeMeters: 100,
++                    verticalAccuracyMeters: 5, trueCourseDegrees: nil, courseAccuracyDegrees: nil,
++                    groundSpeedMetersPerSecond: index == 0 ? 0 : 4, speedAccuracyMetersPerSecond: 0.2
++                )
++                await handleLocationEvent(.sample(sample, receivedAt: date))
++                if offset + 1 < count {
++                    do { try await Task.sleep(for: .seconds(1)) }
++                    catch { return }
++                }
++            }
++            return
++        }
+         if mode == "expiry" {
+             if phaseFixtureIndex == 0 {
+                 let date = wallClockNow()
+diff --git a/NavigationFlight/Features/Recording/RecordingDisclosureView.swift b/NavigationFlight/Features/Recording/RecordingDisclosureView.swift
+index 38a56d2..2a48ff4 100644
+--- a/NavigationFlight/Features/Recording/RecordingDisclosureView.swift
++++ b/NavigationFlight/Features/Recording/RecordingDisclosureView.swift
+@@ -8,7 +8,7 @@ struct RecordingDisclosureView: View {
+ 
+     var body: some View {
+         VStack(alignment: .leading, spacing: 8) {
+-            Text("Recording")
++            Text(phase.disclosureTitle)
+                 .font(.title2.bold())
+             Text(phase.title)
+                 .font(.body)
+diff --git a/NavigationFlight/Features/Recording/RecordingStatusPresentation.swift b/NavigationFlight/Features/Recording/RecordingStatusPresentation.swift
+index 7136ca5..13047c0 100644
+--- a/NavigationFlight/Features/Recording/RecordingStatusPresentation.swift
++++ b/NavigationFlight/Features/Recording/RecordingStatusPresentation.swift
+@@ -75,7 +75,7 @@ nonisolated struct RecordingStatusPresentation: Equatable, Sendable {
+         case .prepared:
+             title = "Prepared · Sensing"
+             compactTitle = "PREPARED"
+-            detail = "Location is monitored and recent samples are held for up to two minutes. Position remains hidden."
++            detail = "Recording has not started. Location is monitored and recent samples are held for up to two minutes. Position remains hidden."
+             systemImage = "location.circle"
+             tone = .caution
+             showsEndRecordingAction = false
+diff --git a/NavigationFlightTests/FlightPhaseDetectorTests.swift b/NavigationFlightTests/FlightPhaseDetectorTests.swift
+index 3bc9551..3ce6346 100644
+--- a/NavigationFlightTests/FlightPhaseDetectorTests.swift
++++ b/NavigationFlightTests/FlightPhaseDetectorTests.swift
+@@ -129,6 +129,16 @@ struct FlightPhaseDetectorTests {
+         #expect(optional.advisory == "Other evidence supports this advisory phase. Terrain and barometer are optional.")
+     }
+ 
++    @Test("Prepared presentation distinguishes sensing from durable recording", arguments: [FlightPhaseSnapshot.GPSAvailability.receiving, .unavailable, .stale])
++    func preparedPresentation(gps: FlightPhaseSnapshot.GPSAvailability) {
++        let projection = FlightPhasePresentation(snapshot: .init(phase: gps == .receiving ? .taxiing : .unknown, gps: gps), status: .prepared)
++        #expect(projection.disclosureTitle == "Prepared · Sensing")
++        #expect(projection.availability == (gps == .receiving ? "GPS receiving · Sensing" : gps == .stale ? "GPS stale · Sensing" : "GPS unavailable · Sensing"))
++        let status = RecordingStatusPresentation(status: .prepared)
++        #expect(!status.showsEndRecordingAction)
++        #expect(status.detail == "Recording has not started. Location is monitored and recent samples are held for up to two minutes. Position remains hidden.")
++    }
++
+     private func fix(_ time: Int, speed: Double = 35, slope: Double = 0) -> ArrivalDetectionExperiment.Observation {
+         let date = Date(timeIntervalSince1970: Double(time))
+         return .init(sample: .init(coordinate: .init(latitudeDegrees: 32, longitudeDegrees: 34.8),
+diff --git a/NavigationFlightTests/FlightRecordingCoordinatorTests.swift b/NavigationFlightTests/FlightRecordingCoordinatorTests.swift
+index 5da7688..e0d9ce2 100644
+--- a/NavigationFlightTests/FlightRecordingCoordinatorTests.swift
++++ b/NavigationFlightTests/FlightRecordingCoordinatorTests.swift
+@@ -480,6 +480,34 @@ struct FlightRecordingCoordinatorTests {
+         #expect(coordinator.status == .ready)
+     }
+ 
++    @Test("Prepared sensing discloses ground phases and expiry without starting recording")
++    func preparedPhaseDisclosure() async {
++        let fixture = makeFixture()
++        let store = InMemoryFlightRecordingStore()
++        let clock = ManualMonotonicClock()
++        let coordinator = FlightRecordingCoordinator(store: store, monotonicNow: clock.now)
++        await coordinator.arm(flight: fixture.flight, flightPlanSnapshot: fixture.snapshot)
++        #expect(coordinator.phaseSnapshot.phase == .unknown)
++        await coordinator.handleLocationEvent(.sample(sample(speed: 0, altitude: 100, at: fixture.startedAt), receivedAt: fixture.startedAt))
++        #expect(coordinator.phaseSnapshot.phase == .preparing)
++        for second in 1...22 {
++            clock.advance(by: .seconds(1))
++            let date = fixture.startedAt.addingTimeInterval(Double(second))
++            await coordinator.handleLocationEvent(.sample(sample(speed: 4, altitude: 100, at: date), receivedAt: date))
++        }
++        #expect(coordinator.phaseSnapshot.phase == .taxiing)
++        #expect(coordinator.phaseSnapshot.gps == .receiving)
++        clock.advance(by: .seconds(6))
++        await coordinator.refreshPhase()
++        #expect(coordinator.phaseSnapshot.phase == .unknown)
++        #expect(coordinator.phaseSnapshot.gps == .stale)
++        #expect(coordinator.effectiveStatus == .prepared)
++        #expect(coordinator.snapshot.recording == nil)
++        #expect(coordinator.snapshot.flight == fixture.flight)
++        #expect(await store.packages().isEmpty)
++        await coordinator.disarm()
++    }
++
+     @Test("Suspended old capture cannot publish after cancellation or Flight replacement", arguments: ["cancel", "replace", "disarm"])
+     func staleCapturePublication(action: String) async {
+         let old = makeFixture()
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index 9cb500a..ee0a86d 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -9,6 +9,69 @@ import XCTest
+ 
+ final class NavigationFlightUITests: XCTestCase {
+ 
++    @MainActor
++    func testPreparedPhaseDisclosureBeforeStartLeg() throws {
++        try verifyPreparedPhaseDisclosure()
++    }
++
++    @MainActor
++    func testPreparedPhaseDisclosureBeforeStartLegLandscape() throws {
++        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape coverage")
++        try verifyPreparedPhaseDisclosure(landscape: true)
++    }
++
++    @MainActor
++    private func verifyPreparedPhaseDisclosure(landscape: Bool = false) throws {
++        defer { XCUIDevice.shared.orientation = .portrait }
++        XCUIDevice.shared.orientation = .portrait
++        let app = launchCockpit(planData: try oneLegPlanData(),
++                               fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_PHASE_DISCLOSURE": "prepared"])
++        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
++        dismissCockpitSidebar(in: app)
++        let status = app.buttons["recording-status"]
++        let phase = app.staticTexts["recording-phase"]
++        let availability = app.staticTexts["recording-availability"]
++        let orientation = landscape ? "landscape" : "portrait"
++        func assertPrepared() {
++            XCTAssertEqual(status.label, "Prepared · Sensing")
++            XCTAssertTrue(app.buttons["start-leg"].exists)
++            XCTAssertFalse(app.buttons["end-recording"].exists)
++            XCTAssertTrue(app.staticTexts["Recording has not started. Location is monitored and recent samples are held for up to two minutes. Position remains hidden."].exists)
++        }
++        func dismissDisclosure() {
++            app.coordinate(withNormalizedOffset: .init(dx: 0.05, dy: 0.4)).tap()
++            XCTAssertTrue(phase.waitForNonExistence(timeout: 3))
++        }
++        status.tap()
++        XCTAssertTrue(phase.waitForExistence(timeout: 3))
++        let preparing = NSPredicate(format: "label == %@", "Detected phase · Preparing")
++        expectation(for: preparing, evaluatedWith: phase)
++        waitForExpectations(timeout: 5)
++        XCTAssertEqual(availability.label, "GPS receiving · Sensing")
++        assertPrepared()
++        captureEvidence("R1 prepared Preparing \(orientation)")
++        dismissDisclosure()
++        status.tap()
++        expectation(for: NSPredicate(format: "label == %@", "Detected phase · Taxiing"), evaluatedWith: phase)
++        waitForExpectations(timeout: 28)
++        XCTAssertEqual(availability.label, "GPS receiving · Sensing")
++        assertPrepared()
++        captureEvidence("R1 prepared Taxiing \(orientation)")
++        expectation(for: NSPredicate(format: "label == %@", "Detected phase · Unknown"), evaluatedWith: phase)
++        waitForExpectations(timeout: 10)
++        XCTAssertEqual(availability.label, "GPS stale · Sensing")
++        assertPrepared()
++        captureEvidence("R1 prepared expired \(orientation)")
++        dismissDisclosure()
++        status.tap()
++        XCTAssertTrue(phase.waitForExistence(timeout: 3))
++        XCTAssertEqual(phase.label, "Detected phase · Unknown")
++        assertPrepared()
++        captureEvidence("R1 prepared reopened \(orientation)")
++        dismissDisclosure()
++        XCTAssertTrue(app.buttons["start-leg"].isHittable)
++    }
++
+     @MainActor
+     func testPhaseDisclosureMatrix() throws {
+         try verifyPhaseDisclosureMatrix()
+diff --git a/docs/evidence/issue-268/README.md b/docs/evidence/issue-268/README.md
+index 9904546..d5470dc 100644
+--- a/docs/evidence/issue-268/README.md
++++ b/docs/evidence/issue-268/README.md
+@@ -16,7 +16,7 @@ Owner clarification in this implementation conversation: Stopped retains
+ 
+ | Criterion / state | Observable result / fixture | Authority | Verification |
+ | --- | --- | --- | --- |
+-| Synthetic disclosure | Inject phase/quality times, absent/conflicting barometer, no GPS, stale and interrupted; reopen details | FC-012/026; 15:315 | Objective checks passed below; human visual acceptance pending |
++| Synthetic disclosure | Inject phase/quality times, absent/conflicting barometer, no GPS, stale and interrupted; reopen details; R1 also exercises real ground samples before Start Leg | FC-012/026; 15:315 | Objective checks passed below; human visual acceptance pending |
+ | Every phase | Preparing, Taxiing, Takeoff, Climbing, Cruising, Descending, Landing, Stopped, Unknown; explicit labels and palette | FC-019/026; 15:315 | Objective checks passed below; human visual acceptance pending |
+ | Freshness | Callback silence expires to Unknown; optional absence alone does not; Navigation Complete preserves capture/cockpit | FC-001/006/022/026; 14:384 | Objective checks passed below; human visual acceptance pending |
+ | Lifecycle | Flight replacement/disarm cancels old capture/expiry publication; no new owner/walking classifier | Approved technical design: Observations and time / Module ownership | Objective checks passed below; human visual acceptance pending |
+@@ -136,3 +136,21 @@ visual acceptance remains pending. The [fullscreen preview](device-handoff/fulls
+ is running on AP01-iPad-11-Reference with disposable synthetic data. DeviceHub
+ is open; select that device and View Screen to interact. Host canvas selection
+ could not be verified through the available tools.
++
++
++Review remediation R1 ([originating finding](https://github.com/johnbenz13/NavigationFlight/pull/275#issuecomment-7329392042)):
++reviewed head `886cc23`; clean matching PR branch. Source reproduced the prepared
++projection omission regardless of sensor snapshot. Current Figma 15:315 was
++retrieved and directly inspected before edits: reuse Preparing/Taxiing/Unknown
++labels, palette, native typography/material and 350 pt component. The prepared
++adaptation must retain the existing Prepared · Sensing heading, buffer explanation
++and absent End Flight action, with GPS availability labelled Sensing rather than
++Recording active/continues. This is an explicit lifecycle adaptation to the review
++contract; no recording or closure policy changes.
++
++R1 changes project advisory phase while prepared, add explicit not-yet-recording
++copy and exercise stationary/22-second ground input through the normal capture
++path (no injected phase or status). Focused integration asserts no package,
++unchanged Flight and prepared status after callback-free expiry. UI checks retain
++Start Leg, no ending action and a real dismissal/reopen after expiry. R1 remains
++open pending the checks and rendered evidence below.
+diff --git a/docs/features/LIVE-DETECTED-PHASES_DELIVERY.md b/docs/features/LIVE-DETECTED-PHASES_DELIVERY.md
+index e3885c8..94055a8 100644
+--- a/docs/features/LIVE-DETECTED-PHASES_DELIVERY.md
++++ b/docs/features/LIVE-DETECTED-PHASES_DELIVERY.md
+@@ -8,10 +8,14 @@ These approved planning artifacts live on their published planning branch, not
+ current main. This note records the delivered slice rather than importing the
+ other six planned slices into main.
+ 
+-Recording details disclose Preparing, Taxiing, Takeoff, Climbing, Cruising,
++Prepared sensing and recording details disclose Preparing, Taxiing, Takeoff, Climbing, Cruising,
+ Descending, Landing, Stopped or Unknown. Phase is advisory and is independent
+ of GPS availability, recording/storage health, navigation completion and durable
+-physical facts. Descending never implies touchdown. Optional barometer/terrain
++physical facts. While armed before Start Leg, the disclosure remains Prepared ·
++Sensing, explains that samples are buffered and recording has not started, and
++exposes no End Flight action. Preparing/Taxiing/Unknown are projected from the
++same engine and freshness lifecycle without creating a recording package.
++Descending never implies touchdown. Optional barometer/terrain
+ absence does not by itself prevent a GPS-supported phase. Invalid or expired
+ support displays Unknown. Navigation Complete alone preserves capture/cockpit.
+ 

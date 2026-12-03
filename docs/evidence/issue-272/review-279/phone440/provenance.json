@@ -1,0 +1,82 @@
+{
+  "exportedAt": "2026-12-03T16:13:58.191238+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.12.03_17-41-58-+0200.xcresult",
+  "resultInfoSHA256": "60124538aa726c09b71513bcc01db0b6ad10fdb0df48d000355e53592ea7c490",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "BA34D3DE-9DFB-48E2-A270-A6F9CFA05785",
+          "deviceName": "Issue272-Phone440",
+          "modelName": "iPhone 16 Pro Max",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796312608.729,
+    "passedTests": 1,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796312518.993,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "3ecee9ec6f5e091d57dff90fb1c96b0c0a166109",
+    "status": " M NavigationFlight/App/RootView.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Recording/FlightCompletionNotice.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\n M NavigationFlightTests/FlightContinuationTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\nA  docs/evidence/issue-272/review-279/validation/279-build.json\nA  docs/evidence/issue-272/review-279/validation/279-domain.json\nA  docs/evidence/issue-272/review-279/validation/279-ipad.json\nA  docs/evidence/issue-272/review-279/validation/279-phone390.json\nA  docs/evidence/issue-272/review-279/validation/279-phone402-cockpit.json\nA  docs/evidence/issue-272/review-279/validation/279-phone402.json\nA  docs/evidence/issue-272/review-279/validation/279-phone440.json\n?? docs/evidence/issue-272/review-279/ipad-cockpit/\n?? docs/evidence/issue-272/review-279/ipad-landscape/\n?? docs/evidence/issue-272/review-279/ipad-summary/\n?? docs/evidence/issue-272/review-279/phone390/\n?? docs/evidence/issue-272/review-279/phone402-cockpit/\n?? docs/evidence/issue-272/review-279/phone402-summary/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testContinuationReviewSummaryReturnAndRetry()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "BA34D3DE-9DFB-48E2-A270-A6F9CFA05785",
+        "deviceName": "Issue272-Phone440",
+        "exportedFileName": "26FE3715-4D59-4695-88A2-017D304A37F1.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "279 repeated continuation failure portrait_0_02EB7160-A0E9-4D70-97CF-639591CF6B26.png",
+        "timestamp": 1796312604.441
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1320,
+      "pixelHeight": 2868,
+      "sha256": "f97102200defb4e97cd6aaa18d8af8d3b42d879d0c8ffd30aa0ce2fc2732797a"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testContinuationReviewSummaryReturnAndRetry()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "BA34D3DE-9DFB-48E2-A270-A6F9CFA05785",
+        "deviceName": "Issue272-Phone440",
+        "exportedFileName": "BA308ADF-019B-40E4-A4FB-BF72F5686F08.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "279 summary-return reconciled portrait_0_AA7F2E7A-8113-48A9-B835-18B425EF78DD.png",
+        "timestamp": 1796312608.243
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1320,
+      "pixelHeight": 2868,
+      "sha256": "f4405b142a210a7320d90ec1326707ab0f4392f939bc3ac25fdcc56384b47a1a"
+    }
+  ]
+}

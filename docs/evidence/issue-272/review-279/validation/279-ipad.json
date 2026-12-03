@@ -1,0 +1,41 @@
+{
+  "activeTestPlanName": "NavigationFlight",
+  "counts": {
+    "expectedFailures": 0,
+    "failed": 0,
+    "notRun": 0,
+    "passed": 3,
+    "skipped": 0,
+    "total": 3
+  },
+  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/7036A88E-CB22-46C8-B4E1-CF3771A87DFD/RunSomeTests/test-console-log-2026-12-03T17-36-19+02-00.txt",
+  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/7036A88E-CB22-46C8-B4E1-CF3771A87DFD/RunSomeTests/B8CCDEA1-F7BF-40ED-AF97-FFDC499FF9BC.txt",
+  "results": [
+    {
+      "displayName": "testContinuationReviewSummaryReturnAndRetry()",
+      "errorMessages": [],
+      "identifier": "NavigationFlightUITests/testContinuationReviewSummaryReturnAndRetry()",
+      "state": "Passed",
+      "targetName": "NavigationFlightUITests"
+    },
+    {
+      "displayName": "testContinuationReviewCockpitFailureAndSaving()",
+      "errorMessages": [],
+      "identifier": "NavigationFlightUITests/testContinuationReviewCockpitFailureAndSaving()",
+      "state": "Passed",
+      "targetName": "NavigationFlightUITests"
+    },
+    {
+      "displayName": "testContinuationReviewLandscape()",
+      "errorMessages": [],
+      "identifier": "NavigationFlightUITests/testContinuationReviewLandscape()",
+      "state": "Passed",
+      "targetName": "NavigationFlightUITests"
+    }
+  ],
+  "schemeName": "NavigationFlight",
+  "summary": "3 tests: 3 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
+  "totalResults": 3,
+  "truncated": false,
+  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/7036A88E-CB22-46C8-B4E1-CF3771A87DFD/RunSomeTests/Test-NavigationFlight-2026.12.03_17-36-19-+0200.xcresult"
+}

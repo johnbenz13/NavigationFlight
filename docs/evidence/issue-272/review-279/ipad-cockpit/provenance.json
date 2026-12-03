@@ -1,0 +1,98 @@
+{
+  "exportedAt": "2026-12-03T15:38:42.751897+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.12.03_17-36-19-+0200.xcresult",
+  "resultInfoSHA256": "d48c1019783d4651195d196203be5829eccf81b54e40b7b2af615555ee5459d2",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 3,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796312272.864,
+    "passedTests": 3,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796312179.402,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 3
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "3ecee9ec6f5e091d57dff90fb1c96b0c0a166109",
+    "status": " M NavigationFlight/App/RootView.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Recording/FlightCompletionNotice.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\n M NavigationFlightTests/FlightContinuationTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n?? docs/evidence/issue-272/review-279/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testContinuationReviewCockpitFailureAndSaving()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "D4CC66D1-0656-463A-810C-142D0CE1B702.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "279 continuation saving portrait_0_EA977C23-7FE7-443C-A4AB-7CD1B892AB7C.png",
+        "timestamp": 1796312211.669
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "83b84838628537bc65cfd2ac83f9f5f6c4333634e8935cbaf5a0265f59a48e4a"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testContinuationReviewCockpitFailureAndSaving()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "D6C5CDCA-60AB-405A-B1B2-94C7110D7D2F.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "279 cockpit continuation failure portrait_0_6FF222E2-7316-41EB-B8F5-53CE32661B67.png",
+        "timestamp": 1796312216.543
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "e5ef2346b85cc43fc034ea801890cf8c1270c48cb7185c663bf0fed06760e244"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testContinuationReviewCockpitFailureAndSaving()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "A9D15ADA-1CDF-4850-9E77-7F984D413579.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "279 cockpit reconciled portrait_0_249BC5F3-9DF0-47C9-8EB9-DF21EEB74E95.png",
+        "timestamp": 1796312219.755
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "346cad3c8700e5094d2cf11b5a5b4880563b444699d64d4d6d88fe2df55fbfdb"
+    }
+  ]
+}

@@ -609,7 +609,9 @@ struct CockpitFeatureView: View {
     }
 
     private func completionNotice(_ kind: FlightCompletionNotice.Kind) -> some View {
-        FlightCompletionNotice(kind: kind, onComplete: { performCompletion(.detectedEnd) },
+        FlightCompletionNotice(kind: kind,
+            operation: recordingCoordinator.pendingCompletionIntent?.action == .continueFlight ? .continuation : .ending,
+            onComplete: { performCompletion(.detectedEnd) },
             onKeepRecording: { performCompletion(.keepRecording) }, onRetry: {
                 guard let intent = recordingCoordinator.pendingCompletionIntent else { return }
                 hidesCompletionFailure = false

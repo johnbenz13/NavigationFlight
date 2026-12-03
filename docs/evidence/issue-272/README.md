@@ -9,7 +9,7 @@ Product and technical contracts: [approved planning revision](https://github.com
 FC-004/016/017/023/025/027/028 and “Mistaken ending and compatibility”.
 Prerequisites #270/#271 closed via merged PRs #277/#278; their merge commits are
 ancestors of synchronized main `3373c369a7d4b362ce9c00f38d3ba6c0a30d7d76`.
-Branch: `feature/continue-the-same-flight`. No existing PR implements #272.
+Branch: `feature/continue-the-same-flight`; implementation PR [#279](https://github.com/johnbenz13/NavigationFlight/pull/279).
 
 John approved the [primary proposal 63:215](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=63-215)
 and then the [compact scrolling amendment 66:309](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=66-309)
@@ -39,6 +39,8 @@ are reused. No screenshot is an implementation asset.
 | Explicit bounded action | Viewing/Return/Debrief/export don't extend eligibility or capture; commit goes directly to cockpit with navigation retained | summary and returned cockpit | Primary 63:215; cockpit 17:523; resumed 20:713; rules 15:567/575 |
 | Expiry/replacement | Continue absent; summary and cockpit remain accessible; another Flight cannot continue old recording | expired/replaced | Engine/coordinator tests; cockpit 17:607 |
 | Failure/relaunch | Each durability barrier yields exactly one committed operation or retryable absence; ordinary closed append fails | write barriers/reconcile failure | Disk tests, recovery discovery and UI Retry |
+| Review R1: alternate retry | Return → Continue → Retry retains operation A; one correction/segment; late committed reconciliation succeeds, expired absent write cannot resume | absent, uncertain, expired-absent, expired-committed; two UI failures | Four disk/coordinator regressions; iPad portrait/landscape and phone402/390/440 UI flows |
+| Review R2: truthful notice | Continuing/continuation failure names correction, stopped capture and preserved history; ordinary End wording retained | direct cockpit saving/failure, summary failure → Return, ordinary End failure | Native completion notice; FC-017/025/028; rule15:567; fresh captures below |
 | Export/readers/cache | Earlier snapshot unchanged; later export retains ending/correction/gap; legacy unchanged, unknown version rejected; derived views refresh | pre/post continuation | Codec/library/Debrief/recovery tests |
 | Adaptive presentation | Reachable 44 pt+ actions, legibility/contrast, Reduce Motion, default text | iPad portrait/landscape, phone 402/390/440, iPad resize | 63:215; 66:238/309/378/447/516/588/661 + exact simulator screenshots |
 
@@ -72,8 +74,19 @@ design approval, implementation approval, PR review, merge and issue closure.
 |Portable package | Swift Testing codec suite |12 tests passed after sandbox permission correction; `/tmp/issue272-evidence-core-tests.log` |
 |14:24;iPad final | Primary+unavailable geography |2 passed; [final iPad](ipad-delivery/provenance.json), [fallback](ipad-unavailable/provenance.json), [test result](validation/final-ipad.json). All PNGs directly inspected against63:215/66:661 |
 |14:23;final UI | Build for testing | Passed8.307s; `BuildProject-Log-20261203-142354.txt` |
+|Review279;17:27;head3ecee9e + regression only | Reproduce R1 before application fix | All4 new parameterized cases failed as expected; pending operation was replaced/expiry prevented reconciliation |
+|Review279;17:32;stable application fix | Continuation, completion and coordinator suites |49/49 passed, including all4 new cases; [results](review-279/validation/279-domain.json). Later changes only synchronize UI tests |
+|Review279;17:32 | BuildProject for testing | Passed1.539s; [result](review-279/validation/279-build.json). Subsequent device tests also compiled the final test changes |
+|Review279;iPad;17:32/17:36 | Ordinary End retry; continuation summary Return/retry, direct cockpit saving/failure, landscape | Ordinary End1 passed; then new3/3 passed after long-label query correction. [Result](review-279/validation/279-ipad.json), [summary](review-279/ipad-summary/provenance.json), [cockpit](review-279/ipad-cockpit/provenance.json), [landscape](review-279/ipad-landscape/provenance.json) |
+|Review279;phone402;17:37/17:39 | Same summary flow + direct cockpit saving/failure | Summary passed first run; direct cockpit passed after sheet-dismissal synchronization. [First result](review-279/validation/279-phone402.json), [cockpit result](review-279/validation/279-phone402-cockpit.json), [summary](review-279/phone402-summary/provenance.json), [cockpit](review-279/phone402-cockpit/provenance.json) |
+|Review279;phone390/440;17:40/17:41 | Summary failure → Return → dismiss → Continue → failure → Retry | Both passed; [390 result](review-279/validation/279-phone390.json), [440 result](review-279/validation/279-phone440.json), [390 captures](review-279/phone390/provenance.json), [440 captures](review-279/phone440/provenance.json) |
 
 Unique retained coverage:311/312 app-domain tests passed (one reproduced baseline failure),12/12 portable tests passed,12 device/test combinations passed, plus live resize/Motion/replacement checks.
+
+Review remediation adds49/49 focused domain passes and8 passing device/test
+combinations (ordinary End1, iPad new3, phone402 new2, phone390/440 new1 each).
+The application inputs are identical across these runs. Only UI test query and
+dismissal synchronization changed afterward; passing checks remain valid.
 
 Tests use `RunSomeTests` with suite or exact XCTest identifiers, the shared
 `launchCockpit`/`startAmendmentFixture` bootstrap, disposable library UUIDs and
@@ -102,6 +115,8 @@ data. Existing compact endpoint labels retain their approved role-only fallback.
 | Window rule66:588; compact66:309 | [495×604](device-final/ipad-summary-495x604.png), [scroll](device-final/ipad-summary-495x604-details-scroll.png), [494×946](device-final/ipad-summary-494x946.png) | Matched pinned Return50.5/Continue50/Debrief50.5pt; constrained endpoint/date enter58pt scroll viewport. Tall cards require scrolling through portions, as approved |
 | Cockpit17:523; resumed20:713; unavailable17:607; rules15:567/575 | [final eligible](device-final/ipad-final-eligible-cockpit.png), [resumed](phone-440/2FBC0C27-0D9B-4D8D-A4CE-44ACB14B8614.png), [expired](ipad-final-expired/8A6C7740-F619-41E5-8788-066F23C6A4FC.png), [replacement](device-final/ipad-replaced-ready-flight.png) | Changed regions matched: Continue + read-only summary, then explicit committed continuation removes both and retains completed navigation/timer. Expiry/replacement remove Continue. Established cockpit header, console, frequencies, Map tools and menu Charts preserved |
 | Native failure; rule15:567 transaction semantics | [iPad failure](ipad-final-retry/DC43BFE4-AEA3-42C1-836C-DA6EAA581576.png), [phone failure](phone-402-retry/10B5FDFA-ECC5-4C40-9BB2-BF2827070FAB.png) | Native Retry/Return, explicit stopped-capture/history message; direct Retry succeeds |
+| Review279; FC-017/025/028; live rule15:567 and cockpit17:523 | [iPad saving](review-279/ipad-cockpit/D4CC66D1-0656-463A-810C-142D0CE1B702.png), [phone saving](review-279/phone402-cockpit/4E6C14FF-4ABE-45F5-ADA8-D3E34328ED28.png), [phone failure](review-279/phone402-cockpit/E42B2B32-0F3D-499D-89A6-764B8B0018CE.png) | Live exact Figma nodes retrieved/inspected in session718e3a65-dd42-4fef-80a0-c584bb237166. There is no dedicated failure frame: existing native notice now reuses the summary's truthful continuation copy. Saving/failure legible, Retry/Return hittable44pt+; ordinary End copy regression passed |
+| Review279 alternate retry; rule15:567, resumed20:713 behavior | [iPad repeated failure](review-279/ipad-summary/442FFE4B-296A-4B38-84E1-AA568F751C62.png), [landscape](review-279/ipad-landscape/396EAFC2-0A13-4D68-B95D-208B56405862.png), [390](review-279/phone390/A2ED8320-8A40-413E-A033-24125A6B4260.png), [440](review-279/phone440/26FE3715-4D59-4695-88A2-017D304A37F1.png), [resumed](review-279/phone402-summary/A012E2EF-8914-4CE3-9556-AE14259CE1C7.png) | All19 exported remediation PNGs directly inspected. Text wraps without clipping, actions remain reachable; Retry resumes recording while navigation/timer remain complete. This is a bounded changed-region comparison, not fresh full-screen Figma acceptance |
 
 Relevant controls are reachable and44pt+. Default-size text and semantic
 foregrounds remain legible on the inspected light surfaces; phase and ending
@@ -135,3 +150,15 @@ Application regressions (legacy closure replay, deletion cache side effect,
 continuation authority reset, timer/amendment state, cockpit clipping) were
 diagnosed before fixes. Passing coverage was retained across unrelated edits;
 screenshots were exported from original results rather than rerunning for export.
+
+Review279 remediation effort: diagnosis/authority5min, implementation/regressions8min,
+verification/evidence15min, delivery5min (approximate; phases overlap).
+Avoidable tooling reruns: new test discovery initially selected no tests; a method
+filter selected only one Swift Testing argument (the suite run subsequently proved
+all4); XCTest rejected a >128-character identifier query (changed to label predicate,
+reran only3 new iPad flows); direct phone entry queried during sheet dismissal
+(retained hierarchy diagnosed the race, explicit dismissal/hittability wait, reran
+only that flow). No application changes were made to mask these tooling failures.
+DEBUG fixture defaults remain one injected failure; bounded failure count and saving
+delay are enabled only by the new UI tests. Prior export/codec/map/resize/Motion
+checks are reused because their implementation and inputs are unchanged.

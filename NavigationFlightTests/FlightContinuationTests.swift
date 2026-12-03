@@ -244,6 +244,74 @@ struct FlightContinuationTests {
         return (engine, try await store.readSnapshot(id: started.recording.id))
     }
 
+    @Test("Return and another Continue retain the unresolved correction, including late reconciliation",
+          arguments: ["absent", "uncertain", "expired-absent", "expired-committed"])
+    func returnedContinuationRetry(outcome: String) async throws {
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let blocked = Mutex(false)
+        let operations = Mutex<[UUID]>([])
+        let uncertain = outcome == "uncertain" || outcome == "expired-committed"
+        let store = DiskFlightRecordingStore(rootDirectory: root, beforeAppend: { event in
+            if case .flightCompletion(let record) = event.payload, record.action == .continueFlight {
+                operations.withLock { $0.append(record.operationID) }
+            }
+        }, completionBarrier: { stage in
+            if blocked.withLock({ $0 }), (uncertain ? ["afterJournal", "reconcile"] : ["beforeJournal"]).contains(stage) {
+                throw FlightRecordingStoreError.operationFailed(id: nil)
+            }
+        })
+        let data = try source()
+        let plan = try FPLNavDecoder().decode(data)
+        let flight = Flight(flightPlanID: plan.id, legIDs: plan.legs.map(\.id), activeLegIndex: 0, executionMode: .noWind)
+        let clock = ContinuationTestClock(now: start.addingTimeInterval(30))
+        let coordinator = FlightRecordingCoordinator(store: store, wallClockNow: { clock.now })
+        let planSnapshot = RecordedFlightPlanSnapshot(id: plan.id, title: plan.title,
+            legIDs: plan.legs.map(\.id), sourceData: data)
+        await coordinator.arm(flight: flight, flightPlanSnapshot: planSnapshot)
+        _ = try await coordinator.startLeg(flight: flight, flightPlanSnapshot: planSnapshot, at: start,
+            recordingID: UUID(), eventIDs: [UUID(), UUID()])
+        let id = try #require(coordinator.activeRecordingID)
+        try await store.appendTrackBatch(.init(recordingID: id, segmentID: UUID(), samples: [track(at: 1), track(at: 2)]))
+        await coordinator.completeFlight(try #require(coordinator.completionIntent(.manualEnd)))
+        let ended = try await store.readSnapshot(id: id)
+        let original = try #require(coordinator.completionIntent(.continueFlight))
+        blocked.withLock { $0 = true }
+        await coordinator.completeFlight(original)
+        #expect(coordinator.completionFailed)
+        #expect(coordinator.pendingCompletionIntent == original)
+        // Returning/dismissing is presentation only; another entry must reconcile A.
+        #expect(coordinator.completionIntent(.continueFlight) == original)
+        let competing = FlightCompletionIntent(operationID: UUID(), flightID: original.flightID,
+            recordingID: original.recordingID, generation: original.generation, action: .continueFlight,
+            candidateID: nil, confirmedAt: original.confirmedAt, endingOperationID: original.endingOperationID)
+        await coordinator.completeFlight(competing)
+        #expect(coordinator.pendingCompletionIntent == original)
+        #expect(coordinator.completedRecording != nil)
+        clock.now = start.addingTimeInterval(outcome.hasPrefix("expired") ? 330 : 40)
+        await coordinator.refreshPhase()
+        #expect(coordinator.offersContinuation == !outcome.hasPrefix("expired"))
+        #expect(coordinator.completionIntent(.continueFlight) == original)
+        blocked.withLock { $0 = false }
+        await coordinator.completeFlight(try #require(coordinator.pendingCompletionIntent))
+        let final = try await store.readSnapshot(id: id)
+        let expectedCount = outcome == "expired-absent" ? 0 : 1
+        let corrections = final.events.filter { if case .flightCompletion(let record) = $0.payload { return record.action == .continueFlight }; return false }
+        #expect(corrections.count == expectedCount)
+        #expect(final.trackSegments.count == ended.trackSegments.count + expectedCount)
+        #expect(final.events.starts(with: ended.events))
+        #expect(Set(operations.withLock { $0 }).isSubset(of: [original.operationID]))
+        #expect(coordinator.pendingCompletionIntent == nil)
+        #expect(!coordinator.completionFailed)
+        #expect((coordinator.snapshot.recording?.closure == nil) == (expectedCount == 1))
+        #expect(coordinator.snapshot.recording?.navigationState == .complete)
+        if expectedCount == 1 {
+            await coordinator.completeFlight(original)
+            #expect(try await store.readSnapshot(id: id).events.filter { $0.id == original.operationID }.count == 1)
+        }
+        await coordinator.disarm()
+    }
+
     private func continuationIntent(_ snapshot: FlightRecordingEngineSnapshot) throws -> FlightCompletionIntent {
         let recording = try #require(snapshot.recording)
         return .init(operationID: UUID(), flightID: recording.flightID, recordingID: recording.id,

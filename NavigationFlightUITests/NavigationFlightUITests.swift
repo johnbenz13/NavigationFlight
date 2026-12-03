@@ -9,6 +9,87 @@ import XCTest
 
 final class NavigationFlightUITests: XCTestCase {
     @MainActor
+    func testContinuationReviewSummaryReturnAndRetry() throws {
+        try verifyContinuationReviewRetry(fromSummary: true)
+    }
+
+    @MainActor
+    func testContinuationReviewCockpitFailureAndSaving() throws {
+        try verifyContinuationReviewRetry(fromSummary: false)
+    }
+
+    @MainActor
+    func testContinuationReviewLandscape() throws {
+        try verifyContinuationReviewRetry(fromSummary: true, landscape: true)
+    }
+
+    @MainActor
+    private func verifyContinuationReviewRetry(fromSummary: Bool, landscape: Bool = false) throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchCockpit(planData: try completedSummaryPlanData(), positionCheckState: "ready",
+            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stopped",
+                "NAVIGATION_FLIGHT_UI_TEST_COMPLETED_SUMMARY": "normal",
+                "NAVIGATION_FLIGHT_UI_TEST_CONTINUATION": "failure",
+                "NAVIGATION_FLIGHT_UI_TEST_CONTINUATION_FAILURES": fromSummary ? "2" : "1",
+                "NAVIGATION_FLIGHT_UI_TEST_CONTINUATION_SAVE_DELAY": fromSummary ? "0" : "1"])
+        startAmendmentFixture(in: app)
+        let back = app.buttons["completion-return-to-flight"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
+        let entry = fromSummary ? "summary-return" : "cockpit"
+        let suffix = landscape ? "landscape" : "portrait"
+        if !fromSummary {
+            back.tap()
+            XCTAssertTrue(app.otherElements["flight-completion-summary"].waitForNonExistence(timeout: 5))
+        }
+        let resume = fromSummary
+            ? app.otherElements["flight-completion-summary"].buttons["continue-this-flight"]
+            : app.buttons["continue-this-flight"]
+        let ready = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: resume)
+        wait(for: [ready], timeout: 5)
+        resume.tap()
+        if fromSummary {
+            let alert = app.alerts["Flight wasn’t continued"]
+            XCTAssertTrue(alert.waitForExistence(timeout: 5))
+            alert.buttons["Return to Cockpit"].tap()
+        } else {
+            XCTAssertTrue(app.staticTexts["Continuing Flight…"].waitForExistence(timeout: 3))
+            XCTAssertTrue(app.staticTexts["Saving your correction. Recording remains stopped until this is confirmed."].exists)
+            XCTAssertFalse(app.staticTexts["Ending Flight…"].exists)
+            captureEvidence("279 continuation saving \(suffix)")
+        }
+        let title = app.staticTexts["Flight wasn’t continued"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@",
+            "Recording remains stopped until this correction is saved. Retry to reconcile the operation. Your original ending and history are preserved.")).firstMatch.exists)
+        XCTAssertFalse(app.staticTexts["Flight completion wasn’t saved"].exists)
+        XCTAssertTrue(app.buttons["recording-status"].label.contains("ended"))
+        for action in [app.buttons["completion-return"], app.buttons["completion-retry"]] {
+            XCTAssertTrue(action.isHittable)
+            XCTAssertGreaterThanOrEqual(action.frame.height, 44)
+        }
+        captureEvidence("279 \(entry) continuation failure \(suffix)")
+        if fromSummary {
+            app.buttons["completion-return"].tap()
+            XCTAssertFalse(title.exists)
+            app.buttons["continue-this-flight"].tap()
+            XCTAssertTrue(title.waitForExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["recording-status"].label.contains("ended"))
+            captureEvidence("279 repeated continuation failure \(suffix)")
+        }
+        app.buttons["completion-retry"].tap()
+        let status = app.buttons["recording-status"]
+        expectation(for: NSPredicate(format: "exists == true AND NOT label CONTAINS %@", "ended"), evaluatedWith: status)
+        waitForExpectations(timeout: 10)
+        XCTAssertFalse(title.exists)
+        XCTAssertFalse(app.buttons["continue-this-flight"].exists)
+        XCTAssertFalse(app.buttons["waypoint-reached"].exists)
+        XCTAssertFalse(app.buttons["amend-route"].exists)
+        captureEvidence("279 \(entry) reconciled \(suffix)")
+    }
+
+    @MainActor
     func testMistakenEndingPrimaryAndReturnedCockpit() throws {
         try verifyMistakenEnding(mode: "eligible", fromCockpit: true)
     }
@@ -598,6 +679,8 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Saving your confirmation…"].exists)
         let retry = app.buttons["completion-retry"]
         XCTAssertTrue(retry.waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts["Flight completion wasn’t saved"].exists)
+        XCTAssertFalse(app.staticTexts["Flight wasn’t continued"].exists)
         XCTAssertFalse(status.label.contains("ended"))
         captureEvidence("FC failure portrait")
         app.buttons["completion-return"].tap()

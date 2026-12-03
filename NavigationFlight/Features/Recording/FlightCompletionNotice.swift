@@ -3,9 +3,11 @@ import UIKit
 
 struct FlightCompletionNotice: View {
     enum Kind { case reminder, awaitingPhysical, saving, failure }
+    enum Operation { case ending, continuation }
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var windowControlTopInset: CGFloat = 0
     let kind: Kind
+    var operation: Operation = .ending
     let onComplete: () -> Void
     let onKeepRecording: () -> Void
     let onRetry: () -> Void
@@ -29,15 +31,19 @@ struct FlightCompletionNotice: View {
                 Text("Navigation complete · Recording continues").font(.body)
                 Text("Landing and stop are not confirmed. Keep using the map and charts.").font(.footnote)
             case .saving:
-                Text("Ending Flight…").font(.title2.bold())
-                Text("Saving your confirmation…").font(.body)
+                Text(operation == .continuation ? "Continuing Flight…" : "Ending Flight…").font(.title2.bold())
+                Text(operation == .continuation
+                     ? "Saving your correction. Recording remains stopped until this is confirmed."
+                     : "Saving your confirmation…").font(.body)
                 ProgressView("Saving…").frame(minHeight: 44)
             case .failure:
-                Text("Flight completion wasn’t saved").font(.title2.bold())
-                Text("Your map and charts remain available. Retry to reconcile and save this completion.").font(.body)
+                Text(operation == .continuation ? "Flight wasn’t continued" : "Flight completion wasn’t saved").font(.title2.bold())
+                Text(operation == .continuation
+                     ? "Recording remains stopped until this correction is saved. Retry to reconcile the operation. Your original ending and history are preserved."
+                     : "Your map and charts remain available. Retry to reconcile and save this completion.").font(.body)
                 Button("Retry", action: onRetry).buttonStyle(.borderedProminent)
                     .controlSize(.large).accessibilityIdentifier("completion-retry")
-                Button("Return to Cockpit", action: onReturn).frame(minHeight: 44)
+                Button(action: onReturn) { Text("Return to Cockpit").frame(minHeight: 44) }
                     .accessibilityIdentifier("completion-return")
             }
         }

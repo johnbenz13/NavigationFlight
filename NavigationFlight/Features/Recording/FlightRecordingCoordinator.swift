@@ -53,6 +53,14 @@ final class FlightRecordingCoordinator {
 
     func completionIntent(_ action: FlightCompletionRecord.Action) -> FlightCompletionIntent? {
         guard let recording = publishedRecording else { return nil }
+        if let pendingCompletionIntent {
+            guard pendingCompletionIntent.flightID == recording.flightID,
+                  pendingCompletionIntent.recordingID == recording.id,
+                  pendingCompletionIntent.action == action else { return nil }
+            // This is reconciliation, not a fresh continuation offer. The engine
+            // checks durable outcome before deciding whether expiry rejects a retry.
+            return pendingCompletionIntent
+        }
         if action == .continueFlight {
             guard canContinueFlight(at: completionNow()), let continuationEndingID else { return nil }
             return .init(operationID: UUID(), flightID: recording.flightID, recordingID: recording.id,
@@ -85,8 +93,19 @@ final class FlightRecordingCoordinator {
         return now >= closure.closedAt && now.timeIntervalSince(closure.closedAt) < recording.recoveryWindowSeconds
     }
 
-    func completeFlight(_ intent: FlightCompletionIntent) async {
-        guard !isCommitting, let engine, publishedRecording?.flightID == intent.flightID else { return }
+    func completeFlight(_ proposedIntent: FlightCompletionIntent) async {
+        guard !isCommitting, let engine, publishedRecording?.flightID == proposedIntent.flightID,
+              publishedRecording?.id == proposedIntent.recordingID else { return }
+        let intent: FlightCompletionIntent
+        if let pendingCompletionIntent {
+            guard pendingCompletionIntent.flightID == proposedIntent.flightID,
+                  pendingCompletionIntent.recordingID == proposedIntent.recordingID,
+                  pendingCompletionIntent.action == proposedIntent.action else { return }
+            // An alternate entry point must never replace an unresolved operation.
+            intent = pendingCompletionIntent
+        } else {
+            intent = proposedIntent
+        }
         let generation = captureGeneration
         isCommitting = true
         completionSaving = true

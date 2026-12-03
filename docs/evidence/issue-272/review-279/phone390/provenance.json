@@ -1,0 +1,82 @@
+{
+  "exportedAt": "2026-12-03T15:42:57.407453+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.12.03_17-40-45-+0200.xcresult",
+  "resultInfoSHA256": "28d5dc029a936acc222a259898e52824d31a88aa99f1dc888a6a1e8ce25baacb",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "A51136E7-4FB3-4BDD-948F-125F1124852F",
+          "deviceName": "Issue272-Phone390",
+          "modelName": "iPhone 13 Pro",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796312513.458,
+    "passedTests": 1,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796312445.836,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "3ecee9ec6f5e091d57dff90fb1c96b0c0a166109",
+    "status": " M NavigationFlight/App/RootView.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Recording/FlightCompletionNotice.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\n M NavigationFlightTests/FlightContinuationTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n?? docs/evidence/issue-272/review-279/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testContinuationReviewSummaryReturnAndRetry()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "A51136E7-4FB3-4BDD-948F-125F1124852F",
+        "deviceName": "Issue272-Phone390",
+        "exportedFileName": "A2ED8320-8A40-413E-A033-24125A6B4260.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "279 repeated continuation failure portrait_0_AFEEC23F-300D-46E5-9F7B-B3D59C7E8D3E.png",
+        "timestamp": 1796312509.348
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "af3c1012ad9248298c4f2d39d768a1197b0b0b175fc3c35333be77869a407c17"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testContinuationReviewSummaryReturnAndRetry()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "A51136E7-4FB3-4BDD-948F-125F1124852F",
+        "deviceName": "Issue272-Phone390",
+        "exportedFileName": "D2EE772F-1C1A-44EA-A27F-5ED6BB4AD559.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "279 summary-return reconciled portrait_0_EC23BC72-F81E-4C1C-A451-94471537F2C3.png",
+        "timestamp": 1796312512.898
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "b05228fa6cc0145a0b4cb65bf74f2564433c433d85d07c374e89155c73e654f5"
+    }
+  ]
+}

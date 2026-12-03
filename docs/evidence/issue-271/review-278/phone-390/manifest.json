@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "BCB77FAF-4D01-4753-B4A1-2E0F22062EC8.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "278 R1 west initial portrait_0_57431C2F-749D-42B7-9BE5-2D5818C1CC0E.png",
+        "timestamp" : 1796265725.528
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "06F7DDCA-F0F3-4DE6-B1C4-6E4624DB58BA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "278 R1 east initial portrait_0_DB569713-53E0-4466-B578-E176B6C9CBF9.png",
+        "timestamp" : 1796265709.768
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "4DCC39C0-763B-4A15-92F3-CEDF98CC7553.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "278 R1 northeast initial portrait_0_6A21BB3A-E5D6-431A-8423-ECA0664EDE9B.png",
+        "timestamp" : 1796265694.086
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCompletedSummaryDirectionalEndpointLabels()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompletedSummaryDirectionalEndpointLabels"
+  }
+]

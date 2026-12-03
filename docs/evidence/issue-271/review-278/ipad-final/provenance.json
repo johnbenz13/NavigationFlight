@@ -1,0 +1,155 @@
+{
+  "exportedAt": "2026-12-03T02:42:01.772915+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.12.03_04-37-57-+0200.xcresult",
+  "resultInfoSHA256": "7aba48e02bec863003577cdf369c993b52cfca7e844153c054c9f4c5c3864069",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 19,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796265627.625,
+    "passedTests": 8,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796265477.577,
+    "statistics": [
+      {
+        "subtitle": "13 test runs",
+        "title": "2 tests ran with dynamic parameters"
+      }
+    ],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 8
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "8f24915f90ef3dcdae8c5dfa7e993d0b0aacf8f0",
+    "status": " M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Flights/FlightCompletionOverview.swift\n M NavigationFlightTests/FlightCompletionSummaryTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M docs/evidence/issue-271/README.md\n M docs/features/COMPLETED-FLIGHT-SUMMARY_DELIVERY.md\n?? docs/evidence/issue-271/review-278/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletedSummaryDirectionalEndpointLabels()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "6A998D32-DA83-4005-875E-6E30D5063503.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "278 R1 northeast initial portrait_0_BAA95E86-E0A3-4359-A039-4ADEF79CFD8E.png",
+        "timestamp": 1796265517.113
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "5af8705665b01e8e35435b3e6fc15545a688ef0362c7883502cd044912d9b867"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletedSummaryDirectionalEndpointLabels()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "61205CFF-02E7-4DF1-B650-389E5988F495.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "278 R1 east initial portrait_0_BF2B45CF-DCED-4E09-8BC4-5E4EDEF2BCCE.png",
+        "timestamp": 1796265536.973
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "a1e32586d5a336a9527e0e9144fc28a356be45415623d3f9863074d23cb08241"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletedSummaryDirectionalEndpointLabels()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "A20F9F53-A26A-4CFC-9726-B2ADBB04156B.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "278 R1 west initial portrait_0_E4C52D03-7AAD-4DD3-BC3C-714893E2F975.png",
+        "timestamp": 1796265556.175
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "ebc95f555e1fc99fb4a9a0126196fceb008cf30eb3b73a775f7fafc256c59594"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletedSummaryDirectionalEndpointLabels()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "76F50A45-E864-4E68-A778-EBAE01869EDE.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "278 R1 northeast resized landscape_0_6E57ACC2-907F-4E75-95B7-ABAECB5DD519.png",
+        "timestamp": 1796265519.434
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "9ecc3986712550163a5b5b552a2ca273bd723a7046abded6dfdfb97026038eec"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletedSummaryDirectionalEndpointLabels()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "9E7B2DEB-4D33-4C33-8722-9213904F9B13.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "278 R1 east resized landscape_0_6FC9853E-A3D8-4F3E-A292-F75161E16967.png",
+        "timestamp": 1796265539.145
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "9571d234898bbd6af22b9357cfb02d68f8033dba7be27a086470cafc0f115250"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletedSummaryDirectionalEndpointLabels()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "AAA20819-3989-4336-8D3F-987AE653AB24.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "278 R1 west resized landscape_0_F1EBB279-2BCF-4497-B04B-779E528AA27A.png",
+        "timestamp": 1796265558.346
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "d14bcf0897511133bb126ef7e6fcf07a064e0d0f5691c522a2fab7457bd39ca8"
+    }
+  ],
+  "sourcePatchArchive": {
+    "path": "source.patch.gz",
+    "uncompressedSHA256": "4b8248ce80b652e745612ed1dd6e5ca3e20090c08edf2e243c2454ce79bdc8a9"
+  }
+}

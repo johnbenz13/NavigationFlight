@@ -1,0 +1,87 @@
+{
+  "exportedAt": "2026-12-02T21:30:22.515495+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.12.02_23-26-00-+0200.xcresult",
+  "resultInfoSHA256": "dfd7d861cd07b27adc7e005370474e32efe14757778d6a34286a640667c85f46",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 4,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796246961.997,
+    "passedTests": 4,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796246760.848,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 4
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "dc03d4fdfb7770412a92a3edcaf148dc3ac993bc",
+    "status": " M GLOSSARY.md\nA  NavigationFlight/App/CompletedFlightSummaryFixture.swift\n M NavigationFlight/App/RootView.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\nAM NavigationFlight/Features/Flights/CompletedFlightDebriefView.swift\nAM NavigationFlight/Features/Flights/FlightCompletionOverview.swift\nAM NavigationFlight/Features/Flights/FlightCompletionSummary.swift\nAM NavigationFlight/Features/Flights/FlightCompletionSummaryView.swift\n M NavigationFlight/Features/Flights/FlightRecordingLibrary.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\nAM NavigationFlightTests/FlightCompletionSummaryTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n?? docs/evidence/issue-271/\n?? docs/features/COMPLETED-FLIGHT-SUMMARY_DELIVERY.md\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletedSummaryDebriefFailureAndCancel()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "F1D3D85C-1D69-49B6-B8A3-67DF57D08C61.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "271 debrief failure portrait_0_ADA78F4D-536C-4B57-872F-F0FA056D3CD6.png",
+        "timestamp": 1796246888.312
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "882117e03613b1c3f628868134fef77c377afa48ed9bb016cbf93b6129ba1df6"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletedSummaryDebriefFailureAndCancel()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "5EF8E50F-7DB3-40E7-9452-D5181E82B54C.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "271 debrief loading portrait_0_99A7E82A-ED79-44F0-8C25-6D3A1E228CF8.png",
+        "timestamp": 1796246913.759
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "233bdb6902062b1f967258dd1e417b151c48c81b4126d80d83df72760f6c1cbf"
+    }
+  ],
+  "sourcePatchArchive": {
+    "path": "source.patch.gz",
+    "uncompressedSHA256": "aa5382fda1ce54e50d530a1f44a7725232d050a4d0a413355890fb5ff64dc052",
+    "note": "Lossless gzip preserves diff context whitespace; gunzip -c source.patch.gz reconstructs the exported patch."
+  }
+}

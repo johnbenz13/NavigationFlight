@@ -1,0 +1,101 @@
+Device orientation: Unknown
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Portrait
+Application, pid: 5349, label: 'Navigation Flight'
+ Window, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+  Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+  Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+   Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+    Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+     Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+      Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+       Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+        Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+         Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+          Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+           Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+            Other, {{0.0, 62.0}, {402.0, 500.0}}, identifier: 'aviation-map', label: 'Map', value: Zoom 9x 3 annotati..., hitPoint: {201.0, 312.0}
+             Button, {{345.8, 61.8}, {56.4, 56.4}}, label: 'Compass', value: northeast, hitPoint: {373.9, 90.0}
+             Button, {{182.0, 142.7}, {123.0, 38.0}}, identifier: 'destination-eta-target', label: 'Hadera CTR, arrival ETA target', hitPoint: {243.5, 161.7}
+             Button, {{11.8, 156.7}, {236.0, 81.0}}, label: 'Planned VOR DME reference, SYN · R-270°M · 12.4 NM', hitPoint: {129.8, 197.2}
+              Image, {{219.8, 261.7}, {16.0, 24.0}}, identifier: 'ellipsis', label: 'More', hitPoint: {227.8, 273.7}
+             Button, {{188.0, 321.3}, {91.7, 34.0}}, hitPoint: {233.8, 338.3}
+             Button, {{368.3, 528.3}, {25.7, 25.7}}, label: 'About this map', hitPoint: {381.2, 541.2}
+            ScrollView, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'flight-completion-summary', hitPoint: {201.0, 437.0}
+             Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+              Other, {{0.0, 0.0}, {402.0, 102.0}}, hitPoint: {201.0, 51.0}
+             Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+             Other, {{0.0, 62.0}, {402.0, 737.0}}, hitPoint: {201.0, 430.5}
+              Button, {{12.0, 70.0}, {378.0, 50.3}}, identifier: 'completion-return-to-flight', label: 'Return to Flight', hitPoint: {201.0, 95.2}
+              Image, {{15.0, 131.7}, {34.0, 34.0}}, identifier: 'checkmark.circle.fill', label: 'Selected', Selected, hitPoint: {32.0, 148.7}
+              StaticText, {{64.0, 128.3}, {250.0, 40.7}}, label: 'Flight Completed', hitPoint: {189.0, 148.7}
+              StaticText, {{12.0, 177.0}, {296.0, 20.3}}, label: 'Planned route · Herzliya → Hadera CTR', hitPoint: {160.0, 187.2}
+              StaticText, {{12.0, 205.3}, {237.3, 15.7}}, label: '3 Dec 2026 · Times shown in local time', hitPoint: {130.7, 213.2}
+              StaticText, {{12.0, 229.0}, {114.3, 20.3}}, label: 'Flight overview', hitPoint: {69.2, 239.2}
+              StaticText, {{332.7, 231.3}, {57.3, 15.7}}, label: 'Historical', hitPoint: {361.3, 239.2}
+              Other, {{12.0, 257.3}, {378.0, 206.7}}, identifier: 'completion-overview', label: 'Historical flight overview', value: Historical map loa..., hitPoint: {201.0, 360.7}
+               Other, {{12.0, 257.3}, {378.0, 206.7}}, label: 'Map', value: Zoom 9x 2 annotati..., hitPoint: {201.0, 360.7}
+                Button, {{342.0, 265.3}, {40.0, 40.0}}, label: 'Compass', value: north, hitPoint: {362.0, 285.3}
+                Button, {{113.7, 148.2}, {146.0, 27.7}}, label: 'Herzliya · Planned departure', hitPoint: {186.7, 162.0}
+                Button, {{252.3, 30.2}, {153.7, 27.7}}, label: 'Hadera CTR · Planned destination', hitPoint: {327.2, 44.0}
+                Button, {{356.3, 430.3}, {25.7, 25.7}}, label: 'About this map', hitPoint: {369.2, 443.2}
+              StaticText, {{44.0, 471.9}, {84.3, 15.7}}, label: 'Planned route', hitPoint: {86.2, 479.7}
+              StaticText, {{144.3, 471.9}, {164.0, 15.7}}, label: 'Recorded track unavailable', hitPoint: {226.3, 479.7}
+              StaticText, {{12.0, 495.6}, {97.3, 15.7}}, identifier: 'completion-coverage', label: 'GPS unavailable', hitPoint: {60.7, 503.4}
+              StaticText, {{24.0, 528.2}, {116.0, 15.7}}, label: 'Takeoff · estimated', hitPoint: {82.0, 536.1}
+              StaticText, {{217.0, 528.2}, {119.3, 15.7}}, label: 'Landing · estimated', hitPoint: {276.7, 536.1}
+              StaticText, {{24.0, 545.9}, {119.7, 26.3}}, label: 'Unavailable', hitPoint: {83.8, 559.1}
+              StaticText, {{217.0, 545.9}, {119.7, 26.3}}, label: 'Unavailable', hitPoint: {276.8, 559.1}
+              StaticText, {{24.0, 598.2}, {52.3, 15.7}}, label: 'Airborne', hitPoint: {50.2, 606.1}
+              StaticText, {{217.0, 598.2}, {113.3, 15.7}}, label: 'Recorded distance', hitPoint: {273.7, 606.1}
+              StaticText, {{24.0, 615.9}, {119.7, 26.3}}, label: 'Unavailable', hitPoint: {83.8, 629.1}
+              StaticText, {{217.0, 615.9}, {119.7, 26.3}}, label: 'Unavailable', hitPoint: {276.8, 629.1}
+              StaticText, {{12.0, 667.2}, {218.3, 15.7}}, label: 'Landing and stop confirmed by pilot', hitPoint: {121.2, 675.1}
+              StaticText, {{12.0, 690.9}, {320.7, 33.7}}, label: 'Detected touchdown time unavailable · Confirmation time retained', hitPoint: {172.3, 707.7}
+              Button, {{12.0, 740.7}, {378.0, 50.3}}, identifier: 'completion-open-debrief', label: 'Open Debrief', hitPoint: {201.0, 765.8}
+             Other, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {384.0, 437.0}
+              Other, {{396.0, 106.0}, {3.0, 703.0}}, hitPoint: {397.5, 457.5}
+             Other, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {384.0, 437.0}
+              Other, {{396.0, 106.0}, {3.0, 703.0}}, hitPoint: {397.5, 457.5}
+            ScrollView, {{0.0, 502.0}, {402.0, 48.0}}, identifier: 'cockpit-disclosure-strip', hitPoint: {201.0, 526.0}
+             Other, {{0.0, 502.0}, {132.7, 48.0}}, hitPoint: {66.3, 526.0}
+              Button, {{11.5, 505.5}, {109.7, 41.0}}, identifier: 'leg-start-checklist-chip', label: 'Checklist', hitPoint: {66.3, 526.0}
+               StaticText, {{24.0, 517.0}, {67.0, 18.0}}, label: 'Checklist', hitPoint: {57.5, 526.0}
+               Image, {{101.3, 520.7}, {6.7, 11.0}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {104.7, 526.2}
+            StaticText, {{12.0, 576.8}, {118.3, 14.3}}, label: 'Complete · Leg 1 of 1', hitPoint: {71.2, 584.0}
+            Button, {{183.3, 576.8}, {201.3, 14.3}}, identifier: 'recording-status', label: 'Recording ended · Complete', Selected, hitPoint: {284.0, 584.0}
+             Image, {{183.3, 578.0}, {12.3, 12.3}}, identifier: 'checkmark.circle.fill', label: 'Selected', Selected, hitPoint: {189.5, 584.2}
+             StaticText, {{201.7, 576.8}, {167.3, 14.3}}, label: 'Recording ended · Complete', hitPoint: {285.3, 584.0}
+             Image, {{375.3, 581.3}, {9.3, 5.3}}, identifier: 'chevron.down', label: 'Go Down', hitPoint: {380.0, 584.0}
+            Button, {{12.0, 610.0}, {106.0, 47.0}}, identifier: 'cockpit-heading', label: 'Operational heading, 355°, Planned · magnetic', Disabled, hitPoint: {65.0, 633.5}
+             StaticText, {{12.0, 610.0}, {106.0, 13.3}}, label: 'Operational heading', Disabled, hitPoint: {65.0, 616.7}
+             StaticText, {{12.0, 623.3}, {40.0, 20.3}}, label: '355°', Disabled, hitPoint: {32.0, 633.5}
+             StaticText, {{12.0, 643.7}, {100.3, 13.3}}, label: 'Planned · magnetic', Disabled, hitPoint: {62.2, 650.3}
+            StaticText, {{205.0, 610.0}, {115.7, 47.0}}, identifier: 'cockpit-time', label: 'Leg timer, 30:30, Elapsed from leg start', hitPoint: {262.8, 633.5}
+             StaticText, {{205.0, 610.0}, {49.7, 13.3}}, label: 'Leg timer', hitPoint: {229.8, 616.7}
+             StaticText, {{205.0, 623.3}, {48.3, 20.3}}, label: '30:30', hitPoint: {229.2, 633.5}
+             StaticText, {{205.0, 643.7}, {115.7, 13.3}}, label: 'Elapsed from leg start', hitPoint: {262.8, 650.3}
+            Button, {{12.0, 665.0}, {120.3, 47.0}}, identifier: 'cockpit-eta', label: 'Next ETA · Hadera CTR, 00:40, Planned · elapsed', hitPoint: {72.2, 688.5}
+             StaticText, {{12.0, 665.0}, {120.3, 13.3}}, label: 'Next ETA · Hadera CTR', hitPoint: {72.2, 671.7}
+             StaticText, {{12.0, 678.3}, {48.3, 20.3}}, label: '00:40', hitPoint: {36.2, 688.5}
+             StaticText, {{12.0, 698.7}, {93.0, 13.3}}, label: 'Planned · elapsed', hitPoint: {58.5, 705.3}
+            StaticText, {{205.0, 665.0}, {117.0, 47.0}}, identifier: 'cockpit-altitude', label: 'Planned altitude, 2,000 ft, MSL, ↑ 4,000 ft NEXT', value: Target altitude 2,..., hitPoint: {263.5, 688.5}
+             StaticText, {{205.0, 665.0}, {85.0, 13.3}}, label: 'Planned altitude', hitPoint: {247.5, 671.7}
+             StaticText, {{205.0, 678.3}, {65.0, 20.3}}, label: '2,000 ft', hitPoint: {237.5, 688.5}
+             StaticText, {{205.0, 698.7}, {23.3, 13.3}}, label: 'MSL', hitPoint: {216.7, 705.3}
+             StaticText, {{232.3, 698.7}, {89.7, 13.3}}, label: '↑ 4,000 ft NEXT', hitPoint: {277.2, 705.3}
+            Button, {{12.0, 720.0}, {185.0, 40.0}}, identifier: 'planned-now', label: 'Planned next, Synthetic service, 120.50 megahertz, Herzliya → Hadera CTR · later this leg', hitPoint: {104.5, 740.0}
+             StaticText, {{20.0, 726.8}, {67.0, 13.3}}, label: 'Planned now', hitPoint: {53.5, 733.5}
+             StaticText, {{20.0, 740.2}, {166.3, 13.0}}, label: 'Synthetic service · 120.50 MHz', hitPoint: {103.2, 746.7}
+            Button, {{205.0, 720.0}, {185.0, 40.0}}, identifier: 'planned-next', label: 'Planned next, none in imported plan', hitPoint: {297.5, 740.0}
+             StaticText, {{213.0, 726.2}, {68.0, 13.3}}, label: 'Planned next', hitPoint: {247.0, 732.8}
+             StaticText, {{213.0, 739.5}, {130.0, 14.3}}, label: 'None in imported plan', hitPoint: {278.0, 746.7}
+            Button, {{12.0, 768.0}, {185.0, 52.0}}, identifier: 'position-check-control', label: 'Position Check, Ready', value: GPS Ready, hitPoint: {104.5, 794.0}
+             StaticText, {{22.0, 777.3}, {109.3, 18.0}}, label: 'Position Check', hitPoint: {76.7, 786.3}
+             StaticText, {{22.0, 797.3}, {122.0, 13.3}}, label: 'GPS Ready · Hold 1 sec', hitPoint: {83.0, 804.0}
+            Button, {{205.0, 768.0}, {185.0, 52.0}}, identifier: 'view-flight-summary', label: 'View Flight Summary', hitPoint: {297.5, 794.0}
+       Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+        Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+         Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+         Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}

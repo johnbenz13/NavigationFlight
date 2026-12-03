@@ -96,6 +96,10 @@ actor FlightRecordingLibrary {
             .sorted(by: Self.precedes)
     }
 
+    func completionSummary(id: UUID) async throws -> FlightCompletionSummary? {
+        FlightCompletionSummaryProjector().project(try await store.readSnapshot(id: id))
+    }
+
     func delete(id: UUID) async throws {
         try await store.remove(id: id)
     }

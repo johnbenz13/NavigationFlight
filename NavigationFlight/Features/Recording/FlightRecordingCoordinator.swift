@@ -142,6 +142,11 @@ final class FlightRecordingCoordinator {
 
     var completionClosedAt: Date? { publishedRecording?.closure?.closedAt }
 
+    var completedRecording: FlightRecording? {
+        guard publishedRecording?.closure?.outcome == .complete else { return nil }
+        return publishedRecording
+    }
+
     var isNavigationCompletionCommitted: Bool {
         publishedRecording?.navigationState == .complete
     }
@@ -752,6 +757,19 @@ final class FlightRecordingCoordinator {
               let mode = environment["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS"],
               let engine, let recording = publishedRecording else { return }
         let generation = captureGeneration
+        if let summaryMode = environment["NAVIGATION_FLIGHT_UI_TEST_COMPLETED_SUMMARY"] {
+            let completed = try await CompletedFlightSummaryFixture.prepare(mode: summaryMode, engine: engine,
+                store: store, recording: recording, receivedAt: monotonicNow())
+            guard self.engine === engine, captureGeneration == generation else { return }
+            publishedRecording = completed.recording
+            publishedFlight = completed.flight
+            updateCompletion(completed)
+            status = .closedComplete
+            recoveryCheckpointTask?.cancel()
+            recoveryCheckpointTask = nil
+            await stopRecordingLocationCapture()
+            return
+        }
         let now = wallClockNow()
         if mode == "navigation-first" {
             try await engine.completeNavigationForTesting(at: now)

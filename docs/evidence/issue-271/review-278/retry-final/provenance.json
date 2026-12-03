@@ -1,0 +1,139 @@
+{
+  "exportedAt": "2026-12-03T02:42:02.084323+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.12.03_04-37-57-+0200.xcresult",
+  "resultInfoSHA256": "7aba48e02bec863003577cdf369c993b52cfca7e844153c054c9f4c5c3864069",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 19,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796265627.625,
+    "passedTests": 8,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796265477.577,
+    "statistics": [
+      {
+        "subtitle": "13 test runs",
+        "title": "2 tests ran with dynamic parameters"
+      }
+    ],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 8
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "8f24915f90ef3dcdae8c5dfa7e993d0b0aacf8f0",
+    "status": " M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Flights/FlightCompletionOverview.swift\n M NavigationFlightTests/FlightCompletionSummaryTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M docs/evidence/issue-271/README.md\n M docs/features/COMPLETED-FLIGHT-SUMMARY_DELIVERY.md\n?? docs/evidence/issue-271/review-278/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletedSummaryReadRetryWithMapTools()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "8478334A-0785-44BF-BC4F-1443B575045F.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "278 R2 summary read failure portrait_0_BC18C6D2-0EA5-4FEE-ACB0-B103F46954C6.png",
+        "timestamp": 1796265594.606
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "be34e41811a3e35724119af31f9b337bfea814d6eab3edef1be20f59d33dba7d"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletedSummaryReadRetryWithMapTools()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "0B576F98-0AC9-4DEB-AB9B-6E73E734816C.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "278 R2 fail-once explicit summary portrait_0_B809BCD4-EEEB-4F59-8CD1-7EFDE05429C4.png",
+        "timestamp": 1796265601.536
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "064451264f48cf3418a63b529604475a6565b2fb6956a6bc336347eb00d77c3f"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletedSummaryReadRetryWithMapTools()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "6643829A-92BD-475A-8708-F8D3B2307883.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "278 R2 fail-once preserved panel portrait_0_74B954D8-E964-40D9-AA07-A184E9874070.png",
+        "timestamp": 1796265604.487
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "849b241a71545c3b4ba3e64e40c5ddc20974a0790db91e2ed31084668d95ed01"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletedSummaryReadRetryWithMapTools()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "A374A267-1980-4659-85E3-D2F89E18C5EE.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "278 R2 pending-once explicit summary portrait_0_DB023DBC-AD7F-432F-8D69-4E001AB9628E.png",
+        "timestamp": 1796265622.699
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "064451264f48cf3418a63b529604475a6565b2fb6956a6bc336347eb00d77c3f"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletedSummaryReadRetryWithMapTools()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "7C399B48-281A-40B5-8E8A-4444F78F97F0.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "278 R2 pending-once preserved panel portrait_0_5E6E55E0-0817-4992-ADC2-E84AC2AE82F0.png",
+        "timestamp": 1796265625.584
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "2d40cb44bd7bf8883d8a99ecb4db26cc053ef22dc402940bc27d7e917e019999"
+    }
+  ],
+  "sourcePatchArchive": {
+    "path": "source.patch.gz",
+    "uncompressedSHA256": "4b8248ce80b652e745612ed1dd6e5ca3e20090c08edf2e243c2454ce79bdc8a9"
+  }
+}

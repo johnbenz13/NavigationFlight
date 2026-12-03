@@ -1,0 +1,103 @@
+{
+  "exportedAt": "2026-12-02T21:20:58.287746+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.12.02_23-14-41-+0200.xcresult",
+  "resultInfoSHA256": "4a22e201701dae9d8511bda67faaa092496609350e99728a28f62fbabf1a8e1b",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 8,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796246424.933,
+    "passedTests": 8,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796246081.038,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 8
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "dc03d4fdfb7770412a92a3edcaf148dc3ac993bc",
+    "status": " M GLOSSARY.md\nA  NavigationFlight/App/CompletedFlightSummaryFixture.swift\n M NavigationFlight/App/RootView.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\nAM NavigationFlight/Features/Flights/CompletedFlightDebriefView.swift\nAM NavigationFlight/Features/Flights/FlightCompletionOverview.swift\nAM NavigationFlight/Features/Flights/FlightCompletionSummary.swift\nAM NavigationFlight/Features/Flights/FlightCompletionSummaryView.swift\n M NavigationFlight/Features/Flights/FlightRecordingLibrary.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\nAM NavigationFlightTests/FlightCompletionSummaryTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n?? docs/evidence/issue-271/\n?? docs/features/COMPLETED-FLIGHT-SUMMARY_DELIVERY.md\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletedFlightSummaryPrimary()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "E30B0CA1-E269-40CD-8B2C-86978293E7CC.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "271 summary portrait_0_460E57E0-8519-4737-8BB5-30D25C8AD133.png",
+        "timestamp": 1796246141.118
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "7c41120e6f7fcd0742737c0419bad2da1fbb1c823bb9eeaf21536b3fd42ab8a0"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletedFlightSummaryPrimary()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "2E504B51-EA41-4950-B6B0-ED7B7AE5317F.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "271 returned cockpit portrait_0_DD04C5E7-A66E-43EC-8AD7-41B7C527EA4C.png",
+        "timestamp": 1796246144.223
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "49df990e9d9c4c88655a837a156dcbbccf413a2b4e9f75470743b2924197b2d8"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCompletedFlightSummaryPrimary()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "02AF8FB4-83FF-47D2-86AD-8A221825711D.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "271 debrief portrait_0_20F67DD4-A17D-4919-B687-9232F6C4BE3B.png",
+        "timestamp": 1796246149.124
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "8b1664ac2f4be9c05254d303406b2ad9b870d47d655c17a045355ca40e4c92c5"
+    }
+  ],
+  "sourcePatchArchive": {
+    "path": "source.patch.gz",
+    "uncompressedSHA256": "aa11fcd36eb0f06526e8db441ceba3b5c29aa22defada463e163d1b34f87ca6e",
+    "note": "Lossless gzip preserves diff context whitespace; gunzip -c source.patch.gz reconstructs the exported patch."
+  }
+}

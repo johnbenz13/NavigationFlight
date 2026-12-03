@@ -8,6 +8,208 @@
 import XCTest
 
 final class NavigationFlightUITests: XCTestCase {
+    @MainActor
+    func testCompletedSummaryEvidenceStates() throws {
+        for mode in ["normal", "late", "manual", "partial", "missing", "delayed"] {
+            try verifyCompletedSummary(mode: mode)
+        }
+    }
+
+    @MainActor
+    func testCompletedSummaryExplicitEntryWithMapTools() throws {
+        let app = launchCockpit(planData: try completedSummaryPlanData(), positionCheckState: "ready",
+            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stopped",
+                "NAVIGATION_FLIGHT_UI_TEST_COMPLETED_SUMMARY": "partial"])
+        startAmendmentFixture(in: app)
+        let back = app.buttons["completion-return-to-flight"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        app.buttons["Map tools"].tap()
+        let review = app.buttons["view-flight-summary"]
+        XCTAssertTrue(review.isHittable)
+        XCTAssertGreaterThanOrEqual(review.frame.height, 44)
+        review.tap()
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        captureEvidence("271 explicit summary with map tools portrait")
+        back.tap()
+        XCTAssertTrue(app.buttons["Charts"].exists)
+        XCTAssertTrue(app.buttons["recording-status"].label.contains("ended"))
+    }
+
+    @MainActor
+    func testCompletedSummaryReadRetryWithMapTools() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Nonmodal Map tools entry is an iPad interaction")
+        for read in ["fail-once", "pending-once"] {
+            let app = launchCockpit(planData: try completedSummaryPlanData(), positionCheckState: "ready",
+                fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stopped",
+                    "NAVIGATION_FLIGHT_UI_TEST_COMPLETED_SUMMARY": "manual",
+                    "NAVIGATION_FLIGHT_UI_TEST_SUMMARY_READ": read])
+            startAmendmentFixture(in: app, dismissChecklist: false)
+            if read == "fail-once" {
+                let alert = app.alerts["Couldn’t Open Flight Summary"]
+                XCTAssertTrue(alert.waitForExistence(timeout: 5))
+                captureEvidence("278 R2 summary read failure portrait")
+                alert.buttons["OK"].tap()
+            }
+            let close = app.buttons["leg-start-checklist-close"]
+            if close.exists { close.tap() }
+            let review = app.buttons["view-flight-summary"]
+            XCTAssertTrue(review.waitForExistence(timeout: 5))
+            XCTAssertFalse(app.buttons["completion-return-to-flight"].exists)
+            app.buttons["Map tools"].tap()
+            XCTAssertTrue(app.buttons["map-tools-charts"].exists)
+            review.tap()
+            let back = app.buttons["completion-return-to-flight"]
+            XCTAssertTrue(back.waitForExistence(timeout: 5))
+            let overview = app.otherElements["completion-overview"]
+            expectation(for: NSPredicate(format: "value == %@", "Historical map loaded"), evaluatedWith: overview)
+            waitForExpectations(timeout: 10)
+            captureEvidence("278 R2 \(read) explicit summary portrait")
+            back.tap()
+            XCTAssertTrue(app.buttons["map-tools-charts"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["recording-status"].label.contains("ended"))
+            captureEvidence("278 R2 \(read) preserved panel portrait")
+            // The restored panel remains usable, not merely present.
+            app.buttons["map-tools-charts"].tap()
+            XCTAssertTrue(app.staticTexts["cockpit-charts-title"].waitForExistence(timeout: 5))
+            XCTAssertFalse(back.exists)
+        }
+    }
+
+    @MainActor
+    func testCompletedSummaryDirectionalEndpointLabels() throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        for direction in ["northeast", "east", "west"] {
+            XCUIDevice.shared.orientation = .portrait
+            let app = launchCockpit(planData: try completedSummaryPlanData(direction: direction), positionCheckState: "ready",
+                fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stopped",
+                    "NAVIGATION_FLIGHT_UI_TEST_COMPLETED_SUMMARY": "manual"])
+            startAmendmentFixture(in: app)
+            let overview = app.otherElements["completion-overview"]
+            expectation(for: NSPredicate(format: "value == %@", "Historical map loaded"), evaluatedWith: overview)
+            waitForExpectations(timeout: 10)
+            XCTAssertTrue(app.buttons["completion-open-debrief"].isHittable)
+            captureEvidence("278 R1 \(direction) initial portrait")
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                XCUIDevice.shared.orientation = .landscapeLeft
+                captureEvidence("278 R1 \(direction) resized landscape")
+            }
+        }
+    }
+
+    @MainActor
+    func testCompletedSummaryCompactWidths() throws {
+        try verifyCompletedSummary(mode: "manual")
+        try verifyCompletedSummary(mode: "partial")
+    }
+
+    @MainActor
+    func testCompletedSummaryLandscape() throws {
+        try verifyCompletedSummary(mode: "partial", landscape: true)
+    }
+
+    @MainActor
+    func testCompletedSummaryDebriefFailureAndCancel() throws {
+        for outcome in ["failure", "loading"] {
+            let app = launchCockpit(planData: try completedSummaryPlanData(), positionCheckState: "ready",
+                fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stopped",
+                    "NAVIGATION_FLIGHT_UI_TEST_COMPLETED_SUMMARY": "manual",
+                    "NAVIGATION_FLIGHT_UI_TEST_SUMMARY_DEBRIEF": outcome])
+            startAmendmentFixture(in: app)
+            let back = app.buttons["completion-return-to-flight"]
+            XCTAssertTrue(back.waitForExistence(timeout: 5))
+            app.buttons["completion-open-debrief"].tap()
+            if outcome == "failure" {
+                let retry = app.buttons["completion-debrief-retry"]
+                XCTAssertTrue(retry.waitForExistence(timeout: 5))
+                XCTAssertTrue(retry.isHittable)
+                XCTAssertGreaterThanOrEqual(retry.frame.height, 44)
+                captureEvidence("271 debrief failure portrait")
+                retry.tap()
+                XCTAssertTrue(app.staticTexts["Debrief couldn’t be opened"].waitForExistence(timeout: 5))
+                XCTAssertGreaterThanOrEqual(app.buttons["completion-debrief-return"].frame.height, 44)
+                app.buttons["completion-debrief-return"].tap()
+            } else {
+                let cancel = app.buttons["completion-debrief-cancel"]
+                XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+                XCTAssertTrue(cancel.isHittable)
+                XCTAssertGreaterThanOrEqual(cancel.frame.height, 44)
+                captureEvidence("271 debrief loading portrait")
+                cancel.tap()
+            }
+            XCTAssertTrue(back.waitForExistence(timeout: 5))
+            back.tap()
+            XCTAssertTrue(app.buttons["view-flight-summary"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["recording-status"].label.contains("ended"))
+            app.buttons["view-flight-summary"].tap()
+            XCTAssertTrue(back.waitForExistence(timeout: 5))
+        }
+    }
+
+    @MainActor
+    private func verifyCompletedSummary(mode: String, landscape: Bool = false) throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchCockpit(planData: try completedSummaryPlanData(), positionCheckState: "ready",
+            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stopped",
+                "NAVIGATION_FLIGHT_UI_TEST_COMPLETED_SUMMARY": mode])
+        startAmendmentFixture(in: app)
+        let back = app.buttons["completion-return-to-flight"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
+        let overview = app.otherElements["completion-overview"]
+        expectation(for: NSPredicate(format: "value == %@", "Historical map loaded"), evaluatedWith: overview)
+        waitForExpectations(timeout: 10)
+        let open = app.buttons["completion-open-debrief"]
+        for action in [back, open] {
+            XCTAssertTrue(action.isHittable)
+            XCTAssertTrue(app.frame.contains(action.frame))
+            XCTAssertGreaterThanOrEqual(action.frame.height, 44)
+        }
+        if mode == "manual" {
+            XCTAssertTrue(app.staticTexts["Recorded track unavailable"].exists)
+            XCTAssertTrue(app.staticTexts["Landing and stop confirmed by pilot"].exists)
+        }
+        if mode == "partial" { XCTAssertTrue(app.staticTexts["Distance · partial"].exists) }
+        captureEvidence("271 \(mode) summary \(landscape ? "landscape" : "portrait")")
+        back.tap()
+        XCTAssertTrue(app.buttons["view-flight-summary"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["recording-status"].label.contains("ended"))
+        XCTAssertFalse(app.buttons["waypoint-reached"].exists)
+        app.buttons["view-flight-summary"].tap()
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testCompletedFlightSummaryPrimary() throws {
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchCockpit(planData: try completedSummaryPlanData(), positionCheckState: "ready",
+            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stopped"])
+        startAmendmentFixture(in: app)
+        let confirm = app.buttons["completion-confirm-navigation"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+        let back = app.buttons["completion-return-to-flight"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        XCTAssertTrue(back.isHittable)
+        XCTAssertGreaterThanOrEqual(back.frame.height, 44)
+        captureEvidence("271 summary portrait")
+        back.tap()
+        let reopen = app.buttons["view-flight-summary"]
+        XCTAssertTrue(reopen.waitForExistence(timeout: 5))
+        XCTAssertTrue(reopen.isHittable)
+        XCTAssertFalse(app.buttons["waypoint-reached"].exists)
+        XCTAssertFalse(app.buttons["amend-route"].exists)
+        captureEvidence("271 returned cockpit portrait")
+        reopen.tap()
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        app.buttons["completion-open-debrief"].tap()
+        XCTAssertTrue(app.buttons["completion-debrief-return"].waitForExistence(timeout: 10))
+        captureEvidence("271 debrief portrait")
+        app.buttons["completion-debrief-return"].tap()
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+    }
+
 
     @MainActor
     func testCompletionReminderRecovery() throws {
@@ -108,6 +310,9 @@ final class NavigationFlightUITests: XCTestCase {
         } else { confirm.tap() }
         XCTAssertTrue(alert.waitForExistence(timeout: 3))
         alert.buttons["Confirm & End Flight"].tap()
+        let returnToFlight = app.buttons["completion-return-to-flight"]
+        XCTAssertTrue(returnToFlight.waitForExistence(timeout: 5))
+        returnToFlight.tap()
         expectation(for: NSPredicate(format: "label == %@", "Recording ended · Complete"), evaluatedWith: status)
         waitForExpectations(timeout: 5)
         captureEvidence("FC recovery pilot confirmed")
@@ -204,6 +409,9 @@ final class NavigationFlightUITests: XCTestCase {
         status.tap()
         XCTAssertTrue(disclosure.waitForExistence(timeout: 3))
         disclosure.tap()
+        let returnToFlight = app.buttons["completion-return-to-flight"]
+        XCTAssertTrue(returnToFlight.waitForExistence(timeout: 5))
+        returnToFlight.tap()
         expectation(for: NSPredicate(format: "label == %@", "Recording ended · Complete"), evaluatedWith: status)
         waitForExpectations(timeout: 5)
         XCTAssertFalse(app.buttons["start-leg"].exists)
@@ -250,6 +458,9 @@ final class NavigationFlightUITests: XCTestCase {
         status.tap()
         XCTAssertTrue(app.buttons["completion-retry-disclosure"].waitForExistence(timeout: 3))
         app.buttons["completion-retry-disclosure"].tap()
+        let returnToFlight = app.buttons["completion-return-to-flight"]
+        XCTAssertTrue(returnToFlight.waitForExistence(timeout: 5))
+        returnToFlight.tap()
         expectation(for: NSPredicate(format: "label == %@", "Recording ended · Complete"), evaluatedWith: status)
         waitForExpectations(timeout: 7)
         XCTAssertFalse(app.buttons["waypoint-reached"].exists)
@@ -286,6 +497,9 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertTrue(app.alerts["End this Flight?"].waitForExistence(timeout: 3))
         app.alerts.buttons["Confirm & End Flight"].tap()
         XCTAssertTrue(app.alerts["End this Flight?"].waitForNonExistence(timeout: 3))
+        let returnToFlight = app.buttons["completion-return-to-flight"]
+        XCTAssertTrue(returnToFlight.waitForExistence(timeout: 5))
+        returnToFlight.tap()
         expectation(for: NSPredicate(format: "label == %@", "Recording ended · Complete"), evaluatedWith: status)
         waitForExpectations(timeout: 5)
     }
@@ -8230,6 +8444,29 @@ final class NavigationFlightUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 2))
         return app
+    }
+
+    private func completedSummaryPlanData(direction: String = "north") throws -> Data {
+        func translate(_ value: Any) -> Any {
+            if var object = value as? [String: Any] {
+                if let latitude = object["latitude"] as? Double,
+                   let longitude = object["longitude"] as? Double, abs(latitude) < 1 {
+                    object["latitude"] = 32.18 + latitude * 16
+                    object["longitude"] = 34.83 + longitude
+                    if direction == "northeast" { object["longitude"] = 34.83 + latitude * 22 }
+                    if direction == "east" || direction == "west" {
+                        object["latitude"] = 32.18
+                        object["longitude"] = direction == "east" ? 34.83 + latitude * 22 : 35.2 - latitude * 22
+                    }
+                }
+                if object["name"] as? String == "Synthetic waypoint 1" { object["name"] = "Herzliya" }
+                if object["name"] as? String == "Synthetic waypoint 2" { object["name"] = "Hadera CTR" }
+                return object.mapValues(translate)
+            }
+            if let array = value as? [Any] { return array.map(translate) }
+            return value
+        }
+        return try JSONSerialization.data(withJSONObject: translate(JSONSerialization.jsonObject(with: oneLegPlanData())))
     }
 
     private func oneLegPlanData() throws -> Data {

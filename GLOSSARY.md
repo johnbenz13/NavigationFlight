@@ -107,6 +107,10 @@ The pilot's explicit confirmation that landing and stopping have occurred, with
 navigation also confirmed finished when outstanding. Its confirmation time is
 separate from an estimated physical landing time; unreported waypoints remain unreported.
 
+**Flight Completed summary**:
+A historical review of a durably completed Flight, showing planned endpoints and
+retained physical-flight evidence with unavailable values and track gaps explicit.
+
 **Completion candidate**:
 Landing and sustained-stop evidence eligible for confirmation while it remains
 current. A candidate or an advisory Stopped phase alone is not pilot consent to

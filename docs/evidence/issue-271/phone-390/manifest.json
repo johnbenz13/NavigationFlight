@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "ADB564AA-41A2-46FE-B165-04028DA872F5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "271 partial summary portrait_0_0F77F9AC-7EFF-484B-820A-52F22C4BC14E.png",
+        "timestamp" : 1796246058.93
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "0EA30CE0-20EA-42F9-ADCC-D0B18046FFB7",
+        "deviceName" : "iPhone 17e",
+        "exportedFileName" : "C1648198-171F-4D8B-895A-D7768010C945.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "271 manual summary portrait_0_55B47192-6871-4984-A7AF-2278F1583342.png",
+        "timestamp" : 1796246031.525
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCompletedSummaryCompactWidths()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCompletedSummaryCompactWidths"
+  }
+]

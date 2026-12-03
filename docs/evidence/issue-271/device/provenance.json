@@ -1,0 +1,22 @@
+{
+  "source": "device-interaction live session; source unchanged during session",
+  "artifactRoot": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/D7632A59-DF04-4C23-9713-F5C0130891B4/DeviceInteractionSynthesize",
+  "captures": {
+    "baseline": "Issue 271 Baseline Cockpit-21_21_05_406",
+    "reduce-motion-on": "Issue 271 Final Verification-23_21_26_505",
+    "resized": "Issue 271 Final Verification-23_23_08_251",
+    "manual": "Issue 271 Final Verification-23_23_52_355",
+    "reduce-motion-restored": "Issue 271 Final Verification-23_24_17_665",
+    "blocked-entry-before-fix": "Issue 271 Final Verification-23_22_24_772",
+    "targets-before-fix": "Issue 271 Final Verification-23_23_57_312"
+  },
+  "note": "Before-fix captures document defects; not final conformance. Resize labels require follow-up.",
+  "finalCaptures": {
+    "final-explicit-entry": "Issue 271 Focused Final-23_30_49_443",
+    "final-panel-preserved": "Issue 271 Focused Final-23_30_54_411",
+    "final-resized": "Issue 271 Focused Final-23_31_13_776",
+    "final-failure": "Issue 271 Focused Final-23_31_26_072",
+    "final-failure-return": "Issue 271 Focused Final-23_31_31_703"
+  },
+  "finalSource": "Final source after23:30 successful build; only documentation/evidence updates afterward"
+}

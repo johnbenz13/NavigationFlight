@@ -36,6 +36,7 @@ styling; chart and route/track data are dynamic, not copied illustrative artwork
 | Layout and usability; FC-016 | iPad portrait/landscape; phone 402/390/440 pt; resized summary; default text, Reduce Motion, actions ≥44 pt | `12:35`, `12:104`, `12:177`, `12:258`, `22:700` | Passed device widths/orientations, build, Motion; final resize/targets passed below |
 | Bottom panel and expanding map; issue271 amendment | Top Return; map fills remaining viewport; four indicators/method/Debrief pinned above safe area | Spec COMPLETED-FLIGHT-SUMMARY-LAYOUT_SPEC.md; accepted primary35:27; proposed index45:192 | Proposed secondary frames inspected; paired approval and all amendment runtime checks pending |
 | Responsive/state coverage | iPad portrait/landscape, phone390/402/440,495×948 and495×600; manual/missing/partial/late and long Hebrew | New frames40:499/565/644/723/803/872/942; inherited17:766,15:502 | Design coverage proposed; default text,50pt design actions; runtime scroll/resize/contrast/Reduce Motion and human judgment pending |
+| R3: cropped reference margins are not coverage authority | Real chart content fills each responsive map without stretching/repeating the cropped bitmap; complete overlays retained; no new coverage legend/rule | Direction03 revision02; same six frame IDs; chart-source/provenance.json | Source tile composition and rendered designs inspected; paired approval and app runtime verification remain pending |
 | Preserve R1/R2 and navigation contracts | Complete NS/EW labels; failed/pending explicit reads retain Map tools intent; ended Return/Charts/read-only Debrief | App baseline959081b; existing review278 regression helpers and fixtures | Existing results below retained for baseline; rerun affected UI fits/transitions after layout implementation; no reduced coverage |
 
 Layout amendment rows are proposed, not approved or implemented. The original
@@ -103,7 +104,8 @@ Design-only amendment checkpoint,2026-12-03; app remains959081b:
   workflow and existing approved references. Preserved the local design draft.
 - Authored seven editable responsive/state frames plus index45:192; accepted
   primary35:27 remains unchanged. SF Pro and shared metric/control instances
-  retained. Only chart artwork is raster; neutral exterior honors limited coverage.
+  retained. Only chart artwork is raster. The original claim that neutral margins represented
+  actual chart coverage was unsupported and is withdrawn by R3 below.
 - Inspected proposal screenshots. Corrected compact metric container sizing that
   hid row2; replaced a continuous partial path with a real gap; wrapped Hebrew
   labels; retained a120pt chart and separate details scroll region when constrained.
@@ -127,6 +129,43 @@ Design-only amendment checkpoint,2026-12-03; app remains959081b:
 - Application build/tests/simulator were not run for this documentation/Figma-only
   checkpoint. Existing app evidence remains baseline evidence; amendment runtime
   verification and explicit paired approval are pending.
+
+R3 remediation,2026-12-03; design/spec only, app remains959081b:
+
+- Confirmed the review against current Figma bounds and the contradictory spec
+  paragraph. Replaced six scaled reference rectangles with full-viewport chart-only
+  mosaics from the actual bundled PMTiles archive; the accepted primary and honest
+  unavailable state remain unchanged. Removed the added coverage label and rule.
+- Retained45 distinct source-tile hashes, archive hash/header bounds, viewport
+  transforms, synthetic coordinates and six 2× raster inputs in
+  [chart-source/provenance.json](layout-proposal/chart-source/provenance.json).
+  All six composites have0 nonopaque pixels, isotropic geographic scale and exact
+  2× viewport dimensions. Header bounds are provenance, not a new coverage policy.
+- Used clearly synthetic West → East planned points in390pt/manual and495×600
+  references to demonstrate full fitting within suitable source content. North/south
+  references, Hebrew roles, partial-track gap and existing panels/actions remain.
+  These fixture choices neither limit supported routes nor verify runtime fitting.
+  The north/south120pt mockup is not supplied because the attempted extent exceeded
+  suitable source content; this is a disclosed artwork limitation, not an approved
+  fallback or deferral of NS/EW constrained runtime checks.
+- Inspected all six revised compositions plus index45:192. Readback confirms full
+  chart rectangle/viewport equality, complete tag bounds, SF Pro and shared native
+  controls/metrics; only chart content is raster. Refreshed the seven affected
+  captures and manifest together. Unchanged primary/unavailable captures are reused.
+- Diagnosis/iterations: initial north/south constrained extents requested missing
+  source tiles; identified source insufficiency before uploading. An opacity check
+  exposed fractional tile-edge antialiasing seams and actual landscape source-edge
+  pixels; disabled compositor edge antialiasing and selected a suitable landscape
+  camera extent, preserving route/tag fit. Final six source inputs passed. No app
+  tests/build/simulator runs were performed for this documentation/Figma-only fix.
+- Final checks passed:62 local links,9 capture hashes,6 reproduced chart-input
+  hashes/dimensions/route bounds,45 tile hashes and the archive hash; diff whitespace
+  clean. [Figma readback](layout-proposal/chart-source/figma-readback.json) confirms
+  all six chart rectangles exactly fill their viewports, all12 tags fit and no
+  unsupported coverage legend remains. SF Pro is retained throughout.
+- R3 is corrected for design review; approval remains pending. R1/R2 app evidence is
+  unchanged historical evidence. All original runtime/device/usability requirements
+  remain required after the layout is implemented.
 
 Build/test textual logs live below the Xcode ActionArtifacts session
 `D7632A59-DF04-4C23-9713-F5C0130891B4` (initial delivery) and

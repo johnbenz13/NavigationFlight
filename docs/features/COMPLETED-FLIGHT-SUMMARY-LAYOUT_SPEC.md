@@ -2,7 +2,7 @@
 
 Status: `direction approved` for the primary iPad screen, 2026-12-03.
 Owner: John. Primary direction accepted for task publication and coding-agent
-handoff. Responsive/state coverage revision 01 is proposed for review; explicit
+handoff. Responsive/state coverage revision 02 is proposed for review; explicit
 paired-baseline approval remains pending. Application baseline: PR #278,
 `959081b5e9fa7bb3089b727b9a1e5a199495e592` (resolved R1/R2).
 
@@ -89,15 +89,15 @@ implementation baseline until the new paired direction is approved and built.
   The primary reference has a 786×657 pt map, compared with 786×430 pt previously,
   and a 216 pt bottom panel with 24 pt clearance to the screen edge. These are
   reference-frame measurements; runtime content and safe areas govern adaptation.
-- Coverage revision 01: [review index45:192](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=45-192).
+- Coverage revision 02: [review index45:192](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=45-192).
   Editable responsive/state references extend the accepted primary; they are
   proposed, not approved. The shared draft is on
   `feature/flight-summary-bottom-anchored-layout`. The full product amendment is
   [published in issue #271](https://github.com/johnbenz13/NavigationFlight/issues/271)
-  for coding-agent handoff. A shared repository amendment permalink is still
-  required for final paired-baseline approval.
+  for coding-agent handoff. The Figma index links to the shared immutable
+  repository amendment revision; final paired-baseline approval remains pending.
 
-## Coverage revision 01 — proposed pair
+## Coverage revision 02 — proposed pair
 
 All references use default system text size and retain shared metric instances,
 Apple controls and SF Pro. Only chart artwork is raster. Reference frame sizes
@@ -110,19 +110,40 @@ include illustrative system bars; runtime safe areas determine content geometry.
   402×874, two metric rows, late confirmation; map 370×185.
 - [Narrow/manual `40:644`](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=40-644):
   390×844, all estimates/distance Unavailable, no recorded track; map 358×137.
+  The mockup uses explicitly synthetic West → East planned points.
 - [Wide/partial `40:723`](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=40-723):
   440×956, partial distance, true separated track path; map 408×267.
 - [Resize/Hebrew `40:803`](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=40-803):
   495×948, role-labelled long Hebrew endpoints in header and map; map 463×277.
 - [Constrained `40:872`](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=40-872):
-  495×600, 463×120 map and clipped vertical details scroll viewport. Return and
+  495×600, 463×120 map showing synthetic West → East planned points and a
+  clipped vertical details scroll viewport. Return and
   50 pt Open Debrief remain outside it. Scrolling reveals remaining indicators
   and method; it never scrolls the whole screen or moves the map/actions.
 - [Missing/unavailable `40:942`](https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=40-942):
   834×1210, unavailable endpoints/chart/values with no fabricated geography.
 
-A uniform chart/path scale preserves geography. Neutral background outside the
-bundled chart is honest coverage, not a stretched or repeated chart. Map labels
+R3 correction: the six responsive maps now use chart-only viewports composed from
+real `navigation-north.pmtiles` tiles in Web Mercator, at one uniform geographic
+scale per viewport. Editable planned route, recorded track, markers and tags use
+the same coordinate transform. Each raster exactly matches its viewport at 2×
+resolution; no cropped reference bitmap is stretched or repeated. Source hashes,
+tile coordinates and viewport transforms are retained in the
+[chart provenance](../evidence/issue-271/layout-proposal/chart-source/provenance.json).
+
+The earlier cropped artwork was insufficient for these camera extents. Its edges
+are an off-screen mockup limitation, not evidence of actual bundled-map coverage.
+The earlier gray-margin rule and added “Outside bundled chart shown in gray”
+legend are withdrawn. No new outside-coverage product state or label is proposed;
+any such state would need separate evidence from the chart source's real bounds
+and reconciliation with behavior 6. The narrow manual and constrained mockups use
+clearly labelled synthetic West → East planned points; north/south route coverage
+remains represented in the other references. This fixture choice establishes no
+runtime camera limit or restriction on user routes. A north/south route in the
+120 pt map is not demonstrated by this mockup: the attempted camera extent
+exceeded suitable source content. This remains an off-screen artwork/coverage
+limitation, not an approved fallback. All north/south and east/west runtime cases,
+including constrained resizing, remain required and unverified. Map labels
 must fit their measured bounds at initial display and after resizing; both
 north/south and east/west R1 regression cases remain runtime requirements.
 Illustrative physical values are not defaults: the current journal still supplies
@@ -145,9 +166,9 @@ inputs and behavior remain unchanged.
 
 ## Approval gate
 
-Primary direction approval is retained. Coverage revision 01 and this specification
+Primary direction approval is retained. Coverage revision 02 and this specification
 are **in review**, awaiting John's explicit approval as one pair under the
 [product/Figma workflow §§7–8](../workflows/PRODUCT-SPEC-FIGMA-WORKFLOW.md).
-No source changes, new runtime verification or implemented visual acceptance are
+No application source changes, new runtime verification or implemented visual acceptance are
 claimed. Implementation approval, final human acceptance, PR approval, merge and
 issue closure remain separate decisions.

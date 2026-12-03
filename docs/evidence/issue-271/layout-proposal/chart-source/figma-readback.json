@@ -1,0 +1,506 @@
+{
+  "date": "2026-12-03",
+  "kind": "Figma design readback; not runtime evidence",
+  "fileKey": "Jom8coZgiTyf3Wq2uyp6dq",
+  "iteration": "Direction03 revision02; R3 correction",
+  "frames": [
+    {
+      "id": "40:499",
+      "viewport": {
+        "w": 1162,
+        "h": 281
+      },
+      "chart": {
+        "id": "40:516",
+        "x": 0,
+        "y": 0,
+        "w": 1162,
+        "h": 281,
+        "imageHash": "4446d82506f4188a41e7137ca59021c0e2ff14f8"
+      },
+      "tags": [
+        {
+          "id": "40:521",
+          "x": 383.6112060546875,
+          "y": 219,
+          "w": 192,
+          "h": 30,
+          "inside": true,
+          "text": [
+            "Herzliya · Planned departure"
+          ]
+        },
+        {
+          "id": "40:523",
+          "x": 414.2806396484375,
+          "y": 6,
+          "w": 224,
+          "h": 30,
+          "inside": true,
+          "text": [
+            "Hadera CTR · Planned destination"
+          ]
+        }
+      ],
+      "paths": [
+        {
+          "id": "40:517",
+          "x": 479.6112060546875,
+          "y": 48,
+          "w": 46.66943359375,
+          "h": 213,
+          "visible": true,
+          "paths": [
+            {
+              "windingRule": "NONE",
+              "data": "M 0 213 L 8.334123611450195 157.83868408203125 L 21.66824722290039 102.63481903076172 L 46.66943359375 0"
+            }
+          ]
+        },
+        {
+          "id": "40:518",
+          "x": 479.6112060546875,
+          "y": 48,
+          "w": 46.66943359375,
+          "h": 213,
+          "visible": true,
+          "paths": [
+            {
+              "windingRule": "NONE",
+              "data": "M 0 213 L 13.334123611450195 157.83868408203125 L 26.66824722290039 102.63481903076172 L 46.66943359375 0"
+            }
+          ]
+        }
+      ],
+      "types": {
+        "INSTANCE": 7,
+        "FRAME": 17,
+        "TEXT": 18,
+        "VECTOR": 5,
+        "GROUP": 1,
+        "BOOLEAN_OPERATION": 1,
+        "RECTANGLE": 3,
+        "ELLIPSE": 2,
+        "LINE": 2
+      },
+      "fonts": [
+        "SF Pro"
+      ],
+      "unsupportedLegend": false
+    },
+    {
+      "id": "40:565",
+      "viewport": {
+        "w": 370,
+        "h": 185
+      },
+      "chart": {
+        "id": "40:582",
+        "x": 0,
+        "y": 0,
+        "w": 370,
+        "h": 185,
+        "imageHash": "b634616be14cb2cd342094840cf553eb5cdbe877"
+      },
+      "tags": [
+        {
+          "id": "40:587",
+          "x": 77.4969711303711,
+          "y": 117,
+          "w": 192,
+          "h": 30,
+          "inside": true,
+          "text": [
+            "Herzliya · Planned departure"
+          ]
+        },
+        {
+          "id": "40:589",
+          "x": 84.5030288696289,
+          "y": 12,
+          "w": 224,
+          "h": 30,
+          "inside": true,
+          "text": [
+            "Hadera CTR · Planned destination"
+          ]
+        }
+      ],
+      "paths": [
+        {
+          "id": "40:583",
+          "x": 173.49696350097656,
+          "y": 54,
+          "w": 23.006057739257812,
+          "h": 105,
+          "visible": true,
+          "paths": [
+            {
+              "windingRule": "NONE",
+              "data": "M 0 105 L 1.5731594562530518 77.80780029296875 L 8.146319389343262 50.594627380371094 L 23.006057739257812 0"
+            }
+          ]
+        },
+        {
+          "id": "40:584",
+          "x": 173.49696350097656,
+          "y": 54,
+          "w": 23.006057739257812,
+          "h": 105,
+          "visible": true,
+          "paths": [
+            {
+              "windingRule": "NONE",
+              "data": "M 0 105 L 6.573159694671631 77.80780029296875 L 13.146319389343262 50.594627380371094 L 23.006057739257812 0"
+            }
+          ]
+        }
+      ],
+      "types": {
+        "INSTANCE": 7,
+        "FRAME": 21,
+        "TEXT": 15,
+        "VECTOR": 5,
+        "RECTANGLE": 3,
+        "ELLIPSE": 2,
+        "LINE": 2
+      },
+      "fonts": [
+        "SF Pro"
+      ],
+      "unsupportedLegend": false
+    },
+    {
+      "id": "40:644",
+      "viewport": {
+        "w": 358,
+        "h": 137
+      },
+      "chart": {
+        "id": "40:661",
+        "x": 0,
+        "y": 0,
+        "w": 358,
+        "h": 137,
+        "imageHash": "1df8a4a2390d6f41ce6e6e7542df7f5635deb0dc"
+      },
+      "tags": [
+        {
+          "id": "40:666",
+          "x": 40,
+          "y": 40.500160217285156,
+          "w": 180,
+          "h": 30,
+          "inside": true,
+          "text": [
+            "West · Planned departure"
+          ]
+        },
+        {
+          "id": "40:668",
+          "x": 138,
+          "y": 94.50016021728516,
+          "w": 180,
+          "h": 30,
+          "inside": true,
+          "text": [
+            "East · Planned destination"
+          ]
+        }
+      ],
+      "paths": [
+        {
+          "id": "40:662",
+          "x": 130,
+          "y": 79.60148620605469,
+          "w": 98,
+          "h": 5.797020435333252,
+          "visible": true,
+          "paths": [
+            {
+              "windingRule": "NONE",
+              "data": "M 0 2.898669958114624 L 26.850000381469727 0 L 58.70000076293945 5.797020435333252 L 98 2.898669958114624"
+            }
+          ]
+        },
+        {
+          "id": "40:663",
+          "x": 130,
+          "y": 79.60148620605469,
+          "w": 98,
+          "h": 5.797020435333252,
+          "visible": false,
+          "paths": [
+            {
+              "windingRule": "NONE",
+              "data": "M 0 2.898669958114624 L 31.850000381469727 0 L 63.70000076293945 5.797020435333252 L 98 2.898669958114624"
+            }
+          ]
+        }
+      ],
+      "types": {
+        "INSTANCE": 7,
+        "FRAME": 21,
+        "TEXT": 15,
+        "VECTOR": 5,
+        "RECTANGLE": 3,
+        "ELLIPSE": 2,
+        "LINE": 2
+      },
+      "fonts": [
+        "SF Pro"
+      ],
+      "unsupportedLegend": false
+    },
+    {
+      "id": "40:723",
+      "viewport": {
+        "w": 408,
+        "h": 267
+      },
+      "chart": {
+        "id": "40:740",
+        "x": 0,
+        "y": 0,
+        "w": 408,
+        "h": 267,
+        "imageHash": "254df79274aa543dd25c30e1067b805c8b74edd0"
+      },
+      "tags": [
+        {
+          "id": "40:745",
+          "x": 87.51365661621094,
+          "y": 199,
+          "w": 192,
+          "h": 30,
+          "inside": true,
+          "text": [
+            "Herzliya · Planned departure"
+          ]
+        },
+        {
+          "id": "40:747",
+          "x": 112.48634338378906,
+          "y": 12,
+          "w": 224,
+          "h": 30,
+          "inside": true,
+          "text": [
+            "Hadera CTR · Planned destination"
+          ]
+        }
+      ],
+      "paths": [
+        {
+          "id": "40:741",
+          "x": 183.51365661621094,
+          "y": 54,
+          "w": 40.972694396972656,
+          "h": 187,
+          "visible": true,
+          "paths": [
+            {
+              "windingRule": "NONE",
+              "data": "M 0 187 L 6.706483840942383 138.57199096679688 L 18.412967681884766 90.10662078857422 L 40.972694396972656 0"
+            }
+          ]
+        },
+        {
+          "id": "40:742",
+          "x": 183.51365661621094,
+          "y": 54,
+          "w": 40.972694396972656,
+          "h": 187,
+          "visible": true,
+          "paths": [
+            {
+              "windingRule": "NONE",
+              "data": "M 0 187 L 11.706483840942383 138.57199096679688 M 23.412967681884766 90.10662078857422 L 40.972694396972656 0"
+            }
+          ]
+        }
+      ],
+      "types": {
+        "INSTANCE": 7,
+        "FRAME": 21,
+        "TEXT": 15,
+        "VECTOR": 5,
+        "RECTANGLE": 3,
+        "ELLIPSE": 2,
+        "LINE": 2
+      },
+      "fonts": [
+        "SF Pro"
+      ],
+      "unsupportedLegend": false
+    },
+    {
+      "id": "40:803",
+      "viewport": {
+        "w": 463,
+        "h": 277
+      },
+      "chart": {
+        "id": "40:820",
+        "x": 0,
+        "y": 0,
+        "w": 463,
+        "h": 277,
+        "imageHash": "facbf07eb2691fa1cedc459e884cc2d9bba040d4"
+      },
+      "tags": [
+        {
+          "id": "40:825",
+          "x": 44.41812515258789,
+          "y": 209,
+          "w": 331,
+          "h": 30,
+          "inside": true,
+          "text": [
+            "Planned departure · הרצליה — שדה התעופה האזרחי"
+          ]
+        },
+        {
+          "id": "40:827",
+          "x": 87.58187103271484,
+          "y": 12,
+          "w": 331,
+          "h": 30,
+          "inside": true,
+          "text": [
+            "Planned destination · חדרה — אזור אימונים צפוני"
+          ]
+        }
+      ],
+      "paths": [
+        {
+          "id": "40:821",
+          "x": 209.91812133789062,
+          "y": 54,
+          "w": 43.16374588012695,
+          "h": 197,
+          "visible": true,
+          "paths": [
+            {
+              "windingRule": "NONE",
+              "data": "M 0 197 L 7.332499027252197 145.9822540283203 L 19.66499900817871 94.92515563964844 L 43.16374588012695 0"
+            }
+          ]
+        },
+        {
+          "id": "40:822",
+          "x": 209.91812133789062,
+          "y": 54,
+          "w": 43.16374588012695,
+          "h": 197,
+          "visible": true,
+          "paths": [
+            {
+              "windingRule": "NONE",
+              "data": "M 0 197 L 12.332499504089355 145.9822540283203 L 24.66499900817871 94.92515563964844 L 43.16374588012695 0"
+            }
+          ]
+        }
+      ],
+      "types": {
+        "INSTANCE": 7,
+        "FRAME": 20,
+        "TEXT": 17,
+        "VECTOR": 5,
+        "GROUP": 1,
+        "BOOLEAN_OPERATION": 1,
+        "RECTANGLE": 3,
+        "ELLIPSE": 2,
+        "LINE": 2
+      },
+      "fonts": [
+        "SF Pro"
+      ],
+      "unsupportedLegend": false
+    },
+    {
+      "id": "40:872",
+      "viewport": {
+        "w": 463,
+        "h": 120
+      },
+      "chart": {
+        "id": "40:889",
+        "x": 0,
+        "y": 0,
+        "w": 463,
+        "h": 120,
+        "imageHash": "992c1d2b1e1dbc4c98700652884d3dd1862febf9"
+      },
+      "tags": [
+        {
+          "id": "40:894",
+          "x": 40,
+          "y": 32.00033187866211,
+          "w": 180,
+          "h": 30,
+          "inside": true,
+          "text": [
+            "West · Planned departure"
+          ]
+        },
+        {
+          "id": "40:896",
+          "x": 243,
+          "y": 86.00032806396484,
+          "w": 180,
+          "h": 30,
+          "inside": true,
+          "text": [
+            "East · Planned destination"
+          ]
+        }
+      ],
+      "paths": [
+        {
+          "id": "40:890",
+          "x": 130,
+          "y": 67.99594116210938,
+          "w": 203,
+          "h": 12.008113861083984,
+          "visible": true,
+          "paths": [
+            {
+              "windingRule": "NONE",
+              "data": "M 0 6.004387855529785 L 60.974998474121094 0 L 126.94999694824219 12.008113861083984 L 203 6.004387855529785"
+            }
+          ]
+        },
+        {
+          "id": "40:891",
+          "x": 130,
+          "y": 67.99594116210938,
+          "w": 203,
+          "h": 12.008113861083984,
+          "visible": true,
+          "paths": [
+            {
+              "windingRule": "NONE",
+              "data": "M 0 6.004387855529785 L 65.9749984741211 0 L 131.9499969482422 12.008113861083984 L 203 6.004387855529785"
+            }
+          ]
+        }
+      ],
+      "types": {
+        "INSTANCE": 7,
+        "FRAME": 21,
+        "TEXT": 17,
+        "VECTOR": 5,
+        "GROUP": 1,
+        "BOOLEAN_OPERATION": 1,
+        "RECTANGLE": 3,
+        "ELLIPSE": 2,
+        "LINE": 2
+      },
+      "fonts": [
+        "SF Pro"
+      ],
+      "unsupportedLegend": false
+    }
+  ]
+}

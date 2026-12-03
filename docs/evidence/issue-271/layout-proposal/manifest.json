@@ -1,7 +1,7 @@
 {
   "date": "2026-12-03",
   "kind": "design-proposal-not-runtime-evidence",
-  "iteration": "Direction 03 coverage revision 01",
+  "iteration": "Direction 03 coverage revision 02 \u2014 R3 correction",
   "status": "paired approval pending",
   "application_revision": "959081b5e9fa7bb3089b727b9a1e5a199495e592",
   "captures": [
@@ -9,64 +9,66 @@
       "node": "35:27",
       "path": "primary-accepted.png",
       "sha256": "17a5a96bceb8b285fea08977a9bef3a3c9e7b720a64ade74dddda63121ed8e55",
-      "source": "Figma screenshot; inspected",
+      "source": "Unchanged revision01 capture; accepted primary or unavailable state",
       "figma_url": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=35-27"
     },
     {
       "node": "40:499",
       "path": "ipad-landscape.png",
-      "sha256": "267ab0ca51eadb846da6a65a2592b2cf7d73be9cd0a9119446878425274ef7a1",
-      "source": "Figma screenshot; inspected",
+      "sha256": "73505f863050c9afee9f15a8359a96bd00a921fa35504889301434ba3b01348c",
+      "source": "Figma screenshot; inspected; revision02",
       "figma_url": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=40-499"
     },
     {
       "node": "40:565",
       "path": "phone-402.png",
-      "sha256": "1dac4f91f0d603dbaf8b529c2c20133772e45f1265237d1eca2c3677b2fbed85",
-      "source": "Figma screenshot; inspected",
+      "sha256": "504044928d68b703dabc34b224609977914c11d39ae877f3ff6de862667d55c0",
+      "source": "Figma screenshot; inspected; revision02",
       "figma_url": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=40-565"
     },
     {
       "node": "40:644",
       "path": "phone-390-manual.png",
-      "sha256": "d46febb0040d88ba8f264c8616a59c8e71f7e691a101f3f9be078676f49c3123",
-      "source": "Figma screenshot; inspected",
+      "sha256": "4de8a514d83af763c85c3da0334940eff8b69fb8e399209e4b79aa0ac50d40bf",
+      "source": "Figma screenshot; inspected; revision02",
       "figma_url": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=40-644"
     },
     {
       "node": "40:723",
       "path": "phone-440-partial.png",
-      "sha256": "3fe51596e94ee008bb0e3885849f3e6cf4dff5e8dba6245b7d7f9453494c7c36",
-      "source": "Figma screenshot; inspected",
+      "sha256": "9d4920b60327d7fffbb4551d4262c240c40f6e3f60e782753faa1c5265d2930b",
+      "source": "Figma screenshot; inspected; revision02",
       "figma_url": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=40-723"
     },
     {
       "node": "40:803",
       "path": "window-hebrew.png",
-      "sha256": "58883cbab201516cd5f732a6a9e1297e5f2f4414b151260c236a80cb721d9f34",
-      "source": "Figma screenshot; inspected",
+      "sha256": "4836d5adf4d51045d31bf1668e5e5e9c1fa8a47320072920b925ade60b6de85b",
+      "source": "Figma screenshot; inspected; revision02",
       "figma_url": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=40-803"
     },
     {
       "node": "40:872",
       "path": "constrained-window.png",
-      "sha256": "caef0373b2cee4c292b59cdbb81abc5af94063a634d3fb72fb0879fb3e9535ca",
-      "source": "Figma screenshot; inspected",
+      "sha256": "5bef2e02eb178e6fe4a565416bbec6905e98975983a360b9b32fe8c51b306aed",
+      "source": "Figma screenshot; inspected; revision02",
       "figma_url": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=40-872"
     },
     {
       "node": "40:942",
       "path": "missing-unavailable.png",
       "sha256": "4a84a26c1c26a5ae46c3738d9e63f2e91f354a0742fffd4c3f928a8b6ba99752",
-      "source": "Figma screenshot; inspected",
+      "source": "Unchanged revision01 capture; accepted primary or unavailable state",
       "figma_url": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=40-942"
     },
     {
       "node": "45:192",
       "path": "review-index.png",
-      "sha256": "d70e3242713bfd0ef24000d64eb24710ae68936c850ed5f2df27ac095ed6ef8e",
-      "source": "Figma screenshot; inspected",
+      "sha256": "96069e75c701b354c26da2393b7674ef50a45b09ad3542f0fde431191acc25a3",
+      "source": "Figma screenshot; inspected; revision02",
       "figma_url": "https://www.figma.com/design/Jom8coZgiTyf3Wq2uyp6dq?node-id=45-192"
     }
-  ]
+  ],
+  "previousCheckpoint": "3f5d8a18eb879f56417def95a6aa0f661d934dca",
+  "chartProvenance": "chart-source/provenance.json"
 }

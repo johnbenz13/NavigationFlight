@@ -4,8 +4,9 @@ Implementation prepared for human product/visual acceptance; see the verificatio
 On 2026-12-03 John requested a new layout direction: anchor the four indicators
 and Open Debrief at the bottom and expand the map into the remaining space.
 The [product/design amendment](COMPLETED-FLIGHT-SUMMARY-LAYOUT_SPEC.md) has primary
-direction approval for task handoff; responsive/state coverage revision 01 is
+direction approval for task handoff; responsive/state coverage revision 02 is
 proposed in Figma index `45:192`, with explicit paired-baseline approval pending.
+R3 corrects the proposed chart artwork and removes an unsupported coverage rule.
 The app remains at `959081b`; this amendment has not been implemented.
 This delivery record describes the existing implementation,
 not approval or delivery of the new layout.

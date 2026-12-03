@@ -111,6 +111,11 @@ separate from an estimated physical landing time; unreported waypoints remain un
 A historical review of a durably completed Flight, showing planned endpoints and
 retained physical-flight evidence with unavailable values and track gaps explicit.
 
+**Continue This Flight**:
+The pilot's explicit correction of a mistaken ending while that same Flight is
+still loaded and its captured continuation window remains open. It preserves the
+original ending, missing capture interval and already confirmed navigation.
+
 **Completion candidate**:
 Landing and sustained-stop evidence eligible for confirmation while it remains
 current. A candidate or an advisory Stopped phase alone is not pilot consent to

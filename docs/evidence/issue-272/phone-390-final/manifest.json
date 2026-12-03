@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A51136E7-4FB3-4BDD-948F-125F1124852F",
+        "deviceName" : "Issue272-Phone390",
+        "exportedFileName" : "53C867CE-FD11-45C6-B122-3C53AC7D3659.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 eligible same Flight resumed portrait_0_5E060145-45DA-40BE-8008-CAF9F0FB0A31.png",
+        "timestamp" : 1796300488.407
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A51136E7-4FB3-4BDD-948F-125F1124852F",
+        "deviceName" : "Issue272-Phone390",
+        "exportedFileName" : "0F1E03B2-F5FA-4C44-8E10-3FFCCE3F60A2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 eligible cockpit portrait_0_FB400D9F-E12D-4A4B-8523-B660C2425304.png",
+        "timestamp" : 1796300485.288
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A51136E7-4FB3-4BDD-948F-125F1124852F",
+        "deviceName" : "Issue272-Phone390",
+        "exportedFileName" : "18AF87CD-2F33-4794-AE55-4AF054117AA0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 eligible summary portrait_0_31B30B46-60C3-4AE7-B6A7-A5D6827D467B.png",
+        "timestamp" : 1796300481.921
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A51136E7-4FB3-4BDD-948F-125F1124852F",
+        "deviceName" : "Issue272-Phone390",
+        "exportedFileName" : "654FE639-1E1B-4938-898F-0A31D0B2C165.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 inspected primary before continuation_0_CD00DB58-F6F5-4702-89F1-A340B4CCFB9B.png",
+        "timestamp" : 1796300480.353
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A51136E7-4FB3-4BDD-948F-125F1124852F",
+        "deviceName" : "Issue272-Phone390",
+        "exportedFileName" : "4E0FD00F-225B-4D83-899F-ED63341EC49D.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 summary hierarchy_0_81823398-D6CE-4CB5-9EA9-8EC69B410736.txt",
+        "timestamp" : 1796300479.122
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testMistakenEndingPrimaryAndReturnedCockpit()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testMistakenEndingPrimaryAndReturnedCockpit"
+  }
+]

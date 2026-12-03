@@ -1,0 +1,1 @@
+Exact Figma screenshot references retrieved on2026-12-03 with get_screenshot, file Jom8coZgiTyf3Wq2uyp6dq, session e4da463d-bd40-4885-b8c7-008920045407. Filenames encode node IDs. Primary63:215 and compact scrolling rule66:309 approved; other coverage examples derive from that direction. Built-app visual acceptance remains pending.

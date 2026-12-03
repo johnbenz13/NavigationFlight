@@ -21,6 +21,21 @@ nonisolated protocol FlightRecordingStore: Sendable {
 }
 
 extension FlightRecordingStore {
+    nonisolated static func validateContinuationTrack(_ batch: RecordedTrackBatch,
+                                                     in snapshot: FlightRecordingReadSnapshot) throws {
+        guard let correction = snapshot.events.reversed().compactMap({ event -> FlightCompletionRecord? in
+            if case .flightCompletion(let record) = event.payload, record.action == .continueFlight { return record }
+            return nil
+        }).first else { return }
+        let oldSegmentIDs = Set(snapshot.trackSegments.filter {
+            $0.samples.contains { $0.observedAt < correction.confirmedAt }
+        }.map(\.id))
+        guard !oldSegmentIDs.contains(batch.segmentID),
+              batch.samples.allSatisfy({ $0.observedAt >= correction.confirmedAt }) else {
+            throw FlightRecordingStoreError.invalidEventSequence(id: batch.recordingID)
+        }
+    }
+
     nonisolated func commitCompletion(_ transaction: FlightCompletionTransaction) async throws {
         throw FlightRecordingStoreError.operationFailed(id: transaction.record.recordingID)
     }

@@ -24,7 +24,7 @@ public struct DiagnosticBundleCodec: Sendable {
     }
 
     public func validate(_ bundle: FlightEvidenceBundleV1) throws {
-        guard (1...2).contains(bundle.schemaVersion) else {
+        guard (1...3).contains(bundle.schemaVersion) else {
             throw DiagnosticBundleCodecError.unsupportedSchemaVersion(bundle.schemaVersion)
         }
         guard zip(bundle.orderedEvents, bundle.orderedEvents.dropFirst()).allSatisfy({ $0.sequence < $1.sequence }) else {
@@ -65,6 +65,10 @@ public struct DiagnosticBundleCodec: Sendable {
             }
         }
         for event in bundle.orderedEvents {
+            if event.payload.kind == "flightCompletion",
+               event.payload.values["action"]?.stringValue == "continueFlight", bundle.schemaVersion < 3 {
+                throw DiagnosticBundleCodecError.invalidEventPayload(kind: event.payload.kind)
+            }
             if event.payload.kind == "flightCompletion", bundle.schemaVersion < 2 {
                 throw DiagnosticBundleCodecError.invalidEventPayload(kind: event.payload.kind)
             }
@@ -149,6 +153,12 @@ public struct DiagnosticBundleCodec: Sendable {
 
     private func validateCompletion(_ values: [String: PortableValue]) -> Bool {
         let required: Set<String> = ["operationIdentifier", "recordingIdentifier", "flightIdentifier", "generation", "action", "confirmedAt", "confirmsNavigation"]
+        if values["action"]?.stringValue == "continueFlight" {
+            return Set(values.keys) == required.union(["correctedEndingIdentifier", "captureSegmentIdentifier"])
+                && ["operationIdentifier", "recordingIdentifier", "flightIdentifier", "generation",
+                    "correctedEndingIdentifier", "captureSegmentIdentifier"].allSatisfy { values[$0]?.isIdentifier == true }
+                && values["confirmedAt"]?.isTimestamp == true && values["confirmsNavigation"] == .boolean(false)
+        }
         guard Set(values.keys) == required || Set(values.keys) == required.union(["candidate"]),
               ["operationIdentifier", "recordingIdentifier", "flightIdentifier", "generation"].allSatisfy({ values[$0]?.isIdentifier == true }),
               values["confirmedAt"]?.isTimestamp == true,

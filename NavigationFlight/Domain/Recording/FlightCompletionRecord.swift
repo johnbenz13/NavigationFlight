@@ -3,7 +3,7 @@ import Foundation
 /// One immutable logical completion operation. Route reports are deliberately absent.
 nonisolated struct FlightCompletionRecord: Codable, Equatable, Sendable {
     enum Action: String, Codable, Sendable {
-        case candidateAvailable, keepRecording, manualEnd, detectedEnd
+        case candidateAvailable, keepRecording, manualEnd, detectedEnd, continueFlight
     }
 
     struct Candidate: Codable, Equatable, Sendable {
@@ -40,10 +40,13 @@ nonisolated struct FlightCompletionRecord: Codable, Equatable, Sendable {
     var confirmedAt: Date { Date(timeIntervalSinceReferenceDate: confirmationReferenceSeconds) }
     let confirmsNavigation: Bool
     let candidate: Candidate?
+    let correctedEndingID: UUID?
+    let captureSegmentID: UUID?
 
     init(operationID: UUID, recordingID: UUID, flightID: UUID, generation: UUID,
          expectedSequence: UInt64, action: Action, confirmedAt: Date,
-         confirmsNavigation: Bool, candidate: Candidate?) {
+         confirmsNavigation: Bool, candidate: Candidate?, correctedEndingID: UUID? = nil,
+         captureSegmentID: UUID? = nil) {
         self.operationID = operationID
         self.recordingID = recordingID
         self.flightID = flightID
@@ -55,6 +58,8 @@ nonisolated struct FlightCompletionRecord: Codable, Equatable, Sendable {
         confirmationReferenceSeconds = confirmedAt.timeIntervalSinceReferenceDate
         self.confirmsNavigation = confirmsNavigation
         self.candidate = candidate
+        self.correctedEndingID = correctedEndingID
+        self.captureSegmentID = captureSegmentID
     }
 
     var endsFlight: Bool { action == .manualEnd || action == .detectedEnd }
@@ -67,8 +72,20 @@ nonisolated struct FlightCompletionRecord: Codable, Equatable, Sendable {
     }
 
     func applying(to recording: FlightRecording, elapsed: Duration? = nil) throws -> FlightRecording {
+        if action == .continueFlight {
+            guard recording.id == recordingID, recording.flightID == flightID,
+                  recording.sourceSchemaVersion >= 8, let closure = recording.closure,
+                  closure.outcome == .complete, correctedEndingID != nil, captureSegmentID != nil,
+                  !confirmsNavigation, candidate == nil, recording.nextEventSequence == expectedSequence,
+                  confirmedAt >= closure.closedAt,
+                  confirmedAt.timeIntervalSince(closure.closedAt) < recording.recoveryWindowSeconds else {
+                throw FlightRecordingStoreError.invalidEventSequence(id: recordingID)
+            }
+            return recording.continuing(at: confirmedAt, nextEventSequence: expectedSequence + 1)
+        }
         guard recording.id == recordingID, recording.flightID == flightID,
               recording.closure == nil, recording.nextEventSequence == expectedSequence,
+              correctedEndingID == nil, captureSegmentID == nil,
               confirmedAt >= recording.startedAt,
               confirmedAt.timeIntervalSinceReferenceDate.isFinite,
               endsFlight || !confirmsNavigation,
@@ -90,7 +107,7 @@ nonisolated struct FlightCompletionRecord: Codable, Equatable, Sendable {
             nextEventSequence: expectedSequence + 1
         )
         if recording.sourceSchemaVersion < 3 { result.cockpitContextStartSequence = expectedSequence }
-        result.sourceSchemaVersion = 7
+        result.sourceSchemaVersion = max(7, recording.sourceSchemaVersion)
         if endsFlight {
             guard result.navigationState == .complete else {
                 throw FlightRecordingStoreError.invalidEventSequence(id: recordingID)

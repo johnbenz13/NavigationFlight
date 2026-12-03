@@ -9,6 +9,153 @@ import XCTest
 
 final class NavigationFlightUITests: XCTestCase {
     @MainActor
+    func testMistakenEndingPrimaryAndReturnedCockpit() throws {
+        try verifyMistakenEnding(mode: "eligible", fromCockpit: true)
+    }
+
+    @MainActor
+    func testMistakenEndingSummaryEntryAndFailureRetry() throws {
+        try verifyMistakenEnding(mode: "eligible", fromCockpit: false)
+        try verifyMistakenEnding(mode: "failure", fromCockpit: false)
+    }
+
+    @MainActor
+    func testMistakenEndingExpired() throws {
+        try verifyMistakenEnding(mode: "expired", fromCockpit: true)
+    }
+
+    @MainActor
+    func testMistakenEndingLandscape() throws {
+        try verifyMistakenEnding(mode: "eligible", fromCockpit: true, landscape: true)
+    }
+
+    @MainActor
+    func testMistakenEndingWithoutTrack() throws {
+        try verifyMistakenEnding(mode: "no-track", fromCockpit: false)
+    }
+
+    @MainActor
+    func testMistakenEndingUnavailableGeography() throws {
+        try verifyMistakenEnding(mode: "unavailable", fromCockpit: false)
+    }
+
+    @MainActor
+    private func verifyMistakenEnding(mode: String, fromCockpit: Bool, landscape: Bool = false) throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchCockpit(planData: try completedSummaryPlanData(), positionCheckState: "ready",
+            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stopped",
+                "NAVIGATION_FLIGHT_UI_TEST_COMPLETED_SUMMARY": ["no-track", "unavailable"].contains(mode) ? "manual" : "normal",
+                "NAVIGATION_FLIGHT_UI_TEST_SUMMARY_GEOGRAPHY": mode == "unavailable" ? "unavailable" : "available",
+                "NAVIGATION_FLIGHT_UI_TEST_CONTINUATION": mode])
+        startAmendmentFixture(in: app)
+        let back = app.buttons["completion-return-to-flight"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
+        let overview = app.otherElements["completion-overview"]
+        expectation(for: NSPredicate(format: "value == %@", "Historical map loaded"), evaluatedWith: overview)
+        waitForExpectations(timeout: 10)
+        if mode == "unavailable" {
+            XCTAssertTrue(app.staticTexts["Planned route · Unavailable → Unavailable"].exists)
+            XCTAssertTrue(app.staticTexts["GPS unavailable"].exists)
+        } else {
+            assertCompletionChartRendered(overview)
+        }
+        let suffix = landscape ? "landscape" : "portrait"
+        XCTAssertEqual(back.label, "Return to Cockpit")
+        for action in [back, app.buttons["completion-open-debrief"]] {
+            XCTAssertTrue(action.isHittable)
+            XCTAssertTrue(app.frame.contains(action.frame))
+            XCTAssertGreaterThanOrEqual(action.frame.height, 44)
+        }
+        var resume = app.otherElements["flight-completion-summary"].buttons["continue-this-flight"]
+        if mode == "expired" {
+            XCTAssertFalse(resume.exists)
+            captureEvidence("272 expired summary \(suffix)")
+            back.tap()
+            XCTAssertTrue(app.buttons["view-flight-summary"].waitForExistence(timeout: 5))
+            XCTAssertFalse(resume.exists)
+            XCTAssertTrue(app.buttons["recording-status"].label.contains("ended"))
+            captureEvidence("272 expired cockpit \(suffix)")
+            app.buttons["view-flight-summary"].tap()
+            XCTAssertTrue(back.waitForExistence(timeout: 5))
+            return
+        }
+        let hierarchy = XCTAttachment(string: app.debugDescription)
+        hierarchy.name = "272 summary hierarchy"
+        hierarchy.lifetime = .keepAlways
+        add(hierarchy)
+        captureEvidence("272 inspected primary before continuation")
+        XCTAssertTrue(resume.isHittable)
+        XCTAssertGreaterThanOrEqual(resume.frame.height, 44)
+        XCTAssertTrue(app.frame.contains(resume.frame))
+        captureEvidence("272 \(mode) summary \(suffix)")
+        if fromCockpit {
+            back.tap()
+            XCTAssertTrue(app.buttons["view-flight-summary"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["recording-status"].label.contains("ended"))
+            resume = app.buttons["continue-this-flight"]
+            XCTAssertTrue(resume.isHittable)
+            XCTAssertGreaterThanOrEqual(resume.frame.height, 44)
+            let review = app.buttons["view-flight-summary"]
+            XCTAssertTrue(review.isHittable)
+            XCTAssertGreaterThanOrEqual(review.frame.height, 44)
+            XCTAssertTrue(app.frame.contains(review.frame))
+            XCTAssertFalse(app.buttons["waypoint-reached"].exists)
+            captureEvidence("272 eligible cockpit \(suffix)")
+        }
+        resume.tap()
+        if mode == "failure" {
+            let alert = app.alerts["Flight wasn’t continued"]
+            XCTAssertTrue(alert.waitForExistence(timeout: 5))
+            captureEvidence("272 continuation save failure \(suffix)")
+            alert.buttons["Retry"].tap()
+        }
+        let status = app.buttons["recording-status"]
+        expectation(for: NSPredicate(format: "exists == true AND NOT label CONTAINS %@", "ended"), evaluatedWith: status)
+        waitForExpectations(timeout: 10)
+        XCTAssertFalse(app.buttons["view-flight-summary"].exists)
+        XCTAssertFalse(resume.exists)
+        XCTAssertFalse(app.buttons["waypoint-reached"].exists)
+        XCTAssertFalse(app.buttons["amend-route"].exists)
+        captureEvidence("272 \(mode) same Flight resumed \(suffix)")
+        status.tap()
+        XCTAssertTrue(app.buttons["end-recording"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func assertCompletionChartRendered(_ overview: XCUIElement,
+                                               file: StaticString = #filePath, line: UInt = #line) {
+        // A fresh simulator can acknowledge the map before bundled raster tiles
+        // reach the screenshot. Check rendered pixels instead of adding a sleep.
+        let rendered = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard let image = overview.screenshot().image.cgImage else { return false }
+            let row = image.width * 4
+            var bytes = [UInt8](repeating: 0, count: row * image.height)
+            let drawn = bytes.withUnsafeMutableBytes { storage in
+                guard let context = CGContext(data: storage.baseAddress, width: image.width, height: image.height,
+                    bitsPerComponent: 8, bytesPerRow: row, space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue) else { return false }
+                context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+                return true
+            }
+            guard drawn else { return false }
+            var colored = 0, count = 0
+            for y in stride(from: 0, to: image.height, by: 4) {
+                for x in stride(from: 0, to: image.width, by: 4) {
+                    let offset = y * row + x * 4
+                    let r = Int(bytes[offset]), g = Int(bytes[offset + 1]), b = Int(bytes[offset + 2])
+                    count += 1
+                    if max(r, g, b) - min(r, g, b) > 15 { colored += 1 }
+                }
+            }
+            return Double(colored) / Double(max(1, count)) > 0.15
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [rendered], timeout: 10), .completed,
+                       "Bundled chart must be rendered before acceptance capture", file: file, line: line)
+    }
+
+    @MainActor
     func testCompletedSummaryEvidenceStates() throws {
         for mode in ["normal", "late", "manual", "partial", "missing", "delayed"] {
             try verifyCompletedSummary(mode: mode)

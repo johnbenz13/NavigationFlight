@@ -453,6 +453,19 @@ nonisolated struct FlightRecording: Equatable, Sendable, Identifiable {
         )
     }
 
+    /// Explicit correction retains identity and navigation; old endings remain in the journal.
+    func continuing(at timestamp: Date, nextEventSequence: UInt64) -> FlightRecording {
+        FlightRecording(
+            recordedProgression: recordedProgression, sourceSchemaVersion: 8,
+            cockpitContextStartSequence: cockpitContextStartSequence,
+            id: id, flightID: flightID, flightPlanSnapshot: flightPlanSnapshot,
+            startedAt: startedAt, physicalState: .unavailable,
+            navigationState: navigationState, gpsCoverage: .partial, closure: nil,
+            nextEventSequence: nextEventSequence, recoveryWindowSeconds: recoveryWindowSeconds,
+            lastRecoveryCheckpointAt: max(timestamp, lastRecoveryCheckpointAt ?? timestamp)
+        )
+    }
+
     func restoring(
         closure: FlightRecordingClosure,
         nextEventSequence: UInt64? = nil

@@ -1,0 +1,89 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "767057C8-5885-4057-BE2A-2811CB732EB1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 failure same Flight resumed portrait_0_8678715D-4187-4232-B4B8-EE675B67AC63.png",
+        "timestamp" : 1796299405.286
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "DC43BFE4-AEA3-42C1-836C-DA6EAA581576.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 continuation save failure portrait_0_A8503B78-F3B4-4E6F-992C-A117EA60E9A0.png",
+        "timestamp" : 1796299401.695
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "FCD819BE-713F-429D-82AB-9F1A228CD15E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 failure summary portrait_0_20E44E50-1161-48FE-8489-C42EE9EA7673.png",
+        "timestamp" : 1796299398.369
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "59AFF439-D2D1-4EB1-8D59-2506F056F3F6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 inspected primary before continuation_0_3C7F82C6-BC25-424A-BFFC-9603CD11C916.png",
+        "timestamp" : 1796299396.811
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "F84D6E43-CE9F-4EF1-BCF0-2A56F9F926FD.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 summary hierarchy_0_1328D61B-9199-4D4B-9404-A84870749C60.txt",
+        "timestamp" : 1796299395.46
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "50A2E887-D0A6-4A79-B43E-56B28AEBE0B3.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 eligible same Flight resumed portrait_0_70299F5E-BD6D-4C81-B188-03D174460590.png",
+        "timestamp" : 1796299376.662
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "9432042E-8830-4151-BD6A-144DD6DFCA78.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 eligible summary portrait_0_DDBB287A-ABDD-409C-88F7-A2FB993BA909.png",
+        "timestamp" : 1796299373.553
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "E8A3C6EE-8245-4966-A7BB-AFBE81DCF9D1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 inspected primary before continuation_0_4E19567F-6CFA-472A-8729-7E46FBC7E502.png",
+        "timestamp" : 1796299371.988
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "F8D5C371-729B-4754-97CB-584E6C893350.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 summary hierarchy_0_A4CF9F5A-7C7B-4A8E-AFD7-A126E78F711F.txt",
+        "timestamp" : 1796299370.608
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testMistakenEndingSummaryEntryAndFailureRetry()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testMistakenEndingSummaryEntryAndFailureRetry"
+  }
+]

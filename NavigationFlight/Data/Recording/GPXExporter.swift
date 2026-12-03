@@ -32,8 +32,12 @@ nonisolated struct GPXExporter: Sendable {
         }
         try Task.checkCancellation()
         let filename = Self.filename(for: snapshot)
-        let fileURL = temporaryDirectory.appending(path: filename)
-        let partialURL = temporaryDirectory.appending(path: ".\(filename).partial")
+        // Each export owns its directory. A later correction/export must not
+        // overwrite a file already handed to the share sheet or saved by a pilot.
+        let exportDirectory = temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: exportDirectory, withIntermediateDirectories: true)
+        let fileURL = exportDirectory.appending(path: filename)
+        let partialURL = exportDirectory.appending(path: ".\(filename).partial")
         try? FileManager.default.removeItem(at: partialURL)
 
         do {
@@ -66,6 +70,7 @@ nonisolated struct GPXExporter: Sendable {
             return GPXExportResult(fileURL: fileURL)
         } catch {
             try? FileManager.default.removeItem(at: partialURL)
+            try? FileManager.default.removeItem(at: exportDirectory)
             throw error
         }
     }

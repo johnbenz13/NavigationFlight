@@ -1,0 +1,14 @@
+Main 3373c369a7d4b362ce9c00f38d3ba6c0a30d7d76
+Isolated /tmp archive, reused pinned chart inputs.
+Excluded unrelated Engine/Coordinator test files due pre-existing CLI nonisolated actor compiler error.
+Command: xcodebuild test -only-testing:NavigationFlightTests/FlightRecordingLibraryTests (remaining arguments in ledger)
+Result: 15 tests,14 passed,1 failed; same failure as candidate.
+
+✘ Test "Corrupt package exposes a deletable unavailable detail without reading evidence" recorded an issue at FlightRecordingLibraryTests.swift:102:9: Expectation failed: detail.flightPlanTitle == "Unavailable recording"
+↳ detail.flightPlanTitle == "Unavailable recording" → false
+↳   detail.flightPlanTitle → "Unreadable recording"
+✘ Test "Corrupt package exposes a deletable unavailable detail without reading evidence" failed after 0.004 seconds with 1 issue.
+✘ Suite "Flight recording library" failed after 0.141 seconds with 1 issue.
+✘ Test run with 15 tests in 1 suite failed after 0.142 seconds with 1 issue.
+Failing tests:
+	FlightRecordingLibraryTests.corruptPackageDetail()

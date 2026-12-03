@@ -20,8 +20,8 @@ struct DiagnosticBundleCodecTests {
 
     @Test("Unsupported versions fail explicitly")
     func unsupportedVersion() throws {
-        let bundle = sampleBundle(schemaVersion: 3)
-        #expect(throws: DiagnosticBundleCodecError.unsupportedSchemaVersion(3)) {
+        let bundle = sampleBundle(schemaVersion: 4)
+        #expect(throws: DiagnosticBundleCodecError.unsupportedSchemaVersion(4)) {
             try DiagnosticBundleCodec().encode(bundle)
         }
     }

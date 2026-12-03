@@ -1,0 +1,98 @@
+{
+  "exportedAt": "2026-12-03T12:11:38.539826+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.12.03_14-10-15-+0200.xcresult",
+  "resultInfoSHA256": "8667d4d318f183334cce41a8f8cf6e59fbe14d719563d2bc9c91a58537f9fc80",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "A51136E7-4FB3-4BDD-948F-125F1124852F",
+          "deviceName": "Issue272-Phone390",
+          "modelName": "iPhone 13 Pro",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796299889.558,
+    "passedTests": 1,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796299815.125,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "3373c369a7d4b362ce9c00f38d3ba6c0a30d7d76",
+    "status": " M FlightEvidenceCore/Sources/FlightEvidenceCore/DiagnosticBundleCodec.swift\n M FlightEvidenceCore/Tests/FlightEvidenceCoreTests/DiagnosticBundleCodecTests.swift\n M GLOSSARY.md\n M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift\n M NavigationFlight/Data/Recording/FlightCompletionTransaction.swift\n M NavigationFlight/Data/Recording/FlightEvidenceMapper.swift\n M NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift\n M NavigationFlight/Data/Recording/FlightRecordingStore.swift\n M NavigationFlight/Data/Recording/GPXExporter.swift\n M NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift\n M NavigationFlight/Domain/Recording/FlightCompletionIntent.swift\n M NavigationFlight/Domain/Recording/FlightCompletionRecord.swift\n M NavigationFlight/Domain/Recording/FlightRecording.swift\n M NavigationFlight/Domain/Recording/FlightRecordingEngine.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Flights/FlightCompletionSummaryView.swift\n M NavigationFlight/Features/Flights/FlightDebrief.swift\n M NavigationFlight/Features/Flights/FlightRecordingSummaryProjector.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\n M NavigationFlightTests/FlightCompletionTests.swift\nAM NavigationFlightTests/FlightContinuationTests.swift\n M NavigationFlightTests/GPXExporterTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\nA  docs/evidence/issue-272/README.md\n?? FlightEvidenceCore/.build/\n?? docs/evidence/issue-272/baseline/\n?? docs/evidence/issue-272/device-final/\n?? docs/evidence/issue-272/early-render/\n?? docs/evidence/issue-272/ipad-final-expired/\n?? docs/evidence/issue-272/ipad-final-landscape/\n?? docs/evidence/issue-272/ipad-final-primary/\n?? docs/evidence/issue-272/ipad-final-retry/\n?? docs/evidence/issue-272/ipad-primary/\n?? docs/evidence/issue-272/phone-402-expired/\n?? docs/evidence/issue-272/phone-402-intermediate/\n?? docs/evidence/issue-272/phone-402-retry/\n?? docs/evidence/issue-272/phone-402-summary-states/\n?? docs/features/CONTINUE-THE-SAME-FLIGHT_DELIVERY.md\n?? docs/technical/CONTINUE-THE-SAME-FLIGHT.md\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testMistakenEndingPrimaryAndReturnedCockpit()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "A51136E7-4FB3-4BDD-948F-125F1124852F",
+        "deviceName": "Issue272-Phone390",
+        "exportedFileName": "469ADFE9-4ABE-432E-974F-6BA864C323FF.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "272 eligible summary portrait_0_808E099C-747B-48E6-B76F-E4D9B780D5A7.png",
+        "timestamp": 1796299880.2
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "69ed26d5ce3256fc615886c94b51dc3e673f0a12ab6fc827a225f351e56cffe4"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testMistakenEndingPrimaryAndReturnedCockpit()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "A51136E7-4FB3-4BDD-948F-125F1124852F",
+        "deviceName": "Issue272-Phone390",
+        "exportedFileName": "202CB4BC-A16B-409A-8437-056CC30EED86.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "272 eligible cockpit portrait_0_01BB56D6-4D84-49DD-A795-D4DD51999F4C.png",
+        "timestamp": 1796299884.223
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "538cd9c61fb757bffc045e468e4b45320776a74e06ebcae92f6ddd4d377afc19"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testMistakenEndingPrimaryAndReturnedCockpit()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "A51136E7-4FB3-4BDD-948F-125F1124852F",
+        "deviceName": "Issue272-Phone390",
+        "exportedFileName": "67959E3A-5FF2-4A96-A7C4-A3B8477C5B4C.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "272 eligible same Flight resumed portrait_0_05655BA3-BDC2-4B82-9C6B-F35D729AE84D.png",
+        "timestamp": 1796299887.568
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1170,
+      "pixelHeight": 2532,
+      "sha256": "f00c1a17d019877f2ba7de2d52d97537cea26eeee9ff3eba8c7c30ba89920066"
+    }
+  ]
+}

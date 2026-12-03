@@ -71,6 +71,7 @@ nonisolated struct FlightRecordingEngineSnapshot: Equatable, Sendable {
     var completionSuppressed = false
     var completionRequiresManualConfirmation = false
     var completionGeneration = UUID()
+    var continuationEndingID: UUID? = nil
 }
 
 nonisolated enum FlightRecordingLocationOutcome: Equatable, Sendable {
@@ -1338,6 +1339,9 @@ actor FlightRecordingEngine {
             cockpitContext = context
             return true
         }
+        // Returning to an ended cockpit is presentation only. A queued UI snapshot
+        // must not turn a successful ending into a checklist persistence error.
+        guard candidate.closure == nil else { return true }
         guard context != cockpitContext else { return true }
         let elapsed = Duration.seconds(max(0, timestamp.timeIntervalSince(candidate.startedAt)))
         var events = try candidate.recordNavigationEvents(at: timestamp, elapsed: elapsed,
@@ -1448,7 +1452,9 @@ actor FlightRecordingEngine {
             completionCandidate: recording?.closure == nil ? completionCandidate : nil,
             completionSuppressed: completionSuppressed,
             completionRequiresManualConfirmation: completionCandidate != nil && completionCandidateReceivedAt == nil,
-            completionGeneration: completionGeneration
+            completionGeneration: completionGeneration,
+            continuationEndingID: recording?.sourceSchemaVersion ?? 0 >= 8 && recording?.closure != nil
+                ? lastCompletion?.record.operationID : nil
         )
     }
 
@@ -1465,7 +1471,7 @@ actor FlightRecordingEngine {
         completionGeneration = UUID()
     }
 
-    func commitCompletion(_ intent: FlightCompletionIntent, at monotonicTime: Duration) async throws -> FlightRecordingEngineSnapshot {
+    func commitCompletion(_ intent: FlightCompletionIntent, at monotonicTime: Duration, now: Date? = nil) async throws -> FlightRecordingEngineSnapshot {
         await acquireMutation()
         defer { releaseMutation() }
         expireCompletion(at: monotonicTime)
@@ -1474,7 +1480,8 @@ actor FlightRecordingEngine {
                   lastCompletion.record.recordingID == intent.recordingID,
                   lastCompletion.record.generation == intent.generation,
                   lastCompletion.record.confirmedAt == intent.confirmedAt,
-                  lastCompletion.record.candidate?.id == intent.candidateID || intent.action == .manualEnd else { throw EngineError.staleCompletion }
+                  lastCompletion.record.correctedEndingID == intent.endingOperationID,
+                  lastCompletion.record.candidate?.id == intent.candidateID || intent.action == .manualEnd || intent.action == .continueFlight else { throw EngineError.staleCompletion }
             return snapshot()
         }
         if let pendingCompletion {
@@ -1484,20 +1491,36 @@ actor FlightRecordingEngine {
                   pendingCompletion.record.generation == intent.generation,
                   pendingCompletion.record.action == intent.action,
                   pendingCompletion.record.confirmedAt == intent.confirmedAt,
-                  pendingCompletion.record.candidate?.id == intent.candidateID || intent.action == .manualEnd else {
+                  pendingCompletion.record.candidate?.id == intent.candidateID || intent.action == .manualEnd || intent.action == .continueFlight else {
                 throw EngineError.completionOutcomeUncertain
             }
+            guard pendingCompletion.record.correctedEndingID == intent.endingOperationID else { throw EngineError.staleCompletion }
             if try await store.completionIsCommitted(pendingCompletion) {
                 return try publishCompletion(pendingCompletion)
             }
             guard intent.generation == completionGeneration,
-                  intent.action == .manualEnd || intent.candidateID == completionCandidate?.id else {
+                  intent.action == .manualEnd || intent.action == .continueFlight || intent.candidateID == completionCandidate?.id else {
                 self.pendingCompletion = nil
                 throw EngineError.staleCompletion
             }
+            try validateContinuationTime(intent, now: now ?? intent.confirmedAt)
             return try await writeCompletion(pendingCompletion)
         }
         try requireResolvedRouteWrite()
+        if intent.action == .continueFlight {
+            guard let recording, recording.closure != nil, recording.sourceSchemaVersion >= 8,
+                  intent.recordingID == recording.id, intent.flightID == recording.flightID,
+                  intent.generation == completionGeneration,
+                  intent.endingOperationID == lastCompletion?.record.operationID,
+                  lastCompletion?.record.endsFlight == true else { throw EngineError.staleCompletion }
+            try validateContinuationTime(intent, now: now ?? intent.confirmedAt)
+            let correction = FlightCompletionRecord(operationID: intent.operationID,
+                recordingID: recording.id, flightID: recording.flightID, generation: completionGeneration,
+                expectedSequence: recording.nextEventSequence, action: .continueFlight,
+                confirmedAt: intent.confirmedAt, confirmsNavigation: false, candidate: nil,
+                correctedEndingID: intent.endingOperationID, captureSegmentID: UUID())
+            return try await writeCompletion(.init(record: correction, startedAt: recording.startedAt))
+        }
         guard let recording, recording.closure == nil, intent.recordingID == recording.id,
               intent.flightID == recording.flightID, intent.generation == completionGeneration,
               intent.action == .manualEnd || (intent.candidateID != nil && intent.candidateID == completionCandidate?.id),
@@ -1511,6 +1534,15 @@ actor FlightRecordingEngine {
             candidate: intent.action == .manualEnd ? nil : completionCandidate
         )
         return try await writeCompletion(.init(record: record, startedAt: recording.startedAt))
+    }
+
+    private func validateContinuationTime(_ intent: FlightCompletionIntent, now: Date) throws {
+        guard intent.action == .continueFlight else { return }
+        guard let recording, let closure = recording.closure,
+              now >= intent.confirmedAt, now >= closure.closedAt,
+              now.timeIntervalSince(closure.closedAt) < recording.recoveryWindowSeconds else {
+            throw EngineError.staleCompletion
+        }
     }
 
     private func writeCompletion(_ transaction: FlightCompletionTransaction) async throws -> FlightRecordingEngineSnapshot {
@@ -1537,10 +1569,28 @@ actor FlightRecordingEngine {
     private func publishCompletion(_ transaction: FlightCompletionTransaction) throws -> FlightRecordingEngineSnapshot {
         guard let recording else { throw EngineError.staleCompletion }
         self.recording = try transaction.record.applying(to: recording)
+        self.recording?.sourceSchemaVersion = 8
         lastCompletion = transaction
         pendingCompletion = nil
         pendingCompletionIsAbsent = false
         if transaction.record.action == .keepRecording { completionSuppressed = true }
+        if transaction.record.action == .continueFlight {
+            isArmed = true
+            detector = PhysicalFlightDetector(policy: detectorPolicySnapshot.policy)
+            phaseDetector = FlightPhaseDetector(entryPolicy: detectorPolicySnapshot.policy)
+            completionCandidate = nil
+            completionCandidateReceivedAt = nil
+            completionSuppressed = false
+            completionGeneration = UUID()
+            rollingBuffer.removeAll()
+            deliveredSamples.removeAll()
+            activeSegmentID = transaction.record.captureSegmentID
+            segmentNeedsReopening = false
+            lastPhysicalTransitionEventID = nil
+            latestRelativeBarometricAltitude = nil
+            latestDeviceHeading = nil
+            barometricAltitudeAnchorOffsetMeters = nil
+        }
         if transaction.record.endsFlight {
             isArmed = false
             invalidateCompletionCandidate()

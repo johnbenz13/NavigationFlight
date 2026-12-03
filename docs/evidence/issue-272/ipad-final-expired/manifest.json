@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "8A6C7740-F619-41E5-8788-066F23C6A4FC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 expired cockpit portrait_0_B806D53A-DFE2-4CF8-82C1-68A19FF8EB81.png",
+        "timestamp" : 1796299299.827
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "740B6155-A6C7-4143-A648-9F10E2619845.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 expired summary portrait_0_0A472F74-7EA0-4012-AF53-EDBC8623BE58.png",
+        "timestamp" : 1796299296.743
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testMistakenEndingExpired()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testMistakenEndingExpired"
+  }
+]

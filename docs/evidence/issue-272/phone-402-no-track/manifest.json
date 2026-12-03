@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "8600AC3F-9A1A-4D5B-AF4B-4DF34D50FEF4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 no-track same Flight resumed portrait_0_136D5ECC-4192-4167-B44C-108BF70A7020.png",
+        "timestamp" : 1796300335.927
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "F7D6254D-760D-4220-B5E2-5CEA87CD2CDF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 no-track summary portrait_0_AED12F2E-264E-4E0C-8A07-A288F361B408.png",
+        "timestamp" : 1796300332.496
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "F6053735-56C6-4ABD-97EE-B3FB9A53946F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 inspected primary before continuation_0_7FB7106F-5928-4DCE-A139-166644776B61.png",
+        "timestamp" : 1796300330.785
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B75A8E1D-150E-4A5B-B99E-AB6D84627FB0.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 summary hierarchy_0_731FDEF6-264A-441B-8C9F-E7422D9E20B0.txt",
+        "timestamp" : 1796300329.469
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testMistakenEndingWithoutTrack()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testMistakenEndingWithoutTrack"
+  }
+]

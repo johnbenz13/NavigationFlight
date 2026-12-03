@@ -316,6 +316,7 @@ nonisolated struct FlightDebriefProjector: Sendable {
             case .keepRecording: "Pilot chose Keep Recording"
             case .manualEnd: "Flight completed · Pilot-confirmed ending"
             case .detectedEnd: "Flight completed · Detected ending, navigation confirmed"
+            case .continueFlight: "Mistaken ending corrected · Recording resumed with capture gap"
             }
         case .recoveryContinued: "Recovery continued"
         case .manualEnd: "Flight ended manually"

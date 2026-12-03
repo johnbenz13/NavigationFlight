@@ -26,6 +26,13 @@ final class FlightRecordingCoordinator {
     private var publishedRecording: FlightRecording?
     private var locationConsumptionTask: Task<Void, Never>?
     private var recordingLocationHub: AircraftLocationService?
+    private var completionCaptureHub: AircraftLocationService?
+    private var continuationEndingID: UUID?
+    private var continuationNow = Date.distantPast
+    private var retainedCompletedCockpitDate: Date?
+#if DEBUG
+    private var continuationFixtureClock: (date: Date, monotonic: Duration)?
+#endif
     private var recoveryCheckpointTask: Task<Void, Never>?
     private var supplementalConsumptionTask: Task<Void, Never>?
     private var phaseFreshnessTask: Task<Void, Never>?
@@ -45,10 +52,37 @@ final class FlightRecordingCoordinator {
     }
 
     func completionIntent(_ action: FlightCompletionRecord.Action) -> FlightCompletionIntent? {
-        guard let recording = publishedRecording, recording.closure == nil else { return nil }
+        guard let recording = publishedRecording else { return nil }
+        if action == .continueFlight {
+            guard canContinueFlight(at: completionNow()), let continuationEndingID else { return nil }
+            return .init(operationID: UUID(), flightID: recording.flightID, recordingID: recording.id,
+                generation: completionGeneration, action: action, candidateID: nil,
+                confirmedAt: completionNow(), endingOperationID: continuationEndingID)
+        }
+        guard recording.closure == nil else { return nil }
         return .init(operationID: UUID(), flightID: recording.flightID, recordingID: recording.id,
                      generation: completionGeneration, action: action, candidateID: completionCandidate?.id,
                      confirmedAt: wallClockNow())
+    }
+
+    var offersContinuation: Bool { canContinueFlight(at: continuationNow) }
+
+    private func completionNow() -> Date {
+#if DEBUG
+        if let clock = continuationFixtureClock {
+            let elapsed = monotonicNow() - clock.monotonic
+            return clock.date.addingTimeInterval(Double(elapsed.components.seconds)
+                + Double(elapsed.components.attoseconds) / 1e18)
+        }
+#endif
+        return wallClockNow()
+    }
+
+    private func canContinueFlight(at now: Date) -> Bool {
+        guard continuationEndingID != nil, let recording = publishedRecording,
+              recording.flightID == publishedFlight?.id, let closure = recording.closure,
+              recording.sourceSchemaVersion >= 8, closure.outcome == .complete else { return false }
+        return now >= closure.closedAt && now.timeIntervalSince(closure.closedAt) < recording.recoveryWindowSeconds
     }
 
     func completeFlight(_ intent: FlightCompletionIntent) async {
@@ -60,14 +94,16 @@ final class FlightRecordingCoordinator {
         pendingCompletionIntent = intent
         defer { isCommitting = false; completionSaving = false }
         do {
-            let committed = try await engine.commitCompletion(intent, at: monotonicNow())
+            let committed = try await engine.commitCompletion(intent, at: monotonicNow(), now: completionNow())
             guard self.engine === engine, captureGeneration == generation else { return }
             publishedFlight = committed.flight
             publishedRecording = committed.recording
+            presentationWriteFailed = false
             updateCompletion(committed)
             pendingCompletionIntent = nil
             status = committed.recording.map { Self.status(for: $0, degradations: storageDegradations) } ?? status
             if let closure = committed.recording?.closure {
+                retainedCompletedCockpitDate = retainedCompletedCockpitDate ?? closure.closedAt
                 arrivalShadow.productionClosed(closure, flightID: committed.flight.id)
                 if intent.action == .manualEnd {
                     await arrivalShadow.stop(reason: "Pilot ended recording", expectedFlightID: committed.flight.id)
@@ -75,7 +111,15 @@ final class FlightRecordingCoordinator {
                 }
                 recoveryCheckpointTask?.cancel()
                 recoveryCheckpointTask = nil
-                await stopRecordingLocationCapture()
+                await stopRecordingLocationCapture(preservingContinuation: true)
+            } else if intent.action == .continueFlight {
+                startRecoveryCheckpointing()
+                startSupplementalCapture()
+                startPhaseFreshness()
+                phaseSnapshot = .unknown
+                if let hub = completionCaptureHub {
+                    await startRecordingCapture(hub: hub, expectedEngine: engine, generation: generation)
+                }
             }
         } catch {
             guard self.engine === engine, captureGeneration == generation else { return }
@@ -98,6 +142,8 @@ final class FlightRecordingCoordinator {
         completionSuppressed = snapshot.completionSuppressed
         completionRequiresManualConfirmation = snapshot.completionRequiresManualConfirmation
         completionGeneration = snapshot.completionGeneration
+        continuationEndingID = snapshot.continuationEndingID
+        continuationNow = completionNow()
     }
 
     private(set) var presentationWriteFailed = false
@@ -141,6 +187,7 @@ final class FlightRecordingCoordinator {
     }
 
     var completionClosedAt: Date? { publishedRecording?.closure?.closedAt }
+    var completedCockpitDate: Date? { retainedCompletedCockpitDate ?? completionClosedAt }
 
     var completedRecording: FlightRecording? {
         guard publishedRecording?.closure?.outcome == .complete else { return nil }
@@ -163,7 +210,8 @@ final class FlightRecordingCoordinator {
             completionCandidate: completionCandidate,
             completionSuppressed: completionSuppressed,
             completionRequiresManualConfirmation: completionRequiresManualConfirmation,
-            completionGeneration: completionGeneration
+            completionGeneration: completionGeneration,
+            continuationEndingID: continuationEndingID
         )
     }
 
@@ -190,11 +238,19 @@ final class FlightRecordingCoordinator {
     func arm(flight: Flight, flightPlanSnapshot: RecordedFlightPlanSnapshot, context: RecordingCockpitContext? = nil) async {
         guard publishedFlight?.id != flight.id || engine == nil else { return }
         invalidatePhaseCapture()
+        retainedCompletedCockpitDate = nil
         let generation = captureGeneration
+        var retainedPlan = flightPlanSnapshot
+#if DEBUG
+        if ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_SUMMARY_GEOGRAPHY"] == "unavailable" {
+            retainedPlan = .init(id: flightPlanSnapshot.id, title: flightPlanSnapshot.title,
+                                 legIDs: flightPlanSnapshot.legIDs)
+        }
+#endif
         let candidate = FlightRecordingEngine(
             store: store,
             flight: flight,
-            flightPlanSnapshot: flightPlanSnapshot,
+            flightPlanSnapshot: retainedPlan,
             detectorPolicy: detectorPolicy,
             initialCockpitContext: context
         )
@@ -226,6 +282,11 @@ final class FlightRecordingCoordinator {
         let generation = captureGeneration
         await arrivalShadow.configure(flightID: flight.id, hub: locationHub, productionPolicy: .init(policy: detectorPolicy))
         guard captureGeneration == generation, engine === expectedEngine, !Task.isCancelled else { return }
+        await startRecordingCapture(hub: locationHub, expectedEngine: expectedEngine, generation: generation)
+    }
+
+    private func startRecordingCapture(hub locationHub: AircraftLocationService,
+                                       expectedEngine: FlightRecordingEngine, generation: UUID) async {
         locationConsumptionTask?.cancel()
         let updates = await locationHub.recordingUpdates()
         guard captureGeneration == generation, engine === expectedEngine, !Task.isCancelled else { return }
@@ -243,6 +304,7 @@ final class FlightRecordingCoordinator {
 
     func restore(_ recovered: RecoveredFlight) async throws {
         invalidatePhaseCapture()
+        retainedCompletedCockpitDate = nil
         let generation = captureGeneration
         await arrivalShadow.configure(flightID: nil, hub: nil)
         locationConsumptionTask?.cancel()
@@ -285,6 +347,7 @@ final class FlightRecordingCoordinator {
 
     func disarm() async {
         invalidatePhaseCapture()
+        retainedCompletedCockpitDate = nil
         await arrivalShadow.configure(flightID: nil, hub: nil)
         recoveryCheckpointTask?.cancel()
         recoveryCheckpointTask = nil
@@ -537,15 +600,25 @@ final class FlightRecordingCoordinator {
         await stopRecordingLocationCapture()
     }
 
-    private func stopRecordingLocationCapture() async {
+    private func stopRecordingLocationCapture(preservingContinuation: Bool = false) async {
+        let retainedEnding = continuationEndingID
+        let retainedHub = recordingLocationHub ?? completionCaptureHub
+        let expectedEngine = engine
         invalidatePhaseCapture()
+        let generation = captureGeneration
         supplementalConsumptionTask?.cancel()
         supplementalConsumptionTask = nil
         locationConsumptionTask?.cancel()
         locationConsumptionTask = nil
         if let recordingLocationHub {
             await recordingLocationHub.stopMonitoring(scope: .recording)
-            self.recordingLocationHub = nil
+            if captureGeneration == generation { self.recordingLocationHub = nil }
+        }
+        if preservingContinuation, captureGeneration == generation, engine === expectedEngine {
+            continuationEndingID = retainedEnding
+            completionCaptureHub = retainedHub
+            continuationNow = completionNow()
+            startPhaseFreshness()
         }
     }
 
@@ -586,6 +659,7 @@ final class FlightRecordingCoordinator {
             recoveryCheckpointTask?.cancel()
             recoveryCheckpointTask = nil
             status = .closedComplete
+            retainedCompletedCockpitDate = transition.recording.closure?.closedAt
             arrivalShadow.productionClosed(transition.recording.closure, flightID: transition.recording.flightID)
             await stopRecordingLocationCapture()
         } else {
@@ -725,6 +799,8 @@ final class FlightRecordingCoordinator {
         phaseFreshnessTask?.cancel()
         phaseFreshnessTask = nil
         phaseSnapshot = .unknown
+        continuationEndingID = nil
+        completionCaptureHub = nil
         completionCandidate = nil
         completionSuppressed = false
         completionRequiresManualConfirmation = false
@@ -763,11 +839,17 @@ final class FlightRecordingCoordinator {
             guard self.engine === engine, captureGeneration == generation else { return }
             publishedRecording = completed.recording
             publishedFlight = completed.flight
+            if let scenario = environment["NAVIGATION_FLIGHT_UI_TEST_CONTINUATION"],
+               let closure = completed.recording?.closure {
+                continuationFixtureClock = (closure.closedAt.addingTimeInterval(
+                    scenario == "expired" ? recording.recoveryWindowSeconds : 10), monotonicNow())
+            }
             updateCompletion(completed)
             status = .closedComplete
+            retainedCompletedCockpitDate = completed.recording?.closure?.closedAt
             recoveryCheckpointTask?.cancel()
             recoveryCheckpointTask = nil
-            await stopRecordingLocationCapture()
+            await stopRecordingLocationCapture(preservingContinuation: true)
             return
         }
         let now = wallClockNow()
@@ -794,7 +876,7 @@ final class FlightRecordingCoordinator {
 
     private func startPhaseFreshness() {
         phaseFreshnessTask?.cancel()
-        guard engine != nil, publishedRecording?.closure == nil else { return }
+        guard engine != nil, publishedRecording?.closure == nil || continuationEndingID != nil else { return }
         let generation = captureGeneration
         phaseFreshnessTask = Task { [weak self] in
             while !Task.isCancelled {
@@ -802,6 +884,7 @@ final class FlightRecordingCoordinator {
                 catch { return }
                 guard let self, self.captureGeneration == generation, !Task.isCancelled else { return }
                 await self.refreshPhase()
+                if self.publishedRecording?.closure != nil && !self.offersContinuation { return }
             }
         }
     }

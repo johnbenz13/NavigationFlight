@@ -82,7 +82,10 @@ nonisolated struct FlightEvidenceMapper: Sendable {
             throw FlightEvidenceMappingError.sourceStateClosureMismatch(recording.id)
         }
         return FlightEvidenceBundleV1(
-            schemaVersion: snapshot.recording.events.contains { if case .flightCompletion = $0.payload { return true }; return false } ? 2 : 1,
+            schemaVersion: snapshot.recording.events.contains {
+                if case .flightCompletion(let record) = $0.payload { return record.action == .continueFlight }
+                return false
+            } ? 3 : (snapshot.recording.events.contains { if case .flightCompletion = $0.payload { return true }; return false } ? 2 : 1),
             bundleIdentifier: bundleIdentifier,
             capturedAt: snapshot.capturedAt,
             sourceState: snapshot.sourceState,
@@ -286,6 +289,8 @@ nonisolated struct FlightEvidenceMapper: Sendable {
                 if let estimate = candidate.stopEstimate { evidence["stopEstimate"] = .timestamp(estimate) }
                 values["candidate"] = .object(evidence)
             }
+            if let endingID = record.correctedEndingID { values["correctedEndingIdentifier"] = .identifier(endingID) }
+            if let segmentID = record.captureSegmentID { values["captureSegmentIdentifier"] = .identifier(segmentID) }
             return .init(kind: "flightCompletion", values: values)
         case .recoveryContinued:
             return .init(kind: "recoveryContinued")

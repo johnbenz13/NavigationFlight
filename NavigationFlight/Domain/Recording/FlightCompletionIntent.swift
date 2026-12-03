@@ -8,4 +8,5 @@ nonisolated struct FlightCompletionIntent: Equatable, Sendable {
     let action: FlightCompletionRecord.Action
     let candidateID: UUID?
     let confirmedAt: Date
+    var endingOperationID: UUID? = nil
 }

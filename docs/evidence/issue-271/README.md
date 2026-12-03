@@ -34,6 +34,13 @@ styling; chart and route/track data are dynamic, not copied illustrative artwork
 | Return to Flight; FC-015/016/025 | Existing cockpit remains ended and read-only; View Flight Summary reopens; Charts stays menu-based | `17:523`, context-only cockpit; current cockpit authority retained | Passed UI transitions, Charts device check and read-only journal tests |
 | Debrief; FC-014/028 | Open → loading → existing Debrief → summary; Cancel returns summary; failure → Retry or summary without mutation | `15:543`, `15:550`; existing Debrief `OSPuLyy5Qtde2iajUNeWDL` / `73:321`, `95:11` | Passed model and UI success/cancel/failure/retry checks |
 | Layout and usability; FC-016 | iPad portrait/landscape; phone 402/390/440 pt; resized summary; default text, Reduce Motion, actions ≥44 pt | `12:35`, `12:104`, `12:177`, `12:258`, `22:700` | Passed device widths/orientations, build, Motion; final resize/targets passed below |
+| Bottom panel and expanding map; issue271 amendment | Top Return; map fills remaining viewport; four indicators/method/Debrief pinned above safe area | Spec COMPLETED-FLIGHT-SUMMARY-LAYOUT_SPEC.md; accepted primary35:27; proposed index45:192 | Proposed secondary frames inspected; paired approval and all amendment runtime checks pending |
+| Responsive/state coverage | iPad portrait/landscape, phone390/402/440,495×948 and495×600; manual/missing/partial/late and long Hebrew | New frames40:499/565/644/723/803/872/942; inherited17:766,15:502 | Design coverage proposed; default text,50pt design actions; runtime scroll/resize/contrast/Reduce Motion and human judgment pending |
+| Preserve R1/R2 and navigation contracts | Complete NS/EW labels; failed/pending explicit reads retain Map tools intent; ended Return/Charts/read-only Debrief | App baseline959081b; existing review278 regression helpers and fixtures | Existing results below retained for baseline; rerun affected UI fits/transitions after layout implementation; no reduced coverage |
+
+Layout amendment rows are proposed, not approved or implemented. The original
+measurements and rendered comparisons below describe the delivered baseline and
+do not verify Direction 03.
 
 Measured design: iPad 24 pt outer inset, 16 pt vertical section spacing, 8 pt
 identity/map-caption spacing, 34 pt large title, 22 pt bold planned route and
@@ -89,6 +96,37 @@ retained as diagnosis, not final visual conformance.
 | Review278;04-37-57 | Final iPad summary suite, retry/pending, directional portrait/landscape, partial landscape | 19 passed (16 unit cases,3 UI),0 failed/skipped; [directional captures](review-278/ipad-final/provenance.json), [retry captures](review-278/retry-final/provenance.json); all11 PNGs directly inspected |
 | Review278;04-40-58 /04-42-06 | Final phone390/440 northeast/east/west initial fits | 1 UI passed on each,0 skipped; [390](review-278/phone-390/provenance.json), [440](review-278/phone-440/provenance.json); northeast/east PNGs exported and all4 directly inspected |
 | Review278;04:43–44 | Direct iPad retry, Charts and live495×948 resize | Passed; [successful retry](review-278/device/successful-retry-screenshot.png), [resized](review-278/device/resized-screenshot.png), [Charts](review-278/device/charts-screenshot.png). Complete labels in471×257.5 map; restored834×1194 owner preview |
+
+Design-only amendment checkpoint,2026-12-03; app remains959081b:
+
+- Read owner handoff7367291555, issue271 amendment, repository paired-approval
+  workflow and existing approved references. Preserved the local design draft.
+- Authored seven editable responsive/state frames plus index45:192; accepted
+  primary35:27 remains unchanged. SF Pro and shared metric/control instances
+  retained. Only chart artwork is raster; neutral exterior honors limited coverage.
+- Inspected proposal screenshots. Corrected compact metric container sizing that
+  hid row2; replaced a continuous partial path with a real gap; wrapped Hebrew
+  labels; retained a120pt chart and separate details scroll region when constrained.
+- Avoidable reruns: one authoring transaction rejected an incorrect scroll enum
+  and was safely retried; one composition pass exposed fixed metric-height
+  inheritance. A screenshot fetched immediately after mutation was stale; saved
+  characters were checked before refreshing the affected render. Python URL
+  downloads produced empty files; curl downloads succeeded. These were design/
+  evidence tooling iterations, not failed application tests.
+- Retained full-resolution Figma captures and exact node/hash provenance in
+  [layout-proposal/manifest.json](layout-proposal/manifest.json);
+  [review index](layout-proposal/review-index.png),
+  [landscape](layout-proposal/ipad-landscape.png),
+  [402](layout-proposal/phone-402.png), [390/manual](layout-proposal/phone-390-manual.png),
+  [440/partial](layout-proposal/phone-440-partial.png),
+  [Hebrew](layout-proposal/window-hebrew.png),
+  [constrained](layout-proposal/constrained-window.png),
+  [unavailable](layout-proposal/missing-unavailable.png).
+- Documentation checks passed:59 local links resolve;9 retained capture hashes
+  match the manifest; git diff --check passed.
+- Application build/tests/simulator were not run for this documentation/Figma-only
+  checkpoint. Existing app evidence remains baseline evidence; amendment runtime
+  verification and explicit paired approval are pending.
 
 Build/test textual logs live below the Xcode ActionArtifacts session
 `D7632A59-DF04-4C23-9713-F5C0130891B4` (initial delivery) and

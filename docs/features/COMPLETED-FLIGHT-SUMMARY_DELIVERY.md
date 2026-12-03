@@ -1,6 +1,14 @@
 # Completed Flight summary and Debrief — #271 delivery notes
 
 Implementation prepared for human product/visual acceptance; see the verification ledger.
+On 2026-12-03 John requested a new layout direction: anchor the four indicators
+and Open Debrief at the bottom and expand the map into the remaining space.
+The [product/design amendment](COMPLETED-FLIGHT-SUMMARY-LAYOUT_SPEC.md) has primary
+direction approval for task handoff; responsive/state coverage revision 01 is
+proposed in Figma index `45:192`, with explicit paired-baseline approval pending.
+The app remains at `959081b`; this amendment has not been implemented.
+This delivery record describes the existing implementation,
+not approval or delivery of the new layout.
 The governing approved product/technical/design pair remains at
 [planning commit 8975c18](https://github.com/johnbenz13/NavigationFlight/tree/8975c1832f916c3b0a68ff84d22104eb1f48f351).
 This implements FC-001/003/006/007/013–016/020/025/027/028 for the completed-summary

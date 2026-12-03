@@ -52,7 +52,8 @@ full-width native primary action; design annotations are excluded from app copy.
 ## Verification ledger
 
 All runs use disposable synthetic recordings and default text size. Local times
-are UTC+02:00 on 2026-12-02. Original result bundles are retained under
+are UTC+02:00. Initial delivery runs are2026-12-02; review remediation rows
+explicitly identify2026-12-03. Original result bundles are retained under
 `~/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/`
 as `Test-NavigationFlight-2026.12.02_<time>-+0200.xcresult`.
 Each exported directory retains the shared tool's manifest, source patch and
@@ -79,9 +80,20 @@ retained as diagnosis, not final visual conformance.
 | Final device session23:30–31 | Explicit entry/Return preserves panel, resize495×948 labels and actions, failure Return | Passed; [resized](device/final-resized-screenshot.png), [panel/CTA](device/final-panel-preserved-screenshot.png), [failure](device/final-failure-screenshot.png). CTA208×50.5; failure actions476×50.5; resized actions471×50.5, map471×257.5 |
 | iPad;23-31-56; final map/CTA changes | Explicit panel entry + landscape resize/render regression | 2 passed,0 failed/skipped; `DBC56EFA-7F85-4592-8EBC-0867D66E3AC8.txt` |
 | Final source;23:30 and23:34 | Build for testing, repeated after restoring legacy non-summary label | Passed31.498s and25.508s,0 errors; `BuildProject-Log-20261202-233004.txt`, `BuildProject-Log-20261202-233427.txt` |
+| Review278;2026-12-03;04:25 | R1 baseline, reviewed head8f24915, phone402 northeast manual/no-track | Reproduced/inspected clipped destination; [baseline](review-278/r1-baseline-screenshot.png), map378×206.7 |
+| Review278;04:29 | Build/diagnostics and focused tests | Build8.148s,0 errors; both app files0 diagnostics.15 unit cases + directional iPad UI passed; retry UI reached summary/Return but Charts selector matched tab and panel. Existing map-tools-charts identifier fixes test ambiguity |
+| Review278;04-32-09 | Retry/pending, primary and landscape | 3 passed; screenshot inspection found zero-width initial annotation layout; [diagnostic](review-278/initial-layout-before-fix.png). First valid fit now recreates annotations; readiness checks rendered bounds |
+| Review278;04-33-56 | Phone402 directional initial fit | 1 passed before initial-layout refinement; superseded by final run |
+| Review278;04:35 | App build for testing after final initial-layout fix | Passed7.305s,0 errors; BuildProject-Log-20261203-043555.txt; subsequent change only adds366pt unit argument/required unwrap |
+| Review278;04-36-03 | Final phone402 directional routes + primary Debrief flow | 2 passed,0 skipped; [phone402](review-278/phone-402-final/provenance.json); all3 route captures directly inspected |
+| Review278;04-37-57 | Final iPad summary suite, retry/pending, directional portrait/landscape, partial landscape | 19 passed (16 unit cases,3 UI),0 failed/skipped; [directional captures](review-278/ipad-final/provenance.json), [retry captures](review-278/retry-final/provenance.json); all11 PNGs directly inspected |
+| Review278;04-40-58 /04-42-06 | Final phone390/440 northeast/east/west initial fits | 1 UI passed on each,0 skipped; [390](review-278/phone-390/provenance.json), [440](review-278/phone-440/provenance.json); northeast/east PNGs exported and all4 directly inspected |
+| Review278;04:43–44 | Direct iPad retry, Charts and live495×948 resize | Passed; [successful retry](review-278/device/successful-retry-screenshot.png), [resized](review-278/device/resized-screenshot.png), [Charts](review-278/device/charts-screenshot.png). Complete labels in471×257.5 map; restored834×1194 owner preview |
 
 Build/test textual logs live below the Xcode ActionArtifacts session
-`D7632A59-DF04-4C23-9713-F5C0130891B4`, in `BuildProject` and `RunSomeTests`.
+`D7632A59-DF04-4C23-9713-F5C0130891B4` (initial delivery) and
+`2042BECD-6641-4222-8786-066CD6F0EE5E` (review remediation), in
+`BuildProject` and `RunSomeTests`.
 No full-suite repetition. Passing domain and width checks are reused: subsequent
 changes concern explicit presentation priority, native action sizing and live
 map annotation resizing, not projection, recording, fixture data or compact layout. Final diff review also
@@ -119,7 +131,8 @@ candidate evidence; manual confirmation never substitutes touchdown. Continuatio
 is #272; candidate-driven release evidence/acceptance is #273. No private-flight
 release claim. The injected failure fixture remains failed after Retry, proving
 retry/recovery UI; successful reader loading is independently exercised by primary
-flows. The defensive summary-read error alert has no injected runtime failure test.
+flows. The initial delivery had no injected summary-read error test; R2 remediation
+below adds first-read failure and pending-read coverage.
 Human visual/product acceptance, PR approval, merge and issue closure remain open.
 
 ## Approximate effort and avoidable work
@@ -138,3 +151,70 @@ original DerivedData results/cache access, recovered without evidence-only rerun
 Final documentation links passed. Staged whitespace check initially flagged blank
 diff-context lines inside exported source.patch files; lossless gzip preserved
 the exact evidence bytes and removed that artifact-only warning.
+
+## PR278 review remediation — pre-edit contract (2026-12-03)
+
+Review [7360205498](https://github.com/johnbenz13/NavigationFlight/pull/278#issuecomment-7360205498), head8f24915, remote/local identical and clean. Existing acceptance matrix remains authoritative.
+R1: FC-027, compact12:177 and portrait12:35 endpoint rules; preserve planned semantics,
+footnote white tags/rings, historical map and surrounding hierarchy. Reserve full
+annotation bounds and adapt label placement for northeast/east-west routes. Validate
+compact/iPad initial fit, rotation and live resize without map gestures.
+R2: FC-015/028 presentation preservation; injected first-read failure/pending read,
+Map tools → explicit summary → Return preserves panel; Flight/revision replacement
+must discard old intent/results. No new UI design; existing native error alert.
+Current Figma exact frames12:177 and12:35 retrieved/inspected in session
+98a97124-831e-44d4-879e-8628add9caa0. Baseline R1 reproduced/inspected on402pt phone:
+map378×206.7, northeast destination35.2 longitude clips its label. R2 confirmed
+from same-recording task reset. Both findings open before edits.
+
+R1 implementation retains footnote white tags/rings but centers tags above their
+geographic markers; camera padding reserves measured horizontal/vertical bounds.
+This is adaptive placement under the review completion condition, rather than
+fixed right-offset placement from illustrative north/south geography. Initial
+delivery map-label captures are superseded; unchanged surrounding summary checks
+remain valid. Recreate annotation views after the first nonzero fit as well as
+resizing, since MapLibre can request them before initial layout. Readiness now
+requires actual annotation bounds inside the map.
+
+R2 explicit intent stores the Flight/recording/revision identity separately from
+the read-attempt token. Same-identity reads retain intent; replacements clear it,
+and success/error paths reject cancelled or replaced revisions. DEBUG-only
+disposable fixtures inject first-read failure or a cancellable pending first read.
+
+
+R1 rendered comparison: **matched** for complete planned endpoint identification,
+footnote white tags/rings and surrounding hierarchy against12:177,12:35 and12:104.
+Dynamic camera framing and centered-above-marker placement deliberately adapt to
+route direction under R1's completion condition; no blanket pixel-equivalence or
+human-acceptance claim. Northeast/east/west map screenshots at402pt and iPad are
+individually listed in the export manifests.390/440 adaptations also show complete
+labels. Unit bounds cases cover map widths351/366/378/416/471/690/786, all four
+camera edges, full text height, and nonoverlap for east/west endpoints. Integrated
+readiness validates actual annotation views inside the map, not solely geometry.
+
+R2 functional/rendered comparison: **matched** for the native alert, successful
+explicit review after first-read failure or pending-read cancellation, ended
+cockpit and restored usable Map tools. Existing native alert and cockpit rules
+apply; no new alert design is invented. [Failure](review-278/retry-final/8478334A-0785-44BF-BC4F-1443B575045F.png)
+→ [successful retry](review-278/retry-final/0B576F98-0AC9-4DEB-AB9B-6E73E734816C.png)
+→ [preserved panel](review-278/retry-final/6643829A-92BD-475A-8708-F8D3B2307883.png).
+Pending-read cancellation uses the same sequence, separately captured. Flight,
+recording and revision are included in both intent and stale-result guards;
+replacement/disarm coordinator cases remain passing. No new release/continuation,
+text-size, screen-reader or detector scope.
+
+Review reruns: one avoidable test selector ambiguity, then targeted checks after
+the zero-width first-layout defect discovered by required direct screenshot
+inspection. Passing unit, geography and unchanged recording checks were reused
+until their inputs changed; no evidence-only reruns. Intermediate exports remain
+at/private/tmp/issue-271-review-intermediate; only the diagnostic and final
+captures are published. Human visual/product acceptance remains pending.
+
+Final direct device check confirmed both findings fixed, including live resizing
+and usable Charts after Return. Preview remains running on AP01-iPad-11-Reference
+(fullscreen summary; Device Hub → View Screen). Human acceptance stays separate.
+
+Review remediation active effort estimate: contract/baseline6min, implementation6min,
+fixture/test repair3min, verification14min, documentation/publication5min. Permission
+waits excluded. Unchanged Reduce Motion evidence is reused: fitting remains
+nonanimated, and no interaction/touch-target styling changed in this remediation.

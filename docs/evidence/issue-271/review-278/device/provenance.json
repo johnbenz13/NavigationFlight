@@ -1,0 +1,18 @@
+{
+  "source": "Final source after BuildProject043555; app source unchanged during final test/device runs",
+  "scheme": "NavigationFlight",
+  "configuration": "Debug iphonesimulator",
+  "device": "AP01-iPad-11-Reference",
+  "OS": "27.2 (24B8117)",
+  "synthetic": "Manual/no-track northeast; destinationlongitude35.2; summaryread fail-once",
+  "artifactRoot": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/2042BECD-6641-4222-8786-066CD6F0EE5E/DeviceInteractionSynthesize",
+  "captures": {
+    "read-error": "04_43_52_939",
+    "successful-retry": "04_44_13_719",
+    "preserved-panel": "04_44_18_076",
+    "charts": "04_44_23_840",
+    "resized": "04_44_36_844",
+    "owner-preview": "04_44_44_640"
+  },
+  "settings": "Default text; no map gestures; resize495x948; restored834x1194"
+}

@@ -45,12 +45,16 @@ to Summary. Successful Debrief returns to Summary. Every route is read-only.
 The existing engine/store remain completion and durability authority; no second
 recording owner, detector policy or storage schema is introduced. Cockpit feature
 presentation loads by recording identity and effective journal revision, rejects
-stale reads, and defers replacement while a pilot-controlled presentation is open.
+stale reads, and defers automatic replacement while a pilot-controlled presentation
+is open. Explicit entry is keyed separately to Flight/recording/revision, so a
+same-recording read retry preserves intent while a replacement discards it.
 A failed summary read keeps cockpit access and uses the existing error presentation
 with View Flight Summary available to retry.
 
 Map rendering reuses the bundled chart provider and MapLibre, with immediate fitting
-and no live location or celebratory motion. Debrief reuses existing cancellation
+and no live location or celebratory motion. Endpoint tags are centered above
+their geographic markers, and fitting reserves their measured bounds in every
+route direction and after resizing. Debrief reuses existing cancellation
 checks and view-scoped tasks. The synthetic fixture is DEBUG-only, requires a
 disposable UI-test library, and contains no private recordings. It is presentation
 and projection evidence, not a physically realistic detector trace or release

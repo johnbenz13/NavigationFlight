@@ -1,4 +1,6 @@
 import Foundation
+import MapLibre
+import UIKit
 import FlightEvidenceCore
 import Testing
 @testable import NavigationFlight
@@ -89,6 +91,35 @@ struct FlightCompletionSummaryTests {
         await coordinator.arm(flight: replacement, flightPlanSnapshot: plan)
         #expect(coordinator.completedRecording == nil)
         await coordinator.disarm()
+    }
+
+    @MainActor
+    @Test("Full endpoint annotation bounds fit at every camera edge", arguments: [351.0, 366, 378, 416, 471, 690, 786])
+    func endpointBounds(width: Double) throws {
+        let titles = ["Herzliya · Planned departure", "Hadera CTR · Planned destination"]
+        let height = width / 1.83
+        let viewport = CGRect(x: 0, y: 0, width: width, height: height)
+        let padding = FlightCompletionOverview.Coordinator.endpointPadding(titles: titles, width: width)
+        var eastWestFrames: [CGRect] = []
+        for (index, title) in titles.enumerated() {
+            let view = FlightCompletionOverview.Coordinator.endpointView(title: title, width: width)
+            let label = try #require(view.subviews.compactMap { $0 as? UILabel }.first)
+            let required = label.sizeThatFits(.init(width: label.bounds.width - 16, height: .greatestFiniteMagnitude))
+            #expect(label.bounds.height >= required.height + 12)
+            for x in [padding.left, width - padding.right] {
+                for y in [padding.top, height - padding.bottom] {
+                    let frame = CGRect(x: x - view.bounds.width / 2 + view.centerOffset.dx,
+                        y: y - view.bounds.height / 2 + view.centerOffset.dy,
+                        width: view.bounds.width, height: view.bounds.height)
+                    #expect(viewport.contains(frame))
+                    if y == padding.top && x == (index == 0 ? padding.left : width - padding.right) {
+                        eastWestFrames.append(frame)
+                    }
+                }
+            }
+        }
+        try #require(eastWestFrames.count == 2)
+        #expect(!eastWestFrames[0].intersects(eastWestFrames[1]))
     }
 
     private func fixture() async throws -> (FlightRecordingEngine, InMemoryFlightRecordingStore) {

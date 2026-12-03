@@ -1,0 +1,12 @@
+{
+  "reviewedHead": "8f24915",
+  "initialLayoutCapture": {
+    "file": "initial-layout-before-fix.png",
+    "originalResult": "Test-NavigationFlight-2026.12.03_04-32-09-+0200.xcresult",
+    "test": "NavigationFlightUITests/testCompletedSummaryReadRetryWithMapTools()",
+    "attachment": "278 R2 fail-once explicit summary portrait",
+    "status": "Superseded; MapLibre requested annotation view at zero initial width; fixed by recreating at first valid fit"
+  },
+  "intermediateExports": "/private/tmp/issue-271-review-intermediate",
+  "baseline": "PR 278 R1 Baseline-04_25_45_450; reviewed head, no map gestures"
+}

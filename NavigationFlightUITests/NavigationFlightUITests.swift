@@ -37,6 +37,67 @@ final class NavigationFlightUITests: XCTestCase {
     }
 
     @MainActor
+    func testCompletedSummaryReadRetryWithMapTools() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Nonmodal Map tools entry is an iPad interaction")
+        for read in ["fail-once", "pending-once"] {
+            let app = launchCockpit(planData: try completedSummaryPlanData(), positionCheckState: "ready",
+                fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stopped",
+                    "NAVIGATION_FLIGHT_UI_TEST_COMPLETED_SUMMARY": "manual",
+                    "NAVIGATION_FLIGHT_UI_TEST_SUMMARY_READ": read])
+            startAmendmentFixture(in: app, dismissChecklist: false)
+            if read == "fail-once" {
+                let alert = app.alerts["Couldn’t Open Flight Summary"]
+                XCTAssertTrue(alert.waitForExistence(timeout: 5))
+                captureEvidence("278 R2 summary read failure portrait")
+                alert.buttons["OK"].tap()
+            }
+            let close = app.buttons["leg-start-checklist-close"]
+            if close.exists { close.tap() }
+            let review = app.buttons["view-flight-summary"]
+            XCTAssertTrue(review.waitForExistence(timeout: 5))
+            XCTAssertFalse(app.buttons["completion-return-to-flight"].exists)
+            app.buttons["Map tools"].tap()
+            XCTAssertTrue(app.buttons["map-tools-charts"].exists)
+            review.tap()
+            let back = app.buttons["completion-return-to-flight"]
+            XCTAssertTrue(back.waitForExistence(timeout: 5))
+            let overview = app.otherElements["completion-overview"]
+            expectation(for: NSPredicate(format: "value == %@", "Historical map loaded"), evaluatedWith: overview)
+            waitForExpectations(timeout: 10)
+            captureEvidence("278 R2 \(read) explicit summary portrait")
+            back.tap()
+            XCTAssertTrue(app.buttons["map-tools-charts"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["recording-status"].label.contains("ended"))
+            captureEvidence("278 R2 \(read) preserved panel portrait")
+            // The restored panel remains usable, not merely present.
+            app.buttons["map-tools-charts"].tap()
+            XCTAssertTrue(app.staticTexts["cockpit-charts-title"].waitForExistence(timeout: 5))
+            XCTAssertFalse(back.exists)
+        }
+    }
+
+    @MainActor
+    func testCompletedSummaryDirectionalEndpointLabels() throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        for direction in ["northeast", "east", "west"] {
+            XCUIDevice.shared.orientation = .portrait
+            let app = launchCockpit(planData: try completedSummaryPlanData(direction: direction), positionCheckState: "ready",
+                fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stopped",
+                    "NAVIGATION_FLIGHT_UI_TEST_COMPLETED_SUMMARY": "manual"])
+            startAmendmentFixture(in: app)
+            let overview = app.otherElements["completion-overview"]
+            expectation(for: NSPredicate(format: "value == %@", "Historical map loaded"), evaluatedWith: overview)
+            waitForExpectations(timeout: 10)
+            XCTAssertTrue(app.buttons["completion-open-debrief"].isHittable)
+            captureEvidence("278 R1 \(direction) initial portrait")
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                XCUIDevice.shared.orientation = .landscapeLeft
+                captureEvidence("278 R1 \(direction) resized landscape")
+            }
+        }
+    }
+
+    @MainActor
     func testCompletedSummaryCompactWidths() throws {
         try verifyCompletedSummary(mode: "manual")
         try verifyCompletedSummary(mode: "partial")
@@ -8385,13 +8446,18 @@ final class NavigationFlightUITests: XCTestCase {
         return app
     }
 
-    private func completedSummaryPlanData() throws -> Data {
+    private func completedSummaryPlanData(direction: String = "north") throws -> Data {
         func translate(_ value: Any) -> Any {
             if var object = value as? [String: Any] {
                 if let latitude = object["latitude"] as? Double,
                    let longitude = object["longitude"] as? Double, abs(latitude) < 1 {
                     object["latitude"] = 32.18 + latitude * 16
                     object["longitude"] = 34.83 + longitude
+                    if direction == "northeast" { object["longitude"] = 34.83 + latitude * 22 }
+                    if direction == "east" || direction == "west" {
+                        object["latitude"] = 32.18
+                        object["longitude"] = direction == "east" ? 34.83 + latitude * 22 : 35.2 - latitude * 22
+                    }
                 }
                 if object["name"] as? String == "Synthetic waypoint 1" { object["name"] = "Herzliya" }
                 if object["name"] as? String == "Synthetic waypoint 2" { object["name"] = "Hadera CTR" }

@@ -58,36 +58,55 @@ struct FlightCompletionOverview: UIViewRepresentable {
         }
 
         func mapView(_ mapView: MLNMapView, viewFor annotation: MLNAnnotation) -> MLNAnnotationView? {
+            Self.endpointView(title: annotation.title ?? nil, width: mapView.bounds.width, annotation: annotation)
+        }
+
+        static func endpointView(title: String?, width: CGFloat, annotation: MLNAnnotation? = nil) -> MLNAnnotationView {
             let view = MLNAnnotationView(annotation: annotation, reuseIdentifier: nil)
             let label = UILabel()
-            let title = annotation.title ?? nil
-            label.text = mapView.bounds.width < 600 ? title?.components(separatedBy: " · ").last : title
+            label.text = width < 600 ? title?.components(separatedBy: " · ").last : title
             label.font = .preferredFont(forTextStyle: .footnote)
             label.textColor = .label
             label.backgroundColor = .systemBackground
             label.textAlignment = .center
             label.layer.cornerRadius = 8
             label.clipsToBounds = true
-            label.sizeToFit()
-            label.frame.size.width = min(label.frame.width + 16, mapView.bounds.width * 0.45)
-            label.frame.size.height += 12
-            let marker = UIView(frame: .init(x: 0, y: (label.frame.height - 12) / 2, width: 12, height: 12))
+            label.numberOfLines = 0
+            let textSize = label.sizeThatFits(.init(width: max(1, width * 0.45 - 16), height: .greatestFiniteMagnitude))
+            label.frame.size = .init(width: ceil(textSize.width) + 16, height: ceil(textSize.height) + 12)
+            // Center the complete label above its geographic marker. Symmetric
+            // camera padding reserves these bounds for routes in any direction.
+            let marker = UIView(frame: .init(x: (label.frame.width - 12) / 2,
+                                             y: label.frame.height + 6, width: 12, height: 12))
             marker.backgroundColor = .systemBackground
             marker.layer.cornerRadius = 6
             marker.layer.borderWidth = 2
             marker.layer.borderColor = UIColor.label.cgColor
-            label.frame.origin.x = 18
-            view.frame = .init(x: 0, y: 0, width: label.frame.maxX, height: label.frame.height)
-            view.centerOffset = .init(dx: view.frame.width / 2 - 6, dy: 0)
+            view.frame = .init(x: 0, y: 0, width: label.frame.width, height: marker.frame.maxY)
+            view.centerOffset = .init(dx: 0, dy: 6 - view.frame.height / 2)
             view.addSubview(marker)
             view.addSubview(label)
             return view
+        }
+
+        static func endpointPadding(titles: [String], width: CGFloat) -> UIEdgeInsets {
+            let sizes = titles.map { endpointView(title: $0, width: width).bounds.size }
+            let halfWidth = sizes.map { $0.width / 2 }.max() ?? 0
+            let height = sizes.map(\.height).max() ?? 0
+            return .init(top: max(44, height + 12), left: max(36, halfWidth + 18),
+                         bottom: 44, right: max(36, halfWidth + 18))
         }
 
         func mapViewDidFinishRenderingFrame(_ mapView: MLNMapView, fullyRendered: Bool) {
             fit(mapView)
             guard fullyRendered, installed, mapView.window != nil, !reportedReady,
                   fittedSize == mapView.bounds.size else { return }
+            // Readiness includes actual rendered annotation bounds, not just
+            // loaded tiles. This also catches initial-layout clipping in UI tests.
+            guard (mapView.annotations ?? []).allSatisfy({ annotation in
+                guard let view = mapView.view(for: annotation) else { return false }
+                return mapView.bounds.contains(view.convert(view.bounds, to: mapView))
+            }) else { return }
             reportedReady = true
             onReady()
         }
@@ -98,13 +117,13 @@ struct FlightCompletionOverview: UIViewRepresentable {
             let points = summary.plannedRoute + summary.trackSegments.flatMap { $0.samples.map(\.coordinate) }
             let coordinates = points.map { CLLocationCoordinate2D(latitude: $0.latitudeDegrees, longitude: $0.longitudeDegrees) }
             guard !coordinates.isEmpty else { return }
+            let titles = (mapView.annotations ?? []).compactMap { $0.title ?? nil }
             mapView.setVisibleCoordinates(coordinates, count: UInt(coordinates.count),
-                edgePadding: UIEdgeInsets(top: 44, left: 36, bottom: 44, right: 36), animated: false)
-            let isResize = fittedSize != .zero
+                edgePadding: Self.endpointPadding(titles: titles, width: mapView.bounds.width), animated: false)
             fittedSize = mapView.bounds.size
-            // MapLibre retains annotation views across window resizing. Recreate
-            // them at the new width so labels remain visible and use compact text.
-            if isResize, let annotations = mapView.annotations, !annotations.isEmpty {
+            // Annotation views can be created before the map has a nonzero width.
+            // Recreate them after every valid fit, including the first layout.
+            if let annotations = mapView.annotations, !annotations.isEmpty {
                 mapView.removeAnnotations(annotations)
                 mapView.addAnnotations(annotations)
             }

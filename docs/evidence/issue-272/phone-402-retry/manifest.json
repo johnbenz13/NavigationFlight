@@ -1,0 +1,89 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "BD18BE8F-8539-4A89-9A82-549B454DC0E0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 failure same Flight resumed portrait_0_F0259888-A4D1-45D6-A7AC-155D1E854E19.png",
+        "timestamp" : 1796299712.765
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "10B5FDFA-ECC5-4C40-9BB2-BF2827070FAB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 continuation save failure portrait_0_48939E39-D458-4A70-869B-3A264FE296C5.png",
+        "timestamp" : 1796299709.499
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "A1358D1A-1E68-400B-B61B-5BC73CB133AC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 failure summary portrait_0_5031C6E3-3DA8-460D-B4B6-8716C93E4D59.png",
+        "timestamp" : 1796299706.365
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "5B776F92-D78D-43B4-B24A-1CB0B30BF5DA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 inspected primary before continuation_0_4D4810D2-1AC1-4B3C-8961-75CF7D1529B0.png",
+        "timestamp" : 1796299704.961
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "45DB0570-CB01-4F7C-BF9E-81261F07C720.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 summary hierarchy_0_5A785DF4-45B5-4F6B-BDFF-4926799FBF6B.txt",
+        "timestamp" : 1796299703.724
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "8762D016-6D42-402F-BAF2-4FF984F38911.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 eligible same Flight resumed portrait_0_E74AA0A0-7C2D-4EFC-879E-69E12A0C9D50.png",
+        "timestamp" : 1796299686.689
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "08B02E41-22D9-498F-A19F-25E509BE2A88.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 eligible summary portrait_0_3CD58F44-44EF-4B95-8AD1-AF7FE8E18429.png",
+        "timestamp" : 1796299683.713
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "58A514B5-5E9C-4A5C-ADF3-64DDFC9CA7D4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 inspected primary before continuation_0_8416F068-1E0D-449A-8437-012F6F3C6D3E.png",
+        "timestamp" : 1796299682.317
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "04E43768-E3C1-42D7-9F09-DB336AD7B990.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 summary hierarchy_0_87BD6F24-43AD-4255-B70A-A7E53C2202C5.txt",
+        "timestamp" : 1796299681.094
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testMistakenEndingSummaryEntryAndFailureRetry()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testMistakenEndingSummaryEntryAndFailureRetry"
+  }
+]

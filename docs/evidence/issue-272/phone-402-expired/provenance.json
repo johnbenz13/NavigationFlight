@@ -1,0 +1,82 @@
+{
+  "exportedAt": "2026-12-03T12:10:29.566028+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.12.03_14-03-56-+0200.xcresult",
+  "resultInfoSHA256": "71e657ce7e1280ab3551ae45d6e499cbead8ad1ba0544fedd0683e9501e56e8c",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+          "deviceName": "AP01-iPhone-16-Pro",
+          "modelName": "iPhone 16 Pro",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 4,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796299715.013,
+    "passedTests": 4,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796299436.081,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 4
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "3373c369a7d4b362ce9c00f38d3ba6c0a30d7d76",
+    "status": " M FlightEvidenceCore/Sources/FlightEvidenceCore/DiagnosticBundleCodec.swift\n M FlightEvidenceCore/Tests/FlightEvidenceCoreTests/DiagnosticBundleCodecTests.swift\n M GLOSSARY.md\n M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift\n M NavigationFlight/Data/Recording/FlightCompletionTransaction.swift\n M NavigationFlight/Data/Recording/FlightEvidenceMapper.swift\n M NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift\n M NavigationFlight/Data/Recording/FlightRecordingStore.swift\n M NavigationFlight/Data/Recording/GPXExporter.swift\n M NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift\n M NavigationFlight/Domain/Recording/FlightCompletionIntent.swift\n M NavigationFlight/Domain/Recording/FlightCompletionRecord.swift\n M NavigationFlight/Domain/Recording/FlightRecording.swift\n M NavigationFlight/Domain/Recording/FlightRecordingEngine.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Flights/FlightCompletionSummaryView.swift\n M NavigationFlight/Features/Flights/FlightDebrief.swift\n M NavigationFlight/Features/Flights/FlightRecordingSummaryProjector.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\n M NavigationFlightTests/FlightCompletionTests.swift\nAM NavigationFlightTests/FlightContinuationTests.swift\n M NavigationFlightTests/GPXExporterTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\nA  docs/evidence/issue-272/README.md\n?? FlightEvidenceCore/.build/\n?? docs/evidence/issue-272/baseline/\n?? docs/evidence/issue-272/device-final/\n?? docs/evidence/issue-272/early-render/\n?? docs/evidence/issue-272/ipad-final-expired/\n?? docs/evidence/issue-272/ipad-final-landscape/\n?? docs/evidence/issue-272/ipad-final-primary/\n?? docs/evidence/issue-272/ipad-final-retry/\n?? docs/evidence/issue-272/ipad-primary/\n?? docs/evidence/issue-272/phone-402-intermediate/\n?? docs/evidence/issue-272/phone-402-retry/\n?? docs/features/CONTINUE-THE-SAME-FLIGHT_DELIVERY.md\n?? docs/technical/CONTINUE-THE-SAME-FLIGHT.md\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testMistakenEndingExpired()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "FEB7FAE6-5B00-40EA-A888-7397173AB971.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "272 expired summary portrait_0_9C612CA7-6B90-47B3-A74F-78368A7D7774.png",
+        "timestamp": 1796299634.617
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "f9d0ad30931e54f8e942de62bb8a0df9ebb2dbd0e6208fcd1a579cac9ecd1d70"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testMistakenEndingExpired()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "F4BF569E-4720-4217-A02A-4AADE8014336.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "272 expired cockpit portrait_0_A5E510AD-8CC8-4D73-ABE8-C30262F3E250.png",
+        "timestamp": 1796299637.485
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "dae4d1690fbd68011d5e64d5fb057a4932d99c0c901129d5a4372d376c4e39fc"
+    }
+  ]
+}

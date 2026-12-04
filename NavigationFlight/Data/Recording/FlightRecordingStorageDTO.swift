@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 nonisolated struct FlightRecordingManifestDTO: Codable {
-    static let currentSchemaVersion = 7
+    static let currentSchemaVersion = 8
 
     var schemaVersion: Int
     let id: UUID

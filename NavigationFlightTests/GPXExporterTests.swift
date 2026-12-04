@@ -136,10 +136,10 @@ struct GPXExporterTests {
 
         let failedDirectory = try makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: failedDirectory) }
-        let destination = failedDirectory.appending(path: "Coastal-19700101T000140Z-12345678.gpx")
-        try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: false)
+        let destination = failedDirectory.appending(path: "not-a-directory")
+        try Data("retained".utf8).write(to: destination)
         await #expect(throws: (any Error).self) {
-            try await GPXExporter(temporaryDirectory: failedDirectory).export(snapshot: snapshot)
+            try await GPXExporter(temporaryDirectory: destination).export(snapshot: snapshot)
         }
         let names = try FileManager.default.contentsOfDirectory(atPath: failedDirectory.path)
         #expect(names == [destination.lastPathComponent])

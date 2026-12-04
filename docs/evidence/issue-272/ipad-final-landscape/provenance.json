@@ -1,0 +1,98 @@
+{
+  "exportedAt": "2026-12-03T12:03:49.000166+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.12.03_14-01-17-+0200.xcresult",
+  "resultInfoSHA256": "5c9689aa64284ec4706b384252f000f7d839eb992d3e9b7ae7d6d29afc9ead6a",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 4,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796299407.609,
+    "passedTests": 4,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796299277.405,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 4
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "3373c369a7d4b362ce9c00f38d3ba6c0a30d7d76",
+    "status": " M FlightEvidenceCore/Sources/FlightEvidenceCore/DiagnosticBundleCodec.swift\n M FlightEvidenceCore/Tests/FlightEvidenceCoreTests/DiagnosticBundleCodecTests.swift\n M GLOSSARY.md\n M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Recording/DiskFlightRecordingStore.swift\n M NavigationFlight/Data/Recording/FlightCompletionTransaction.swift\n M NavigationFlight/Data/Recording/FlightEvidenceMapper.swift\n M NavigationFlight/Data/Recording/FlightRecordingStorageDTO.swift\n M NavigationFlight/Data/Recording/FlightRecordingStore.swift\n M NavigationFlight/Data/Recording/GPXExporter.swift\n M NavigationFlight/Data/Recording/InMemoryFlightRecordingStore.swift\n M NavigationFlight/Domain/Recording/FlightCompletionIntent.swift\n M NavigationFlight/Domain/Recording/FlightCompletionRecord.swift\n M NavigationFlight/Domain/Recording/FlightRecording.swift\n M NavigationFlight/Domain/Recording/FlightRecordingEngine.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Flights/FlightCompletionSummaryView.swift\n M NavigationFlight/Features/Flights/FlightDebrief.swift\n M NavigationFlight/Features/Flights/FlightRecordingSummaryProjector.swift\n M NavigationFlight/Features/Recording/FlightRecordingCoordinator.swift\n M NavigationFlightTests/FlightCompletionTests.swift\nAM NavigationFlightTests/FlightContinuationTests.swift\n M NavigationFlightTests/GPXExporterTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\nA  docs/evidence/issue-272/README.md\n?? FlightEvidenceCore/.build/\n?? docs/evidence/issue-272/baseline/\n?? docs/evidence/issue-272/early-render/\n?? docs/evidence/issue-272/ipad-final-expired/\n?? docs/evidence/issue-272/ipad-final-primary/\n?? docs/evidence/issue-272/ipad-final-retry/\n?? docs/evidence/issue-272/ipad-primary/\n?? docs/features/CONTINUE-THE-SAME-FLIGHT_DELIVERY.md\n?? docs/technical/CONTINUE-THE-SAME-FLIGHT.md\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testMistakenEndingLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "242E548B-A1BA-4EC3-A711-82B05B251314.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "272 eligible summary landscape_0_718C5289-DDA6-4D08-8EDA-F162D21FED1D.png",
+        "timestamp": 1796299319.56
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "209b72b301e7dbd84dcf8a500b7498554eed55acc0d88cb5e801b1977468d750"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testMistakenEndingLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "BEE1A9E5-6E6D-4F4C-975C-65A87E147EF0.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "272 eligible cockpit landscape_0_48B8C7D6-A6C4-4CDD-84E3-39E29D2FEEC8.png",
+        "timestamp": 1796299322.813
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "b029f770995a0cb1356f32316283374af21915bbceed557d64578098df5ccd64"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testMistakenEndingLandscape()",
+      "attachment": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "63CD8EC5-A0EA-4B48-B1FB-FAEF708DEDE3.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "272 eligible same Flight resumed landscape_0_BC21EC11-E40A-4052-95AE-C7408A03529D.png",
+        "timestamp": 1796299325.998
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "c6524260023f8f420021b847c9833458cd3e6f8a525dcc5552fb0a1e4d7a47da"
+    }
+  ]
+}

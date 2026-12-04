@@ -130,7 +130,7 @@ struct FlightCompletionTests {
         #expect(ended.recording?.closure?.outcome == .complete)
         let restored = try await DiskFlightRecordingStore(rootDirectory: root).readSnapshot(id: intent.recordingID)
         #expect(restored.events.count == 3)
-        #expect(restored.recording.sourceSchemaVersion == 7)
+        #expect(restored.recording.sourceSchemaVersion == 8)
         #expect(restored.recording.closure == ended.recording?.closure)
         #expect(try await engine.commitCompletion(intent, at: .seconds(12)) == ended)
         await #expect(throws: (any Error).self) {

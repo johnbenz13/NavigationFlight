@@ -1,0 +1,178 @@
+[
+  {
+    "key": "272-broad-final",
+    "counts": {
+      "expectedFailures": 0,
+      "failed": 1,
+      "notRun": 0,
+      "passed": 165,
+      "skipped": 0,
+      "total": 166
+    },
+    "summary": "166 tests: 165 passed, 1 failed, 0 skipped, 0 expected failures, 0 not run",
+    "summaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F2A8CB4F-1474-4472-AE68-56039E1F05DE/RunSomeTests/E0FC26E0-54C3-4B1B-9A04-CD0003DFC2A6.txt",
+    "result": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F2A8CB4F-1474-4472-AE68-56039E1F05DE/RunSomeTests/Test-NavigationFlight-2026.12.03_14-09-22-+0200.xcresult",
+    "failures": [
+      {
+        "displayName": "Corrupt package exposes a deletable unavailable detail without reading evidence",
+        "errorMessages": [
+          "NavigationFlight/NavigationFlightTests/FlightRecordingLibraryTests.swift:102 FlightRecordingLibraryTests/corruptPackageDetail(): Expectation failed: detail.flightPlanTitle == \"Unavailable recording\"\ndetail.flightPlanTitle → \"Unreadable recording\""
+        ],
+        "identifier": "FlightRecordingLibraryTests/corruptPackageDetail()",
+        "state": "Failed",
+        "targetName": "NavigationFlightTests"
+      }
+    ]
+  },
+  {
+    "key": "272-last-store",
+    "counts": {
+      "expectedFailures": 0,
+      "failed": 0,
+      "notRun": 0,
+      "passed": 39,
+      "skipped": 0,
+      "total": 39
+    },
+    "summary": "39 tests: 39 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
+    "summaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F2A8CB4F-1474-4472-AE68-56039E1F05DE/RunSomeTests/B556D5EE-AB4F-4A37-B6BF-2491A9964E14.txt",
+    "result": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F2A8CB4F-1474-4472-AE68-56039E1F05DE/RunSomeTests/Test-NavigationFlight-2026.12.03_14-19-20-+0200.xcresult",
+    "failures": []
+  },
+  {
+    "key": "272-recovery-tests",
+    "counts": {
+      "expectedFailures": 0,
+      "failed": 5,
+      "notRun": 0,
+      "passed": 143,
+      "skipped": 0,
+      "total": 148
+    },
+    "summary": "148 tests: 143 passed, 5 failed, 0 skipped, 0 expected failures, 0 not run",
+    "summaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F2A8CB4F-1474-4472-AE68-56039E1F05DE/RunSomeTests/E33457AC-FC11-4831-85ED-B49D7B5E61FE.txt",
+    "result": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F2A8CB4F-1474-4472-AE68-56039E1F05DE/RunSomeTests/Test-NavigationFlight-2026.12.03_13-59-50-+0200.xcresult",
+    "failures": [
+      {
+        "displayName": "Manifest version two preserves the detector policy through checkpoint and closure",
+        "errorMessages": [
+          "NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift:201 DiskFlightRecordingStoreTests/detectorPolicyPersistence(): Caught error: .corruptPackage(id: Optional(2F993E0F-8F7F-4A33-A217-9269A05B58AA))"
+        ],
+        "identifier": "DiskFlightRecordingStoreTests/detectorPolicyPersistence()",
+        "state": "Failed",
+        "targetName": "NavigationFlightTests"
+      },
+      {
+        "displayName": "An active recording cannot be deleted, while a closed recording can",
+        "errorMessages": [
+          "NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift:266 DiskFlightRecordingStoreTests/activeRecordingDeletionGuard(): Caught error: .corruptPackage(id: Optional(47F94E23-8AF7-4AD4-80F9-5182AC62246D))"
+        ],
+        "identifier": "DiskFlightRecordingStoreTests/activeRecordingDeletionGuard()",
+        "state": "Failed",
+        "targetName": "NavigationFlightTests"
+      },
+      {
+        "displayName": "Successful close publishes the closure and next journal sequence together",
+        "errorMessages": [
+          "NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift:397 DiskFlightRecordingStoreTests/successfulClose(): Caught error: .corruptPackage(id: Optional(0D682973-C3CE-48DF-8B14-1CAC123E60FB))"
+        ],
+        "identifier": "DiskFlightRecordingStoreTests/successfulClose()",
+        "state": "Failed",
+        "targetName": "NavigationFlightTests"
+      },
+      {
+        "displayName": "Removal deletes the complete closed package and reports success only after durable absence",
+        "errorMessages": [
+          "NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift:431 DiskFlightRecordingStoreTests/closedPackageRemovalIsDurable(): Caught error: .corruptPackage(id: Optional(6DAFA5EC-68A0-4F27-A9D1-9BFB469EE258))"
+        ],
+        "identifier": "DiskFlightRecordingStoreTests/closedPackageRemovalIsDurable()",
+        "state": "Failed",
+        "targetName": "NavigationFlightTests"
+      },
+      {
+        "displayName": "Failed removal preserves every package file",
+        "errorMessages": [
+          "NavigationFlight/NavigationFlightTests/DiskFlightRecordingStoreTests.swift:472 DiskFlightRecordingStoreTests/failedRemovalPreservesPackage(): Expectation failed: expected error \".operationFailed(id: Optional(F7C9CFB2-7365-4441-8C90-B870B0E79507))\" of type FlightRecordingStoreError, but \".corruptPackage(id: Optional(F7C9CFB2-7365-4441-8C90-B870B0E79507))\" of type FlightRecordingStoreError was thrown instead: FlightRecordingStoreError.operationFailed(id: seed.recording.id)\ncorruptPackage → (id: Optional(F7C9CFB2-7365-4441-8C90-B870B0E79507))"
+        ],
+        "identifier": "DiskFlightRecordingStoreTests/failedRemovalPreservesPackage()",
+        "state": "Failed",
+        "targetName": "NavigationFlightTests"
+      }
+    ]
+  },
+  {
+    "key": "272-ipad-final-ui",
+    "counts": {
+      "expectedFailures": 0,
+      "failed": 0,
+      "notRun": 0,
+      "passed": 4,
+      "skipped": 0,
+      "total": 4
+    },
+    "summary": "4 tests: 4 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
+    "summaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F2A8CB4F-1474-4472-AE68-56039E1F05DE/RunSomeTests/9C2FFF5B-EC31-4054-A173-3B7606CFF055.txt",
+    "result": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F2A8CB4F-1474-4472-AE68-56039E1F05DE/RunSomeTests/Test-NavigationFlight-2026.12.03_14-01-17-+0200.xcresult",
+    "failures": []
+  },
+  {
+    "key": "272-phone402-ui",
+    "counts": {
+      "expectedFailures": 0,
+      "failed": 0,
+      "notRun": 0,
+      "passed": 4,
+      "skipped": 0,
+      "total": 4
+    },
+    "summary": "4 tests: 4 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
+    "summaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F2A8CB4F-1474-4472-AE68-56039E1F05DE/RunSomeTests/899B8722-C5C5-470B-9199-BA7CE4046F24.txt",
+    "result": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F2A8CB4F-1474-4472-AE68-56039E1F05DE/RunSomeTests/Test-NavigationFlight-2026.12.03_14-03-56-+0200.xcresult",
+    "failures": []
+  },
+  {
+    "key": "272-phone440-ui",
+    "counts": {
+      "expectedFailures": 0,
+      "failed": 0,
+      "notRun": 0,
+      "passed": 1,
+      "skipped": 0,
+      "total": 1
+    },
+    "summary": "1 tests: 1 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
+    "summaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F2A8CB4F-1474-4472-AE68-56039E1F05DE/RunSomeTests/C4FAB6BD-06A4-4D16-A14E-E091249761D5.txt",
+    "result": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F2A8CB4F-1474-4472-AE68-56039E1F05DE/RunSomeTests/Test-NavigationFlight-2026.12.03_14-11-44-+0200.xcresult",
+    "failures": []
+  },
+  {
+    "key": "272-phone402-final",
+    "counts": {
+      "expectedFailures": 0,
+      "failed": 0,
+      "notRun": 0,
+      "passed": 2,
+      "skipped": 0,
+      "total": 2
+    },
+    "summary": "2 tests: 2 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
+    "summaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F2A8CB4F-1474-4472-AE68-56039E1F05DE/RunSomeTests/8A3B99A1-8F6C-4FF5-AEA7-FAB76B9BE9CF.txt",
+    "result": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F2A8CB4F-1474-4472-AE68-56039E1F05DE/RunSomeTests/Test-NavigationFlight-2026.12.03_14-17-07-+0200.xcresult",
+    "failures": []
+  },
+  {
+    "key": "272-phone390-corrected",
+    "counts": {
+      "expectedFailures": 0,
+      "failed": 0,
+      "notRun": 0,
+      "passed": 1,
+      "skipped": 0,
+      "total": 1
+    },
+    "summary": "1 tests: 1 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
+    "summaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F2A8CB4F-1474-4472-AE68-56039E1F05DE/RunSomeTests/E6E39A38-2407-4ECB-ADAB-DE3F459E9D59.txt",
+    "result": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F2A8CB4F-1474-4472-AE68-56039E1F05DE/RunSomeTests/Test-NavigationFlight-2026.12.03_14-20-42-+0200.xcresult",
+    "failures": []
+  }
+]

@@ -100,6 +100,13 @@ nonisolated struct FlightRecordingSummaryProjector: Sendable {
         var gapStart: Date?
         var gaps: [Range<Date>] = []
         for event in events.sorted(by: { $0.sequence < $1.sequence }) {
+            if case .flightCompletion(let record) = event.payload {
+                if record.endsFlight { gapStart = gapStart ?? record.confirmedAt }
+                if record.action == .continueFlight {
+                    if let gapStart, gapStart < record.confirmedAt { gaps.append(gapStart..<record.confirmedAt) }
+                    gapStart = nil
+                }
+            }
             guard case .locationAvailabilityChanged(let availability) = event.payload else { continue }
             switch availability {
             case .resumed:

@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "7E096AF7-30F6-4A95-A1E5-02C798E56703.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 unavailable same Flight resumed portrait_0_C94DC3B5-F30E-4CFC-946D-8EC3A19FF974.png",
+        "timestamp" : 1796300723.632
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "33D045AA-F218-4555-8C35-57869DF5D8BF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 unavailable summary portrait_0_6E74A44B-54AE-49EC-B1C5-1D1B46B903E2.png",
+        "timestamp" : 1796300720.154
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "22638643-937C-4DF9-A935-35DCEC27CE5F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 inspected primary before continuation_0_55D5FB8E-5923-47AA-838B-849FB274778B.png",
+        "timestamp" : 1796300718.479
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "7696FEC1-E3FF-4DBF-ADC2-1D60D430009E.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 summary hierarchy_0_A162C122-E3FE-476A-9DEE-5182C6FE896C.txt",
+        "timestamp" : 1796300717.164
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testMistakenEndingUnavailableGeography()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testMistakenEndingUnavailableGeography"
+  }
+]

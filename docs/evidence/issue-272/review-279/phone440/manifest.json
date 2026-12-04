@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "BA34D3DE-9DFB-48E2-A270-A6F9CFA05785",
+        "deviceName" : "Issue272-Phone440",
+        "exportedFileName" : "BA308ADF-019B-40E4-A4FB-BF72F5686F08.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "279 summary-return reconciled portrait_0_AA7F2E7A-8113-48A9-B835-18B425EF78DD.png",
+        "timestamp" : 1796312608.243
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "BA34D3DE-9DFB-48E2-A270-A6F9CFA05785",
+        "deviceName" : "Issue272-Phone440",
+        "exportedFileName" : "26FE3715-4D59-4695-88A2-017D304A37F1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "279 repeated continuation failure portrait_0_02EB7160-A0E9-4D70-97CF-639591CF6B26.png",
+        "timestamp" : 1796312604.441
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "BA34D3DE-9DFB-48E2-A270-A6F9CFA05785",
+        "deviceName" : "Issue272-Phone440",
+        "exportedFileName" : "04B234C6-1B9C-45D1-B416-6A3CC5376210.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "279 summary-return continuation failure portrait_0_B5D031C8-9CF1-417D-8AE6-DEF343A74344.png",
+        "timestamp" : 1796312599.943
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testContinuationReviewSummaryReturnAndRetry()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testContinuationReviewSummaryReturnAndRetry"
+  }
+]

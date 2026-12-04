@@ -1,0 +1,36 @@
+{
+  "activeTestPlanName": "NavigationFlight",
+  "counts": {
+    "expectedFailures": 0,
+    "failed": 1,
+    "notRun": 0,
+    "passed": 1,
+    "skipped": 0,
+    "total": 2
+  },
+  "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/7036A88E-CB22-46C8-B4E1-CF3771A87DFD/RunSomeTests/test-console-log-2026-12-03T17-37-57+02-00.txt",
+  "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/7036A88E-CB22-46C8-B4E1-CF3771A87DFD/RunSomeTests/7F03AC5A-58A8-4CCF-8B97-7317510863A9.txt",
+  "results": [
+    {
+      "displayName": "testContinuationReviewCockpitFailureAndSaving()",
+      "errorMessages": [
+        "NavigationFlight/NavigationFlightUITests/NavigationFlightUITests.swift:46 NavigationFlightUITests/testContinuationReviewCockpitFailureAndSaving(): Failed to determine hittability of \"continue-this-flight\" Button: Activation point invalid and no suggested hit points based on element frame"
+      ],
+      "identifier": "NavigationFlightUITests/testContinuationReviewCockpitFailureAndSaving()",
+      "state": "Failed",
+      "targetName": "NavigationFlightUITests"
+    },
+    {
+      "displayName": "testContinuationReviewSummaryReturnAndRetry()",
+      "errorMessages": [],
+      "identifier": "NavigationFlightUITests/testContinuationReviewSummaryReturnAndRetry()",
+      "state": "Passed",
+      "targetName": "NavigationFlightUITests"
+    }
+  ],
+  "schemeName": "NavigationFlight",
+  "summary": "2 tests: 1 passed, 1 failed, 0 skipped, 0 expected failures, 0 not run",
+  "totalResults": 2,
+  "truncated": false,
+  "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/7036A88E-CB22-46C8-B4E1-CF3771A87DFD/RunSomeTests/Test-NavigationFlight-2026.12.03_17-37-57-+0200.xcresult"
+}

@@ -281,6 +281,16 @@ struct RootView: View {
                 }
             }, beforeAppend: { event in
                 if environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] != nil,
+                   environment["NAVIGATION_FLIGHT_UI_TEST_CONTINUATION"] == "failure",
+                   case .flightCompletion(let record) = event.payload, record.action == .continueFlight {
+                    let attempt = completionAttempts.withLock { count in count += 1; return count }
+                    if attempt == 1, environment["NAVIGATION_FLIGHT_UI_TEST_CONTINUATION_SAVE_DELAY"] == "1" {
+                        Thread.sleep(forTimeInterval: 5)
+                    }
+                    let failures = Int(environment["NAVIGATION_FLIGHT_UI_TEST_CONTINUATION_FAILURES"] ?? "1") ?? 1
+                    if attempt <= failures { throw FlightRecordingStoreError.operationFailed(id: record.recordingID) }
+                }
+                if environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] != nil,
                    environment["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS"] == "failure",
                    case .flightCompletion(let record) = event.payload, record.endsFlight {
                     let first = completionAttempts.withLock { count in count += 1; return count == 1 }

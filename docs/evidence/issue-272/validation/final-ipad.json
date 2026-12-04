@@ -1,0 +1,14 @@
+{
+  "counts": {
+    "expectedFailures": 0,
+    "failed": 0,
+    "notRun": 0,
+    "passed": 2,
+    "skipped": 0,
+    "total": 2
+  },
+  "summary": "2 tests: 2 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
+  "summaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F2A8CB4F-1474-4472-AE68-56039E1F05DE/RunSomeTests/FE83AA28-AA55-4E78-921D-DF4604018C3E.txt",
+  "result": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F2A8CB4F-1474-4472-AE68-56039E1F05DE/RunSomeTests/Test-NavigationFlight-2026.12.03_14-24-01-+0200.xcresult",
+  "failures": []
+}

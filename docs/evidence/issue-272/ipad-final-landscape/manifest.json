@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "63CD8EC5-A0EA-4B48-B1FB-FAEF708DEDE3.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 eligible same Flight resumed landscape_0_BC21EC11-E40A-4052-95AE-C7408A03529D.png",
+        "timestamp" : 1796299325.998
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "BEE1A9E5-6E6D-4F4C-975C-65A87E147EF0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 eligible cockpit landscape_0_48B8C7D6-A6C4-4CDD-84E3-39E29D2FEEC8.png",
+        "timestamp" : 1796299322.813
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "242E548B-A1BA-4EC3-A711-82B05B251314.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 eligible summary landscape_0_718C5289-DDA6-4D08-8EDA-F162D21FED1D.png",
+        "timestamp" : 1796299319.56
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "88E0F87F-BDB5-4D37-9614-63C23417551E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 inspected primary before continuation_0_5A046AEA-82F1-473C-B641-50C3F07AD951.png",
+        "timestamp" : 1796299318.041
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "890C593B-C6A9-41EE-A9F7-DAC12C4B43F2.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "272 summary hierarchy_0_0BBAF82C-EB60-43E2-AB1B-1F3C279C049D.txt",
+        "timestamp" : 1796299316.706
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testMistakenEndingLandscape()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testMistakenEndingLandscape"
+  }
+]

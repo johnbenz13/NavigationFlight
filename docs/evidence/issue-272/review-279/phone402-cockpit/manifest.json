@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "5CB289D9-8BA4-4C4E-9318-7C930D82DD9C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "279 cockpit reconciled portrait_0_9A0D22DD-FAB7-46FE-96E5-6C244DFF6BE6.png",
+        "timestamp" : 1796312423.984
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "E42B2B32-0F3D-499D-89A6-764B8B0018CE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "279 cockpit continuation failure portrait_0_93FDB4C6-7D56-4698-8B79-E9A844F81526.png",
+        "timestamp" : 1796312420.427
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "4E6C14FF-4ABE-45F5-ADA8-D3E34328ED28.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "279 continuation saving portrait_0_EC702474-DBB6-4291-AE68-5C5FF99E1E68.png",
+        "timestamp" : 1796312416.567
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testContinuationReviewCockpitFailureAndSaving()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testContinuationReviewCockpitFailureAndSaving"
+  }
+]

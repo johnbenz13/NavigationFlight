@@ -1,0 +1,68 @@
+================================================================================
+TEST RESULTS SUMMARY
+================================================================================
+Generated: 2026-12-03T15:34:59Z
+Total Results: 4
+================================================================================
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 1/4
+TEST_TARGET: NavigationFlightUITests
+TEST_IDENTIFIER: NavigationFlightUITests/testContinuationReviewSummaryReturnAndRetry()
+TEST_DISPLAY_NAME: testContinuationReviewSummaryReturnAndRetry()
+TEST_STATE: Failed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightUITests/NavigationFlightUITests.swift
+TEST_LINE_NUMBER: 11
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 1
+
+TEST_ISSUES:
+    NavigationFlight/NavigationFlightUITests/NavigationFlightUITests.swift:60 NavigationFlightUITests/testContinuationReviewSummaryReturnAndRetry(): XCTAssertTrue failed: throwing "NSInternalInconsistencyException: Invalid query - string identifier 'Recording remains stopped until this correction is saved. Retry to reconcile the operation. Your original ending and history are preserved.' exceeds maximum length of 128 characters. You can work around this limitation by constructing a query with a custom NSPredicate that specifies the property (label, title, value, placeholderValue, or identifier) to match against."
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 2/4
+TEST_TARGET: NavigationFlightUITests
+TEST_IDENTIFIER: NavigationFlightUITests/testContinuationReviewCockpitFailureAndSaving()
+TEST_DISPLAY_NAME: testContinuationReviewCockpitFailureAndSaving()
+TEST_STATE: Failed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightUITests/NavigationFlightUITests.swift
+TEST_LINE_NUMBER: 16
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 1
+
+TEST_ISSUES:
+    NavigationFlight/NavigationFlightUITests/NavigationFlightUITests.swift:60 NavigationFlightUITests/testContinuationReviewCockpitFailureAndSaving(): XCTAssertTrue failed: throwing "NSInternalInconsistencyException: Invalid query - string identifier 'Recording remains stopped until this correction is saved. Retry to reconcile the operation. Your original ending and history are preserved.' exceeds maximum length of 128 characters. You can work around this limitation by constructing a query with a custom NSPredicate that specifies the property (label, title, value, placeholderValue, or identifier) to match against."
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 3/4
+TEST_TARGET: NavigationFlightUITests
+TEST_IDENTIFIER: NavigationFlightUITests/testContinuationReviewLandscape()
+TEST_DISPLAY_NAME: testContinuationReviewLandscape()
+TEST_STATE: Failed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightUITests/NavigationFlightUITests.swift
+TEST_LINE_NUMBER: 21
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 1
+
+TEST_ISSUES:
+    NavigationFlight/NavigationFlightUITests/NavigationFlightUITests.swift:60 NavigationFlightUITests/testContinuationReviewLandscape(): XCTAssertTrue failed: throwing "NSInternalInconsistencyException: Invalid query - string identifier 'Recording remains stopped until this correction is saved. Retry to reconcile the operation. Your original ending and history are preserved.' exceeds maximum length of 128 characters. You can work around this limitation by constructing a query with a custom NSPredicate that specifies the property (label, title, value, placeholderValue, or identifier) to match against."
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 4/4
+TEST_TARGET: NavigationFlightUITests
+TEST_IDENTIFIER: NavigationFlightUITests/testManualCompletionCancellationAndRetry()
+TEST_DISPLAY_NAME: testManualCompletionCancellationAndRetry()
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightUITests/NavigationFlightUITests.swift
+TEST_LINE_NUMBER: 650
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+
+================================================================================
+END OF TEST RESULTS SUMMARY
+================================================================================

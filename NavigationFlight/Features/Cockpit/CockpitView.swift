@@ -235,6 +235,8 @@ struct CockpitView: View {
     var onRecordingDisclosure: () -> Void = {}
     var onPresentationActivityChanged: (Bool) -> Void = { _ in }
     var offersFlightSummary = false
+    var offersContinuation = false
+    var onContinueFlight: () -> Void = {}
     var onViewFlightSummary: () -> Void = {}
     var onNavigationComplete: () -> Void = {}
     let onStartLeg: () -> Void
@@ -750,7 +752,9 @@ struct CockpitView: View {
             }
         } else {
             VStack(spacing: 0) {
-                let retainedReportExtent = min(retainedCompactReportExtent, layout.mapExtent)
+                let continuationExtent: CGFloat = offersFlightSummary && offersContinuation
+                    ? (horizontalSizeClass == .compact ? 64 : 32) : 0
+                let retainedReportExtent = min(retainedCompactReportExtent + continuationExtent, layout.mapExtent)
                 let mapHeight = layout.mapExtent - retainedReportExtent
                 mapSurface(isLandscape: false, mapWidth: size.width)
                     .frame(width: size.width, height: mapHeight)
@@ -763,7 +767,7 @@ struct CockpitView: View {
                         .frame(maxWidth: .infinity)
                 } else {
                     portraitControlPanel
-                        .frame(height: layout.consoleExtent, alignment: .top)
+                        .frame(height: layout.consoleExtent + continuationExtent, alignment: .top)
                         .frame(maxWidth: .infinity)
                         // Intrinsic content can exceed the resting extent slightly. Keep its
                         // background inside the console instead of painting over the map.
@@ -1415,7 +1419,7 @@ struct CockpitView: View {
 
     @ViewBuilder
     private var amendmentToolbar: some View {
-        if routeForAmendment != nil && !isFlightEnded {
+        if routeForAmendment != nil && !isFlightEnded && !isNavigationCompletionCommitted {
             if let management = pendingAmendmentManagement {
                 pendingAmendmentPencil(management)
             } else if flight.activatedRouteAmendment != nil {
@@ -1915,6 +1919,13 @@ struct CockpitView: View {
             if offersFlightSummary {
                 compactPrimaryAction("View Flight Summary", action: onViewFlightSummary)
                     .accessibilityIdentifier("view-flight-summary")
+                if offersContinuation {
+                    Button(action: onContinueFlight) {
+                        Text("Continue This Flight").frame(minHeight: 50)
+                    }
+                        .buttonStyle(.bordered)
+                        .accessibilityIdentifier("continue-this-flight")
+                }
             } else if isNavigationCompletionCommitted {
                 Text(isFlightEnded ? "Flight completed · Recording ended" : "Navigation complete · Recording continues")
                     .font(usesAlignedPhoneActions ? .subheadline.weight(.semibold) : .headline)
@@ -3076,7 +3087,7 @@ struct CockpitView: View {
                 waypointReachedButton
             }
         }
-        .frame(height: 134, alignment: .top)
+        .frame(height: offersFlightSummary && offersContinuation ? 166 : 134, alignment: .top)
     }
 
     private func portraitPrimaryAction(
@@ -3231,6 +3242,13 @@ struct CockpitView: View {
             }
         case .completed:
             if offersFlightSummary {
+                if offersContinuation {
+                    Button(action: onContinueFlight) {
+                        Text("Continue This Flight").frame(minHeight: 50)
+                    }
+                        .buttonStyle(.bordered)
+                        .accessibilityIdentifier("continue-this-flight")
+                }
                 Button(action: onViewFlightSummary) {
                     Text("View Flight Summary").frame(maxWidth: .infinity)
                 }

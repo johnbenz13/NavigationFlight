@@ -208,8 +208,13 @@ struct CockpitFeatureView: View {
         ZStack {
             presentedContent
                 .allowsHitTesting(!showsCompletedSummary)
+                .accessibilityHidden(showsCompletedSummary)
             if showsCompletedSummary, let completedSummary {
-                FlightCompletionSummaryView(summary: completedSummary, library: recordingLibrary) {
+                FlightCompletionSummaryView(summary: completedSummary, library: recordingLibrary,
+                    offersContinuation: recordingCoordinator.offersContinuation,
+                    continuationSaving: recordingCoordinator.completionSaving,
+                    continuationFailed: recordingCoordinator.completionFailed,
+                    onContinue: { performCompletion(.continueFlight) }, onRetry: retryCompletion) {
                     explicitlyRequestedSummaryIdentity = nil
                     returnsToCompletedCockpit = true
                 }
@@ -392,7 +397,7 @@ struct CockpitFeatureView: View {
                         routeAmendmentDraft: state.routeAmendmentDraft,
                         isAmendmentWorkspaceVisible: state.isAmendmentWorkspaceVisible,
                         isAmendmentPlotting: state.isAmendmentPlotting,
-                        amendmentDisplayDate: recordingCoordinator.completionClosedAt ?? amendmentDisplayDate,
+                        amendmentDisplayDate: recordingCoordinator.completedCockpitDate ?? amendmentDisplayDate,
                         isReplacingPendingAmendment: state.replacingPendingAmendmentID != nil,
                         pendingAmendmentManagement: state.pendingAmendmentManagement,
                         pendingManagementSave: state.pendingAmendmentManagementSave,
@@ -420,6 +425,8 @@ struct CockpitFeatureView: View {
                         },
                         onPresentationActivityChanged: { hasPilotPresentation = $0 },
                         offersFlightSummary: recordingCoordinator.effectiveStatus == .closedComplete,
+                        offersContinuation: recordingCoordinator.offersContinuation,
+                        onContinueFlight: { performCompletion(.continueFlight) },
                         onViewFlightSummary: {
                             explicitlyRequestedSummaryIdentity = summaryIdentity
                             returnsToCompletedCockpit = false
@@ -602,7 +609,9 @@ struct CockpitFeatureView: View {
     }
 
     private func completionNotice(_ kind: FlightCompletionNotice.Kind) -> some View {
-        FlightCompletionNotice(kind: kind, onComplete: { performCompletion(.detectedEnd) },
+        FlightCompletionNotice(kind: kind,
+            operation: recordingCoordinator.pendingCompletionIntent?.action == .continueFlight ? .continuation : .ending,
+            onComplete: { performCompletion(.detectedEnd) },
             onKeepRecording: { performCompletion(.keepRecording) }, onRetry: {
                 guard let intent = recordingCoordinator.pendingCompletionIntent else { return }
                 hidesCompletionFailure = false
@@ -639,6 +648,7 @@ struct CockpitFeatureView: View {
     }
 
     private func updateAmendmentDraft(_ intent: RouteAmendmentDraft.Intent) {
+        guard !recordingCoordinator.isNavigationCompletionCommitted else { return }
         let accepted = state.flight?.pendingRouteAmendment != nil || state.flight?.activatedRouteAmendment != nil
         if accepted {
             state.updateRouteAmendment(intent, mode: amendmentMode())
@@ -680,6 +690,7 @@ struct CockpitFeatureView: View {
     }
 
     private func canConfirmAmendment(startNow: Bool) -> Bool {
+        guard !recordingCoordinator.isNavigationCompletionCommitted else { return false }
         guard let flight = state.flight, let route = state.routeForAmendment,
               let draft = state.routeAmendmentDraft, let departure = draft.departure,
               RouteAmendmentReadiness.project(draft: draft, route: route).isReady else { return false }

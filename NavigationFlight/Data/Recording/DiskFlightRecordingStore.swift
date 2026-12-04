@@ -130,6 +130,9 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
         guard manifest.closure == nil, !endingInJournal else {
             throw FlightRecordingStoreError.recordingActive(id: batch.recordingID)
         }
+        if manifest.schemaVersion >= 8 {
+            try Self.validateContinuationTrack(batch, in: readSnapshot(at: directory, expectedID: batch.recordingID))
+        }
         let trackDirectory = packageDirectory(id: batch.recordingID)
             .appending(path: "track", directoryHint: .isDirectory)
         do {
@@ -331,14 +334,14 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
             try repairCompletionManifest(current, directory: directory)
             return
         }
-        _ = try transaction.record.applying(to: current.recording)
+        try transaction.validate(in: current)
         let temporary = directory.appending(path: ".completion-\(UUID()).tmp")
         defer { try? fileManager.removeItem(at: temporary) }
         do {
             // Promote the reader contract before introducing the new event encoding.
             var manifest = try FlightRecordingCoding.decoder.decode(FlightRecordingManifestDTO.self,
                 from: Data(contentsOf: directory.appending(path: "manifest.json")))
-            manifest.schemaVersion = 7
+            manifest.schemaVersion = 8
             manifest.progressionPolicy = current.recording.recordedProgression
             manifest.cockpitContextStartSequence = current.recording.sourceSchemaVersion < 3
                 ? transaction.record.expectedSequence : current.recording.cockpitContextStartSequence
@@ -462,12 +465,26 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
 
     func remove(id: UUID) throws {
         let directory = packageDirectory(id: id)
+        let writer = try acquireWriter(in: directory, recordingID: id)
+        defer { Darwin.close(writer) }
         do {
             let manifestURL = directory.appending(path: "manifest.json")
             if let data = try? Data(contentsOf: manifestURL),
-               let manifest = try? FlightRecordingCoding.decoder.decode(FlightRecordingManifestDTO.self, from: data),
-               manifest.closure == nil {
-                throw FlightRecordingStoreError.recordingActive(id: id)
+               let manifest = try? FlightRecordingCoding.decoder.decode(FlightRecordingManifestDTO.self, from: data) {
+                // A committed continuation can precede manifest repair. Inspect
+                // that journal boundary without reading or creating derived caches;
+                // unreadable closed packages retain their existing removal path.
+                let last = (try? Data(contentsOf: directory.appending(path: "events.ndjson")))?
+                    .split(separator: 0x0A).last
+                let event = last.flatMap { try? FlightRecordingCoding.decoder.decode(
+                    RecordedFlightEventEnvelopeDTO.self, from: Data($0)).domain() }
+                let continued: Bool
+                if manifest.schemaVersion >= 8, case .flightCompletion(let record) = event?.payload {
+                    continued = record.action == .continueFlight
+                } else { continued = false }
+                if manifest.closure == nil || continued {
+                    throw FlightRecordingStoreError.recordingActive(id: id)
+                }
             }
             try beforeRemove(id)
             try fileManager.removeItem(at: directory)
@@ -541,10 +558,22 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
                 recordingID: manifest.id, events: events, schemaVersion: manifest.schemaVersion,
                 originalLegIDs: plan.domain.legIDs
             )
-            let trackSegments = try readTrackSegments(recordingID: manifest.id, directory: directory)
+            var trackSegments = try readTrackSegments(recordingID: manifest.id, directory: directory)
+            let corrections = events.compactMap { event -> FlightCompletionRecord? in
+                if case .flightCompletion(let record) = event.payload, record.action == .continueFlight { return record }
+                return nil
+            }
+            guard corrections.isEmpty || manifest.schemaVersion >= 8 else {
+                throw FlightRecordingStoreError.corruptPackage(id: manifest.id)
+            }
+            for correction in corrections {
+                if let segmentID = correction.captureSegmentID, !trackSegments.contains(where: { $0.id == segmentID }) {
+                    trackSegments.append(.init(id: segmentID, samples: []))
+                }
+            }
             let gpsCoverage: GPSCoverageState = trackSegments.isEmpty
                 ? .unavailable
-                : (trackSegments.count == 1 ? .available : .partial)
+                : (trackSegments.count == 1 && corrections.isEmpty ? .available : .partial)
             let restoredPhysicalState = events.reversed().compactMap { event -> PhysicalFlightState? in
                 switch event.payload {
                 case .physicalStateChanged(_, let to), .physicalStateCorrected(_, _, let to): to
@@ -566,18 +595,39 @@ actor DiskFlightRecordingStore: FlightRecordingStore {
                 )
             for (index, event) in events.enumerated() {
                 if case .flightCompletion(let record) = event.payload {
-                    guard restoredRecording.closure == nil,
-                          !record.endsFlight || index == events.count - 1 else {
-                        throw FlightRecordingStoreError.corruptPackage(id: manifest.id)
-                    }
-                    restoredRecording = try record.applying(to: restoredRecording.restoring(
-                        navigationState: restoredRecording.navigationState, nextEventSequence: event.sequence), elapsed: event.elapsed)
+                    let before = restoredRecording.restoring(navigationState: restoredRecording.navigationState,
+                                                             nextEventSequence: event.sequence)
+                    let transaction = FlightCompletionTransaction(record: record, startedAt: before.startedAt)
+                    try transaction.validate(in: .init(recording: before, events: Array(events.prefix(index))))
+                    restoredRecording = try record.applying(to: before, elapsed: event.elapsed)
+                } else if hasCompletion, restoredRecording.closure != nil {
+                    throw FlightRecordingStoreError.corruptPackage(id: manifest.id)
+                } else if case .recordingClosed(let outcome, let cause) = event.payload, hasCompletion {
+                    // Recovery can close a continued recording through the legacy
+                    // closure journal. Replay it as well as completion transactions.
+                    restoredRecording = restoredRecording.restoring(closure: .init(
+                        outcome: outcome, cause: cause, closedAt: event.occurredAt,
+                        elapsed: event.elapsed,
+                        landingEvidenceAvailable: cause == .automatic &&
+                            (restoredRecording.physicalState == .stopped || restoredRecording.physicalState == .landedAwaitingStop)
+                    ))
                 }
             }
             restoredRecording = restoredRecording.restoring(navigationState: restoredRecording.navigationState,
                                                              nextEventSequence: UInt64(events.count))
-            if restoredRecording.closure == nil, let legacyClosure = manifest.closure?.domain {
+            if !hasCompletion, restoredRecording.closure == nil, let legacyClosure = manifest.closure?.domain {
                 restoredRecording = restoredRecording.restoring(closure: legacyClosure)
+            }
+            if let correction = corrections.last {
+                let subsequentState = events.reversed().compactMap { event -> PhysicalFlightState? in
+                    guard event.sequence > correction.expectedSequence else { return nil }
+                    switch event.payload {
+                    case .physicalStateChanged(_, let to), .physicalStateCorrected(_, _, let to): return to
+                    default: return nil
+                    }
+                }.first ?? .unavailable
+                restoredRecording = restoredRecording.restoring(physicalState: subsequentState,
+                    nextEventSequence: UInt64(events.count)).restoring(gpsCoverage: .partial)
             }
             if hasCompletion {
                 // Readers may encounter a journal installed by a call that failed

@@ -60,6 +60,10 @@ edition until you close it. [Approved Downloads design](https://www.figma.com/de
 
 ## Architecture boundaries
 
+The [codebase and UI improvement roadmap](docs/architecture/CODEBASE-AND-UI-IMPROVEMENT-ROADMAP.md)
+tracks proposed architecture, test, agent-workflow and shared UI improvements for
+incremental task preparation and delivery.
+
 Production code is organized by responsibility:
 
 - `App` contains the application entry point and root composition.

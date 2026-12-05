@@ -103,7 +103,7 @@ Priority indicates suggested order, not defect severity. All entries start as
 
 | ID | Improvement | Priority | Status | Task / delivery links |
 | --- | --- | --- | --- | --- |
-| IMP-01 | Enforce device, text-size and review scope | First | Split into #281–#283; #281 implemented for PR review, acceptance pending | [#281](https://github.com/johnbenz13/NavigationFlight/issues/281), [#282](https://github.com/johnbenz13/NavigationFlight/issues/282), [#283](https://github.com/johnbenz13/NavigationFlight/issues/283) |
+| IMP-01 | Enforce device, text-size and review scope | First | Split into #281–#283; #281 merged; #282 implementation ready for owner review | [#281](https://github.com/johnbenz13/NavigationFlight/issues/281), [#282](https://github.com/johnbenz13/NavigationFlight/issues/282), [#283](https://github.com/johnbenz13/NavigationFlight/issues/283) |
 | IMP-02 | Define shared visual foundations and Figma/code inventory | First | Proposed | — |
 | IMP-03 | Unify action buttons and action footers | First visual slice | Proposed | — |
 | IMP-04 | Share heading/time controls and editor surfaces | Next visual slice | Proposed | — |
@@ -119,14 +119,15 @@ Priority indicates suggested order, not defect severity. All entries start as
 ### IMP-01 — Enforce scope before agents spend resources
 
 Delivery status (2026-12-05): [#281](https://github.com/johnbenz13/NavigationFlight/issues/281)
-establishes the [repository scope policy](../agents/validation-scope.md); documentation
-implementation is prepared for PR review; owner acceptance and merge are pending.
-[#282](https://github.com/johnbenz13/NavigationFlight/issues/282) remains open,
-blocked by #281 merging, and separately requires implementation authorization for
-test-plan/launch enforcement. [#283](https://github.com/johnbenz13/NavigationFlight/issues/283)
+established the [repository scope policy](../agents/validation-scope.md) and merged
+through #284. [#282](https://github.com/johnbenz13/NavigationFlight/issues/282)
+implements explicit routine/deferred plans, guarded launches and reviewed test
+selection; [acceptance evidence](../evidence/issue-282/README.md) is prepared for
+owner review. Human acceptance, PR merge and issue closure remain separate. [#283](https://github.com/johnbenz13/NavigationFlight/issues/283)
 remains open and independent, awaiting separately authorized orientation
-investigation and an explicit owner decision. No test partition or runtime
-orientation verification is delivered by #281.
+investigation and an explicit owner decision. No runtime
+orientation-policy verification is delivered by #281 or #282; #282 verifies
+supported full-screen iPad portrait/landscape and iPhone portrait test behavior.
 
 **Evidence:** [AGENTS.md](../../AGENTS.md) excludes Larger Text, while older
 feature documents still request it. The [shared scheme](../../NavigationFlight.xcodeproj/xcshareddata/xcschemes/NavigationFlight.xcscheme)

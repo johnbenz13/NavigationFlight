@@ -77,3 +77,20 @@ During verification, raw screenshot PNG/CGImage storage retained portrait pixels
 with orientation metadata even though UIImage.size was landscape. Rendering the
 full captured screen at its existing scale normalizes that metadata before
 attaching; the exported file dimensions above verify the final payload.
+
+## Scope-aware capture (#282)
+
+All four UI suites now use the same normalized full-screen `captureEvidence`
+implementation on `ScopedUITestCase`; their feature-specific `capture` wrappers
+retain the original attachment names. `launchForTesting` establishes the content
+size before launch/relaunch. Select exact routine methods using
+[the helper commands](UI-TEST-HELPERS.md#routine-and-deferred-selection-282);
+selecting Deferred without explicit authorization skips before app/audit work.
+Capture and discovery do not grant authorization to run a deferred variant.
+
+[#282's evidence index](../docs/evidence/issue-282/README.md) contains selection
+identifiers, original-result/log paths and exported baseline screenshots. Reuse
+passing behavior evidence when only capture normalization or unrelated policy
+metadata changes; run affected capture paths on the final implementation. If
+export hits the documented TestReport cache permission error, retry export with
+appropriate filesystem access against the original bundle. Do not rerun the test.

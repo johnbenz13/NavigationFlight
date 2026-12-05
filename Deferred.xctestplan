@@ -1,0 +1,90 @@
+{
+  "configurations": [
+    {
+      "id": "18235FF9-83AF-4E54-B021-000000000002",
+      "name": "Deferred",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "targetForVariableExpansion": {
+      "containerPath": "container:NavigationFlight.xcodeproj",
+      "identifier": "5269A1DE307A4CC2009CD5A1",
+      "name": "NavigationFlight"
+    },
+    "environmentVariableEntries": [
+      {
+        "key": "NAVIGATION_FLIGHT_TEST_SCOPE",
+        "value": "deferred"
+      },
+      {
+        "key": "NAVIGATION_FLIGHT_DEFERRED_AUTHORIZATION",
+        "value": "$(DEFERRED_TEST_AUTHORIZATION)"
+      }
+    ]
+  },
+  "testTargets": [
+    {
+      "parallelizable": false,
+      "selectedTests": [
+        "AIPDownloadsUITests/testBackgroundCancellationAndKnownOfferAfterOfflineRelaunchWithLargerText()",
+        "AIPDownloadsUITests/testDownloadsAccessibility()",
+        "AIPDownloadsUITests/testVoiceOverDownloadsFocus()",
+        "ChartLibraryUITests/testLargeTextKeepsLongPublishedTitleAndControlsReachable()",
+        "CockpitChartsUITests/testKnownArrivalWithoutChartsAndLargeTextLeaveDepartureUsable()",
+        "NavigationFlightUITests/testAcceptedAmendmentVoiceOver()",
+        "NavigationFlightUITests/testAcceptedAmendmentWithLargerText()",
+        "NavigationFlightUITests/testAcceptedLifecycleInspectionWithLargerText()",
+        "NavigationFlightUITests/testAccessibilityTextKeepsPopulatedFlightPlanMeaningAndActionsReachable()",
+        "NavigationFlightUITests/testAccessibilityTextUsesScrollableCompactConsoleWithoutTruncatingActions()",
+        "NavigationFlightUITests/testAmendmentDebriefMaximumSupportedText()",
+        "NavigationFlightUITests/testAmendmentDebriefSupportedText()",
+        "NavigationFlightUITests/testAmendmentWorkspaceLargerTextKeepsActionsReachable()",
+        "NavigationFlightUITests/testArmReadyAmendmentVoiceOver()",
+        "NavigationFlightUITests/testArmReadyAmendmentWithLargerText()",
+        "NavigationFlightUITests/testArmedDraftLoadFailureRejectsReplacementWithLargerText()",
+        "NavigationFlightUITests/testArmedOperationalRouteSupportedText()",
+        "NavigationFlightUITests/testAssistedEstimateStatusIsSpokenByVoiceOver()",
+        "NavigationFlightUITests/testAssistedPreparationWithLargerText()",
+        "NavigationFlightUITests/testBoundaryUndoSupportedText()",
+        "NavigationFlightUITests/testChecklistActionsRemainReachableWithAccessibilityText()",
+        "NavigationFlightUITests/testCockpitOperationalCuesRemainAvailableWithLargerText()",
+        "NavigationFlightUITests/testCompactPendingAmendmentConfirmationAtLargerText()",
+        "NavigationFlightUITests/testCompactPendingAmendmentKeepsLegIdentityAtLargerText()",
+        "NavigationFlightUITests/testD052AdaptiveLargerText()",
+        "NavigationFlightUITests/testD052VoiceOverAdjustsHeadingAndTime()",
+        "NavigationFlightUITests/testDeliberateRejoinWithLargerText()",
+        "NavigationFlightUITests/testDirectDrawingMultipleOverlapAtLargerText()",
+        "NavigationFlightUITests/testDirectDrawingNativeRejoinChoosesOccurrenceWithLargerText()",
+        "NavigationFlightUITests/testDirectDrawingOverlapAtLargerText()",
+        "NavigationFlightUITests/testDirectDrawingVoiceOverNamesOverlapActions()",
+        "NavigationFlightUITests/testDraftDiscardWithLargerText()",
+        "NavigationFlightUITests/testDraftFailureStatusAndRetryWithVoiceOver()",
+        "NavigationFlightUITests/testDraftSaveFailureRetryWithLargerText()",
+        "NavigationFlightUITests/testFlightsRowsPreserveStatusMeaningAtAccessibilityTextSize()",
+        "NavigationFlightUITests/testHeadingEditorWithLargerText()",
+        "NavigationFlightUITests/testLegTimeWheelsWithLargerText()",
+        "NavigationFlightUITests/testManualAmendmentReviewSupportsLargerText()",
+        "NavigationFlightUITests/testManualAmendmentVoiceOverNamesFlightTimeFieldsInOrder()",
+        "NavigationFlightUITests/testMapToolsCorrectionWithLargerText()",
+        "NavigationFlightUITests/testOptionalCueVoiceOverExposesAdjustableUnitsAndClearActions()",
+        "NavigationFlightUITests/testOptionalCueWheelsWithLargerText()",
+        "NavigationFlightUITests/testOptionalNoteKeyboardWithLargerText()",
+        "NavigationFlightUITests/testPartialAmendmentListWithLargerText()",
+        "NavigationFlightUITests/testPartialAmendmentVoiceOverDescribesBothMissingValues()",
+        "NavigationFlightUITests/testPointCorrectionVoiceOverNamesAndActions()",
+        "NavigationFlightUITests/testPointCorrectionWithLargerText()",
+        "NavigationFlightUITests/testPositionCheckAccessibilityTextStacksDistinctReachableActions()",
+        "NavigationFlightUITests/testRouteAmendmentExposesWaypointAndResumeControlsWithAccessibilityText()",
+        "NavigationFlightUITests/testUnarmedDepartureWarningWithLargerText()",
+        "NavigationFlightUITests/testUnarmedDepartureWarningWithVoiceOver()"
+      ],
+      "target": {
+        "containerPath": "container:NavigationFlight.xcodeproj",
+        "identifier": "5269A1F5307A4CC3009CD5A1",
+        "name": "NavigationFlightUITests"
+      }
+    }
+  ],
+  "version": 1
+}

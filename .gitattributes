@@ -33,3 +33,6 @@ docs/evidence/issue-270/**/source.patch whitespace=-blank-at-eol,-blank-at-eof
 
 # Retain exact unified-diff context in reminder-recovery acceptance provenance.
 docs/evidence/issue-270/**/source.patch whitespace=-blank-at-eol,-blank-at-eof
+
+# Retain exact unified-diff context in routine/deferred test acceptance provenance.
+docs/evidence/issue-282/**/source.patch whitespace=-blank-at-eol,-blank-at-eof

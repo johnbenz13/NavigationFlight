@@ -1,7 +1,7 @@
 import XCTest
 
 @MainActor
-final class ChartLibraryUITests: XCTestCase {
+final class ChartLibraryUITests: ScopedUITestCase {
     private let herzliya = "charts-aerodrome-llhz"
     private let circuit = "charts-document-aip-llhz-chart-11"
 
@@ -104,7 +104,7 @@ final class ChartLibraryUITests: XCTestCase {
         initialize(app)
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_CHART_EDITIONS"] = "1"
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_CHART_OFFLINE"] = "1"
-        app.launch()
+        app.launchForTesting()
         waitForOrientation(landscape: orientation.isLandscape, in: app)
         section("Charts", in: app).tap()
 
@@ -151,7 +151,7 @@ final class ChartLibraryUITests: XCTestCase {
 
         app.terminate()
         app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_CHART_EDITIONS")
-        app.launch()
+        app.launchForTesting()
         section("Charts", in: app).tap()
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         XCTAssertFalse(retired.exists)
@@ -214,7 +214,7 @@ final class ChartLibraryUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"]
         initialize(app)
-        app.launch()
+        app.launchForTesting()
         if UIDevice.current.userInterfaceIdiom == .pad {
             let sidebar = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "sidebar")).firstMatch
             if sidebar.exists && sidebar.isHittable {
@@ -243,7 +243,7 @@ final class ChartLibraryUITests: XCTestCase {
         if unreadable {
             app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_UNREADABLE_CHART"] = "aip-llhz-chart-11"
         }
-        app.launch()
+        app.launchForTesting()
         XCTAssertTrue(section("Charts", in: app).waitForExistence(timeout: 10))
         return app
     }
@@ -274,9 +274,6 @@ final class ChartLibraryUITests: XCTestCase {
     }
 
     private func capture(_ name: String) {
-        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
+        captureEvidence(name)
     }
 }

@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "9BF852BA-A574-46A1-9812-F3CBA90400B5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ipad-portrait-viewer_0_F2EE4AD1-92EE-417F-9344-E2FBFE361955.png",
+        "timestamp" : 1796477929.122
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "D4C6EFC8-028F-44DE-A8C2-DE6638130D93.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ipad-landscape-viewer_0_1D6A99B0-B32D-49A9-95E6-A66CF27DA23B.png",
+        "timestamp" : 1796477924.7
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "3EB7308C-704E-42B1-BD76-D6C2513C77C0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ipad-landscape-aerodrome_0_48329254-15FD-4E96-9F50-2D0F16EA2239.png",
+        "timestamp" : 1796477916.152
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "33DE365F-35F3-4A64-9C88-744AA8DABD21.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "ipad-portrait-aerodrome_0_FC19C69B-759B-4F2B-8250-388FBF94B148.png",
+        "timestamp" : 1796477911.617
+      }
+    ],
+    "testIdentifier" : "ChartLibraryUITests/testIPadRotationKeepsAerodromeAndViewer()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/ChartLibraryUITests/testIPadRotationKeepsAerodromeAndViewer"
+  }
+]

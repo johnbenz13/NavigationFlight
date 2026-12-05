@@ -1,7 +1,7 @@
 import XCTest
 
 @MainActor
-final class AIPDownloadsUITests: XCTestCase {
+final class AIPDownloadsUITests: ScopedUITestCase {
     override func setUp() { continueAfterFailure = false }
 
     func testDownloadRecoveryAndOfflineRelaunch() {
@@ -17,7 +17,7 @@ final class AIPDownloadsUITests: XCTestCase {
         XCUIDevice.shared.orientation = orientation
         defer { XCUIDevice.shared.orientation = .portrait }
         let app = makeApp(mode: "verification-failure")
-        app.launch()
+        app.launchForTesting()
 
         tab("More", app).tap()
         let downloads = app.buttons["more-downloads"]
@@ -68,7 +68,7 @@ final class AIPDownloadsUITests: XCTestCase {
         app.terminate()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_DOWNLOADS"] = "offline"
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_CHART_OFFLINE"] = "1"
-        app.launch()
+        app.launchForTesting()
         tab("Charts", app).tap()
         openFixturePDF(app)
         capture("updated-chart-offline")
@@ -77,7 +77,7 @@ final class AIPDownloadsUITests: XCTestCase {
     func testUpToDateAndUnreachableAreDistinct() {
         XCUIDevice.shared.orientation = .portrait
         let current = makeApp(mode: "current")
-        current.launch()
+        current.launchForTesting()
         tab("More", current).tap()
         current.buttons["more-downloads"].tap()
         waitForStatus("Up to date", current)
@@ -85,7 +85,7 @@ final class AIPDownloadsUITests: XCTestCase {
         current.terminate()
 
         let offline = makeApp(mode: "offline")
-        offline.launch()
+        offline.launchForTesting()
         tab("More", offline).tap()
         offline.buttons["more-downloads"].tap()
         waitForStatus("Update status unavailable", offline)
@@ -95,9 +95,17 @@ final class AIPDownloadsUITests: XCTestCase {
     }
 
     func testBackgroundCancellationAndKnownOfferAfterOfflineRelaunch() {
+        verifyBackgroundCancellationAndKnownOffer(largerText: false)
+    }
+
+    func testBackgroundCancellationAndKnownOfferAfterOfflineRelaunchWithLargerText() {
+        verifyBackgroundCancellationAndKnownOffer(largerText: true)
+    }
+
+    private func verifyBackgroundCancellationAndKnownOffer(largerText: Bool) {
         XCUIDevice.shared.orientation = .portrait
         let app = makeApp(mode: "available")
-        app.launch()
+        app.launchForTesting()
         tab("More", app).tap()
         app.buttons["more-downloads"].tap()
         waitForStatus("Update available", app)
@@ -110,8 +118,8 @@ final class AIPDownloadsUITests: XCTestCase {
 
         app.terminate()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_DOWNLOADS"] = "offline"
-        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"]
-        app.launch()
+        if largerText { app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"] }
+        app.launchForTesting()
         let sidebar = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "sidebar")).firstMatch
         if sidebar.exists && sidebar.isHittable { sidebar.tap() }
         tab("More", app).tap()
@@ -122,14 +130,14 @@ final class AIPDownloadsUITests: XCTestCase {
         waitForStatus("Update status unavailable", app)
         XCTAssertTrue(app.buttons["downloads-check"].exists)
         XCTAssertFalse(app.buttons["downloads-confirm"].exists)
-        capture("downloads-unreachable-known-offer-large-text")
+        capture(largerText ? "downloads-unreachable-known-offer-large-text" : "downloads-unreachable-known-offer-default")
     }
 
     func testVerifiedOfferRepairsUnavailableChartLibrary() {
         XCUIDevice.shared.orientation = .portrait
         let app = makeApp(mode: "available")
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_NO_BUNDLED_CHARTS"] = "1"
-        app.launch()
+        app.launchForTesting()
         tab("Charts", app).tap()
         XCTAssertTrue(app.staticTexts["Charts unavailable"].waitForExistence(timeout: 5))
         let update = app.buttons["charts-aip-update"]
@@ -144,30 +152,47 @@ final class AIPDownloadsUITests: XCTestCase {
         openFixturePDF(app)
     }
 
+    func testDownloadsConfirmationCancellationRemainsReachable() throws {
+        try verifyDownloadsConfirmation(audit: false)
+    }
+
     func testDownloadsAccessibility() throws {
+        try verifyDownloadsConfirmation(audit: true)
+    }
+
+    private func verifyDownloadsConfirmation(audit: Bool) throws {
         XCUIDevice.shared.orientation = .portrait
         let app = makeApp(mode: "available")
-        app.launch()
+        app.launchForTesting()
         tab("More", app).tap()
         let downloads = app.buttons["more-downloads"]
         XCTAssertTrue(downloads.waitForExistence(timeout: 5))
         waitForUpdateIndicator(downloads)
         let audits: XCUIAccessibilityAuditType = .sufficientElementDescription
-        try app.performAccessibilityAudit(for: audits)
+        if audit {
+            try UITestLaunchPolicy.requireDeferred()
+            try app.performAccessibilityAudit(for: audits)
+        }
         app.terminate()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = "DownloadsAudit-\(UUID())"
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_INITIAL_SECTION"] = "downloads"
-        app.launch()
+        app.launchForTesting()
         waitForStatus("Update available", app)
         let download = app.buttons["downloads-confirm"]
         let sidebar = app.buttons["ToggleSideBar"].firstMatch
         if !download.isHittable, sidebar.isHittable { sidebar.tap() }
         XCTAssertTrue(download.isHittable)
-        try app.performAccessibilityAudit(for: audits)
+        if audit {
+            try UITestLaunchPolicy.requireDeferred()
+            try app.performAccessibilityAudit(for: audits)
+        }
         download.tap()
         let alert = app.alerts["Download chart update?"]
         XCTAssertTrue(alert.waitForExistence(timeout: 5))
-        try app.performAccessibilityAudit(for: audits)
+        if audit {
+            try UITestLaunchPolicy.requireDeferred()
+            try app.performAccessibilityAudit(for: audits)
+        }
         alert.buttons["Cancel"].tap()
         XCTAssertTrue(download.isHittable)
     }
@@ -186,7 +211,7 @@ final class AIPDownloadsUITests: XCTestCase {
         defer { XCUIDevice.shared.orientation = .portrait }
         let app = makeApp(mode: "held")
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_INITIAL_SECTION"] = "downloads"
-        app.launch()
+        app.launchForTesting()
         waitForStatus("Checking for updates", app)
         capture("checking-without-offer")
         waitForStatus("Update available", app, timeout: 15)
@@ -216,7 +241,7 @@ final class AIPDownloadsUITests: XCTestCase {
     func testTransferFailureKeepsOfferAndAllowsRetry() {
         let app = makeApp(mode: "transfer-failure")
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_INITIAL_SECTION"] = "downloads"
-        app.launch()
+        app.launchForTesting()
         waitForStatus("Update available", app)
         startDownload(app)
         waitForStatus("Download failed", app, timeout: 15)
@@ -231,6 +256,7 @@ final class AIPDownloadsUITests: XCTestCase {
         guard #available(iOS 27.0, *) else { throw XCTSkip("The VoiceOver testing service requires iOS 27.") }
         let voiceOver = XCUIDevice.shared.voiceOverService
         let wasEnabled = voiceOver.isEnabled
+        try UITestLaunchPolicy.requireDeferred()
         try voiceOver.enable()
         defer { if !wasEnabled { try? voiceOver.disable() } }
 
@@ -238,7 +264,7 @@ final class AIPDownloadsUITests: XCTestCase {
 
         let app = makeApp(mode: "held")
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_INITIAL_SECTION"] = "downloads"
-        app.launch()
+        app.launchForTesting()
         waitForStatus("Update available", app, timeout: 18)
         let tutorial = app.alerts["VoiceOver Gestures"]
         if tutorial.exists {
@@ -359,9 +385,6 @@ final class AIPDownloadsUITests: XCTestCase {
     }
 
     private func capture(_ name: String) {
-        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        screenshot.name = name
-        screenshot.lifetime = .keepAlways
-        add(screenshot)
+        captureEvidence(name)
     }
 }

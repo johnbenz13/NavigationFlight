@@ -117,17 +117,21 @@ app, the minimum OS, device families or production orientation settings. Excludi
 iPhone landscape from review does not prove the app prevents rotation. That
 runtime question belongs to [#283](https://github.com/johnbenz13/NavigationFlight/issues/283).
 
-### Current test-selection limitation
+### Test selection enforcement
 
-The shared scheme currently creates its test plan automatically and includes the
-UI-test target. This document tells agents how to select checks; it does not
-prevent deferred tests from running automatically.
+The shared scheme selects the explicit [Routine plan](../../Routine.xctestplan)
+by default. It retains all domain/persistence discovery and selects a reviewed
+allowlist of default-size UI methods. The [Deferred plan](../../Deferred.xctestplan)
+retains nondefault-text and screen-reader cases; selecting it alone does not
+authorize live deferred execution. Setup guards protect focused invocations, and
+the shared launch policy establishes default size on every launch and relaunch.
 
-[#282](https://github.com/johnbenz13/NavigationFlight/issues/282) owns explicit
-routine/deferred plans, launch guards and consistency checks. It needs separate
-implementation authorization and cannot proceed until #281 merges.
+See [UI test helpers](../../scripts/UI-TEST-HELPERS.md#routine-and-deferred-selection-282)
+for focused and authorized opt-in commands, inventory maintenance and consistency
+fixtures. [#282 evidence](../evidence/issue-282/README.md) records the partition
+and runtime checks. Its prerequisite #281 merged through #284.
 
-Until then, inspect exact test selections and setup before running them. A full
+Continue inspecting exact test selections and setup before running them. A full
 suite is not automatically within scope. Helper options and old evidence commands
 show what can be run, not what the current task authorizes.
 

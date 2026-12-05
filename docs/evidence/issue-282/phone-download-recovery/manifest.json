@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "143ADE59-6825-4811-A3B9-893CF11F03A7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "downloads-unreachable-known-offer-default_0_6A3EBA12-121B-4DA8-AECF-6B1BB8369496.png",
+        "timestamp" : 1796474993.163
+      }
+    ],
+    "testIdentifier" : "AIPDownloadsUITests/testBackgroundCancellationAndKnownOfferAfterOfflineRelaunch()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/AIPDownloadsUITests/testBackgroundCancellationAndKnownOfferAfterOfflineRelaunch"
+  }
+]

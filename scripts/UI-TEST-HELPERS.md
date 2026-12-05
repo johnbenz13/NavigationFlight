@@ -207,6 +207,15 @@ hashes. Run the consistency check and deliberate-failure fixtures before build
 and focused regressions. Source hashes intentionally invalidate transitive helper
 review even when test names and plan counts remain unchanged.
 
+Dedicated landscape tests must begin with an iPad `XCTSkipUnless` or throwing
+`guard`, before fixture launch, rotation or restoration defers. They remain in
+Routine for iPad and skip safely when focused on phone. Mixed portrait/iPad tests
+retain phone operations and use explicit idiom-gated rotations/orientation arrays.
+Their individual body hashes in `reviewedMixedOrientationPaths` require a fresh
+branch audit when changed; updating a whole-file hash alone is insufficient.
+The checker rejects other direct landscape requests without an entry gate.
+
+
 The #282 inventory/helper audit, exact selection evidence, retained logs and
 acceptance matrix live in [the evidence index](../docs/evidence/issue-282/README.md).
 
@@ -219,3 +228,10 @@ a narrow window, and Home/Activate may keep the app visible rather than produce
 background cancellation. #282 reproduced this independently in Flight Plans;
 restoring Full Screen Apps made the unchanged failed checks pass. Record this
 window-mode input alongside orientation; do not change global text settings.
+
+For flows that assert the native software keyboard, confirm a focused text field
+shows the full keyboard rather than only its accessory bar. On the R1 iPad run,
+Settings Search independently reproduced accessory-only input; choosing the
+accessory **Keyboard → Show Keyboard** restored it and persisted across app
+reactivation. Diagnose that input baseline before changing application or fixture
+code. Retain the failed result and rerun only the affected flow after repair.

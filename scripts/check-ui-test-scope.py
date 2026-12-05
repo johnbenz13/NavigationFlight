@@ -25,6 +25,12 @@ def methods(source):
             for i, m in enumerate(matches)}
 
 
+LANDSCAPE_REQUEST = re.compile(r'landscape:\s*true\b|\.landscape(?:Left|Right)\b')
+IPAD_ENTRY_GUARD = re.compile(
+    r'^\s*(?:try XCTSkipUnless\(UIDevice\.current\.userInterfaceIdiom == \.pad(?:,|\))'
+    r'|guard UIDevice\.current\.userInterfaceIdiom == \.pad else \{ throw XCTSkip\()')
+
+
 def derived(inventory):
     groups = {kind: sorted(t['id'] for t in inventory['tests'] if t['disposition'] == kind)
               for kind in ('routine', 'deferred')}
@@ -68,6 +74,8 @@ def validate(root=ROOT, write=False):
     if len(indexed) != len(tests): errors.append('duplicate inventory identifier')
     discovered = set()
     expected_helpers = {}
+    mixed_orientation = inventory.get("reviewedMixedOrientationPaths", {})
+    seen_mixed = set()
     for suite in SUITES:
         path = f'NavigationFlightUITests/{suite}.swift'
         source = (root / path).read_text()
@@ -100,7 +108,18 @@ def validate(root=ROOT, write=False):
                     'categoryOverride': 'UIPreferredContentSizeCategoryName' in body or 'preferredContentSizeCategory:' in body,
                     'speechOrAudit': 'voiceOverService' in body or 'performAccessibilityAudit' in body,
                     'orientationBranches': '.landscape' in body}
+            path_id = suite + '/' + method
+            if path_id in mixed_orientation:
+                seen_mixed.add(path_id)
+                if mixed_orientation[path_id] != hashlib.sha256(body.encode()).hexdigest():
+                    errors.append(f'{path_id}: mixed orientation review is stale')
             if not method.startswith('test'): continue
+            # Dedicated landscape requests must skip before any fixture/rotation, even
+            # when invoked directly. Mixed portrait/iPad paths require separate review.
+            statements = body.split('{', 1)[1]
+            if (LANDSCAPE_REQUEST.search(body) and path_id not in mixed_orientation
+                    and not IPAD_ENTRY_GUARD.match(statements)):
+                errors.append(f'{path_id}: landscape request lacks first-statement iPad guard')
             identifier = f'{suite}/{method}()'
             discovered.add(identifier)
             entry = indexed.get(identifier)
@@ -117,6 +136,7 @@ def validate(root=ROOT, write=False):
                 coverage = entry.get('routineCoverage', [])
                 if not coverage or any(c not in indexed or indexed[c]['disposition'] != 'routine' for c in coverage):
                     errors.append(f'{identifier}: missing protected operational coverage')
+    if seen_mixed != mixed_orientation.keys(): errors.append('stale mixed orientation path')
     for identifier in indexed.keys() - discovered: errors.append(f'stale inventory test: {identifier}')
     actual_helpers = {h['id']: h for h in inventory.get('helperPaths', [])}
     if actual_helpers != expected_helpers:

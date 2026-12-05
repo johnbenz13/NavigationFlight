@@ -51,6 +51,37 @@ class SelectionFixtures(unittest.TestCase):
         inventory_path.write_text(json.dumps(inventory))
         self.assertTrue(any('unauthorized deferred override' in error for error in scope.validate(self.root)))
 
+    def update_review_hash(self, path):
+        inventory_path = self.root / 'scripts/ui-test-inventory.json'
+        inventory = json.loads(inventory_path.read_text())
+        inventory['reviewedSources'][str(path.relative_to(self.root))] = scope.hashlib.sha256(path.read_bytes()).hexdigest()
+        inventory_path.write_text(json.dumps(inventory))
+
+    def test_landscape_guard_removal_fails_even_with_updated_source_hash(self):
+        path = self.root / 'NavigationFlightUITests/NavigationFlightUITests.swift'
+        source = path.read_text()
+        start = source.index('    func testContinuationReviewLandscape()')
+        guard = '        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")\n'
+        source = source[:start] + source[start:].replace(guard, '', 1)
+        path.write_text(source)
+        self.update_review_hash(path)
+        self.assertTrue(any('landscape request lacks first-statement iPad guard' in e for e in scope.validate(self.root)))
+
+    def test_guard_after_fixture_does_not_protect_landscape_request(self):
+        path = self.root / 'NavigationFlightUITests/AIPDownloadsUITests.swift'
+        path.write_text(path.read_text().replace(
+            'try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)',
+            'let app = makeApp(mode: "normal")\n        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)', 1))
+        self.update_review_hash(path)
+        self.assertTrue(any('landscape request lacks first-statement iPad guard' in e for e in scope.validate(self.root)))
+
+    def test_mixed_phone_portrait_branch_cannot_silently_gain_landscape(self):
+        path = self.root / 'NavigationFlightUITests/NavigationFlightUITests.swift'
+        path.write_text(path.read_text().replace('? [.portrait, .landscapeLeft] : [.portrait]',
+                                                '? [.portrait, .landscapeLeft] : [.portrait, .landscapeLeft]', 1))
+        self.update_review_hash(path)
+        self.assertTrue(any('mixed orientation review is stale' in e for e in scope.validate(self.root)))
+
     def test_changed_transitive_helper_requires_review(self):
         path = self.root / 'NavigationFlightUITests/AIPDownloadsUITests.swift'
         path.write_text(path.read_text().replace('private func makeApp(mode: String)', 'private func makeApp(mode: String /* changed */)'))

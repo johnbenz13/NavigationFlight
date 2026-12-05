@@ -1,0 +1,224 @@
+{
+  "reviewedHead": "c201c7b63f1bd08cfc517890537acfb8ba4cef35",
+  "discovery": {
+    "counts": {
+      "disabled": 51,
+      "enabled": 959,
+      "total": 1010
+    },
+    "plan": "Routine",
+    "fullTestListPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/2B41B66B-F1D3-478E-987E-485E58783089/GetTestList/19DC0BD3-DF06-4B3A-809D-5C9C7B2565AB.txt"
+  },
+  "phoneSkips": {
+    "activeTestPlanName": "Routine",
+    "counts": {
+      "expectedFailures": 0,
+      "failed": 0,
+      "notRun": 0,
+      "passed": 0,
+      "skipped": 12,
+      "total": 12
+    },
+    "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/2B41B66B-F1D3-478E-987E-485E58783089/RunSomeTests/test-console-log-2026-12-05T19-40-03+02-00.txt",
+    "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/2B41B66B-F1D3-478E-987E-485E58783089/RunSomeTests/61BD275C-8E8C-4331-8D7C-52312893313C.txt",
+    "results": [
+      {
+        "displayName": "testContinuationReviewLandscape()",
+        "errorMessages": [],
+        "identifier": "NavigationFlightUITests/testContinuationReviewLandscape()",
+        "state": "Skipped",
+        "targetName": "NavigationFlightUITests"
+      },
+      {
+        "displayName": "testMistakenEndingLandscape()",
+        "errorMessages": [],
+        "identifier": "NavigationFlightUITests/testMistakenEndingLandscape()",
+        "state": "Skipped",
+        "targetName": "NavigationFlightUITests"
+      },
+      {
+        "displayName": "testCompletedSummaryLandscape()",
+        "errorMessages": [],
+        "identifier": "NavigationFlightUITests/testCompletedSummaryLandscape()",
+        "state": "Skipped",
+        "targetName": "NavigationFlightUITests"
+      },
+      {
+        "displayName": "testDraftSaveFailureRetryInLandscape()",
+        "errorMessages": [],
+        "identifier": "NavigationFlightUITests/testDraftSaveFailureRetryInLandscape()",
+        "state": "Skipped",
+        "targetName": "NavigationFlightUITests"
+      },
+      {
+        "displayName": "testDraftDiscardFailureInLandscape()",
+        "errorMessages": [],
+        "identifier": "NavigationFlightUITests/testDraftDiscardFailureInLandscape()",
+        "state": "Skipped",
+        "targetName": "NavigationFlightUITests"
+      },
+      {
+        "displayName": "testArmedDraftLoadFailureAfterCancellationInLandscape()",
+        "errorMessages": [],
+        "identifier": "NavigationFlightUITests/testArmedDraftLoadFailureAfterCancellationInLandscape()",
+        "state": "Skipped",
+        "targetName": "NavigationFlightUITests"
+      },
+      {
+        "displayName": "testArmedDraftLoadFailureRejectsReplacementInLandscape()",
+        "errorMessages": [],
+        "identifier": "NavigationFlightUITests/testArmedDraftLoadFailureRejectsReplacementInLandscape()",
+        "state": "Skipped",
+        "targetName": "NavigationFlightUITests"
+      },
+      {
+        "displayName": "testDraftRecoveryFailureInLandscape()",
+        "errorMessages": [],
+        "identifier": "NavigationFlightUITests/testDraftRecoveryFailureInLandscape()",
+        "state": "Skipped",
+        "targetName": "NavigationFlightUITests"
+      },
+      {
+        "displayName": "testAssistedPreparationInLandscape()",
+        "errorMessages": [],
+        "identifier": "NavigationFlightUITests/testAssistedPreparationInLandscape()",
+        "state": "Skipped",
+        "targetName": "NavigationFlightUITests"
+      },
+      {
+        "displayName": "testCompactUndoLandscape()",
+        "errorMessages": [],
+        "identifier": "NavigationFlightUITests/testCompactUndoLandscape()",
+        "state": "Skipped",
+        "targetName": "NavigationFlightUITests"
+      },
+      {
+        "displayName": "testBoundaryUndoLandscape()",
+        "errorMessages": [],
+        "identifier": "NavigationFlightUITests/testBoundaryUndoLandscape()",
+        "state": "Skipped",
+        "targetName": "NavigationFlightUITests"
+      },
+      {
+        "displayName": "testArmedOperationalRouteLandscape()",
+        "errorMessages": [],
+        "identifier": "NavigationFlightUITests/testArmedOperationalRouteLandscape()",
+        "state": "Skipped",
+        "targetName": "NavigationFlightUITests"
+      }
+    ],
+    "schemeName": "NavigationFlight",
+    "summary": "12 tests: 0 passed, 0 failed, 12 skipped, 0 expected failures, 0 not run",
+    "totalResults": 12,
+    "truncated": false,
+    "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/2B41B66B-F1D3-478E-987E-485E58783089/RunSomeTests/Test-NavigationFlight-2026.12.05_19-40-03-+0200.xcresult"
+  },
+  "phoneMixed": {
+    "activeTestPlanName": "Routine",
+    "counts": {
+      "expectedFailures": 0,
+      "failed": 0,
+      "notRun": 0,
+      "passed": 1,
+      "skipped": 0,
+      "total": 1
+    },
+    "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/2B41B66B-F1D3-478E-987E-485E58783089/RunSomeTests/test-console-log-2026-12-05T19-40-23+02-00.txt",
+    "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/2B41B66B-F1D3-478E-987E-485E58783089/RunSomeTests/6559160B-183B-4E4B-8A16-0D9DB948E1CC.txt",
+    "results": [
+      {
+        "displayName": "testManualAmendmentEntersCuesAndChecksWithoutChangingPilotValues()",
+        "errorMessages": [],
+        "identifier": "NavigationFlightUITests/testManualAmendmentEntersCuesAndChecksWithoutChangingPilotValues()",
+        "state": "Passed",
+        "targetName": "NavigationFlightUITests"
+      }
+    ],
+    "schemeName": "NavigationFlight",
+    "summary": "1 tests: 1 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
+    "totalResults": 1,
+    "truncated": false,
+    "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/2B41B66B-F1D3-478E-987E-485E58783089/RunSomeTests/Test-NavigationFlight-2026.12.05_19-40-23-+0200.xcresult"
+  },
+  "ipadInitial": {
+    "activeTestPlanName": "Routine",
+    "counts": {
+      "expectedFailures": 0,
+      "failed": 1,
+      "notRun": 0,
+      "passed": 3,
+      "skipped": 0,
+      "total": 4
+    },
+    "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/2B41B66B-F1D3-478E-987E-485E58783089/RunSomeTests/test-console-log-2026-12-05T19-44-38+02-00.txt",
+    "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/2B41B66B-F1D3-478E-987E-485E58783089/RunSomeTests/6142C51F-21A7-4D9D-B8CE-889FE4799098.txt",
+    "results": [
+      {
+        "displayName": "testManualAmendmentEntersCuesAndChecksWithoutChangingPilotValues()",
+        "errorMessages": [
+          "NavigationFlight/NavigationFlightUITests/NavigationFlightUITests.swift:5910 NavigationFlightUITests/testManualAmendmentEntersCuesAndChecksWithoutChangingPilotValues(): XCTAssertTrue failed"
+        ],
+        "identifier": "NavigationFlightUITests/testManualAmendmentEntersCuesAndChecksWithoutChangingPilotValues()",
+        "state": "Failed",
+        "targetName": "NavigationFlightUITests"
+      },
+      {
+        "displayName": "testAssistedPreparationInLandscape()",
+        "errorMessages": [],
+        "identifier": "NavigationFlightUITests/testAssistedPreparationInLandscape()",
+        "state": "Passed",
+        "targetName": "NavigationFlightUITests"
+      },
+      {
+        "displayName": "testDraftSaveFailureRetryInLandscape()",
+        "errorMessages": [],
+        "identifier": "NavigationFlightUITests/testDraftSaveFailureRetryInLandscape()",
+        "state": "Passed",
+        "targetName": "NavigationFlightUITests"
+      },
+      {
+        "displayName": "testContinuationReviewLandscape()",
+        "errorMessages": [],
+        "identifier": "NavigationFlightUITests/testContinuationReviewLandscape()",
+        "state": "Passed",
+        "targetName": "NavigationFlightUITests"
+      }
+    ],
+    "schemeName": "NavigationFlight",
+    "summary": "4 tests: 3 passed, 1 failed, 0 skipped, 0 expected failures, 0 not run",
+    "totalResults": 4,
+    "truncated": false,
+    "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/2B41B66B-F1D3-478E-987E-485E58783089/RunSomeTests/Test-NavigationFlight-2026.12.05_19-44-38-+0200.xcresult"
+  },
+  "ipadFinal": {
+    "activeTestPlanName": "Routine",
+    "counts": {
+      "expectedFailures": 0,
+      "failed": 0,
+      "notRun": 0,
+      "passed": 1,
+      "skipped": 0,
+      "total": 1
+    },
+    "fullConsoleLogsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/2B41B66B-F1D3-478E-987E-485E58783089/RunSomeTests/test-console-log-2026-12-05T19-57-00+02-00.txt",
+    "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/2B41B66B-F1D3-478E-987E-485E58783089/RunSomeTests/22251E75-C674-4685-A258-9226CF8859A5.txt",
+    "results": [
+      {
+        "displayName": "testManualAmendmentEntersCuesAndChecksWithoutChangingPilotValues()",
+        "errorMessages": [],
+        "identifier": "NavigationFlightUITests/testManualAmendmentEntersCuesAndChecksWithoutChangingPilotValues()",
+        "state": "Passed",
+        "targetName": "NavigationFlightUITests"
+      }
+    ],
+    "schemeName": "NavigationFlight",
+    "summary": "1 tests: 1 passed, 0 failed, 0 skipped, 0 expected failures, 0 not run",
+    "totalResults": 1,
+    "truncated": false,
+    "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/2B41B66B-F1D3-478E-987E-485E58783089/RunSomeTests/Test-NavigationFlight-2026.12.05_19-57-00-+0200.xcresult"
+  },
+  "hostFixtures": {
+    "passed": 14,
+    "failed": 0
+  }
+}

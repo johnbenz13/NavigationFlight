@@ -20,6 +20,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
 
     @MainActor
     func testContinuationReviewLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
         try verifyContinuationReviewRetry(fromSummary: true, landscape: true)
     }
 
@@ -107,6 +108,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
 
     @MainActor
     func testMistakenEndingLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
         try verifyMistakenEnding(mode: "eligible", fromCockpit: true, landscape: true)
     }
 
@@ -333,6 +335,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
 
     @MainActor
     func testCompletedSummaryLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
         try verifyCompletedSummary(mode: "partial", landscape: true)
     }
 
@@ -1342,6 +1345,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
 
     @MainActor
     func testDraftSaveFailureRetryInLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
         defer { XCUIDevice.shared.orientation = .portrait }
         try verifyDraftSaveFailure(landscape: true)
     }
@@ -1391,6 +1395,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
 
     @MainActor
     func testDraftDiscardFailureInLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
         defer { XCUIDevice.shared.orientation = .portrait }
         try verifyDraftDiscard(landscape: true)
     }
@@ -1451,6 +1456,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
 
     @MainActor
     func testArmedDraftLoadFailureAfterCancellationInLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
         defer { XCUIDevice.shared.orientation = .portrait }
         try verifyArmedDraftLoadFailure(landscape: true)
     }
@@ -1462,6 +1468,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
 
     @MainActor
     func testArmedDraftLoadFailureRejectsReplacementInLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
         defer { XCUIDevice.shared.orientation = .portrait }
         try verifyArmedDraftLoadFailure(landscape: true, replace: true)
     }
@@ -1555,6 +1562,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
 
     @MainActor
     func testDraftRecoveryFailureInLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
         defer { XCUIDevice.shared.orientation = .portrait }
         try verifyDraftRecoveryFailure(landscape: true)
     }
@@ -1659,6 +1667,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
 
     @MainActor
     func testAssistedPreparationInLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
         defer { XCUIDevice.shared.orientation = .portrait }
         try verifyAssistedPreparation(landscape: true)
     }
@@ -4191,7 +4200,10 @@ final class NavigationFlightUITests: ScopedUITestCase {
     func testCompactUndoPortrait() throws { try verifyCompactUndo(landscape: false) }
 
     @MainActor
-    func testCompactUndoLandscape() throws { try verifyCompactUndo(landscape: true) }
+    func testCompactUndoLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
+        try verifyCompactUndo(landscape: true)
+    }
 
     @MainActor
     private func verifyCompactUndo(landscape: Bool) throws {
@@ -5955,7 +5967,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
         XCTAssertTrue(estimate.waitForExistence(timeout: 4))
         captureAmendmentState("manual-saved-check", in: app)
         tapChartPanelControl(cancel, in: panel)
-        if iPad {
+        if UIDevice.current.userInterfaceIdiom == .pad {
             defer {
                 app.terminate()
                 XCUIDevice.shared.orientation = .portrait
@@ -6818,7 +6830,10 @@ final class NavigationFlightUITests: ScopedUITestCase {
     func testBoundaryUndoAutomatic() throws { try verifyBoundaryUndo(manual: false) }
 
     @MainActor
-    func testBoundaryUndoLandscape() throws { try verifyBoundaryUndo(manual: true, landscape: true) }
+    func testBoundaryUndoLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
+        try verifyBoundaryUndo(manual: true, landscape: true)
+    }
 
     @MainActor
     func testBoundaryUndoSaveRetry() throws { try verifyBoundaryUndo(manual: true, failUndo: true) }
@@ -6949,6 +6964,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
 
     @MainActor
     func testArmedOperationalRouteLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
         try verifyArmedOperationalRoute(manual: true, landscape: true)
     }
 

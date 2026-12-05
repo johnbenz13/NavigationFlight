@@ -12,15 +12,24 @@
 - Unresolved owner decisions: none at preflight. Human acceptance and merge remain owner decisions.
 - Later changes: no scope changes. Restored simulator Full Screen Apps baseline after retained artifacts proved inherited windowing mode; no text-size/VoiceOver change. Added explicit plan variable-expansion target after build-only probe; runtime selection/default inputs unchanged.
 
+### R1 follow-up scope (PR #285)
+
+- Authority: [R1 review](https://github.com/johnbenz13/NavigationFlight/pull/285#issuecomment-7439880197), reviewed `c201c7b`; same branch and unchanged product scope above. No authority conflict.
+- Required: audit all routine landscape requests and transitive rotation helpers; guard dedicated wrappers before fixture launch/rotation; retain phone portrait branches in mixed tests and iPad landscape selection. Add host regression fixtures, build/discovery and focused safe phone skip probes plus representative iPad landscape runs.
+- Excluded: reproducing ungated phone rotation, production orientation changes, live deferred audits, new device/text-size variants or visual/Figma acceptance. Reuse prior domain, launch-policy and unaffected UI evidence. No rendered product state changes are intended.
+- Skills/check selection: `address-review`; Routine plan. Phone: all twelve newly guarded wrappers listed in `review-r1/results.json` plus `testManualAmendmentEntersCuesAndChecksWithoutChangingPilotValues`. iPad: that mixed test plus `testAssistedPreparationInLandscape`, `testDraftSaveFailureRetryInLandscape`, `testContinuationReviewLandscape`.
+- Later verification diagnosis: added `diagnosing-bugs` and bounded `device-interaction` for the mixed iPad note-entry keyboard failure. No scope expansion or application change. Original failed result/attachments retained; reuse the three passing landscape scenarios.
+- Disposition: R1 fixed and verified; previous claim that every phone landscape path was excluded was incomplete. Human acceptance and merge remain with the owner.
+
 ## Acceptance matrix
 
 | Criterion | Observable result / verification | Status |
 | --- | --- | --- |
-| Complete classification | Inventory of all discovered methods plus helper/override purpose and protected routine requirements | Passed |
+| Complete classification | Inventory of all methods/helpers and protected requirements; R1 orientation audit and guarded phone probes below correct the original incomplete exclusion claim | Passed |
 | Explicit routine/deferred partition | Plans, scheme, focused invocation guard, positive/negative consistency fixtures | Passed |
 | Default launches across four suites | Central launch policy and static consistency validation | Passed |
 | Preserve mixed operations | Default-size cancellation/offline and chart endpoint regression coverage | Passed |
-| Consistency failures detected | Positive fixture; unclassified/plan/override deliberate failures | Passed |
+| Consistency failures detected | Positive fixture; unclassified/plan/override and R1 removed/late guard/mixed-branch deliberate failures | Passed |
 | Discovery intact | Xcode discovered identifiers/configurations including parameterized domain tests | Passed |
 | Build/runtime coverage | App/UI build; baseline device interactions and screenshots | Passed |
 | Guidance/evidence | Exact focused/opt-in commands, retained logs, diff check | Passed |
@@ -52,6 +61,23 @@ hashes are in the inventory.
 
 | Final Routine plan, final source | Xcode BuildProject(buildForTesting: true) | Passed; `logs/build-final.txt.gz` |
 | Final plans; configuration only, no test execution | Explicit opt-in environment | Build passed. First probe exposed missing variable-expansion target; fixed from Apple documentation and verified expanded authorization. Reset to empty afterward. `opt-in-configuration.json`, `logs/opt-in-build.txt.gz`, `logs/opt-in-reset.txt.gz` |
+
+R1 follow-up artifacts use retained root
+`/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/2B41B66B-F1D3-478E-987E-485E58783089/`.
+Counts, identifiers and original result paths are in `review-r1/results.json`;
+compressed original logs use the same `gzcat` convention.
+
+| Revision / fixture / settings | Check | Result / artifact |
+| --- | --- | --- |
+| R1 working source, inventory review hashes; host only | Orientation audit / generation / regression fixtures | 54 direct landscape roots: 47 entry-gated, seven mixed. One additional embedded helper branch reviewed. All 47 gated identifiers remain selected in Routine. `review-r1/orientation-audit.txt`; 14 host fixtures passed, including guard removal, late guard and mixed phone branch mutations. Regeneration leaves both plans and generated Swift selection unchanged. |
+| Same source; Routine, no test execution | Xcode discovery | 959 enabled / 51 disabled; same domain and parameterized discovery scope as original evidence. |
+| Same source; phone and iPad | App/UI-test builds | Both passed; `review-r1/build-phone.txt.gz`, `review-r1/build-ipad.txt.gz`. |
+| AP01-iPhone-16-Pro, iOS 27.2, default portrait; twelve dedicated wrappers | Focused invocation protection | 12 skipped / 0 failed, before application launch or orientation request. Runner launch is expected. `19-40-03` original result, `review-r1/phone-skips.txt.gz`. No excluded phone landscape executed. |
+| Same phone, default portrait; existing manual-cues fixture | Mixed operational assertions | 1 passed; portrait setup only, no landscape request. `19-40-23` original result, `review-r1/phone-mixed.txt.gz`. |
+| UIEvidence-iPad, iOS 27.2, default full-screen portrait/landscape | Three dedicated landscape flows + mixed manual-cues flow | Assisted preparation, draft save failure/retry and continuation review passed (3). Mixed flow failed before rotation at native keyboard existence after note focus; `19-44-38`, `review-r1/ipad-initial.txt.gz`. |
+| Same retained result; no source change | Input-baseline diagnosis | Full-screen failure hierarchy: focused note plus accessory bar, no software Keyboard. Independent Settings Search reproduced it. Keyboard → Show Keyboard restored full keyboard and persisted after Home/reactivation. Session ended. `review-r1/failure-diagnosis.txt`, compressed input hierarchy excerpts; original screenshots retained locally. |
+| Same iPad/source/fixture, software keyboard restored | Focused mixed-flow rerun | 1 passed, including note entry, value preservation and final iPad landscape branch; `19-57-00`, `review-r1/ipad-final.txt.gz`. Three passing landscape checks reused. |
+| Final R1 documentation and source | Delivery checks | Seven local documentation links valid; `git diff --check` passed. No application or deferred-runtime changes. |
 
 The first iPad run inherited Settings → Multitasking & Gestures → **Windowed
 Apps**. A bounded device-interaction check reproduced a narrow 455 × 834 window
@@ -96,3 +122,20 @@ and a bounded device check before rerunning. Export permission/cache recovery di
 not cause any test rerun. Video inspection needed a native decoder after ffmpeg
 was unavailable, and filesystem access for decoding; no source changes resulted.
 Passing phone/domain checks were not rerun. Configuration-only opt-in builds establish positive expansion and reset without deferred execution. One focused rebuild corrected the missing expansion target (about 4 sec). Runtime inputs and selected methods were unchanged, so passing UI/domain checks were reused.
+
+### R1 follow-up effort and limits
+
+Approximate elapsed phase effort including test waits: scope/audit 5 min;
+implementation and host regression coverage 5 min; verification/diagnosis 28 min;
+delivery 3 min. One avoidable focused mixed-iPad rerun followed an unchecked
+software-keyboard visibility baseline (initial failure about 6 min; successful
+rerun about 10 min). The original failed result and independent system-field
+reproduction established the cause before rerunning; no application/fixture
+change or weakened assertion. The attachment export cache-permission retry reused
+the same result and caused no test rerun. Other passing checks were reused.
+
+All R1 objective checks passed. No full-suite, live deferred, excluded phone
+landscape or new visual/Figma acceptance claim. No product rendered state changed;
+R1 is supported by source, selection and runtime logs rather than new visual-match
+screenshots. Existing #282 screenshots/domain evidence remain valid for unchanged
+behavior. Human acceptance and merge remain pending.

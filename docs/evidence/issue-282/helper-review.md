@@ -20,9 +20,15 @@ that review; the checker never infers that a newly added test is routine.
 | Downloads `makeApp`, update/retry, transient states, background cancellation and offline relaunch | Routine defaults retain fixture mode, UUID, cancellation, offer/status and install/failure behavior. Offline recovery's embedded larger-text relaunch becomes a shared conditional override with separate default/deferred wrappers. |
 | Downloads sufficient-element-description audits and speech focus | Deferred. Shared confirmation flow has a routine wrapper retaining reachable action, alert, cancel and restored action. Actual `.performAccessibilityAudit` and speech enable require authorization. Description audits are not counted as ordinary hierarchy queries. |
 | All actual speech services (`captureArmSpeech`, warning capture and direct tests) | Deferred entry guard runs before body; enable/audit calls additionally require authorization. Existing restoration defers retained; speech capture helper restores its prior state. Touch bootstrap disabling remains routine. |
-| Orientation loops and landscape wrappers | iPad landscape is baseline. Existing device gates and mixed portrait branches were inspected; no production orientation settings changed. Phone landscape portions are excluded from routine execution, retaining default portrait operations. Reduce Motion/live-resize remain separately named relevant coverage branches, not an automatic variant matrix. |
+| Orientation loops and landscape wrappers | R1 corrected the incomplete original review at `c201c7b`: twelve dedicated wrappers lacked device gates. All 54 direct landscape request roots are now audited: 47 first-statement iPad gates and seven mixed portrait/iPad branches. Parameterized helpers forward explicit `landscape` arguments (default false where optional); `verifyAmendmentDebrief` has an embedded idiom-gated rotation. The manual-cues mixed rotation now uses idiom rather than window width. See `review-r1/orientation-audit.txt`. No production orientation settings changed. Reduce Motion/live-resize remain separately named coverage branches. |
 | Captures and original result export | Reuse normalized full-screen capture; export originals with source/device/hash provenance. No test rerun for export failure. Runtime screenshots establish behavior, not a Figma match. |
 
 No test was retired. No count target drove selection. Deferred descriptions reflect
 the current app-wide default-size policy; historical “supported maximum” skip
 messages no longer claim those variants are routine product scope.
+
+The seven mixed test bodies and embedded debrief helper have independent hashes
+in `reviewedMixedOrientationPaths`. The checker enforces an entry iPad gate for
+other direct landscape requests, independently of whole-file review hashes.
+Changing a mixed path requires inspecting its phone portrait and iPad branches
+and deliberately updating its individual review hash.

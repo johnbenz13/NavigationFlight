@@ -1,122 +1,177 @@
 # Validation scope and agent preflight
 
-This repository-owned policy routes current owner decisions into planning,
-implementation, review, and evidence/handoffs. Dated decisions remain authoritative
-in [AGENTS.md](../../AGENTS.md#accessibility-scope). Installed skills provide
-methods; generic skill checklists do not grant additional product scope.
+Before choosing skills or tests, decide what the current task requires you to
+check. Use the owner's current decisions, then write that scope down once.
+Use the same record during planning, implementation, review and handoff.
 
-## Authority and exceptions
-
-Apply the 2026-11-30 default-system-text-size decision app-wide, including Settings
-and iPad. Apply the separate 2026-11-26 screen-reader deferral and cockpit-device
-priority. Preserve the explicit PR #248 time-wheel announcement deferral.
-Historical specifications, Figma specimens, approval records, test names and old
-unchecked acceptance items do not renew authorization for deferred work.
-
-Larger Text requires a later explicit owner request. New screen-reader audits
-require explicit owner authorization or a requirement of the active ticket under
-AGENTS.md. Identify that active-ticket clause and its provenance; an inherited
-historical checklist is not an exception. If it conflicts with a later owner
-instruction, retain the later instruction. An ambiguous or conflicting exception
-is an unresolved owner decision: ask only about that decision before doing the
-additional work. Cite already-granted deferrals instead of asking for them again.
-
-Split mixed criteria: retain default-size operation, legibility, contrast,
-non-color distinctions, touch targets, and relevant Reduce Motion; mark only the
-deferred portion superseded/deferred, never passed. Preserve existing scaling,
-labels, automation identifiers, navigation and map interactions. Ordinary
-XCUITest hierarchy queries, accessibility identifiers/labels used for touch
-setup, and touch-target checks remain in routine coverage. Their use is not a
-screen-reader audit or proof of spoken behavior.
-
-## Validation matrix
-
-This is review coverage, not installation eligibility. It changes no deployment
-target, device family, hardware eligibility or production orientation setting.
-The declared iPhone landscape behavior is an independent investigation in
-[#283](https://github.com/johnbenz13/NavigationFlight/issues/283); its exclusion
-from the design baseline is not a claim about runtime rotation restrictions.
-
-| Branch | Required selection rule |
-| --- | --- |
-| Documentation only | Accuracy, local links/referenced paths, applicable written examples and `git diff --check`; no app build, application tests or simulator runs. |
-| Swift implementation | Relevant tests and application build per AGENTS.md. |
-| SwiftUI behavior | Relevant tests, build and affected interactions on the baseline below; record relevant orientations. |
-| Project configuration/resources | Relevant configuration/build checks and affected tests where applicable. |
-| Primary UI review | iPad Pro 11-inch portrait, default system text size. |
-| Secondary UI review | Same iPad landscape and iPhone 16 Pro portrait, default system text size. |
-| Additional phone sizes/window resizing | Select affected branches for layout risk or explicit requirements; record the reason and exact variant. No automatic exhaustive matrix. |
-| Reduce Motion | Exercise when the changed interaction uses motion or the active ticket requires it; retain available behavior. |
-| Larger Text/nondefault sizes | Deferred app-wide unless later explicit owner request is recorded. Preserve existing scaling. |
-| New VoiceOver/screen-reader audits | Deferred unless the identified active-ticket exception or explicit owner authorization applies. Preserve existing support. |
-| iPhone landscape | Outside design/review baseline unless later authorized; installation/runtime declarations are a separate concern. |
+The dated decisions in [AGENTS.md](../../AGENTS.md#accessibility-scope) remain
+authoritative. Skills explain how to work; their checklists do not authorize
+extra work.
 
 ## Required preflight
 
-Complete this gate before selecting skills, tests, simulator variants or review
-criteria. For an implementation ticket, also pass the separate Git/dependency
-readiness gate in [ticket workflow](ticket-workflow.md#1-pass-the-readiness-preflight).
+Do these steps before selecting skills, tests, simulator variants or review criteria.
 
-1. Read current AGENTS.md decisions, current task authorization, complete active
-   ticket/comments, and relevant governing-document requirements.
-2. Resolve each requirement against those decisions. Identify explicit exceptions
-   and their authorization source; separate retained and deferred parts of mixed
-   criteria. Consult the [supersession inventory](#supersession-inventory).
-3. Write one scope record using the fields below in the effort's working notes or
-   existing evidence index. Use an inspectable repository record for durable
-   handoffs; include its content in delegation when the recipient cannot access it.
-4. Select skills and exact tests/plans only after that resolution. Inspect mixed
-   test bodies, transitive setup and relaunch arguments, rather than filtering by
-   name. Retain operational assertions at default size. If routine selection
-   cannot avoid deferred execution safely, report the gap; do not run deferred
-   variants or silently drop operational coverage.
-5. Proceed when every required check and exclusion has a source and unresolved
-   decisions are identified. Pause only work dependent on an unresolved decision.
+1. **Read the current instructions.** Read AGENTS.md, the owner's request, the
+   complete active issue and its comments, and the relevant specifications.
+2. **Decide which checks apply.** Use the [current rules](#authority-and-exceptions)
+   and [validation matrix](#validation-matrix). If an old requirement conflicts
+   with a current decision, record which part is superseded. The
+   [inventory](#supersession-inventory) lists documents already reviewed.
+3. **Write one scope record.** Use the template below. Give every required check,
+   exclusion and exception a source. Record any unresolved owner decision.
+4. **Choose skills and exact tests within that scope.** Read test bodies, called
+   helpers and relaunch arguments. A test name alone does not tell you whether
+   it runs deferred checks. Keep useful behavior checks at default text size.
+5. **Proceed when the record accounts for every requirement.** Ask only about
+   unresolved decisions, and pause only the work that depends on them. If you
+   cannot select useful tests without also running deferred checks, report that
+   gap. Do not silently drop behavior coverage or run the deferred checks.
 
-Required scope record (reuse one record across phases):
+Implementation tickets must also pass the separate
+[Git and dependency readiness checks](ticket-workflow.md#1-pass-the-readiness-preflight).
+
+### Scope record
+
+Keep this in the task's working notes or existing evidence index. For a lasting
+handoff, save it in the repository where the next person or agent can inspect it.
 
 ```text
-Task / revision / record location:
-Governing dated decisions and source links:
-Explicit active-ticket exceptions / exact authorization source (or none):
-Required checks: device / orientation / text size / motion / interactions:
-Exclusions, mixed-criterion retained parts, and supersession pointers:
-Selected skills, test plan and exact tests / documentation checks:
-Unresolved owner decisions and dependent work (or none):
-Updates: later authorization source, changed scope, invalidated evidence:
+Task, revision and record location:
+Current owner decisions, dates and source links:
+Explicit exceptions and their authorization sources (or none):
+Required checks: devices, orientations, text size, motion and interactions:
+Excluded checks and the decisions that exclude them:
+Old mixed requirements: parts retained and parts superseded:
+Selected skills, test plan and exact tests (or documentation checks):
+Unresolved owner decisions and work waiting on them (or none):
+Later changes: authorization source, scope changes and evidence to rerun:
 ```
 
-Every delegated planning, implementation, independent review and evidence/handoff
-receives this record plus current superseding decisions, task boundary and
-retained evidence. The receiver confirms it before choosing methods; it does not
-restart deferral requests. Update the same record when a later authorized change
-arrives, identify checks invalidated by the change, and propagate the update to
-active recipients. Delegation itself requires applicable authorization.
+### Handoffs and later changes
 
-Review findings and acceptance mappings use the resolved record: distinguish
-passed, failed, unverified and superseded/deferred portions. Human product/design
-judgment remains unchecked until explicit acceptance. Historical approvals and
-evidence remain historical facts; this policy neither revokes them nor converts
-excluded criteria to verified passes or closes follow-ups.
+Give every delegated agent the scope record, current superseding decisions, task
+boundary and existing evidence. Include the record's contents if the recipient
+cannot open it. The recipient must read it before choosing skills or tests.
+Delegation still needs authorization under the applicable instructions.
 
-The current shared scheme auto-creates its test plan and includes the UI target;
-this policy does not mechanically partition execution. Explicit routine/deferred
-plans, launch guards and consistency checks belong to
-[#282](https://github.com/johnbenz13/NavigationFlight/issues/282), blocked on #281
-merging and separately authorized. Until then, inspect exact focused selections
-and setup before execution; generic full-suite selection is not proof of scope
-compliance. Helper options and historical evidence commands describe capabilities,
-not permission to run their deferred variants.
+Reuse the record across phases. When the owner authorizes a change, update the
+record, identify evidence that must be rerun, and send the update to everyone
+working on the task. Do not ask again for deferrals the owner already granted.
+
+### Reporting results
+
+Use the record when reviewing work or mapping acceptance criteria to evidence.
+Report each check as passed, failed, unverified or superseded/deferred. A deferred
+check is never a verified pass. Leave product and design judgments unchecked
+until the owner explicitly accepts them.
+
+Keep historical approvals and evidence intact. This policy does not revoke those
+approvals or close existing follow-up issues.
+
+## Authority and exceptions
+
+| Current rule | What the agent must do |
+| --- | --- |
+| Default text size throughout the app — owner decision, 2026-11-30 | Use default system text size, including Settings and iPad. Larger Text work needs a later explicit owner request. Preserve existing scaling. |
+| New screen-reader audits deferred — owner decision, 2026-11-26 | Start one only with explicit owner authorization or an explicit requirement in the active ticket under AGENTS.md. Preserve existing support. |
+| Cockpit usability remains in scope | Check relevant behavior, legibility, contrast, non-color distinctions, touch targets and Reduce Motion. Preserve navigation and map interactions. |
+| PR #248 time-wheel announcement deferred | Keep that existing deferral. Do not reopen it through a generic checklist. |
+
+For an exception, record the exact owner instruction or active-ticket clause and
+where it came from. An old specification, Figma example, test name or unchecked
+historical criterion is not a new exception. Apply a later owner instruction
+when it supersedes an older requirement. If the authority is unclear or
+conflicting, ask before doing the additional work.
+
+When an old criterion combines required and deferred checks, split it. For
+example, keep default-size button usability checks while deferring the Larger
+Text portion. Preserve existing labels and automation identifiers. Normal
+XCUITest element queries and touch-target checks remain allowed; they are not
+screen-reader audits and do not prove spoken behavior.
+
+## Validation matrix
+
+### Checks by change type
+
+| Change | Required checks |
+| --- | --- |
+| Documentation only | Review accuracy, local links and referenced paths; exercise applicable written examples; run `git diff --check`. No app builds, application tests or simulator runs. |
+| Swift implementation | Run relevant tests and build the app, as required by AGENTS.md. |
+| SwiftUI behavior | Run relevant tests, build the app and verify affected interactions on the UI baseline below. Record the orientations checked. |
+| Project configuration or resources | Run relevant configuration and build checks, plus affected tests where applicable. |
+
+### UI coverage
+
+| Coverage | Selection rule |
+| --- | --- |
+| Primary | iPad Pro 11-inch portrait, default system text size. |
+| Secondary | Same iPad landscape and iPhone 16 Pro portrait, default system text size. |
+| Other phone sizes and window resizing | Add checks when the changed layout or an explicit requirement makes them relevant. Record the exact variant and reason; do not run every combination automatically. |
+| Reduce Motion | Check it when the changed interaction uses motion or the active ticket requires it. Preserve available behavior. |
+| Larger Text and new screen-reader audits | Apply the exception rules above. |
+| iPhone landscape | Outside the design and review baseline unless later authorized. |
+
+This matrix says what to review. It does not change which devices can install the
+app, the minimum OS, device families or production orientation settings. Excluding
+iPhone landscape from review does not prove the app prevents rotation. That
+runtime question belongs to [#283](https://github.com/johnbenz13/NavigationFlight/issues/283).
+
+### Current test-selection limitation
+
+The shared scheme currently creates its test plan automatically and includes the
+UI-test target. This document tells agents how to select checks; it does not
+prevent deferred tests from running automatically.
+
+[#282](https://github.com/johnbenz13/NavigationFlight/issues/282) owns explicit
+routine/deferred plans, launch guards and consistency checks. It needs separate
+implementation authorization and cannot proceed until #281 merges.
+
+Until then, inspect exact test selections and setup before running them. A full
+suite is not automatically within scope. Helper options and old evidence commands
+show what can be run, not what the current task authorizes.
 
 ## Worked preflight examples
 
-These are documentation exercises, not application verification or new exceptions.
+These examples show scope decisions. They do not authorize extra work or claim
+that application checks have run. For a real task, fill in the exact tests after
+inspecting their setup.
 
-| Case | Sources and resolution | Selected checks and handoff |
-| --- | --- | --- |
-| Historical mixed criterion | [SET-15](../features/SETTINGS_SPEC.md) combines Dynamic Type/VoiceOver with choices, errors, Hebrew identity and established layouts. Apply AGENTS.md 2026-11-30 and 2026-11-26; no active exception. | Retain default-size choices, selection, error/retry reachability, Hebrew readability, contrast and touch checks on the baseline devices/orientations. Defer nondefault text and new spoken-order audits; preserve scaling and labels. Select relevant default-size Settings tests only after inspecting setup. Pass both retained/deferred portions and dates to the reviewer; no repeated deferral request. |
-| Explicit authorized exception (hypothetical) | A later owner instruction explicitly requests one Settings Larger Text retry check on iPhone 16 Pro portrait and cites the active ticket. Record its exact comment URL/date/text before execution. No such authorization is asserted here. | Add only that text/device/interaction variant to the record and select its exact test after inspecting setup. Retain ordinary baseline checks; screen-reader work stays deferred. Send the updated record to reviewers and invalidate only affected evidence. Without the actual instruction, the additional check remains blocked. |
-| Ordinary default-size task | A cockpit button behavior task has no exception. Apply both AGENTS.md dates and the cockpit baseline. | Select relevant domain/behavior tests, build and button interaction in iPad portrait/landscape and iPhone Pro portrait at default size. Check legibility, contrast and touch targets; select Reduce Motion only if motion is affected. Preserve map behavior and hierarchy queries; no new Larger Text or spoken audit. Record exact test identifiers when the real task is selected. |
+### Historical mixed criterion
+
+[SET-15](../features/SETTINGS_SPEC.md) combines Dynamic Type and VoiceOver with
+choices, errors, Hebrew readability and device layouts. There is no new exception.
+Apply the 2026-11-30 text-size decision and 2026-11-26 screen-reader decision.
+
+Keep default-size choices, current selection, reachable error/retry actions,
+Hebrew readability, contrast and touch checks on the baseline devices and
+orientations. Defer nondefault-text and new spoken-order audits. Preserve scaling
+and labels. Select default-size Settings tests after checking their setup, and
+pass this required/deferred split to the reviewer. No renewed deferral is needed.
+
+### Explicit authorized exception
+
+Suppose the owner later explicitly requests one Settings Larger Text retry check
+on iPhone 16 Pro portrait for the active ticket. This is hypothetical; no such
+request is asserted here.
+
+Record the actual instruction's URL, date and text before running it. Add only
+that text-size/device/interaction check to the scope record. Inspect its test
+setup, keep ordinary baseline checks, and leave screen-reader work deferred.
+Send the updated record to reviewers and rerun only evidence affected by the
+change. Without the actual authorization, the extra check stays blocked.
+
+### Ordinary default-size task
+
+A cockpit button behavior task has no exception. Apply the same dated owner
+decisions and cockpit baseline.
+
+Select relevant domain and behavior tests, build the app, and check the button
+on iPad portrait, iPad landscape and iPhone 16 Pro portrait at default size.
+Check legibility, contrast and touch targets. Add Reduce Motion if the behavior
+uses motion. Preserve map behavior and normal element queries. Record the exact
+test identifiers and pass the record to reviewers. Add no Larger Text or spoken
+audit.
 
 ## Supersession inventory
 

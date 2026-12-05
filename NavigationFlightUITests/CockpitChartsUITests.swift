@@ -1,7 +1,7 @@
 import XCTest
 
 @MainActor
-final class CockpitChartsUITests: XCTestCase {
+final class CockpitChartsUITests: ScopedUITestCase {
     private let circuit = "cockpit-chart-aip-llhz-chart-11"
 
     override func setUp() {
@@ -117,12 +117,20 @@ final class CockpitChartsUITests: XCTestCase {
         XCTAssertFalse(app.buttons["cockpit-chart-aip-llib-chart-05"].exists)
     }
 
+    func testKnownArrivalWithoutChartsLeavesDepartureUsable() throws {
+        try verifyKnownArrivalWithoutCharts(largeText: false)
+    }
+
     func testKnownArrivalWithoutChartsAndLargeTextLeaveDepartureUsable() throws {
-        let app = try launch(emptyAerodrome: "llib", largeText: true)
+        try verifyKnownArrivalWithoutCharts(largeText: true)
+    }
+
+    private func verifyKnownArrivalWithoutCharts(largeText: Bool) throws {
+        let app = try launch(emptyAerodrome: "llib", largeText: largeText)
         openCharts(app)
         let notice = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "no published charts")).firstMatch
         XCTAssertTrue(notice.exists)
-        capture("known-empty-arrival-large-text")
+        capture(largeText ? "known-empty-arrival-large-text" : "known-empty-arrival-default")
         let departure = app.buttons["cockpit-chart-aip-llhz-chart-02"]
         reveal(departure, app: app)
         XCTAssertTrue(departure.label.contains("Departure"))
@@ -190,7 +198,7 @@ final class CockpitChartsUITests: XCTestCase {
         if largeText {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"]
         }
-        app.launch()
+        app.launchForTesting()
         XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 10))
         return app
     }
@@ -240,9 +248,6 @@ final class CockpitChartsUITests: XCTestCase {
     }
 
     private func capture(_ name: String) {
-        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
+        captureEvidence(name)
     }
 }

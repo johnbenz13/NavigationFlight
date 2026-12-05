@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "2901BAA4-F111-4FF7-8E92-78FDA476BF43.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "landscape-viewer_0_A1654857-D6D8-4BAB-B9AC-6282C90BD83D.png",
+        "timestamp" : 1796477992.245
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "1ACE303A-F88D-4A1E-A900-DCD50C2E348E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "landscape-charts_0_627107AA-8814-49EB-A9E8-DBF10EEBE0EB.png",
+        "timestamp" : 1796477984.765
+      }
+    ],
+    "testIdentifier" : "CockpitChartsUITests/testIPadRotationAndTabRoundTripKeepTheMapUsable()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/CockpitChartsUITests/testIPadRotationAndTabRoundTripKeepTheMapUsable"
+  }
+]

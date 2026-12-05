@@ -1,0 +1,32 @@
+{
+  "buildOnlyPositiveProbe": [
+    {
+      "file": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Build/Products/NavigationFlight_Deferred_iphonesimulator27.2-arm64.xctestrun",
+      "environment": {
+        "NAVIGATION_FLIGHT_DEFERRED_AUTHORIZATION": "guard-fixture-no-live-execution",
+        "NAVIGATION_FLIGHT_TEST_SCOPE": "deferred"
+      }
+    },
+    {
+      "file": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Build/Products/NavigationFlight_Routine_iphonesimulator27.2-arm64.xctestrun",
+      "environment": {
+        "NAVIGATION_FLIGHT_DEFERRED_AUTHORIZATION": "",
+        "NAVIGATION_FLIGHT_TEST_SCOPE": "routine"
+      }
+    },
+    {
+      "file": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Build/Products/NavigationFlight_Routine_iphonesimulator27.2-arm64.xctestrun",
+      "environment": {
+        "NAVIGATION_FLIGHT_DEFERRED_AUTHORIZATION": "",
+        "NAVIGATION_FLIGHT_TEST_SCOPE": "routine"
+      }
+    }
+  ],
+  "afterReset": [
+    {
+      "NAVIGATION_FLIGHT_DEFERRED_AUTHORIZATION": "",
+      "NAVIGATION_FLIGHT_TEST_SCOPE": "deferred"
+    }
+  ],
+  "liveDeferredExecution": false
+}

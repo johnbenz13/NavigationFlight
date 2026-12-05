@@ -1,0 +1,82 @@
+{
+  "exportedAt": "2026-12-05T12:56:46.067512+00:00",
+  "originalResultBundle": "/private/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/028DCFB4-DE2A-4363-9459-3A8FBBFBE91E/RunSomeTests/Test-NavigationFlight-2026.12.05_14-51-09-+0200.xcresult",
+  "resultInfoSHA256": "b3efa6239fbddac9b3c13b2cae035e0f92995df2b0b960045b56ba9486ca0625",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+          "deviceName": "AP01-iPhone-16-Pro",
+          "modelName": "iPhone 16 Pro",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 7,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796475378.456,
+    "passedTests": 7,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796475069.902,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 7
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "ac328fff52c1b86f1afd70eb507a4909d5a0d89a",
+    "status": " M NavigationFlight.xcodeproj/xcshareddata/xcschemes/NavigationFlight.xcscheme\n M NavigationFlightUITests/AIPDownloadsUITests.swift\n M NavigationFlightUITests/ChartLibraryUITests.swift\n M NavigationFlightUITests/CockpitChartsUITests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\nAM NavigationFlightUITests/ScopedUITestCase.swift\nA  docs/evidence/issue-282/README.md\n M scripts/UI-TEST-HELPERS.md\n?? Deferred.xctestplan\n?? NavigationFlightUITests/UITestInventory.swift\n?? NavigationFlightUITests/UITestScopePolicy.swift\n?? Routine.xctestplan\n?? docs/evidence/issue-282/helper-review.md\n?? docs/evidence/issue-282/phone-download-recovery/\n?? scripts/__pycache__/\n?? scripts/check-ui-test-scope.py\n?? scripts/test-ui-test-scope.py\n?? scripts/ui-test-inventory.json\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "CockpitChartsUITests/testChartsViewerReturnsToListAndMapDuringAnActiveLeg()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "EDC2BD46-F048-4358-8DD6-69F6EE6BD5D9.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "charts-panel_0_0853025C-74F2-4960-AB4A-B664F430B0E0.png",
+        "timestamp": 1796475132.473
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "a68166ae2158de2796d29ecb3c58482eb6df430b38531df2242ff88f1b601593"
+    },
+    {
+      "testIdentifier": "CockpitChartsUITests/testChartsViewerReturnsToListAndMapDuringAnActiveLeg()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "C7763524-63BF-454C-98C3-0D1A08B8CFFB.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "returned-map_0_33E3F113-90AE-4E23-855F-BC7F6E5B9259.png",
+        "timestamp": 1796475147.267
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "9c8067dc25bd30921e4b67ae9fc72026c0045af79a1c4db2effc01b6423975d0"
+    }
+  ]
+}

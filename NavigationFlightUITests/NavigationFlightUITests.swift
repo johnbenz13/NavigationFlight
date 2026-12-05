@@ -7,7 +7,7 @@
 
 import XCTest
 
-final class NavigationFlightUITests: XCTestCase {
+final class NavigationFlightUITests: ScopedUITestCase {
     @MainActor
     func testContinuationReviewSummaryReturnAndRetry() throws {
         try verifyContinuationReviewRetry(fromSummary: true)
@@ -468,7 +468,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Continue Flight"].exists)
         captureEvidence("FC recovery expired")
         app.terminate()
-        app.launch()
+        app.launchForTesting()
         XCTAssertTrue(tab(named: "Flights", in: app).waitForExistence(timeout: 8))
         tab(named: "Flights", in: app).tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Incomplete")).firstMatch.waitForExistence(timeout: 5))
@@ -498,7 +498,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 3))
         // Cold relaunch must preserve the same unresolved reminder and suppression.
         app.terminate()
-        app.launch()
+        app.launchForTesting()
         XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
         app.buttons["Continue Flight"].tap()
         XCTAssertTrue(app.buttons["recording-status"].waitForExistence(timeout: 8))
@@ -977,7 +977,7 @@ final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
     func testArmReadyAmendmentWithLargerText() throws {
-        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Supported maximum cockpit text on iPad")
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Deferred Larger Text variant on iPad; requires explicit authorization")
         try verifyPreparationArm(largerText: true)
     }
 
@@ -1061,7 +1061,7 @@ final class NavigationFlightUITests: XCTestCase {
             app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
             app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE")
             app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_CONFIRMATION")
-            app.launch()
+            app.launchForTesting()
             let resume = app.buttons["Continue Flight"]
             XCTAssertTrue(resume.waitForExistence(timeout: 8))
             resume.tap()
@@ -1076,8 +1076,10 @@ final class NavigationFlightUITests: XCTestCase {
     @MainActor
     private func captureArmSpeech(required: [String], name: String, prefix: String = "AP11") throws {
         let service = XCUIDevice.shared.voiceOverService
+        try UITestLaunchPolicy.requireDeferred()
+        let wasEnabled = service.isEnabled
         try service.enable()
-        defer { try? service.disable() }
+        defer { if !wasEnabled { try? service.disable() } }
         var speech: [String] = []
         for _ in 0..<65 {
             speech.append(try service.moveForward().utterance)
@@ -1145,7 +1147,7 @@ final class NavigationFlightUITests: XCTestCase {
         pencil.images["pencil"].tap()
         waitForDraftSaved(in: app)
         app.terminate()
-        app.launch()
+        app.launchForTesting()
         XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
         app.buttons["Continue Flight"].tap()
         dismissCockpitSidebar(in: app)
@@ -1173,7 +1175,7 @@ final class NavigationFlightUITests: XCTestCase {
     @MainActor
     func testUnarmedDepartureWarningWithLargerText() throws {
         guard UIDevice.current.userInterfaceIdiom == .pad else {
-            throw XCTSkip("Owner excludes maximum accessibility text on small iPhone cockpit layouts; covered on iPad.")
+            throw XCTSkip("Deferred Larger Text variant is restricted to iPad; requires explicit authorization.")
         }
         try verifyUnarmedDepartureWarning(largerText: true, coldRecovery: false)
     }
@@ -1232,7 +1234,7 @@ final class NavigationFlightUITests: XCTestCase {
         }
         if coldRecovery {
             app.terminate()
-            app.launch()
+            app.launchForTesting()
             let resume = app.buttons["Continue Flight"]
             XCTAssertTrue(resume.waitForExistence(timeout: 8))
             resume.tap()
@@ -1256,8 +1258,10 @@ final class NavigationFlightUITests: XCTestCase {
         captureAmendmentState("ap10-persistent-warning", in: app)
         if voiceOver {
             let service = XCUIDevice.shared.voiceOverService
+            try UITestLaunchPolicy.requireDeferred()
+            let wasEnabled = service.isEnabled
             try service.enable()
-            defer { try? service.disable() }
+            defer { if !wasEnabled { try? service.disable() } }
             var speech: [String] = []
             for _ in 0..<55 {
                 speech.append(try service.moveForward().utterance)
@@ -1305,7 +1309,7 @@ final class NavigationFlightUITests: XCTestCase {
         app.buttons["amend-route"].tap()
         waitForDraftSaved(in: app)
         app.terminate()
-        app.launch()
+        app.launchForTesting()
         let resume = app.buttons["Continue Flight"]
         XCTAssertTrue(resume.waitForExistence(timeout: 8))
         resume.tap()
@@ -1427,7 +1431,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertEqual(app.buttons["amend-route"].value as? String, "")
         XCUIDevice.shared.orientation = .portrait
         app.terminate()
-        app.launch()
+        app.launchForTesting()
         let resume = app.buttons["Continue Flight"]
         XCTAssertTrue(resume.waitForExistence(timeout: 8))
         resume.tap()
@@ -1476,7 +1480,7 @@ final class NavigationFlightUITests: XCTestCase {
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_DRAFT_FAILURE"] = "recover"
         app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_MANAGEMENT_FAILURE")
         app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE")
-        app.launch()
+        app.launchForTesting()
         let resume = app.buttons["Continue Flight"]
         XCTAssertTrue(resume.waitForExistence(timeout: 8))
         resume.tap()
@@ -1561,7 +1565,7 @@ final class NavigationFlightUITests: XCTestCase {
         waitForDraftSaved(in: app)
         app.terminate()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_DRAFT_FAILURE"] = "recover"
-        app.launch()
+        app.launchForTesting()
         let resume = app.buttons["Continue Flight"]
         XCTAssertTrue(resume.waitForExistence(timeout: 8))
         resume.tap()
@@ -1593,7 +1597,7 @@ final class NavigationFlightUITests: XCTestCase {
         // Keep the same disposable library/store while ending the old Flight.
         // A new Flight of the same plan must not inherit its retained draft file.
         original.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE"] = "A-empty"
-        original.launch()
+        original.launchForTesting()
         let end = original.buttons["End as Incomplete"]
         XCTAssertTrue(end.waitForExistence(timeout: 8))
         end.tap()
@@ -1623,6 +1627,7 @@ final class NavigationFlightUITests: XCTestCase {
         startAmendmentFixture(in: app)
         openCorrectionWorkspace(in: app, landscape: false)
         XCTAssertTrue(app.staticTexts["amendment-draft-failure"].waitForExistence(timeout: 5))
+        try UITestLaunchPolicy.requireDeferred()
         try service.enable()
         var speech: [String] = []
         for _ in 0..<55 {
@@ -1679,6 +1684,7 @@ final class NavigationFlightUITests: XCTestCase {
         point.press(forDuration: 0.65, thenDragTo: point.withOffset(CGVector(dx: 55, dy: -35)))
         let row = app.buttons.matching(identifier: "edit-amendment-leg").firstMatch
         XCTAssertTrue((row.value as? String ?? "").contains("Estimates updated"))
+        try UITestLaunchPolicy.requireDeferred()
         try service.enable()
         var speech: [String] = []
         for _ in 0..<45 {
@@ -1798,6 +1804,7 @@ final class NavigationFlightUITests: XCTestCase {
         let app = try launchPartialAmendment(fixture: "A")
         app.buttons["amend-route"].tap()
         openAmendmentMapInput(in: app)
+        try UITestLaunchPolicy.requireDeferred()
         try service.enable()
         var speech: [String] = []
         for _ in 0..<35 {
@@ -1808,6 +1815,7 @@ final class NavigationFlightUITests: XCTestCase {
         for name in ["Departure", "Point 1", "Point 2", "Rejoin"] { XCTAssertTrue(names.contains(name), names) }
         try service.disable()
         app.buttons["amendment-correct-Point 1"].tap()
+        try UITestLaunchPolicy.requireDeferred()
         try service.enable()
         speech.append(try service.currentSpeech().utterance)
         for _ in 0..<12 {
@@ -2285,7 +2293,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertFalse(identify.exists)
         app.terminate()
         app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
-        app.launch()
+        app.launchForTesting()
         XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
         app.buttons["Continue Flight"].tap()
         XCTAssertTrue(reached.waitForExistence(timeout: 8))
@@ -2328,7 +2336,7 @@ final class NavigationFlightUITests: XCTestCase {
         app.terminate()
         app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
         app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_SETTINGS_FAILURE_ONCE")
-        app.launch()
+        app.launchForTesting()
         XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
         app.buttons["Continue Flight"].tap()
         XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 8))
@@ -2392,7 +2400,7 @@ final class NavigationFlightUITests: XCTestCase {
     func testChecklistSettingsSaveBackRelaunchAndFailureRetry() throws {
         let app = XCUIApplication()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = "settings-161-\(UUID().uuidString)"
-        app.launch()
+        app.launchForTesting()
         openSettings(in: app)
         let row = app.buttons["settings-start-checklist"]
         XCTAssertTrue(row.waitForExistence(timeout: 5))
@@ -2404,13 +2412,13 @@ final class NavigationFlightUITests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertEqual(row.value as? String, "No checklist")
         app.terminate()
-        app.launch()
+        app.launchForTesting()
         openSettings(in: app)
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         XCTAssertEqual(row.value as? String, "No checklist")
         app.terminate()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_SETTINGS_FAILURE_ONCE"] = "1"
-        app.launch()
+        app.launchForTesting()
         openSettings(in: app)
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.tap()
@@ -2435,7 +2443,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertFalse(app.buttons["leg-start-checklist-chip"].exists)
         XCTAssertFalse(app.buttons["leg-start-checklist-noted"].exists)
         app.terminate()
-        app.launch()
+        app.launchForTesting()
         XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 5))
         app.buttons["Continue Flight"].tap()
         XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 5))
@@ -2504,7 +2512,7 @@ final class NavigationFlightUITests: XCTestCase {
     func testFreshLaunchShellRoutesBetweenFixedAppSections() throws {
         let app = XCUIApplication()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = UUID().uuidString
-        app.launch()
+        app.launchForTesting()
 
         let cockpitTab = tab(named: "Cockpit", in: app)
         let flightPlansTab = tab(named: "Flight Plans", in: app)
@@ -2583,6 +2591,7 @@ final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
     func testFlightsUsesTwoRecentColumnsInIPadLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
         XCUIDevice.shared.orientation = .landscapeLeft
         let app = launchFlights(state: "populated", planData: try oneLegPlanData())
         defer {
@@ -2722,6 +2731,7 @@ final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
     func testAmendmentDebriefLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait }
         try verifyAmendmentDebrief(track: "full")
@@ -3414,7 +3424,7 @@ final class NavigationFlightUITests: XCTestCase {
     func testFreshLaunchShowsEmptyFlightPlans() throws {
         let app = XCUIApplication()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = UUID().uuidString
-        app.launch()
+        app.launchForTesting()
         XCTAssertTrue(app.staticTexts["No flight plans yet"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.staticTexts["Add a prepared .fplnav plan from Navigation Editor. Saved Flight Plans remain available offline."].exists)
         XCTAssertTrue(app.buttons["add-flight-plan"].exists)
@@ -3431,7 +3441,7 @@ final class NavigationFlightUITests: XCTestCase {
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = UUID().uuidString
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_PLANS"] = data.base64EncodedString()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LOADED_PLAN"] = data.base64EncodedString()
-        app.launch()
+        app.launchForTesting()
 
         let row = app.buttons["flight-plan-row-\(id.uppercased())"]
         XCTAssertTrue(row.waitForExistence(timeout: 5))
@@ -3747,7 +3757,7 @@ final class NavigationFlightUITests: XCTestCase {
     func testAddPickerCancellationPreservesEmptyLibrary() throws {
         let app = XCUIApplication()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = UUID().uuidString
-        app.launch()
+        app.launchForTesting()
         let add = app.buttons["add-flight-plan"]
         XCTAssertTrue(add.waitForExistence(timeout: 3))
         add.tap()
@@ -3974,9 +3984,11 @@ final class NavigationFlightUITests: XCTestCase {
         let flightPlansTab = tab(named: "Flight Plans", in: app)
         flightPlansTab.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(app.staticTexts["No flight plans yet"].waitForExistence(timeout: 2))
-        XCUIDevice.shared.orientation = .landscapeLeft
-        XCTAssertTrue(app.staticTexts["No flight plans yet"].waitForExistence(timeout: 2))
-        XCUIDevice.shared.orientation = .portrait
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            XCUIDevice.shared.orientation = .landscapeLeft
+            XCTAssertTrue(app.staticTexts["No flight plans yet"].waitForExistence(timeout: 2))
+            XCUIDevice.shared.orientation = .portrait
+        }
 
         let cockpitTab = tab(named: "Cockpit", in: app)
         XCTAssertTrue(cockpitTab.waitForExistence(timeout: 2))
@@ -3997,7 +4009,7 @@ final class NavigationFlightUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = UUID().uuidString
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_PLAN"] = data.base64EncodedString()
-        app.launch()
+        app.launchForTesting()
 
         XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.descendants(matching: .any)["calculation-mode"].exists)
@@ -4055,10 +4067,12 @@ final class NavigationFlightUITests: XCTestCase {
         waypointReached.tap()
         XCTAssertTrue(app.descendants(matching: .any)["navigation-complete"].waitForExistence(timeout: 2))
 
-        XCUIDevice.shared.orientation = .landscapeLeft
-        XCTAssertTrue(cockpitHeading.waitForExistence(timeout: 2))
-        XCTAssertTrue(app.descendants(matching: .any)["navigation-complete"].exists)
-        XCUIDevice.shared.orientation = .portrait
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            XCUIDevice.shared.orientation = .landscapeLeft
+            XCTAssertTrue(cockpitHeading.waitForExistence(timeout: 2))
+            XCTAssertTrue(app.descendants(matching: .any)["navigation-complete"].exists)
+            XCUIDevice.shared.orientation = .portrait
+        }
         XCTAssertTrue(app.descendants(matching: .any)["navigation-complete"].waitForExistence(timeout: 2))
     }
 
@@ -4263,7 +4277,7 @@ final class NavigationFlightUITests: XCTestCase {
         app.terminate()
         app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_SETTINGS_FAILURE_ONCE"] = "1"
-        app.launch()
+        app.launchForTesting()
         openSettings(in: app)
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         XCTAssertEqual(row.value as? String, "20 seconds")
@@ -4277,7 +4291,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertFalse(failure.exists)
         XCTAssertEqual(row.value as? String, "20 seconds")
         app.terminate()
-        app.launch()
+        app.launchForTesting()
         openSettings(in: app)
         row.tap()
         app.buttons["undo-duration-choice-5"].tap()
@@ -4667,7 +4681,7 @@ final class NavigationFlightUITests: XCTestCase {
 
             app.terminate()
             app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
-            app.launch()
+            app.launchForTesting()
             let resume = app.buttons["Continue Flight"]
             XCTAssertTrue(resume.waitForExistence(timeout: 8))
             resume.tap()
@@ -4707,7 +4721,7 @@ final class NavigationFlightUITests: XCTestCase {
             try JSONSerialization.data(withJSONObject: document).base64EncodedString()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_REJOIN"] = fixture
         app.launchEnvironment["NAVIGATION_FLIGHT_PROGRESSION_POLICY"] = manual ? "manual" : "automatic"
-        app.launch()
+        app.launchForTesting()
         let start = app.buttons["start-leg"]
         XCTAssertTrue(start.waitForExistence(timeout: 8))
         if landscape {
@@ -4751,7 +4765,7 @@ final class NavigationFlightUITests: XCTestCase {
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_PLAN"] =
             try realFlightPlanData(named: "llhz-llib-via-jerusalem").base64EncodedString()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_CONFIRMATION"] = "3"
-        app.launch()
+        app.launchForTesting()
 
         let start = app.buttons["start-leg"]
         XCTAssertTrue(start.waitForExistence(timeout: 8))
@@ -4779,7 +4793,7 @@ final class NavigationFlightUITests: XCTestCase {
             try realFlightPlanData(named: "llhz-llib-via-jerusalem").base64EncodedString()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_CONFIRMATION"] = "2"
         app.launchEnvironment["NAVIGATION_FLIGHT_PROGRESSION_POLICY"] = startNow ? "automatic" : "manual"
-        app.launch()
+        app.launchForTesting()
         let initialStart = app.buttons["start-leg"]
         XCTAssertTrue(initialStart.waitForExistence(timeout: 8))
         if landscape {
@@ -4894,7 +4908,7 @@ final class NavigationFlightUITests: XCTestCase {
             captureAmendmentState(capture + "second-active", in: app)
             app.terminate()
             app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
-            app.launch()
+            app.launchForTesting()
             let resume = app.buttons["Continue Flight"]
             XCTAssertTrue(resume.waitForExistence(timeout: 8))
             captureAmendmentState(capture + "recovery", in: app)
@@ -4941,7 +4955,7 @@ final class NavigationFlightUITests: XCTestCase {
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_PLAN"] =
             try realFlightPlanData(named: "llhz-llib-via-jerusalem").base64EncodedString()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_RECOVERY_STATE"] = "invalid-amendment"
-        app.launch()
+        app.launchForTesting()
         let end = app.buttons["end-unavailable-amendment"]
         XCTAssertTrue(end.waitForExistence(timeout: 8))
         XCTAssertFalse(app.buttons["Continue Flight"].exists)
@@ -4967,7 +4981,7 @@ final class NavigationFlightUITests: XCTestCase {
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_PLAN"] =
             try realFlightPlanData(named: "llhz-llib-via-jerusalem").base64EncodedString()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_CONFIRMATION"] = "1"
-        app.launch()
+        app.launchForTesting()
         let start = app.buttons["start-leg"]
         XCTAssertTrue(start.waitForExistence(timeout: 5))
         if landscape {
@@ -5017,7 +5031,7 @@ final class NavigationFlightUITests: XCTestCase {
         app.terminate()
         app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
         app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_CONFIRMATION")
-        app.launch()
+        app.launchForTesting()
         let resume = app.buttons["Continue Flight"]
         XCTAssertTrue(resume.waitForExistence(timeout: 6))
         captureAmendmentState(capturePrefix + "recovery-gate", in: app)
@@ -5082,7 +5096,7 @@ final class NavigationFlightUITests: XCTestCase {
         app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_DRAFT_FAILURE"] = discard ? "delete" : "save"
         func resume() {
-            app.launch()
+            app.launchForTesting()
             XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
             app.buttons["Continue Flight"].tap()
             dismissCockpitSidebar(in: app)
@@ -5158,7 +5172,7 @@ final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
     func testAcceptedAmendmentWithLargerText() throws {
-        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Supported maximum cockpit text on iPad")
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Deferred Larger Text variant on iPad; requires explicit authorization")
         try verifyPendingAmendmentManagement(landscape: false, largerText: true)
     }
 
@@ -5244,7 +5258,7 @@ final class NavigationFlightUITests: XCTestCase {
         app.terminate()
         app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
         app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE")
-        app.launch()
+        app.launchForTesting()
         XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
         app.buttons["Continue Flight"].tap()
         dismissCockpitSidebar(in: app)
@@ -5449,6 +5463,7 @@ final class NavigationFlightUITests: XCTestCase {
         app.buttons["amend-route"].tap()
         let console = app.descendants(matching: .any)["route-amendment-console"].firstMatch
         tapAmendmentControl(app.buttons.matching(identifier: "edit-amendment-leg").element(boundBy: 1), in: console)
+        try UITestLaunchPolicy.requireDeferred()
         try voiceOver.enable()
         var speech: [String] = []
         var adjustedHeading = false
@@ -5506,6 +5521,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertTrue(panel.waitForExistence(timeout: 4))
 
         selectAmendmentWheel("heading", value: "001°", in: app, panel: panel)
+        try UITestLaunchPolicy.requireDeferred()
         try voiceOver.enable()
         var speech: [String] = []
         if let current = try? voiceOver.currentSpeech().utterance { speech.append(current) }
@@ -6179,6 +6195,7 @@ final class NavigationFlightUITests: XCTestCase {
         // Keep assertion failures in Swift control flow so the defer restores
         // the device setting before the next test's ordinary taps.
         continueAfterFailure = true
+        try UITestLaunchPolicy.requireDeferred()
         try voiceOver.enable()
         var speech: [String] = []
         if let current = try? voiceOver.currentSpeech().utterance { speech.append(current) }
@@ -6349,7 +6366,7 @@ final class NavigationFlightUITests: XCTestCase {
     func testAmendmentModeSettingsShowsSelectedPreference() {
         let app = XCUIApplication()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = "settings-205-\(UUID().uuidString)"
-        app.launch()
+        app.launchForTesting()
         openSettings(in: app)
         app.buttons["settings-amend-route"].tap()
         let manual = app.buttons["amendment-mode-manual"]
@@ -6901,7 +6918,7 @@ final class NavigationFlightUITests: XCTestCase {
         if toggleDrift { verifyDrift(true, evidence: "210-R1-rejoin-restored-drift-on") }
         app.terminate()
         app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
-        app.launch()
+        app.launchForTesting()
         XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
         dismissCockpitSidebar(in: app)
         app.buttons["Continue Flight"].tap()
@@ -7080,7 +7097,7 @@ final class NavigationFlightUITests: XCTestCase {
         }
         app.terminate()
         app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_PLAN")
-        app.launch()
+        app.launchForTesting()
         XCTAssertTrue(app.buttons["Continue Flight"].waitForExistence(timeout: 8))
         dismissCockpitSidebar(in: app)
         app.buttons["Continue Flight"].tap()
@@ -7134,7 +7151,17 @@ final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
     func testDirectDrawingNativeRejoinChoosesOccurrence() throws {
-        let app = try launchPartialAmendment(largerText: true, fixture: "B-overlap-occurrences")
+        try verifyNativeRejoinOccurrence(largerText: false)
+    }
+
+    @MainActor
+    func testDirectDrawingNativeRejoinChoosesOccurrenceWithLargerText() throws {
+        try verifyNativeRejoinOccurrence(largerText: true)
+    }
+
+    @MainActor
+    private func verifyNativeRejoinOccurrence(largerText: Bool) throws {
+        let app = try launchPartialAmendment(largerText: largerText, fixture: "B-overlap-occurrences")
         app.buttons["amend-route"].tap()
         let rejoin = app.buttons["amendment-overlap-rejoin"].firstMatch
         XCTAssertTrue(rejoin.waitForExistence(timeout: 4))
@@ -7151,7 +7178,17 @@ final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
     func testDirectDrawingMultipleOverlapAtLargerText() throws {
-        let app = try launchPartialAmendment(largerText: true, fixture: "B-multiple-choice")
+        try verifyMultipleOverlap(largerText: true)
+    }
+
+    @MainActor
+    func testDirectDrawingMultipleOverlapAtDefaultSize() throws {
+        try verifyMultipleOverlap(largerText: false)
+    }
+
+    @MainActor
+    private func verifyMultipleOverlap(largerText: Bool) throws {
+        let app = try launchPartialAmendment(largerText: largerText, fixture: "B-multiple-choice")
         app.buttons["amend-route"].tap()
         let edit = app.buttons["amendment-overlap-edit"].firstMatch
         XCTAssertTrue(edit.waitForExistence(timeout: 4))
@@ -7169,8 +7206,18 @@ final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
     func testDirectDrawingOverlapAtLargerText() throws {
+        try verifyOverlapActions(largerText: true)
+    }
+
+    @MainActor
+    func testDirectDrawingOverlapAtDefaultSize() throws {
+        try verifyOverlapActions(largerText: false)
+    }
+
+    @MainActor
+    private func verifyOverlapActions(largerText: Bool) throws {
         for action in ["Edit", "Rejoin", "Cancel", "Outside"] {
-            let app = try launchPartialAmendment(largerText: true, fixture: "B-overlap-choice")
+            let app = try launchPartialAmendment(largerText: largerText, fixture: "B-overlap-choice")
             app.buttons["amend-route"].tap()
             let panel = app.descendants(matching: .any)["amendment-chart-panel"].firstMatch
             XCTAssertTrue(app.buttons["amendment-overlap-edit"].waitForExistence(timeout: 4))
@@ -7216,6 +7263,7 @@ final class NavigationFlightUITests: XCTestCase {
         let app = try launchPartialAmendment(fixture: "B-overlap-choice")
         app.buttons["amend-route"].tap()
         XCTAssertTrue(app.buttons["amendment-overlap-rejoin"].firstMatch.waitForExistence(timeout: 4))
+        try UITestLaunchPolicy.requireDeferred()
         try voiceOver.enable()
         var speech: [String] = []
         defer {
@@ -7236,6 +7284,7 @@ final class NavigationFlightUITests: XCTestCase {
         XCTAssertTrue(spoken.contains("Cancel Button"))
         try voiceOver.disable()
         app.buttons["amendment-overlap-rejoin"].firstMatch.tap()
+        try UITestLaunchPolicy.requireDeferred()
         try voiceOver.enable()
         for _ in 0..<45 {
             let utterance = try voiceOver.moveForward().utterance
@@ -7595,6 +7644,7 @@ final class NavigationFlightUITests: XCTestCase {
         let app = try launchPartialAmendment()
         app.buttons["amend-route"].tap()
         XCTAssertTrue(app.buttons.matching(identifier: "edit-amendment-leg").firstMatch.waitForExistence(timeout: 4))
+        try UITestLaunchPolicy.requireDeferred()
         try voiceOver.enable()
         var speech: [String] = []
         defer {
@@ -7715,7 +7765,7 @@ final class NavigationFlightUITests: XCTestCase {
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_PLAN"] = try crossingAmendmentPlanData().base64EncodedString()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE"] = "A"
         if largerText { app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] }
-        app.launch()
+        app.launchForTesting()
         let start = app.buttons["start-leg"]
         XCTAssertTrue(start.waitForExistence(timeout: 8))
         if largerText {
@@ -7830,7 +7880,7 @@ final class NavigationFlightUITests: XCTestCase {
 
     @MainActor
     func testAcceptedLifecycleInspectionWithLargerText() throws {
-        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Supported maximum cockpit text on iPad")
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Deferred Larger Text variant on iPad; requires explicit authorization")
         try verifyAcceptedAmendmentLifecycle(largerText: true)
     }
 
@@ -7889,7 +7939,7 @@ final class NavigationFlightUITests: XCTestCase {
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_PLAN"] = try crossingAmendmentPlanData().base64EncodedString()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_WORKSPACE"] = "armed"
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_AMENDMENT_CONFIRMATION"] = "1"
-        app.launch()
+        app.launchForTesting()
         let start = app.buttons["start-leg"]
         XCTAssertTrue(start.waitForExistence(timeout: 8))
         start.tap()
@@ -8043,40 +8093,6 @@ final class NavigationFlightUITests: XCTestCase {
         captureEvidence("Route amendment - \(name)")
     }
 
-    /// Always capture the screen: app bounds can remain portrait immediately after rotation.
-    @MainActor
-    private func captureEvidence(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
-        let orientation = XCUIDevice.shared.orientation
-        let landscape = orientation == .landscapeLeft || orientation == .landscapeRight
-        let portrait = orientation == .portrait || orientation == .portraitUpsideDown
-        guard landscape || portrait else {
-            XCTFail("Evidence requires a portrait or landscape device orientation", file: file, line: line)
-            return
-        }
-        var image = XCUIScreen.main.screenshot().image
-        // Screen captures can store portrait backing pixels with rotation metadata.
-        // Render the oriented image at its original scale so exported PNG pixels
-        // themselves match the visible screen, independent of metadata readers.
-        let dimensionsMatch = NSPredicate { _, _ in
-            let captured = XCUIScreen.main.screenshot().image
-            let format = UIGraphicsImageRendererFormat()
-            format.scale = captured.scale
-            image = UIGraphicsImageRenderer(size: captured.size, format: format).image { _ in
-                captured.draw(in: CGRect(origin: .zero, size: captured.size))
-            }
-            guard let pixels = image.cgImage else { return false }
-            return landscape ? pixels.width > pixels.height : pixels.height > pixels.width
-        }
-        let ready = XCTNSPredicateExpectation(predicate: dimensionsMatch, object: nil)
-        guard XCTWaiter.wait(for: [ready], timeout: 5) == .completed else {
-            XCTFail("Evidence \(name): screen \(image.size) does not match device orientation \(orientation.rawValue) after rotation", file: file, line: line)
-            return
-        }
-        let attachment = XCTAttachment(image: image)
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
-    }
 
     @MainActor
     func testAdaptiveCockpitKeepsOperationalActionsAvailableAcrossOrientations() throws {
@@ -8085,7 +8101,9 @@ final class NavigationFlightUITests: XCTestCase {
         app.buttons["start-leg"].tap()
         closeStartChecklist(in: app)
 
-        for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
+        let orientations: [UIDeviceOrientation] = UIDevice.current.userInterfaceIdiom == .pad
+            ? [.portrait, .landscapeLeft] : [.portrait]
+        for orientation in orientations {
             XCUIDevice.shared.orientation = orientation
             XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 2))
             XCTAssertFalse(app.buttons["reached-now"].exists)
@@ -8240,7 +8258,7 @@ final class NavigationFlightUITests: XCTestCase {
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_PLAN"] = try oneLegPlanData().base64EncodedString()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_POSITION_CHECK_EDUCATION"] = "1"
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_POSITION_CHECK_STATE"] = "permission-required"
-        app.launch()
+        app.launchForTesting()
 
         XCTAssertTrue(app.descendants(matching: .any)["position-check-permission-education"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Allow Location for Position Check"].exists)
@@ -8489,7 +8507,7 @@ final class NavigationFlightUITests: XCTestCase {
     func testLaunchPerformance() throws {
         // This measures how long it takes to launch your application.
         measure(metrics: [XCTApplicationLaunchMetric()]) {
-            XCUIApplication().launch()
+            XCUIApplication().launchForTesting()
         }
     }
 
@@ -8502,7 +8520,7 @@ final class NavigationFlightUITests: XCTestCase {
         if let planData {
             app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_PLAN"] = planData.base64EncodedString()
         }
-        app.launch()
+        app.launchForTesting()
         return app
     }
 
@@ -8557,7 +8575,7 @@ final class NavigationFlightUITests: XCTestCase {
         if let preferredContentSizeCategory {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", preferredContentSizeCategory]
         }
-        app.launch()
+        app.launchForTesting()
         return app
     }
 
@@ -8671,7 +8689,7 @@ final class NavigationFlightUITests: XCTestCase {
         }
         // Additional fixture switches share the same disposable library and plan setup.
         for (key, value) in fixtureEnvironment { app.launchEnvironment[key] = value }
-        app.launch()
+        app.launchForTesting()
         XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 2))
         return app
     }
@@ -8781,7 +8799,7 @@ final class NavigationFlightUITests: XCTestCase {
         if let preferredContentSizeCategory {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", preferredContentSizeCategory]
         }
-        app.launch()
+        app.launchForTesting()
         return app
     }
 

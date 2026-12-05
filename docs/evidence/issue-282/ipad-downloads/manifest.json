@@ -1,0 +1,89 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "680ACBA7-57F1-43BE-AF63-D101763EEC2F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "updated-chart-offline_0_F81F76E9-0FA5-4D26-BC28-42809680D330.png",
+        "timestamp" : 1796477883.162
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "4CC8424F-87BB-42E8-8B6B-42E7DACA4D85.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "download-installed_0_5D4CA4CA-EA8B-4194-A502-67C0C1B9AA96.png",
+        "timestamp" : 1796477867.724
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "62668470-0086-4A14-BBA1-C220F11082FC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "download-verification-failed_0_B7402753-F4C7-4D8C-86E5-431BD981E14C.png",
+        "timestamp" : 1796477859.025
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "0580CCAA-7C08-4FF0-8152-D9246B2931B9.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "download-cancelled_0_8FFD7B94-C8C0-4134-8E9F-2187E96AE003.png",
+        "timestamp" : 1796477850.346
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "298D484B-BA77-4C86-8DB1-CABC4649D571.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "download-progress_0_01A8B548-06EA-4B0B-B0FB-ECF5E4236989.png",
+        "timestamp" : 1796477847.498
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "0CB7A068-425D-4474-800E-BA16EED740EC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "download-confirm_0_A4878722-D495-42D7-901F-8AC9221D0E56.png",
+        "timestamp" : 1796477841.954
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "C68D492F-F316-45A4-887C-8AD59CD4C342.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "charts-update-link_0_C0FE5465-A08C-4F1F-9C16-D283802A3006.png",
+        "timestamp" : 1796477836.992
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "C4CC4D1D-7333-4F43-B515-FF839761FC2A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "downloads-available_0_8642C115-8566-4F4F-B45C-FEF18D50B74B.png",
+        "timestamp" : 1796477831.848
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "C458ADC8-F9AE-472A-B3B3-9261FE05552F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "more-update_0_2536DAD7-130A-41BA-850C-D458002711A7.png",
+        "timestamp" : 1796477829.09
+      }
+    ],
+    "testIdentifier" : "AIPDownloadsUITests/testDownloadRecoveryOnIPadInLandscape()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/AIPDownloadsUITests/testDownloadRecoveryOnIPadInLandscape"
+  }
+]

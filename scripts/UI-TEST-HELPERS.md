@@ -132,3 +132,90 @@ masked or counted as a passing test.
   `testCompactUndoReportSaveFailureAndDelayedAcknowledgement` selects no checklist
   through Settings so the successor sheet cannot obscure the five-second offer.
   It verifies no pre-save/failed-save offer, then a full post-acknowledgement window.
+
+## Routine and deferred selection (#282)
+
+The shared scheme defaults to [`Routine.xctestplan`](../Routine.xctestplan).
+It selects all domain/persistence tests (without filtering parameterized tests)
+and an explicit allowlist of reviewed default-size UI methods. The separate
+[`Deferred.xctestplan`](../Deferred.xctestplan) lists retained nondefault-text,
+actual speech and sufficient-element-description audits. Selecting Deferred is
+not owner authorization to run them.
+
+Every UI method inherits `ScopedUITestCase`. Setup rejects unclassified methods
+and skips deferred methods before their body unless both the Deferred scope and
+a nonempty owner authorization reference are present. Thus Xcode's focused test
+execution cannot bypass the policy. `launchForTesting` normalizes every launch
+and relaunch to one explicit `UICTContentSizeCategoryL` (default Large) argument;
+nondefault overrides require the authorized deferred context. It preserves all
+other launch arguments, disposable library IDs and failure-injection environment.
+Do not call `launch()` directly or modify global simulator text settings.
+
+Before running checks, inspect the exact bodies/helpers against the current scope
+record. Focused routine execution remains supported; it does not require a full
+suite run. For example (use the exact simulator ID from `simctl list devices`):
+
+```sh
+python3 scripts/check-ui-test-scope.py
+python3 scripts/test-ui-test-scope.py
+xcodebuild test -project NavigationFlight.xcodeproj -scheme NavigationFlight \
+  -testPlan Routine -destination 'platform=iOS Simulator,id=<device-id>' \
+  -only-testing:NavigationFlightUITests/AIPDownloadsUITests/testBackgroundCancellationAndKnownOfferAfterOfflineRelaunch \
+  -parallel-testing-enabled NO -resultBundlePath /private/tmp/routine-recovery.xcresult \
+  > /private/tmp/routine-recovery.log 2>&1
+```
+
+Use Xcode `RunSomeTests` with the Routine plan for the same focused selection.
+Use `GetTestList` after switching each plan to inspect enabled/disabled identifiers
+without running deferred tests; restore Routine afterwards. Command-line discovery
+is also available with `xcodebuild test ... -enumerate-tests -test-enumeration-format json`.
+Keep result paths new and retain original result bundles.
+
+Only **after later explicit owner authorization** for a particular deferred check,
+record that authorization in the scope ledger and select that exact method:
+
+```sh
+xcodebuild test -project NavigationFlight.xcodeproj -scheme NavigationFlight \
+  -testPlan Deferred DEFERRED_TEST_AUTHORIZATION='<owner instruction URL or dated reference>' \
+  -destination 'platform=iOS Simulator,id=<authorized-device-id>' \
+  -only-testing:NavigationFlightUITests/NavigationFlightUITests/testArmReadyAmendmentWithLargerText \
+  -parallel-testing-enabled NO -resultBundlePath /private/tmp/authorized-deferred.xcresult \
+  > /private/tmp/authorized-deferred.log 2>&1
+```
+
+The Deferred plan expands the `DEFERRED_TEST_AUTHORIZATION` build setting into
+the runner environment. Empty or unresolved expansion fails closed. An explicit
+Routine plan has no authorization even when the build setting is supplied.
+The launcher independently rejects nondefault categories in routine methods,
+including duplicate and `-key=value` overrides. Speech enable/audit calls have an
+additional authorization guard; speech restoration and touch bootstrap remain
+separate responsibilities.
+
+### Maintaining the inventory
+
+[`ui-test-inventory.json`](ui-test-inventory.json) is reviewed input, not a list
+inferred from test names. For a new or changed scenario, inspect its assertions,
+all called helper branches, launch/relaunch arguments, speech/audit usage and
+orientation loops. Record its requirement, disposition and helper paths; for a
+deferred method identify concrete routine coverage protecting its operational
+assertions before changing selection. Do not retire tests by count.
+
+After review, update the affected `reviewedSources` SHA-256 values, then run
+`python3 scripts/check-ui-test-scope.py --write` to regenerate both plans and the
+Swift allowlist. The generator never classifies new methods or updates review
+hashes. Run the consistency check and deliberate-failure fixtures before build
+and focused regressions. Source hashes intentionally invalidate transitive helper
+review even when test names and plan counts remain unchanged.
+
+The #282 inventory/helper audit, exact selection evidence, retained logs and
+acceptance matrix live in [the evidence index](../docs/evidence/issue-282/README.md).
+
+### Simulator baseline before routine iPad evidence
+
+Check Settings → Multitasking & Gestures → **Full Screen Apps** and verify the
+app window fills the screen in portrait and landscape. A simulator reused for
+live-resize/windowing checks can retain Windowed Apps mode: rotation then leaves
+a narrow window, and Home/Activate may keep the app visible rather than produce
+background cancellation. #282 reproduced this independently in Flight Plans;
+restoring Full Screen Apps made the unchanged failed checks pass. Record this
+window-mode input alongside orientation; do not change global text settings.

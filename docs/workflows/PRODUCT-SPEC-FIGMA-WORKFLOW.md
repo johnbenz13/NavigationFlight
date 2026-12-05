@@ -1,5 +1,11 @@
 # Product Spec + Figma Workflow
 
+Before selecting skills, tests, simulator variants, or review criteria, complete
+the [required scope preflight](../agents/validation-scope.md#required-preflight). Planning,
+implementation, review, and evidence/handoff work reuse the same scope record.
+Include it and its superseding owner decisions in every delegated handoff;
+reconcile later authorized changes in that record before proceeding.
+
 Use this workflow for a user-facing feature that needs both a repository product
 specification and a Figma proposal. It defines how humans and coding agents move
 from product behavior to an approved design and then to implementation without
@@ -253,7 +259,8 @@ When an agent is asked to use this workflow:
    phase.
 3. Ask focused questions for decisions that change scope, authority, approval, or
    user-visible behavior.
-4. Load the relevant skills before acting; follow their current instructions.
+4. Select relevant skills within the resolved scope record before acting; follow
+   their current instructions within that scope.
 5. When creating a NavigationFlight Figma file, use project ID `676737789` so the
    file is created directly in the `Navigation Flight` Figma project. Verify the
    returned file location before adding its link to a product spec.

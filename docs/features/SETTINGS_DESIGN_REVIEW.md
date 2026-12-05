@@ -1,5 +1,12 @@
 # Settings — Iteration 02 design review
 
+Current validation scope: apply the [required preflight](../agents/validation-scope.md#required-preflight)
+and dated AGENTS.md owner decisions before using the requirements below.
+Historical Larger Text and new screen-reader audit requirements are superseded/
+deferred unless explicitly authorized under that policy. Preserve approvals and
+evidence, existing scaling/labels, and all in-scope parts of mixed criteria:
+default-size behavior, legibility, contrast, touch targets and relevant Reduce Motion.
+
 Status: Iteration 02 approved by John on 2026-11-21 (“I approve”). Product and
 Iteration 01 main-screen direction were also explicitly approved. No implementation
 or technical-design approval is implied. The paired baseline is published and linked in Figma; see Evidence and limits.

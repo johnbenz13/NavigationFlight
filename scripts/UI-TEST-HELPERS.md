@@ -1,5 +1,11 @@
 # Cockpit UI test setup
 
+Before selecting skills, tests, simulator variants, or review criteria, complete
+the [required scope preflight](../docs/agents/validation-scope.md#required-preflight). Planning,
+implementation, review, and evidence/handoff work reuse the same scope record.
+Include it and its superseding owner decisions in every delegated handoff;
+reconcile later authorized changes in that record before proceeding.
+
 The helpers live in `NavigationFlightUITests/NavigationFlightUITests.swift`.
 Keep UI automation in XCUITest; these helpers do not change production behavior.
 

@@ -1,5 +1,11 @@
 # UI screenshot evidence
 
+Before selecting skills, tests, simulator variants, or review criteria, complete
+the [required scope preflight](../docs/agents/validation-scope.md#required-preflight). Planning,
+implementation, review, and evidence/handoff work reuse the same scope record.
+Include it and its superseding owner decisions in every delegated handoff;
+reconcile later authorized changes in that record before proceeding.
+
 `captureEvidence` in `NavigationFlightUITests.swift` captures `XCUIScreen.main`,
 normalizes rotation metadata at the original image scale, checks screenshot pixel dimensions against the current device orientation, and
 keeps the attachment in the result bundle. Use it after UI assertions/rotation;

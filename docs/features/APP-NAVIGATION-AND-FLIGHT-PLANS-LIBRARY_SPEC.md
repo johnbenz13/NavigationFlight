@@ -1,5 +1,12 @@
 # App Navigation and Flight Plans Library — Product Specification
 
+Current validation scope: apply the [required preflight](../agents/validation-scope.md#required-preflight)
+and dated AGENTS.md owner decisions before using the requirements below.
+Historical Larger Text and new screen-reader audit requirements are superseded/
+deferred unless explicitly authorized under that policy. Preserve approvals and
+evidence, existing scaling/labels, and all in-scope parts of mixed criteria:
+default-size behavior, legibility, contrast, touch targets and relevant Reduce Motion.
+
 Status: changes requested to the approved paired product and design baseline. The feature owner approved corrective iteration **03 · Flight Plans Terminology Correction** on 2026-11-02 and iteration **04 · Pre-flight Review Action Hierarchy** on 2026-11-03, and approved the canonical-review information main-screen direction on 2026-11-15. Complete v2 coverage is in review and requires renewed paired-baseline approval. This describes desired behavior, not the current implementation.
 
 ## Summary

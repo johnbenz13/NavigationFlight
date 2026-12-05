@@ -1,11 +1,18 @@
 # Ticket Implementation Workflow
 
+Before selecting skills, tests, simulator variants, or review criteria, complete
+the [required scope preflight](../agents/validation-scope.md#required-preflight). Planning,
+implementation, review, and evidence/handoff work reuse the same scope record.
+Include it and its superseding owner decisions in every delegated handoff;
+reconcile later authorized changes in that record before proceeding.
+
 Use this workflow whenever implementing a GitHub issue in this repository. One
 ticket owns one focused branch and, when explicitly requested, one pull request.
 
 ## 1. Pass the readiness preflight
 
-Run this preflight before planning, editing, or creating the ticket branch. It
+After resolving validation scope, run this readiness preflight before planning,
+editing, or creating the ticket branch. It
 is a fail-closed gate: missing or contradictory evidence blocks implementation.
 
 1. Fetch current remote state with `git fetch origin --prune`.

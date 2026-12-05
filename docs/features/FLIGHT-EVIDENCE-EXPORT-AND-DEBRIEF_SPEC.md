@@ -1,5 +1,12 @@
 # Flight Evidence Export and Debrief — Product Specification
 
+Current validation scope: apply the [required preflight](../agents/validation-scope.md#required-preflight)
+and dated AGENTS.md owner decisions before using the requirements below.
+Historical Larger Text and new screen-reader audit requirements are superseded/
+deferred unless explicitly authorized under that policy. Preserve approvals and
+evidence, existing scaling/labels, and all in-scope parts of mixed criteria:
+default-size behavior, legibility, contrast, touch targets and relevant Reduce Motion.
+
 Status: product specification and canonical completed-Flight Debrief design approved; implementation acceptance pending.
 
 Product approver: John, 2026-11-17.

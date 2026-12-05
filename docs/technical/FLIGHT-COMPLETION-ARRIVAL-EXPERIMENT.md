@@ -1,5 +1,12 @@
 # FC-T01 — arrival experiment
 
+Current validation scope: apply the [required preflight](../agents/validation-scope.md#required-preflight)
+and dated AGENTS.md owner decisions before using the requirements below.
+Historical Larger Text and new screen-reader audit requirements are superseded/
+deferred unless explicitly authorized under that policy. Preserve approvals and
+evidence, existing scaling/labels, and all in-scope parts of mixed criteria:
+default-size behavior, legibility, contrast, touch targets and relevant Reduce Motion.
+
 Review follow-up: see the [latest review disposition](FLIGHT-COMPLETION-ARRIVAL-REVIEW.md#follow-up-review-disposition--aircraft-performance-and-diagnostic-fixes).
 R1's operating realism is unestablished; no new landing-policy requirement is
 introduced from that probe. R2/R3 fixes preserve replayed stop revocations and

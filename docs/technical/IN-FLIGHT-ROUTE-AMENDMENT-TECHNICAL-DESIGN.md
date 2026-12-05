@@ -1,5 +1,12 @@
 # In-flight route amendment · Technical design
 
+Current validation scope: apply the [required preflight](../agents/validation-scope.md#required-preflight)
+and dated AGENTS.md owner decisions before using the requirements below.
+Historical Larger Text and new screen-reader audit requirements are superseded/
+deferred unless explicitly authorized under that policy. Preserve approvals and
+evidence, existing scaling/labels, and all in-scope parts of mixed criteria:
+default-size behavior, legibility, contrast, touch targets and relevant Reduce Motion.
+
 Approved baseline · John · 2026-11-22. Shared operational Cockpit direction approved · John · 2026-11-23.
 
 - Product and detailed visual design approved by John on 2026-11-22. [Product spec](../features/IN-FLIGHT-ROUTE-AMENDMENT_SPEC.md) · [Figma coverage](https://www.figma.com/design/7RYloAn7AntwSMe3zz5F4B?node-id=17-254)

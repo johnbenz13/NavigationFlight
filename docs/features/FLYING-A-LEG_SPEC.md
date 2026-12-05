@@ -1,5 +1,12 @@
 # Flying a Leg — Product Specification
 
+Current validation scope: apply the [required preflight](../agents/validation-scope.md#required-preflight)
+and dated AGENTS.md owner decisions before using the requirements below.
+Historical Larger Text and new screen-reader audit requirements are superseded/
+deferred unless explicitly authorized under that policy. Preserve approvals and
+evidence, existing scaling/labels, and all in-scope parts of mixed criteria:
+default-size behavior, legibility, contrast, touch targets and relevant Reduce Motion.
+
 Approved update, 2026-11-30 ([#262](https://github.com/johnbenz13/NavigationFlight/issues/262)): the [Single Cockpit Report Action addendum](SINGLE-COCKPIT-REPORT-ACTION_SPEC.md) governs the one-action destination-reporting preference and removal of the Cockpit starting-leg shortcut. It supersedes simultaneous report-action presentation requirements; other navigation and recording contracts remain in force.
 
 Status: complete paired product/design baseline approved.

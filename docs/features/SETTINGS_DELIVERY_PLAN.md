@@ -1,5 +1,12 @@
 # Settings — Delivery Agreement
 
+Current validation scope: apply the [required preflight](../agents/validation-scope.md#required-preflight)
+and dated AGENTS.md owner decisions before using the requirements below.
+Historical Larger Text and new screen-reader audit requirements are superseded/
+deferred unless explicitly authorized under that policy. Preserve approvals and
+evidence, existing scaling/labels, and all in-scope parts of mixed criteria:
+default-size behavior, legibility, contrast, touch targets and relevant Reduce Motion.
+
 Readiness update, 2026-11-21: John approved the existing Cockpit warning geometry
 with “Checklist changes could not be saved. Navigation remains available. After
 restarting, the checklist may return to its last saved state.” He authorized #161

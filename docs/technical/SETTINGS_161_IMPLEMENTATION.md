@@ -1,5 +1,12 @@
 # Issue #161 implementation evidence
 
+Current validation scope: apply the [required preflight](../agents/validation-scope.md#required-preflight)
+and dated AGENTS.md owner decisions before using the requirements below.
+Historical Larger Text and new screen-reader audit requirements are superseded/
+deferred unless explicitly authorized under that policy. Preserve approvals and
+evidence, existing scaling/labels, and all in-scope parts of mixed criteria:
+default-size behavior, legibility, contrast, touch targets and relevant Reduce Motion.
+
 Branch: `feature/start-checklist-settings`. Baseline: PR #193 merge
 `0723ec76b7018a956b6b6ccb771666528bd84447`; synchronized main, clean tree.
 

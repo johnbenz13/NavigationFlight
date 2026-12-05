@@ -33,6 +33,13 @@ Avoid:
 These are efficiency guidelines, not restrictions.
 Read complete files whenever necessary for safe implementation.
 
+## Validation scope preflight
+
+Before planning, implementation, review, or evidence/handoff work, resolve and
+record [validation scope](docs/agents/validation-scope.md#required-preflight) before
+selecting skills, tests, simulator variants, or review criteria. Carry the same
+record into delegated handoffs; update it only against identified authorization.
+
 ## Skills
 
 Use available skills when relevant to the task.

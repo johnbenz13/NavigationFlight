@@ -1,5 +1,11 @@
 # Product planning and reconciliation configuration
 
+Before selecting skills, tests, simulator variants, or review criteria, complete
+the [required scope preflight](../agents/validation-scope.md#required-preflight). Planning,
+implementation, review, and evidence/handoff work reuse the same scope record.
+Include it and its superseding owner decisions in every delegated handoff;
+reconcile later authorized changes in that record before proceeding.
+
 Setup agreed with John on 2026-11-14. Existing repository policies remain authoritative.
 
 ## Product and review scope

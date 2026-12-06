@@ -1,0 +1,158 @@
+{
+  "runId": "imp-02-03-gallery-2026-12-06",
+  "fileKey": "FDSRcz1yl7bkSoziKvGzQ1",
+  "sessionId": "616a1198-0fca-4abf-80a0-4914bf1f0221",
+  "pageId": "76:36",
+  "collectionId": "VariableCollectionId:76:68",
+  "variableIds": {
+    "8": "VariableID:76:69",
+    "12": "VariableID:76:70",
+    "16": "VariableID:76:71",
+    "24": "VariableID:76:72",
+    "32": "VariableID:76:73",
+    "48": "VariableID:76:74"
+  },
+  "styles": {
+    "footnote": "S:4d7a51b40a940a20976a6d3f05e6c1f809c64bc7,12635:109",
+    "heading": "S:26522df3b3fb145f6c3feadb46ae3406c60cf089,12635:92",
+    "body": "S:5e51bb075a2e98b7f8345cbb49bcf155a767717f,12635:97"
+  },
+  "variantIds": [
+    {
+      "id": "76:75",
+      "role": "Primary",
+      "state": "Enabled"
+    },
+    {
+      "id": "76:78",
+      "role": "Primary",
+      "state": "Pressed"
+    },
+    {
+      "id": "76:81",
+      "role": "Primary",
+      "state": "Disabled"
+    },
+    {
+      "id": "76:84",
+      "role": "Secondary",
+      "state": "Enabled"
+    },
+    {
+      "id": "76:87",
+      "role": "Secondary",
+      "state": "Pressed"
+    },
+    {
+      "id": "76:90",
+      "role": "Secondary",
+      "state": "Disabled"
+    },
+    {
+      "id": "76:93",
+      "role": "Cancel",
+      "state": "Enabled"
+    },
+    {
+      "id": "76:96",
+      "role": "Cancel",
+      "state": "Pressed"
+    },
+    {
+      "id": "76:99",
+      "role": "Cancel",
+      "state": "Disabled"
+    },
+    {
+      "id": "76:102",
+      "role": "Destructive",
+      "state": "Enabled"
+    },
+    {
+      "id": "76:105",
+      "role": "Destructive",
+      "state": "Pressed"
+    },
+    {
+      "id": "76:108",
+      "role": "Destructive",
+      "state": "Disabled"
+    }
+  ],
+  "createdNodeIds": [
+    "76:36",
+    "76:75",
+    "76:76",
+    "I76:76;5:108581",
+    "76:78",
+    "76:79",
+    "I76:79;5:108581",
+    "76:81",
+    "76:82",
+    "I76:82;8577:2024",
+    "76:84",
+    "76:85",
+    "I76:85;5:108653",
+    "76:87",
+    "76:88",
+    "I76:88;5:108653",
+    "76:90",
+    "76:91",
+    "I76:91;5:108659",
+    "76:93",
+    "76:94",
+    "I76:94;5:108797",
+    "76:96",
+    "76:97",
+    "I76:97;5:108797",
+    "76:99",
+    "76:100",
+    "I76:100;5:108803",
+    "76:102",
+    "76:103",
+    "I76:103;5473:20426",
+    "76:105",
+    "76:106",
+    "I76:106;5473:20426",
+    "76:108",
+    "76:109",
+    "I76:109;5473:20420"
+  ],
+  "scopes": "GAP",
+  "codeSyntaxStatus": "proposed Swift names; implementation not created",
+  "stage": "gallery-direction-approved",
+  "galleryId": "77:47",
+  "actionSetId": "77:46",
+  "footerSetId": "79:98",
+  "footerComponentIds": [
+    "77:115",
+    "77:125",
+    "77:142",
+    "77:154"
+  ],
+  "reviewIndexId": "79:99",
+  "screenshot": "direction-02-component-gallery.png",
+  "screenshotDimensions": {
+    "width": 1120,
+    "height": 1319
+  },
+  "screenshotSHA256": "f6463d88b680f639e9f26efb800fe8d5b55be4711b6fc74acb5b1245c6cbfea6",
+  "visualInspection": "corrected direct render inspected; multiline overlap repaired",
+  "fontInspection": "SF Pro; no missing fonts",
+  "structure": {
+    "descendants": 102,
+    "text": 46,
+    "frames": 18,
+    "instances": 38,
+    "imageFilledNodes": 0
+  },
+  "humanVisualApproval": true,
+  "runtimeVerified": false,
+  "approval": {
+    "scope": "component-gallery direction only",
+    "approver": "John",
+    "date": "2026-12-06",
+    "source": "Owner response: yes it looks good"
+  },
+  "completeDesignApproved": false
+}

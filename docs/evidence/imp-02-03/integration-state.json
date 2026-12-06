@@ -1,0 +1,4424 @@
+{
+  "stage": "consumer-integration-review",
+  "sessionId": "616a1198-0fca-4abf-80a0-4914bf1f0221",
+  "centralReviewIndex": {
+    "createdNodeIds": [
+      "85:98"
+    ],
+    "reviewIndexId": "85:98",
+    "indexVerified": true
+  },
+  "families": [
+    {
+      "key": "flightPlan",
+      "fk": "BjpTMuX6RmEE7Ifs59Al7M",
+      "page": "160:312",
+      "d": {
+        "pageId": "160:312",
+        "studies": [
+          {
+            "id": "160:313",
+            "source": "43:169",
+            "device": "iPad portrait",
+            "state": "Loaded",
+            "w": 834,
+            "h": 1194,
+            "viewport": "160:407",
+            "contentHeight": 730,
+            "viewportHeight": 646,
+            "footerId": "160:409"
+          },
+          {
+            "id": "160:421",
+            "source": "46:816",
+            "device": "iPad landscape",
+            "state": "Loaded",
+            "w": 1194,
+            "h": 834,
+            "viewport": "160:490",
+            "contentHeight": 848,
+            "viewportHeight": 786,
+            "footerId": "160:492"
+          },
+          {
+            "id": "160:504",
+            "source": "46:885",
+            "device": "iPhone portrait",
+            "state": "Loaded",
+            "w": 393,
+            "h": 852,
+            "viewport": "160:567",
+            "contentHeight": 656,
+            "viewportHeight": 452,
+            "footerId": "160:569"
+          },
+          {
+            "id": "160:581",
+            "source": "43:169",
+            "device": "iPad portrait",
+            "state": "Update available",
+            "w": 834,
+            "h": 1194,
+            "viewport": "160:675",
+            "contentHeight": 792,
+            "viewportHeight": 646,
+            "footerId": "160:677"
+          },
+          {
+            "id": "160:691",
+            "source": "46:885",
+            "device": "iPhone portrait",
+            "state": "Update available",
+            "w": 393,
+            "h": 852,
+            "viewport": "160:754",
+            "contentHeight": 718,
+            "viewportHeight": 452,
+            "footerId": "160:756"
+          },
+          {
+            "id": "160:770",
+            "source": "46:885",
+            "device": "iPhone portrait",
+            "state": "Not loaded",
+            "w": 393,
+            "h": 852,
+            "viewport": "160:833",
+            "contentHeight": 439,
+            "viewportHeight": 452,
+            "footerId": "160:835"
+          },
+          {
+            "id": "160:841",
+            "source": "46:885",
+            "device": "iPhone portrait",
+            "state": "Actions disabled",
+            "w": 393,
+            "h": 852,
+            "viewport": "160:904",
+            "contentHeight": 656,
+            "viewportHeight": 452,
+            "footerId": "160:906"
+          }
+        ],
+        "createdNodeIds": [
+          "160:312",
+          "160:313",
+          "160:314",
+          "160:315",
+          "160:316",
+          "160:317",
+          "160:318",
+          "160:319",
+          "160:320",
+          "160:321",
+          "160:322",
+          "160:323",
+          "160:324",
+          "160:325",
+          "160:326",
+          "160:327",
+          "160:328",
+          "160:329",
+          "160:330",
+          "160:331",
+          "160:332",
+          "160:333",
+          "160:334",
+          "160:336",
+          "160:337",
+          "160:338",
+          "160:339",
+          "160:340",
+          "160:341",
+          "160:342",
+          "160:343",
+          "160:344",
+          "160:345",
+          "160:346",
+          "160:347",
+          "160:348",
+          "160:349",
+          "160:350",
+          "160:351",
+          "160:352",
+          "160:353",
+          "160:354",
+          "160:355",
+          "160:356",
+          "160:357",
+          "160:358",
+          "160:359",
+          "160:360",
+          "160:361",
+          "160:362",
+          "160:363",
+          "160:364",
+          "160:365",
+          "160:366",
+          "160:367",
+          "160:368",
+          "160:369",
+          "160:370",
+          "160:371",
+          "160:407",
+          "160:408",
+          "160:335",
+          "160:372",
+          "160:373",
+          "160:374",
+          "160:375",
+          "160:376",
+          "160:377",
+          "160:378",
+          "160:379",
+          "160:380",
+          "160:381",
+          "160:382",
+          "160:383",
+          "160:384",
+          "160:385",
+          "160:386",
+          "160:387",
+          "160:395",
+          "160:396",
+          "160:397",
+          "160:398",
+          "160:399",
+          "160:400",
+          "160:401",
+          "160:402",
+          "160:403",
+          "160:404",
+          "160:405",
+          "160:406",
+          "160:409",
+          "160:410",
+          "I160:410;5:108581",
+          "160:412",
+          "160:413",
+          "160:414",
+          "160:415",
+          "I160:415;5473:20426",
+          "160:417",
+          "160:418",
+          "160:419",
+          "160:420",
+          "160:421",
+          "160:422",
+          "160:423",
+          "160:424",
+          "160:425",
+          "160:426",
+          "160:427",
+          "160:428",
+          "160:429",
+          "160:430",
+          "160:431",
+          "160:432",
+          "160:433",
+          "160:434",
+          "160:435",
+          "160:436",
+          "160:437",
+          "160:438",
+          "160:439",
+          "160:440",
+          "160:441",
+          "160:442",
+          "160:443",
+          "160:444",
+          "160:445",
+          "160:446",
+          "160:447",
+          "160:448",
+          "160:449",
+          "160:450",
+          "160:451",
+          "160:452",
+          "160:453",
+          "160:454",
+          "160:455",
+          "160:456",
+          "160:457",
+          "160:458",
+          "160:459",
+          "160:460",
+          "160:461",
+          "160:462",
+          "160:463",
+          "160:464",
+          "160:465",
+          "160:466",
+          "160:490",
+          "160:491",
+          "160:467",
+          "160:468",
+          "160:469",
+          "160:470",
+          "160:471",
+          "160:472",
+          "160:473",
+          "160:474",
+          "160:475",
+          "160:476",
+          "160:477",
+          "160:478",
+          "160:486",
+          "160:487",
+          "160:488",
+          "160:489",
+          "160:492",
+          "160:493",
+          "I160:493;5:108581",
+          "160:495",
+          "160:496",
+          "160:497",
+          "160:498",
+          "I160:498;5473:20426",
+          "160:500",
+          "160:501",
+          "160:502",
+          "160:503",
+          "160:504",
+          "160:505",
+          "160:506",
+          "160:507",
+          "160:508",
+          "160:509",
+          "160:510",
+          "160:511",
+          "160:512",
+          "160:513",
+          "160:514",
+          "160:515",
+          "160:516",
+          "160:517",
+          "160:518",
+          "160:519",
+          "160:520",
+          "160:521",
+          "160:522",
+          "160:523",
+          "160:524",
+          "160:525",
+          "160:526",
+          "160:527",
+          "160:528",
+          "160:529",
+          "160:530",
+          "160:531",
+          "160:532",
+          "160:533",
+          "160:534",
+          "160:535",
+          "160:536",
+          "160:537",
+          "160:554",
+          "160:555",
+          "160:556",
+          "160:557",
+          "160:558",
+          "160:559",
+          "160:560",
+          "160:561",
+          "160:562",
+          "160:567",
+          "160:568",
+          "160:538",
+          "160:539",
+          "160:540",
+          "160:541",
+          "160:542",
+          "160:543",
+          "160:544",
+          "160:545",
+          "160:546",
+          "160:547",
+          "160:563",
+          "160:564",
+          "160:565",
+          "160:566",
+          "160:569",
+          "160:570",
+          "I160:570;5:108581",
+          "160:572",
+          "160:573",
+          "160:574",
+          "160:575",
+          "I160:575;5473:20426",
+          "160:577",
+          "160:578",
+          "160:579",
+          "160:580",
+          "160:581",
+          "160:582",
+          "160:583",
+          "160:584",
+          "160:585",
+          "160:586",
+          "160:587",
+          "160:588",
+          "160:589",
+          "160:590",
+          "160:591",
+          "160:592",
+          "160:593",
+          "160:594",
+          "160:595",
+          "160:596",
+          "160:597",
+          "160:598",
+          "160:599",
+          "160:600",
+          "160:601",
+          "160:602",
+          "160:604",
+          "160:605",
+          "160:606",
+          "160:607",
+          "160:608",
+          "160:609",
+          "160:610",
+          "160:611",
+          "160:612",
+          "160:613",
+          "160:614",
+          "160:615",
+          "160:616",
+          "160:617",
+          "160:618",
+          "160:619",
+          "160:620",
+          "160:621",
+          "160:622",
+          "160:623",
+          "160:624",
+          "160:625",
+          "160:626",
+          "160:627",
+          "160:628",
+          "160:629",
+          "160:630",
+          "160:631",
+          "160:632",
+          "160:633",
+          "160:634",
+          "160:635",
+          "160:636",
+          "160:637",
+          "160:638",
+          "160:639",
+          "160:675",
+          "160:676",
+          "160:603",
+          "160:640",
+          "160:641",
+          "160:642",
+          "160:643",
+          "160:644",
+          "160:645",
+          "160:646",
+          "160:647",
+          "160:648",
+          "160:649",
+          "160:650",
+          "160:651",
+          "160:652",
+          "160:653",
+          "160:654",
+          "160:655",
+          "160:663",
+          "160:664",
+          "160:665",
+          "160:666",
+          "160:667",
+          "160:668",
+          "160:669",
+          "160:670",
+          "160:671",
+          "160:672",
+          "160:673",
+          "160:674",
+          "160:677",
+          "160:678",
+          "I160:678;5:108581",
+          "160:680",
+          "160:681",
+          "I160:681;5:108653",
+          "160:683",
+          "160:684",
+          "160:685",
+          "I160:685;5473:20426",
+          "160:687",
+          "160:688",
+          "160:689",
+          "160:690",
+          "160:691",
+          "160:692",
+          "160:693",
+          "160:694",
+          "160:695",
+          "160:696",
+          "160:697",
+          "160:698",
+          "160:699",
+          "160:700",
+          "160:701",
+          "160:702",
+          "160:703",
+          "160:704",
+          "160:705",
+          "160:706",
+          "160:707",
+          "160:708",
+          "160:709",
+          "160:710",
+          "160:711",
+          "160:712",
+          "160:713",
+          "160:714",
+          "160:715",
+          "160:716",
+          "160:717",
+          "160:718",
+          "160:719",
+          "160:720",
+          "160:721",
+          "160:722",
+          "160:723",
+          "160:724",
+          "160:741",
+          "160:742",
+          "160:743",
+          "160:744",
+          "160:745",
+          "160:746",
+          "160:747",
+          "160:748",
+          "160:749",
+          "160:754",
+          "160:755",
+          "160:725",
+          "160:726",
+          "160:727",
+          "160:728",
+          "160:729",
+          "160:730",
+          "160:731",
+          "160:732",
+          "160:733",
+          "160:734",
+          "160:750",
+          "160:751",
+          "160:752",
+          "160:753",
+          "160:756",
+          "160:757",
+          "I160:757;5:108581",
+          "160:759",
+          "160:760",
+          "I160:760;5:108653",
+          "160:762",
+          "160:763",
+          "160:764",
+          "I160:764;5473:20426",
+          "160:766",
+          "160:767",
+          "160:768",
+          "160:769",
+          "160:770",
+          "160:771",
+          "160:772",
+          "160:773",
+          "160:774",
+          "160:775",
+          "160:776",
+          "160:777",
+          "160:778",
+          "160:779",
+          "160:780",
+          "160:781",
+          "160:782",
+          "160:783",
+          "160:784",
+          "160:785",
+          "160:786",
+          "160:787",
+          "160:788",
+          "160:789",
+          "160:790",
+          "160:791",
+          "160:792",
+          "160:793",
+          "160:794",
+          "160:795",
+          "160:796",
+          "160:797",
+          "160:798",
+          "160:799",
+          "160:800",
+          "160:801",
+          "160:802",
+          "160:803",
+          "160:820",
+          "160:821",
+          "160:822",
+          "160:823",
+          "160:824",
+          "160:825",
+          "160:826",
+          "160:827",
+          "160:828",
+          "160:833",
+          "160:834",
+          "160:804",
+          "160:805",
+          "160:806",
+          "160:807",
+          "160:808",
+          "160:809",
+          "160:810",
+          "160:811",
+          "160:812",
+          "160:813",
+          "160:829",
+          "160:830",
+          "160:831",
+          "160:832",
+          "160:835",
+          "160:836",
+          "I160:836;5:108581",
+          "160:838",
+          "160:839",
+          "160:840",
+          "160:841",
+          "160:842",
+          "160:843",
+          "160:844",
+          "160:845",
+          "160:846",
+          "160:847",
+          "160:848",
+          "160:849",
+          "160:850",
+          "160:851",
+          "160:852",
+          "160:853",
+          "160:854",
+          "160:855",
+          "160:856",
+          "160:857",
+          "160:858",
+          "160:859",
+          "160:860",
+          "160:861",
+          "160:862",
+          "160:863",
+          "160:864",
+          "160:865",
+          "160:866",
+          "160:867",
+          "160:868",
+          "160:869",
+          "160:870",
+          "160:871",
+          "160:872",
+          "160:873",
+          "160:874",
+          "160:891",
+          "160:892",
+          "160:893",
+          "160:894",
+          "160:895",
+          "160:896",
+          "160:897",
+          "160:898",
+          "160:899",
+          "160:904",
+          "160:905",
+          "160:875",
+          "160:876",
+          "160:877",
+          "160:878",
+          "160:879",
+          "160:880",
+          "160:881",
+          "160:882",
+          "160:883",
+          "160:884",
+          "160:900",
+          "160:901",
+          "160:902",
+          "160:903",
+          "160:906",
+          "160:907",
+          "I160:907;8577:2024",
+          "160:909",
+          "160:910",
+          "160:911",
+          "160:912",
+          "I160:912;5473:20420",
+          "160:914",
+          "160:915",
+          "160:916",
+          "160:917"
+        ]
+      },
+      "title": "Flight Plan review \u00b7 shared action integration",
+      "board": {
+        "boardId": "161:17",
+        "pageId": "160:312",
+        "bounds": {
+          "w": 2613,
+          "h": 2754
+        },
+        "createdNodeIds": [
+          "161:17",
+          "161:20",
+          "161:21",
+          "161:22",
+          "161:23",
+          "161:24",
+          "161:25",
+          "161:26",
+          "161:27",
+          "161:28",
+          "161:29",
+          "161:30",
+          "161:31",
+          "161:32",
+          "161:33",
+          "161:34",
+          "161:35"
+        ],
+        "mutatedNodeIds": [
+          "160:313",
+          "160:421",
+          "160:504",
+          "160:581",
+          "160:691",
+          "160:770",
+          "160:841"
+        ],
+        "audit": [
+          {
+            "id": "160:313",
+            "descendants": 100,
+            "images": [],
+            "actions": [
+              {
+                "id": "160:410",
+                "name": "NF/Primary \u00b7 Continue to Cockpit",
+                "w": 794,
+                "h": 50
+              },
+              {
+                "id": "160:415",
+                "name": "NF/Destructive \u00b7 Restart Flight\u2026",
+                "w": 794,
+                "h": 50
+              }
+            ],
+            "missingFontCount": 0
+          },
+          {
+            "id": "160:421",
+            "descendants": 75,
+            "images": [],
+            "actions": [
+              {
+                "id": "160:493",
+                "name": "NF/Primary \u00b7 Continue to Cockpit",
+                "w": 408,
+                "h": 50
+              },
+              {
+                "id": "160:498",
+                "name": "NF/Destructive \u00b7 Restart Flight\u2026",
+                "w": 408,
+                "h": 50
+              }
+            ],
+            "missingFontCount": 0
+          },
+          {
+            "id": "160:504",
+            "descendants": 70,
+            "images": [],
+            "actions": [
+              {
+                "id": "160:570",
+                "name": "NF/Primary \u00b7 Continue to Cockpit",
+                "w": 361,
+                "h": 50
+              },
+              {
+                "id": "160:575",
+                "name": "NF/Destructive \u00b7 Restart Flight\u2026",
+                "w": 361,
+                "h": 50
+              }
+            ],
+            "missingFontCount": 0
+          },
+          {
+            "id": "160:581",
+            "descendants": 102,
+            "images": [],
+            "actions": [
+              {
+                "id": "160:678",
+                "name": "NF/Primary \u00b7 Continue to Cockpit",
+                "w": 794,
+                "h": 50
+              },
+              {
+                "id": "160:681",
+                "name": "NF/Secondary \u00b7 Load Updated Plan",
+                "w": 794,
+                "h": 50
+              },
+              {
+                "id": "160:685",
+                "name": "NF/Destructive \u00b7 Restart Flight\u2026",
+                "w": 794,
+                "h": 50
+              }
+            ],
+            "missingFontCount": 0
+          },
+          {
+            "id": "160:691",
+            "descendants": 72,
+            "images": [],
+            "actions": [
+              {
+                "id": "160:757",
+                "name": "NF/Primary \u00b7 Continue to Cockpit",
+                "w": 361,
+                "h": 50
+              },
+              {
+                "id": "160:760",
+                "name": "NF/Secondary \u00b7 Load Updated Plan",
+                "w": 361,
+                "h": 50
+              },
+              {
+                "id": "160:764",
+                "name": "NF/Destructive \u00b7 Restart Flight\u2026",
+                "w": 361,
+                "h": 50
+              }
+            ],
+            "missingFontCount": 0
+          },
+          {
+            "id": "160:770",
+            "descendants": 64,
+            "images": [],
+            "actions": [
+              {
+                "id": "160:836",
+                "name": "NF/Primary \u00b7 Load into Cockpit",
+                "w": 361,
+                "h": 50
+              }
+            ],
+            "missingFontCount": 0
+          },
+          {
+            "id": "160:841",
+            "descendants": 70,
+            "images": [],
+            "actions": [
+              {
+                "id": "160:907",
+                "name": "NF/Primary \u00b7 Continue to Cockpit",
+                "w": 361,
+                "h": 50
+              },
+              {
+                "id": "160:912",
+                "name": "NF/Destructive \u00b7 Restart Flight\u2026",
+                "w": 361,
+                "h": 50
+              }
+            ],
+            "missingFontCount": 0
+          }
+        ]
+      },
+      "finalAudit": [
+        {
+          "id": "160:313",
+          "w": 834,
+          "h": 1194,
+          "missingFontCount": 7,
+          "actions": [
+            {
+              "id": "160:410",
+              "name": "NF/Primary \u00b7 Continue to Cockpit",
+              "w": 794,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Continue to Cockpit"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "160:415",
+              "name": "NF/Destructive \u00b7 Restart Flight\u2026",
+              "w": 794,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Restart Flight\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "163:17",
+              "name": "NF/Destructive \u00b7 Remove from Flight Plans\u2026",
+              "w": 794,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Remove from Flight Plans\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "160:421",
+          "w": 1194,
+          "h": 834,
+          "missingFontCount": 7,
+          "actions": [
+            {
+              "id": "160:493",
+              "name": "NF/Primary \u00b7 Continue to Cockpit",
+              "w": 408,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Continue to Cockpit"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "160:498",
+              "name": "NF/Destructive \u00b7 Restart Flight\u2026",
+              "w": 408,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Restart Flight\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "163:19",
+              "name": "NF/Destructive \u00b7 Remove from Flight Plans\u2026",
+              "w": 408,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Remove from Flight Plans\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "160:504",
+          "w": 402,
+          "h": 874,
+          "missingFontCount": 11,
+          "actions": [
+            {
+              "id": "160:570",
+              "name": "NF/Primary \u00b7 Continue to Cockpit",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Continue to Cockpit"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "160:575",
+              "name": "NF/Destructive \u00b7 Restart Flight\u2026",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Restart Flight\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "163:21",
+              "name": "NF/Destructive \u00b7 Remove from Flight Plans\u2026",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Remove from Flight Plans\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "160:581",
+          "w": 834,
+          "h": 1194,
+          "missingFontCount": 8,
+          "actions": [
+            {
+              "id": "160:678",
+              "name": "NF/Primary \u00b7 Continue to Cockpit",
+              "w": 794,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Continue to Cockpit"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "160:681",
+              "name": "NF/Secondary \u00b7 Load Updated Plan",
+              "w": 794,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Load Updated Plan"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "160:685",
+              "name": "NF/Destructive \u00b7 Restart Flight\u2026",
+              "w": 794,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Restart Flight\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "163:23",
+              "name": "NF/Destructive \u00b7 Remove from Flight Plans\u2026",
+              "w": 794,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Remove from Flight Plans\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "160:691",
+          "w": 402,
+          "h": 874,
+          "missingFontCount": 12,
+          "actions": [
+            {
+              "id": "160:757",
+              "name": "NF/Primary \u00b7 Continue to Cockpit",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Continue to Cockpit"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "160:760",
+              "name": "NF/Secondary \u00b7 Load Updated Plan",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Load Updated Plan"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "160:764",
+              "name": "NF/Destructive \u00b7 Restart Flight\u2026",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Restart Flight\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "163:25",
+              "name": "NF/Destructive \u00b7 Remove from Flight Plans\u2026",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Remove from Flight Plans\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "160:770",
+          "w": 402,
+          "h": 874,
+          "missingFontCount": 7,
+          "actions": [
+            {
+              "id": "160:836",
+              "name": "NF/Primary \u00b7 Load into Cockpit",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Load into Cockpit"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "163:27",
+              "name": "NF/Destructive \u00b7 Remove from Flight Plans\u2026",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Remove from Flight Plans\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "160:841",
+          "w": 402,
+          "h": 874,
+          "missingFontCount": 11,
+          "actions": [
+            {
+              "id": "160:907",
+              "name": "NF/Primary \u00b7 Continue to Cockpit",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Continue to Cockpit"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "160:912",
+              "name": "NF/Destructive \u00b7 Restart Flight\u2026",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Restart Flight\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "163:29",
+              "name": "NF/Destructive \u00b7 Remove from Flight Plans\u2026",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Remove from Flight Plans\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "163:34",
+          "w": 402,
+          "h": 874,
+          "missingFontCount": 11,
+          "actions": [
+            {
+              "id": "163:94",
+              "name": "NF/Primary \u00b7 Continue to Cockpit",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Continue to Cockpit"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "163:98",
+              "name": "NF/Destructive \u00b7 Restart Flight\u2026",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Restart Flight\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "163:101",
+              "name": "NF/Destructive \u00b7 Remove from Flight Plans\u2026",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Remove from Flight Plans\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "163:105",
+          "w": 402,
+          "h": 874,
+          "missingFontCount": 12,
+          "actions": [
+            {
+              "id": "163:165",
+              "name": "NF/Primary \u00b7 Continue to Cockpit",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Continue to Cockpit"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "163:167",
+              "name": "NF/Secondary \u00b7 Load Updated Plan",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Load Updated Plan"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "163:170",
+              "name": "NF/Destructive \u00b7 Restart Flight\u2026",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Restart Flight\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "163:173",
+              "name": "NF/Destructive \u00b7 Remove from Flight Plans\u2026",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Remove from Flight Plans\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "163:177",
+          "w": 402,
+          "h": 874,
+          "missingFontCount": 11,
+          "actions": [
+            {
+              "id": "163:237",
+              "name": "NF/Primary \u00b7 Continue to Cockpit",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Continue to Cockpit"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "163:241",
+              "name": "NF/Destructive \u00b7 Restart Flight\u2026",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Restart Flight\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "163:244",
+              "name": "NF/Destructive \u00b7 Remove from Flight Plans\u2026",
+              "w": 370,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Remove from Flight Plans\u2026"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "finalFontCheck": [
+        {
+          "id": "160:313",
+          "missingFontCount": 0
+        },
+        {
+          "id": "160:421",
+          "missingFontCount": 0
+        },
+        {
+          "id": "160:504",
+          "missingFontCount": 0
+        },
+        {
+          "id": "160:581",
+          "missingFontCount": 0
+        },
+        {
+          "id": "160:691",
+          "missingFontCount": 0
+        },
+        {
+          "id": "160:770",
+          "missingFontCount": 0
+        },
+        {
+          "id": "160:841",
+          "missingFontCount": 0
+        },
+        {
+          "id": "163:34",
+          "missingFontCount": 0
+        },
+        {
+          "id": "163:105",
+          "missingFontCount": 0
+        },
+        {
+          "id": "163:177",
+          "missingFontCount": 0
+        }
+      ],
+      "addedStudies": [
+        {
+          "id": "163:34",
+          "source": "160:504",
+          "state": "IMP-02-03 \u00b7 iPhone portrait \u00b7 Loaded \u00b7 scrolled to actions",
+          "w": 402,
+          "h": 874,
+          "contentOffset": -209
+        },
+        {
+          "id": "163:105",
+          "source": "160:691",
+          "state": "IMP-02-03 \u00b7 iPhone portrait \u00b7 Update available \u00b7 scrolled to actions",
+          "w": 402,
+          "h": 874,
+          "contentOffset": -271
+        },
+        {
+          "id": "163:177",
+          "source": "160:841",
+          "state": "IMP-02-03 \u00b7 iPhone portrait \u00b7 Actions disabled \u00b7 scrolled to actions",
+          "w": 402,
+          "h": 874,
+          "contentOffset": -209
+        }
+      ],
+      "postFix": {
+        "mutatedNodeIds": [
+          "160:335",
+          "160:313",
+          "160:407",
+          "160:408",
+          "160:409",
+          "160:418",
+          "163:17",
+          "I163:17;5473:20426",
+          "160:420",
+          "160:421",
+          "160:490",
+          "160:491",
+          "160:492",
+          "160:501",
+          "163:19",
+          "I163:19;5473:20426",
+          "160:503",
+          "160:504",
+          "160:567",
+          "160:568",
+          "160:569",
+          "160:578",
+          "163:21",
+          "I163:21;5473:20426",
+          "160:580",
+          "160:603",
+          "160:581",
+          "160:675",
+          "160:676",
+          "160:677",
+          "160:688",
+          "163:23",
+          "I163:23;5473:20426",
+          "160:690",
+          "160:691",
+          "160:754",
+          "160:755",
+          "160:756",
+          "160:767",
+          "163:25",
+          "I163:25;5473:20426",
+          "160:769",
+          "160:804",
+          "160:770",
+          "160:833",
+          "160:834",
+          "160:835",
+          "160:838",
+          "163:27",
+          "I163:27;5473:20426",
+          "160:840",
+          "160:841",
+          "160:904",
+          "160:905",
+          "160:906",
+          "160:915",
+          "163:29",
+          "I163:29;5473:20420",
+          "160:917"
+        ],
+        "createdNodeIds": [
+          "163:31",
+          "163:32",
+          "163:33",
+          "163:34",
+          "163:35",
+          "163:36",
+          "163:37",
+          "163:38",
+          "163:39",
+          "163:40",
+          "163:41",
+          "163:42",
+          "163:43",
+          "163:44",
+          "163:45",
+          "163:46",
+          "163:47",
+          "163:48",
+          "163:49",
+          "163:50",
+          "163:51",
+          "163:52",
+          "163:53",
+          "163:54",
+          "163:55",
+          "163:56",
+          "163:57",
+          "163:58",
+          "163:59",
+          "163:60",
+          "163:61",
+          "163:62",
+          "163:63",
+          "163:64",
+          "163:65",
+          "163:66",
+          "163:67",
+          "163:68",
+          "163:69",
+          "163:70",
+          "163:71",
+          "163:72",
+          "163:73",
+          "163:74",
+          "163:75",
+          "163:76",
+          "163:77",
+          "163:78",
+          "163:79",
+          "163:80",
+          "163:81",
+          "163:82",
+          "163:83",
+          "163:84",
+          "163:85",
+          "163:86",
+          "163:87",
+          "163:88",
+          "163:89",
+          "163:90",
+          "163:91",
+          "163:92",
+          "163:93",
+          "163:94",
+          "163:95",
+          "163:96",
+          "163:97",
+          "163:98",
+          "163:99",
+          "163:100",
+          "163:101",
+          "163:102",
+          "163:103",
+          "163:104",
+          "163:105",
+          "163:106",
+          "163:107",
+          "163:108",
+          "163:109",
+          "163:110",
+          "163:111",
+          "163:112",
+          "163:113",
+          "163:114",
+          "163:115",
+          "163:116",
+          "163:117",
+          "163:118",
+          "163:119",
+          "163:120",
+          "163:121",
+          "163:122",
+          "163:123",
+          "163:124",
+          "163:125",
+          "163:126",
+          "163:127",
+          "163:128",
+          "163:129",
+          "163:130",
+          "163:131",
+          "163:132",
+          "163:133",
+          "163:134",
+          "163:135",
+          "163:136",
+          "163:137",
+          "163:138",
+          "163:139",
+          "163:140",
+          "163:141",
+          "163:142",
+          "163:143",
+          "163:144",
+          "163:145",
+          "163:146",
+          "163:147",
+          "163:148",
+          "163:149",
+          "163:150",
+          "163:151",
+          "163:152",
+          "163:153",
+          "163:154",
+          "163:155",
+          "163:156",
+          "163:157",
+          "163:158",
+          "163:159",
+          "163:160",
+          "163:161",
+          "163:162",
+          "163:163",
+          "163:164",
+          "163:165",
+          "163:166",
+          "163:167",
+          "163:168",
+          "163:169",
+          "163:170",
+          "163:171",
+          "163:172",
+          "163:173",
+          "163:174",
+          "163:175",
+          "163:176",
+          "163:177",
+          "163:178",
+          "163:179",
+          "163:180",
+          "163:181",
+          "163:182",
+          "163:183",
+          "163:184",
+          "163:185",
+          "163:186",
+          "163:187",
+          "163:188",
+          "163:189",
+          "163:190",
+          "163:191",
+          "163:192",
+          "163:193",
+          "163:194",
+          "163:195",
+          "163:196",
+          "163:197",
+          "163:198",
+          "163:199",
+          "163:200",
+          "163:201",
+          "163:202",
+          "163:203",
+          "163:204",
+          "163:205",
+          "163:206",
+          "163:207",
+          "163:208",
+          "163:209",
+          "163:210",
+          "163:211",
+          "163:212",
+          "163:213",
+          "163:214",
+          "163:215",
+          "163:216",
+          "163:217",
+          "163:218",
+          "163:219",
+          "163:220",
+          "163:221",
+          "163:222",
+          "163:223",
+          "163:224",
+          "163:225",
+          "163:226",
+          "163:227",
+          "163:228",
+          "163:229",
+          "163:230",
+          "163:231",
+          "163:232",
+          "163:233",
+          "163:234",
+          "163:235",
+          "163:236",
+          "163:237",
+          "163:238",
+          "163:239",
+          "163:240",
+          "163:241",
+          "163:242",
+          "163:243",
+          "163:244",
+          "163:245"
+        ],
+        "addedStudies": [
+          {
+            "id": "163:34",
+            "source": "160:504",
+            "state": "IMP-02-03 \u00b7 iPhone portrait \u00b7 Loaded \u00b7 scrolled to actions",
+            "w": 402,
+            "h": 874,
+            "contentOffset": -209
+          },
+          {
+            "id": "163:105",
+            "source": "160:691",
+            "state": "IMP-02-03 \u00b7 iPhone portrait \u00b7 Update available \u00b7 scrolled to actions",
+            "w": 402,
+            "h": 874,
+            "contentOffset": -271
+          },
+          {
+            "id": "163:177",
+            "source": "160:841",
+            "state": "IMP-02-03 \u00b7 iPhone portrait \u00b7 Actions disabled \u00b7 scrolled to actions",
+            "w": 402,
+            "h": 874,
+            "contentOffset": -209
+          }
+        ],
+        "boardBounds": {
+          "w": 2613,
+          "h": 3734
+        }
+      }
+    },
+    {
+      "key": "heading",
+      "fk": "yvLXb8bUFBiZHqsag4hq6I",
+      "page": "297:1232",
+      "d": {
+        "pageId": "297:1232",
+        "studies": [
+          {
+            "id": "297:1233",
+            "source": "199:607",
+            "device": "iPad portrait",
+            "panelId": "297:1257",
+            "footerId": "297:1295",
+            "panelBounds": {
+              "x": 466,
+              "y": 96,
+              "w": 344,
+              "h": 436
+            },
+            "w": 834,
+            "h": 1194
+          },
+          {
+            "id": "297:1300",
+            "source": "207:961",
+            "device": "iPad landscape",
+            "panelId": "297:1343",
+            "footerId": "297:1357",
+            "panelBounds": {
+              "x": 842,
+              "y": 96,
+              "w": 344,
+              "h": 436
+            },
+            "w": 1210,
+            "h": 834
+          },
+          {
+            "id": "297:1362",
+            "source": "207:876",
+            "device": "iPhone portrait",
+            "panelId": "297:1401",
+            "footerId": "297:1415",
+            "panelBounds": {
+              "x": 29,
+              "y": 219,
+              "w": 344,
+              "h": 436
+            },
+            "w": 402,
+            "h": 874
+          },
+          {
+            "id": "297:1420",
+            "source": "297:1362",
+            "device": "iPhone portrait",
+            "state": "North crossing",
+            "panelId": "297:1459",
+            "w": 402,
+            "h": 874
+          },
+          {
+            "id": "297:1474",
+            "source": "297:1362",
+            "device": "iPhone portrait",
+            "state": "Reopened draft",
+            "panelId": "297:1513",
+            "w": 402,
+            "h": 874
+          }
+        ],
+        "createdNodeIds": [
+          "297:1232",
+          "297:1233",
+          "297:1234",
+          "297:1235",
+          "297:1236",
+          "297:1237",
+          "297:1238",
+          "297:1239",
+          "297:1240",
+          "297:1241",
+          "297:1242",
+          "297:1243",
+          "297:1244",
+          "297:1245",
+          "297:1246",
+          "297:1247",
+          "297:1248",
+          "297:1249",
+          "297:1250",
+          "297:1251",
+          "297:1252",
+          "297:1253",
+          "297:1254",
+          "297:1255",
+          "297:1256",
+          "297:1257",
+          "297:1258",
+          "297:1259",
+          "297:1260",
+          "297:1261",
+          "297:1262",
+          "297:1263",
+          "297:1264",
+          "297:1265",
+          "297:1266",
+          "297:1267",
+          "297:1268",
+          "297:1295",
+          "297:1296",
+          "I297:1296;5:108581",
+          "297:1298",
+          "I297:1298;5:108797",
+          "297:1271",
+          "297:1272",
+          "297:1273",
+          "297:1274",
+          "297:1275",
+          "297:1276",
+          "297:1277",
+          "297:1278",
+          "297:1279",
+          "297:1280",
+          "297:1281",
+          "297:1282",
+          "297:1283",
+          "297:1284",
+          "297:1285",
+          "297:1286",
+          "297:1287",
+          "297:1288",
+          "297:1289",
+          "297:1290",
+          "297:1291",
+          "297:1292",
+          "297:1293",
+          "297:1294",
+          "297:1300",
+          "297:1301",
+          "297:1302",
+          "297:1303",
+          "297:1304",
+          "297:1305",
+          "297:1306",
+          "297:1307",
+          "297:1308",
+          "297:1309",
+          "297:1310",
+          "297:1311",
+          "297:1312",
+          "297:1313",
+          "297:1314",
+          "297:1315",
+          "297:1316",
+          "297:1317",
+          "297:1318",
+          "297:1319",
+          "297:1320",
+          "297:1321",
+          "297:1322",
+          "297:1323",
+          "297:1324",
+          "297:1325",
+          "297:1326",
+          "297:1327",
+          "297:1328",
+          "297:1329",
+          "297:1330",
+          "297:1331",
+          "297:1332",
+          "297:1333",
+          "297:1334",
+          "297:1335",
+          "297:1336",
+          "297:1337",
+          "297:1338",
+          "297:1339",
+          "297:1340",
+          "297:1341",
+          "297:1342",
+          "297:1343",
+          "297:1344",
+          "297:1345",
+          "297:1346",
+          "297:1347",
+          "297:1348",
+          "297:1349",
+          "297:1350",
+          "297:1351",
+          "297:1352",
+          "297:1353",
+          "297:1354",
+          "297:1357",
+          "297:1358",
+          "I297:1358;5:108581",
+          "297:1360",
+          "I297:1360;5:108797",
+          "297:1362",
+          "297:1363",
+          "297:1364",
+          "297:1365",
+          "297:1366",
+          "297:1367",
+          "297:1368",
+          "297:1369",
+          "297:1370",
+          "297:1371",
+          "297:1372",
+          "297:1373",
+          "297:1374",
+          "297:1375",
+          "297:1376",
+          "297:1377",
+          "297:1378",
+          "297:1379",
+          "297:1380",
+          "297:1381",
+          "297:1382",
+          "297:1383",
+          "297:1384",
+          "297:1385",
+          "297:1386",
+          "297:1387",
+          "297:1388",
+          "297:1389",
+          "297:1390",
+          "297:1391",
+          "297:1392",
+          "297:1393",
+          "297:1394",
+          "297:1395",
+          "297:1396",
+          "297:1397",
+          "297:1398",
+          "297:1399",
+          "297:1400",
+          "297:1401",
+          "297:1402",
+          "297:1403",
+          "297:1404",
+          "297:1405",
+          "297:1406",
+          "297:1407",
+          "297:1408",
+          "297:1409",
+          "297:1410",
+          "297:1411",
+          "297:1412",
+          "297:1415",
+          "297:1416",
+          "I297:1416;5:108581",
+          "297:1418",
+          "I297:1418;5:108797",
+          "297:1420",
+          "297:1421",
+          "297:1422",
+          "297:1423",
+          "297:1424",
+          "297:1425",
+          "297:1426",
+          "297:1427",
+          "297:1428",
+          "297:1429",
+          "297:1430",
+          "297:1431",
+          "297:1432",
+          "297:1433",
+          "297:1434",
+          "297:1435",
+          "297:1436",
+          "297:1437",
+          "297:1438",
+          "297:1439",
+          "297:1440",
+          "297:1441",
+          "297:1442",
+          "297:1443",
+          "297:1444",
+          "297:1445",
+          "297:1446",
+          "297:1447",
+          "297:1448",
+          "297:1449",
+          "297:1450",
+          "297:1451",
+          "297:1452",
+          "297:1453",
+          "297:1454",
+          "297:1455",
+          "297:1456",
+          "297:1457",
+          "297:1458",
+          "297:1459",
+          "297:1460",
+          "297:1461",
+          "297:1462",
+          "297:1463",
+          "297:1464",
+          "297:1465",
+          "297:1466",
+          "297:1467",
+          "297:1468",
+          "297:1469",
+          "297:1470",
+          "297:1471",
+          "297:1472",
+          "297:1473",
+          "297:1474",
+          "297:1475",
+          "297:1476",
+          "297:1477",
+          "297:1478",
+          "297:1479",
+          "297:1480",
+          "297:1481",
+          "297:1482",
+          "297:1483",
+          "297:1484",
+          "297:1485",
+          "297:1486",
+          "297:1487",
+          "297:1488",
+          "297:1489",
+          "297:1490",
+          "297:1491",
+          "297:1492",
+          "297:1493",
+          "297:1494",
+          "297:1495",
+          "297:1496",
+          "297:1497",
+          "297:1498",
+          "297:1499",
+          "297:1500",
+          "297:1501",
+          "297:1502",
+          "297:1503",
+          "297:1504",
+          "297:1505",
+          "297:1506",
+          "297:1507",
+          "297:1508",
+          "297:1509",
+          "297:1510",
+          "297:1511",
+          "297:1512",
+          "297:1513",
+          "297:1514",
+          "297:1515",
+          "297:1516",
+          "297:1517",
+          "297:1518",
+          "297:1519",
+          "297:1520",
+          "297:1521",
+          "297:1522",
+          "297:1523",
+          "297:1524",
+          "297:1525",
+          "297:1526",
+          "297:1527"
+        ]
+      },
+      "title": "Heading editor \u00b7 shared commit / cancel",
+      "board": {
+        "boardId": "298:80",
+        "pageId": "297:1232",
+        "bounds": {
+          "w": 2638,
+          "h": 2434
+        },
+        "createdNodeIds": [
+          "298:80",
+          "298:83",
+          "298:84",
+          "298:85",
+          "298:86",
+          "298:87",
+          "298:88",
+          "298:89",
+          "298:90",
+          "298:91",
+          "298:92",
+          "298:93",
+          "298:94"
+        ],
+        "mutatedNodeIds": [
+          "297:1233",
+          "297:1300",
+          "297:1362",
+          "297:1420",
+          "297:1474"
+        ],
+        "audit": [
+          {
+            "id": "297:1233",
+            "descendants": 80,
+            "images": [
+              {
+                "id": "297:1239",
+                "name": "Aviation Chart Base",
+                "w": 834,
+                "h": 858
+              }
+            ],
+            "actions": [
+              {
+                "id": "297:1296",
+                "name": "NF/Primary \u00b7 Commit revised heading",
+                "w": 304,
+                "h": 50
+              },
+              {
+                "id": "297:1298",
+                "name": "NF/Cancel \u00b7 Cancel",
+                "w": 304,
+                "h": 50
+              }
+            ],
+            "missingFontCount": 0
+          },
+          {
+            "id": "297:1300",
+            "descendants": 75,
+            "images": [
+              {
+                "id": "297:1306",
+                "name": "Aviation Chart Base",
+                "w": 840,
+                "h": 802
+              }
+            ],
+            "actions": [
+              {
+                "id": "297:1358",
+                "name": "NF/Primary \u00b7 Commit revised heading",
+                "w": 304,
+                "h": 50
+              },
+              {
+                "id": "297:1360",
+                "name": "NF/Cancel \u00b7 Cancel",
+                "w": 304,
+                "h": 50
+              }
+            ],
+            "missingFontCount": 0
+          },
+          {
+            "id": "297:1362",
+            "descendants": 67,
+            "images": [
+              {
+                "id": "297:1368",
+                "name": "Aviation Chart Base",
+                "w": 402,
+                "h": 548
+              }
+            ],
+            "actions": [
+              {
+                "id": "297:1416",
+                "name": "NF/Primary \u00b7 Commit revised heading",
+                "w": 304,
+                "h": 50
+              },
+              {
+                "id": "297:1418",
+                "name": "NF/Cancel \u00b7 Cancel",
+                "w": 304,
+                "h": 50
+              }
+            ],
+            "missingFontCount": 0
+          },
+          {
+            "id": "297:1420",
+            "descendants": 67,
+            "images": [
+              {
+                "id": "297:1426",
+                "name": "Aviation Chart Base",
+                "w": 402,
+                "h": 548
+              }
+            ],
+            "actions": [
+              {
+                "id": "297:1472",
+                "name": "NF/Primary \u00b7 Commit revised heading",
+                "w": 304,
+                "h": 50
+              },
+              {
+                "id": "297:1473",
+                "name": "NF/Cancel \u00b7 Cancel",
+                "w": 304,
+                "h": 50
+              }
+            ],
+            "missingFontCount": 0
+          },
+          {
+            "id": "297:1474",
+            "descendants": 67,
+            "images": [
+              {
+                "id": "297:1480",
+                "name": "Aviation Chart Base",
+                "w": 402,
+                "h": 548
+              }
+            ],
+            "actions": [
+              {
+                "id": "297:1526",
+                "name": "NF/Primary \u00b7 Commit revised heading",
+                "w": 304,
+                "h": 50
+              },
+              {
+                "id": "297:1527",
+                "name": "NF/Cancel \u00b7 Cancel",
+                "w": 304,
+                "h": 50
+              }
+            ],
+            "missingFontCount": 0
+          }
+        ]
+      },
+      "finalAudit": [
+        {
+          "id": "297:1233",
+          "w": 834,
+          "h": 1194,
+          "missingFontCount": 0,
+          "actions": [
+            {
+              "id": "297:1296",
+              "name": "NF/Primary \u00b7 Commit revised heading",
+              "w": 304,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Commit revised heading"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "297:1298",
+              "name": "NF/Cancel \u00b7 Cancel",
+              "w": 304,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Cancel"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "297:1300",
+          "w": 1210,
+          "h": 834,
+          "missingFontCount": 0,
+          "actions": [
+            {
+              "id": "297:1358",
+              "name": "NF/Primary \u00b7 Commit revised heading",
+              "w": 304,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Commit revised heading"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "297:1360",
+              "name": "NF/Cancel \u00b7 Cancel",
+              "w": 304,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Cancel"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "297:1362",
+          "w": 402,
+          "h": 874,
+          "missingFontCount": 0,
+          "actions": [
+            {
+              "id": "297:1416",
+              "name": "NF/Primary \u00b7 Commit revised heading",
+              "w": 304,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Commit revised heading"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "297:1418",
+              "name": "NF/Cancel \u00b7 Cancel",
+              "w": 304,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Cancel"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "297:1420",
+          "w": 402,
+          "h": 874,
+          "missingFontCount": 0,
+          "actions": [
+            {
+              "id": "297:1472",
+              "name": "NF/Primary \u00b7 Commit revised heading",
+              "w": 304,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Commit revised heading"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "297:1473",
+              "name": "NF/Cancel \u00b7 Cancel",
+              "w": 304,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Cancel"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "297:1474",
+          "w": 402,
+          "h": 874,
+          "missingFontCount": 0,
+          "actions": [
+            {
+              "id": "297:1526",
+              "name": "NF/Primary \u00b7 Commit revised heading",
+              "w": 304,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Commit revised heading"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            },
+            {
+              "id": "297:1527",
+              "name": "NF/Cancel \u00b7 Cancel",
+              "w": 304,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Cancel"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Borderless",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "summary",
+      "fk": "Jom8coZgiTyf3Wq2uyp6dq",
+      "page": "83:992",
+      "d": {
+        "pageId": "83:992",
+        "studies": [
+          {
+            "id": "83:993",
+            "source": "12:35",
+            "variant": "iPad portrait",
+            "w": 834,
+            "h": 1210,
+            "actionId": "83:1062",
+            "actionWidth": 786,
+            "actionHeight": 50
+          },
+          {
+            "id": "83:1064",
+            "source": "12:104",
+            "variant": "iPad landscape",
+            "w": 1210,
+            "h": 834,
+            "actionId": "83:1137",
+            "actionWidth": 448,
+            "actionHeight": 50
+          },
+          {
+            "id": "83:1139",
+            "source": "12:177",
+            "variant": "iPhone portrait",
+            "w": 402,
+            "h": 874,
+            "actionId": "83:1204",
+            "actionWidth": 378,
+            "actionHeight": 50
+          },
+          {
+            "id": "83:1206",
+            "source": "12:339",
+            "variant": "Manual ending / no track",
+            "w": 834,
+            "h": 1210,
+            "actionId": "83:1273",
+            "actionWidth": 786,
+            "actionHeight": 50
+          },
+          {
+            "id": "83:1275",
+            "source": "15:606",
+            "variant": "Partial track",
+            "w": 834,
+            "h": 1210,
+            "actionId": "83:1344",
+            "actionWidth": 786,
+            "actionHeight": 50
+          }
+        ],
+        "createdNodeIds": [
+          "83:992",
+          "83:993",
+          "83:994",
+          "I83:994;523:41361",
+          "I83:994;523:41362",
+          "I83:994;523:41363",
+          "I83:994;523:41364",
+          "I83:994;523:41365",
+          "I83:994;523:41366",
+          "I83:994;523:41367",
+          "I83:994;523:41368",
+          "I83:994;523:41369",
+          "I83:994;523:41370",
+          "I83:994;523:41371",
+          "I83:994;523:41372",
+          "83:995",
+          "83:996",
+          "83:997",
+          "I83:997;5:108725",
+          "83:998",
+          "83:999",
+          "83:1000",
+          "83:1001",
+          "83:1002",
+          "83:1003",
+          "83:1004",
+          "83:1005",
+          "83:1006",
+          "83:1007",
+          "83:1008",
+          "83:1009",
+          "83:1010",
+          "83:1011",
+          "83:1012",
+          "83:1013",
+          "83:1014",
+          "83:1015",
+          "83:1016",
+          "83:1017",
+          "83:1018",
+          "83:1019",
+          "83:1020",
+          "83:1021",
+          "83:1022",
+          "83:1023",
+          "83:1024",
+          "83:1025",
+          "83:1026",
+          "83:1027",
+          "83:1028",
+          "I83:1028;4:492",
+          "I83:1028;4:493",
+          "83:1029",
+          "I83:1029;4:492",
+          "I83:1029;4:493",
+          "83:1030",
+          "I83:1030;4:492",
+          "I83:1030;4:493",
+          "83:1031",
+          "I83:1031;4:492",
+          "I83:1031;4:493",
+          "83:1032",
+          "83:1033",
+          "83:1034",
+          "83:1062",
+          "I83:1062;5:108581",
+          "83:1036",
+          "83:1037",
+          "83:1038",
+          "I83:1038;5:108797",
+          "83:1064",
+          "83:1065",
+          "I83:1065;523:41361",
+          "I83:1065;523:41362",
+          "I83:1065;523:41363",
+          "I83:1065;523:41364",
+          "I83:1065;523:41365",
+          "I83:1065;523:41366",
+          "I83:1065;523:41367",
+          "I83:1065;523:41368",
+          "I83:1065;523:41369",
+          "I83:1065;523:41370",
+          "I83:1065;523:41371",
+          "I83:1065;523:41372",
+          "83:1066",
+          "83:1067",
+          "83:1068",
+          "I83:1068;5:108725",
+          "83:1069",
+          "83:1070",
+          "83:1071",
+          "83:1072",
+          "83:1073",
+          "83:1074",
+          "83:1075",
+          "83:1076",
+          "83:1077",
+          "83:1078",
+          "83:1079",
+          "83:1080",
+          "83:1081",
+          "83:1082",
+          "83:1083",
+          "83:1084",
+          "83:1085",
+          "83:1086",
+          "83:1087",
+          "83:1088",
+          "83:1089",
+          "83:1090",
+          "83:1091",
+          "83:1092",
+          "83:1093",
+          "83:1094",
+          "83:1095",
+          "83:1096",
+          "83:1097",
+          "83:1098",
+          "83:1099",
+          "83:1100",
+          "83:1101",
+          "83:1102",
+          "I83:1102;4:492",
+          "I83:1102;4:493",
+          "83:1103",
+          "I83:1103;4:492",
+          "I83:1103;4:493",
+          "83:1104",
+          "83:1105",
+          "I83:1105;4:492",
+          "I83:1105;4:493",
+          "83:1106",
+          "I83:1106;4:492",
+          "I83:1106;4:493",
+          "83:1107",
+          "83:1108",
+          "83:1109",
+          "83:1137",
+          "I83:1137;5:108581",
+          "83:1111",
+          "83:1112",
+          "83:1113",
+          "I83:1113;5:108797",
+          "83:1139",
+          "83:1140",
+          "I83:1140;5465:16808",
+          "I83:1140;5465:16809",
+          "I83:1140;5465:16811",
+          "I83:1140;5465:16812",
+          "I83:1140;5465:16813",
+          "I83:1140;6325:1760",
+          "I83:1140;5465:16815",
+          "I83:1140;5465:16816",
+          "I83:1140;5465:16817",
+          "83:1141",
+          "83:1142",
+          "83:1143",
+          "I83:1143;5:108725",
+          "83:1144",
+          "83:1145",
+          "83:1146",
+          "83:1147",
+          "83:1148",
+          "83:1149",
+          "83:1150",
+          "83:1151",
+          "83:1152",
+          "83:1153",
+          "83:1154",
+          "83:1155",
+          "83:1156",
+          "83:1157",
+          "83:1158",
+          "83:1159",
+          "83:1160",
+          "83:1161",
+          "83:1162",
+          "83:1163",
+          "83:1164",
+          "83:1165",
+          "83:1166",
+          "83:1167",
+          "83:1168",
+          "83:1169",
+          "83:1170",
+          "83:1171",
+          "83:1172",
+          "83:1173",
+          "I83:1173;4:492",
+          "I83:1173;4:493",
+          "83:1174",
+          "I83:1174;4:492",
+          "I83:1174;4:493",
+          "83:1175",
+          "83:1176",
+          "I83:1176;4:492",
+          "I83:1176;4:493",
+          "83:1177",
+          "I83:1177;4:492",
+          "I83:1177;4:493",
+          "83:1178",
+          "83:1179",
+          "83:1180",
+          "83:1204",
+          "I83:1204;5:108581",
+          "83:1182",
+          "83:1183",
+          "I83:1183;5:108797",
+          "83:1206",
+          "83:1207",
+          "I83:1207;523:41361",
+          "I83:1207;523:41362",
+          "I83:1207;523:41363",
+          "I83:1207;523:41364",
+          "I83:1207;523:41365",
+          "I83:1207;523:41366",
+          "I83:1207;523:41367",
+          "I83:1207;523:41368",
+          "I83:1207;523:41369",
+          "I83:1207;523:41370",
+          "I83:1207;523:41371",
+          "I83:1207;523:41372",
+          "83:1208",
+          "83:1209",
+          "83:1210",
+          "I83:1210;5:108725",
+          "83:1211",
+          "83:1212",
+          "83:1213",
+          "83:1214",
+          "83:1215",
+          "83:1216",
+          "83:1217",
+          "83:1218",
+          "83:1219",
+          "83:1220",
+          "83:1221",
+          "83:1222",
+          "83:1223",
+          "83:1224",
+          "83:1225",
+          "83:1226",
+          "83:1227",
+          "83:1228",
+          "83:1229",
+          "83:1230",
+          "83:1231",
+          "83:1232",
+          "83:1233",
+          "83:1234",
+          "83:1235",
+          "83:1236",
+          "83:1237",
+          "83:1238",
+          "83:1239",
+          "I83:1239;4:492",
+          "I83:1239;4:493",
+          "83:1240",
+          "I83:1240;4:492",
+          "I83:1240;4:493",
+          "83:1241",
+          "I83:1241;4:492",
+          "I83:1241;4:493",
+          "83:1242",
+          "I83:1242;4:492",
+          "I83:1242;4:493",
+          "83:1243",
+          "83:1244",
+          "83:1245",
+          "83:1273",
+          "I83:1273;5:108581",
+          "83:1247",
+          "83:1248",
+          "83:1249",
+          "I83:1249;5:108797",
+          "83:1275",
+          "83:1276",
+          "I83:1276;523:41361",
+          "I83:1276;523:41362",
+          "I83:1276;523:41363",
+          "I83:1276;523:41364",
+          "I83:1276;523:41365",
+          "I83:1276;523:41366",
+          "I83:1276;523:41367",
+          "I83:1276;523:41368",
+          "I83:1276;523:41369",
+          "I83:1276;523:41370",
+          "I83:1276;523:41371",
+          "I83:1276;523:41372",
+          "83:1277",
+          "83:1278",
+          "83:1279",
+          "I83:1279;5:108725",
+          "83:1280",
+          "83:1281",
+          "83:1282",
+          "83:1283",
+          "83:1284",
+          "83:1285",
+          "83:1286",
+          "83:1287",
+          "83:1288",
+          "83:1289",
+          "83:1290",
+          "83:1291",
+          "83:1292",
+          "83:1293",
+          "83:1294",
+          "83:1295",
+          "83:1296",
+          "83:1297",
+          "83:1298",
+          "83:1299",
+          "83:1300",
+          "83:1301",
+          "83:1302",
+          "83:1303",
+          "83:1304",
+          "83:1305",
+          "83:1306",
+          "83:1307",
+          "83:1308",
+          "83:1309",
+          "83:1310",
+          "I83:1310;4:492",
+          "I83:1310;4:493",
+          "83:1311",
+          "I83:1311;4:492",
+          "I83:1311;4:493",
+          "83:1312",
+          "I83:1312;4:492",
+          "I83:1312;4:493",
+          "83:1313",
+          "I83:1313;4:492",
+          "I83:1313;4:493",
+          "83:1314",
+          "83:1315",
+          "83:1316",
+          "83:1344",
+          "I83:1344;5:108581",
+          "83:1318",
+          "83:1319",
+          "83:1320",
+          "I83:1320;5:108797"
+        ]
+      },
+      "title": "Completed Flight summary \u00b7 shared primary action",
+      "board": {
+        "boardId": "84:137",
+        "pageId": "83:992",
+        "bounds": {
+          "w": 2638,
+          "h": 2786
+        },
+        "createdNodeIds": [
+          "84:137",
+          "84:140",
+          "84:141",
+          "84:142",
+          "84:143",
+          "84:144",
+          "84:145",
+          "84:146",
+          "84:147",
+          "84:148",
+          "84:149",
+          "84:150",
+          "84:151"
+        ],
+        "mutatedNodeIds": [
+          "83:993",
+          "83:1064",
+          "83:1139",
+          "83:1206",
+          "83:1275"
+        ],
+        "audit": [
+          {
+            "id": "83:993",
+            "descendants": 68,
+            "images": [
+              {
+                "id": "83:1010",
+                "name": "Aviation chart \u00b7 repository content asset",
+                "w": 786,
+                "h": 650.25
+              }
+            ],
+            "actions": [
+              {
+                "id": "83:1062",
+                "name": "NF/Primary \u00b7 Open Debrief",
+                "w": 786,
+                "h": 50
+              }
+            ],
+            "missingFontCount": 0
+          },
+          {
+            "id": "83:1064",
+            "descendants": 72,
+            "images": [
+              {
+                "id": "83:1082",
+                "name": "Aviation chart \u00b7 repository content asset",
+                "w": 690,
+                "h": 570.8301391601562
+              }
+            ],
+            "actions": [
+              {
+                "id": "83:1137",
+                "name": "NF/Primary \u00b7 Open Debrief",
+                "w": 448,
+                "h": 50
+              }
+            ],
+            "missingFontCount": 0
+          },
+          {
+            "id": "83:1139",
+            "descendants": 64,
+            "images": [
+              {
+                "id": "83:1155",
+                "name": "Aviation chart \u00b7 repository content asset",
+                "w": 378,
+                "h": 312.71563720703125
+              }
+            ],
+            "actions": [
+              {
+                "id": "83:1204",
+                "name": "NF/Primary \u00b7 Open Debrief",
+                "w": 378,
+                "h": 50
+              }
+            ],
+            "missingFontCount": 0
+          },
+          {
+            "id": "83:1206",
+            "descendants": 66,
+            "images": [
+              {
+                "id": "83:1223",
+                "name": "Aviation chart \u00b7 repository content asset",
+                "w": 786,
+                "h": 650.25
+              }
+            ],
+            "actions": [
+              {
+                "id": "83:1273",
+                "name": "NF/Primary \u00b7 Open Debrief",
+                "w": 786,
+                "h": 50
+              }
+            ],
+            "missingFontCount": 0
+          },
+          {
+            "id": "83:1275",
+            "descendants": 68,
+            "images": [
+              {
+                "id": "83:1292",
+                "name": "Aviation chart \u00b7 repository content asset",
+                "w": 786,
+                "h": 650.25
+              }
+            ],
+            "actions": [
+              {
+                "id": "83:1344",
+                "name": "NF/Primary \u00b7 Open Debrief",
+                "w": 786,
+                "h": 50
+              }
+            ],
+            "missingFontCount": 0
+          }
+        ]
+      },
+      "finalAudit": [
+        {
+          "id": "83:993",
+          "w": 834,
+          "h": 1210,
+          "missingFontCount": 0,
+          "actions": [
+            {
+              "id": "83:1062",
+              "name": "NF/Primary \u00b7 Open Debrief",
+              "w": 786,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Open Debrief"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "83:1064",
+          "w": 1210,
+          "h": 834,
+          "missingFontCount": 0,
+          "actions": [
+            {
+              "id": "83:1137",
+              "name": "NF/Primary \u00b7 Open Debrief",
+              "w": 448,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Open Debrief"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "83:1139",
+          "w": 402,
+          "h": 874,
+          "missingFontCount": 0,
+          "actions": [
+            {
+              "id": "83:1204",
+              "name": "NF/Primary \u00b7 Open Debrief",
+              "w": 378,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Open Debrief"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "83:1206",
+          "w": 834,
+          "h": 1210,
+          "missingFontCount": 0,
+          "actions": [
+            {
+              "id": "83:1273",
+              "name": "NF/Primary \u00b7 Open Debrief",
+              "w": 786,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Open Debrief"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "83:1275",
+          "w": 834,
+          "h": 1210,
+          "missingFontCount": 0,
+          "actions": [
+            {
+              "id": "83:1344",
+              "name": "NF/Primary \u00b7 Open Debrief",
+              "w": 786,
+              "h": 50,
+              "properties": {
+                "Symbol#5473:145": {
+                  "type": "TEXT",
+                  "value": "\udbc0\ude84"
+                },
+                "Label#488:0": {
+                  "type": "TEXT",
+                  "value": "Open Debrief"
+                },
+                "Size": {
+                  "value": "Large",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Style": {
+                  "value": "Bordered - Prominent",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Label Style": {
+                  "value": "Title only",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Is Enabled": {
+                  "value": "True",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "Destructive": {
+                  "value": "False",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "visualInspection": {
+    "flightPlan": "Corrected board inspected; scrolled states reveal lower actions",
+    "heading": "First board inspected; no visible correction required",
+    "summary": "Corrected board inspected; current unavailable values and return copy"
+  },
+  "humanIntegrationApproval": false,
+  "runtimeVerified": false,
+  "renders": {
+    "flightPlan": {
+      "path": "integration-flightPlan.png",
+      "sha256": "5be7fd3faf5eaca8953cb11bdbe9e0851414675bb3168dc5531c91cc4a7e2a43"
+    },
+    "heading": {
+      "path": "integration-heading.png",
+      "sha256": "bcc83367f126c5288217a961103f2874771e47ab87c91d9c841aca6005741d34"
+    },
+    "summary": {
+      "path": "integration-summary.png",
+      "sha256": "0a3e805c975fe23fc7418ebc67f030069fe9c14f2ab1f3786a1b4aa2ddb80949"
+    }
+  }
+}

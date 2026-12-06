@@ -1,0 +1,16 @@
+{
+  "runId": "imp-02-03-direction-01-2026-12-06",
+  "scope": "initial main-screen direction using existing native action components",
+  "fileKey": "FDSRcz1yl7bkSoziKvGzQ1",
+  "sessionId": "616a1198-0fca-4abf-80a0-4914bf1f0221",
+  "sourceFrame": "41:76",
+  "pageId": "72:344",
+  "screenId": "72:345",
+  "reviewIndexId": "72:392",
+  "actionInstanceIds": ["72:388", "72:390"],
+  "importedComponentSetKey": "bba76d7e88d66c8704a07953ccc6056a185022b0",
+  "screenshot": "direction-01-ipad-portrait.png",
+  "completedSteps": ["product-approved", "library-discovery", "source-render-inspected", "direction-built", "structure-and-fonts-inspected", "direction-render-inspected"],
+  "pending": ["human-direction-approval", "full-design-coverage", "paired-baseline-approval", "published-spec-permalink"],
+  "runtimeVerified": false
+}

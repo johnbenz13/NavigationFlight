@@ -1,0 +1,95 @@
+{
+  "purpose": "Approved documentation and retained evidence snapshot; publication receipt identifies the Git commit.",
+  "artifacts": [
+    {
+      "path": "docs/features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md",
+      "sha256": "1b6a988f7355cf3528e3ec45a3fbc4a25180d74aa4d8d69174a625aa73f4e36b",
+      "bytes": 31900
+    },
+    {
+      "path": "docs/technical/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS-TECHNICAL-DESIGN.md",
+      "sha256": "951092f8d02be452b91157b7e7e9f813dff173afa000970ba942c484c8b56faa",
+      "bytes": 14461
+    },
+    {
+      "path": "docs/evidence/imp-02-03/direction-01-ipad-portrait.png",
+      "sha256": "15f883265f47c02f91a2e35ffe801d3ab72b423617328028694bbe895c5fcbcb",
+      "bytes": 37192
+    },
+    {
+      "path": "docs/evidence/imp-02-03/direction-02-component-gallery.png",
+      "sha256": "f6463d88b680f639e9f26efb800fe8d5b55be4711b6fc74acb5b1245c6cbfea6",
+      "bytes": 139231
+    },
+    {
+      "path": "docs/evidence/imp-02-03/empty-add-spacing.png",
+      "sha256": "f1e9d3a9f9c17ae6e6a3a7fb819868a8327f07619b3a931fbf31b93bbfeebd6d",
+      "bytes": 23146
+    },
+    {
+      "path": "docs/evidence/imp-02-03/integration-flightPlan.png",
+      "sha256": "5be7fd3faf5eaca8953cb11bdbe9e0851414675bb3168dc5531c91cc4a7e2a43",
+      "bytes": 600110
+    },
+    {
+      "path": "docs/evidence/imp-02-03/integration-heading.png",
+      "sha256": "bcc83367f126c5288217a961103f2874771e47ab87c91d9c841aca6005741d34",
+      "bytes": 3157504
+    },
+    {
+      "path": "docs/evidence/imp-02-03/integration-summary.png",
+      "sha256": "0a3e805c975fe23fc7418ebc67f030069fe9c14f2ab1f3786a1b4aa2ddb80949",
+      "bytes": 2415613
+    },
+    {
+      "path": "docs/evidence/imp-02-03/summary-close-board.png",
+      "sha256": "ee9b1a4fb896367ddd1eb2bf58dbdff2dd3bdd88cb62024faafc20686f07b084",
+      "bytes": 2399652
+    },
+    {
+      "path": "docs/evidence/imp-02-03/summary-close-ipad.png",
+      "sha256": "339d298fd8b3e708b7c7ef40976ef4a379812357024deeada1a06d364070dc4c",
+      "bytes": 741713
+    },
+    {
+      "path": "docs/evidence/imp-02-03/design-state.json",
+      "sha256": "e3f34665cd21c7c813dec2bdb45d127b694480460cef30fe03699a51d4c37bbb",
+      "bytes": 821
+    },
+    {
+      "path": "docs/evidence/imp-02-03/gallery-state.json",
+      "sha256": "de925e4de7048323eced0bd5b3b970d03cac46cbff1603afe28c7019226e7817",
+      "bytes": 3400
+    },
+    {
+      "path": "docs/evidence/imp-02-03/integration-state.json",
+      "sha256": "9b3e9f131655d4c41bf8a9e43e4a25683c4b944b962c1619557e42ae63b3a6a8",
+      "bytes": 119310
+    },
+    {
+      "path": "docs/evidence/imp-02-03/pass-04-state.json",
+      "sha256": "13154e82b47417e0e6049a682caf8914c3a064b1816cd04f4362bcab5df588ee",
+      "bytes": 9996
+    },
+    {
+      "path": "docs/evidence/imp-02-03/tickets/01-flight-plan-actions.md",
+      "sha256": "fbac36263c3ff6659cac8cc1204cfbee7b9231c1dec34d829fa060b91d8758d8",
+      "bytes": 7552
+    },
+    {
+      "path": "docs/evidence/imp-02-03/tickets/02-summary-close-and-actions.md",
+      "sha256": "40d55e65f476d0d36c422a6748588569eef04c0ceb50bae0590ede78f3c0e7e0",
+      "bytes": 6890
+    },
+    {
+      "path": "docs/evidence/imp-02-03/tickets/03-empty-flight-plans-add.md",
+      "sha256": "59e22d8e480162cbcb26200cc0af5cb3d3854b9e549f2e3900258b08833395bb",
+      "bytes": 6093
+    },
+    {
+      "path": "docs/evidence/imp-02-03/tickets/README.md",
+      "sha256": "2b7dea83f9e135797970fe5af043268c2741e1eff8039c3e54dab6c6425609fc",
+      "bytes": 4670
+    }
+  ]
+}

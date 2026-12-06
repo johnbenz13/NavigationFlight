@@ -483,34 +483,41 @@ struct FlightPlanReviewView: View {
     }
 
     private var actionSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Button {
-                onAction(primaryAction.action)
-            } label: {
-                Text(primaryAction.label).frame(maxWidth: .infinity, minHeight: 34)
+        VStack(alignment: .leading, spacing: 12) {
+            FlightActionGroup(consequence: primaryAction.consequence) {
+                FlightActionButton {
+                    onAction(primaryAction.action)
+                } label: {
+                    Text(primaryAction.label)
+                }
+                .disabled(isActionDisabled)
+                .accessibilityIdentifier(identifier(for: primaryAction.action))
             }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.roundedRectangle(radius: 12))
-            .disabled(isActionDisabled)
-            .accessibilityIdentifier(identifier(for: primaryAction.action))
 
-            if let consequence = primaryAction.consequence {
-                Text(consequence).font(.footnote).foregroundStyle(.secondary)
-            }
             ForEach(updateActions, id: \.action) { action in
-                Button(action.label) { onAction(action.action) }
+                FlightActionGroup(consequence: action.consequence) {
+                    FlightActionButton(emphasis: .secondary) {
+                        onAction(action.action)
+                    } label: {
+                        Text(action.label)
+                    }
                     .disabled(isActionDisabled)
                     .accessibilityIdentifier(identifier(for: action.action))
+                }
             }
+
             if flightActions.isEmpty == false {
-                Divider().padding(.vertical, 8)
-                Text("Flight Actions").font(.headline)
-                ForEach(flightActions, id: \.action) { action in
-                    Button(action.label, role: .destructive) { onAction(action.action) }
-                        .disabled(isActionDisabled)
-                        .accessibilityIdentifier(identifier(for: action.action))
-                    if let consequence = action.consequence {
-                        Text(consequence).font(.footnote).foregroundStyle(.secondary)
+                FlightDestructiveActionSection("Flight Actions") {
+                    ForEach(flightActions, id: \.action) { action in
+                        FlightActionGroup(consequence: action.consequence) {
+                            FlightActionButton(emphasis: .plain, role: .destructive) {
+                                onAction(action.action)
+                            } label: {
+                                Text(action.label)
+                            }
+                            .disabled(isActionDisabled)
+                            .accessibilityIdentifier(identifier(for: action.action))
+                        }
                     }
                 }
             }

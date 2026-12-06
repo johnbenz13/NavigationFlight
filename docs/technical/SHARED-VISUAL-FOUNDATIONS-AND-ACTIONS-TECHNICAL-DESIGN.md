@@ -229,3 +229,25 @@ Technical approval: John, 2026-12-06, “approved”. The
 [enriched ticket breakdown](../evidence/imp-02-03/tickets/README.md) records
 its subsequent approval and publication. Implementation,
 commits, push, PR approval and issue closure remain separate steps.
+
+## Issue #286 implementation notes
+
+The first consumer uses `FlightActionButton`, `FlightActionEmphasis`,
+`FlightActionWidth`, `FlightActionGroup` and `FlightDestructiveActionSection`
+under `Features/Shared/Actions`. The button expands its label for fill width,
+uses native Large bordered-prominent/bordered/borderless styles and capsule
+shape, and retains native role/disabled/pressed behavior. Borderless labels have
+50-point minimum height because they have no native platter padding. Helpers
+use footnote text and 12-point spacing; groups retain natural wrapping.
+
+`FlightPlanInspectionPresentation` still owns labels, consequences, stable action
+identities and action selection. Review retains callbacks, availability,
+confirmations, identifiers, ScrollView, map split and separate library removal.
+No domain or persistence behavior changed. A DEBUG-only fixture begins an
+existing request after library bootstrap to hold the existing disabled input;
+it adds no production busy property or delayed task.
+
+Local previews group role/availability/width variations and footer compositions,
+including mixed Hebrew/English wrapping. Pressed feedback is native rather than
+an artificial preview state. Current evidence and limitations are maintained in
+[one acceptance matrix and ledger](../evidence/issue-286/README.md).

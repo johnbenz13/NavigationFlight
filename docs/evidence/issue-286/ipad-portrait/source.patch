@@ -1,0 +1,311 @@
+diff --git a/NavigationFlight/Features/FlightPlans/FlightPlanReviewView.swift b/NavigationFlight/Features/FlightPlans/FlightPlanReviewView.swift
+index 0bfdcec..46f4ccd 100644
+--- a/NavigationFlight/Features/FlightPlans/FlightPlanReviewView.swift
++++ b/NavigationFlight/Features/FlightPlans/FlightPlanReviewView.swift
+@@ -483,34 +483,41 @@ struct FlightPlanReviewView: View {
+     }
+ 
+     private var actionSection: some View {
+-        VStack(alignment: .leading, spacing: 10) {
+-            Button {
+-                onAction(primaryAction.action)
+-            } label: {
+-                Text(primaryAction.label).frame(maxWidth: .infinity, minHeight: 34)
++        VStack(alignment: .leading, spacing: 12) {
++            FlightActionGroup(consequence: primaryAction.consequence) {
++                FlightActionButton {
++                    onAction(primaryAction.action)
++                } label: {
++                    Text(primaryAction.label)
++                }
++                .disabled(isActionDisabled)
++                .accessibilityIdentifier(identifier(for: primaryAction.action))
+             }
+-            .buttonStyle(.borderedProminent)
+-            .buttonBorderShape(.roundedRectangle(radius: 12))
+-            .disabled(isActionDisabled)
+-            .accessibilityIdentifier(identifier(for: primaryAction.action))
+ 
+-            if let consequence = primaryAction.consequence {
+-                Text(consequence).font(.footnote).foregroundStyle(.secondary)
+-            }
+             ForEach(updateActions, id: \.action) { action in
+-                Button(action.label) { onAction(action.action) }
++                FlightActionGroup(consequence: action.consequence) {
++                    FlightActionButton(emphasis: .secondary) {
++                        onAction(action.action)
++                    } label: {
++                        Text(action.label)
++                    }
+                     .disabled(isActionDisabled)
+                     .accessibilityIdentifier(identifier(for: action.action))
++                }
+             }
++
+             if flightActions.isEmpty == false {
+-                Divider().padding(.vertical, 8)
+-                Text("Flight Actions").font(.headline)
+-                ForEach(flightActions, id: \.action) { action in
+-                    Button(action.label, role: .destructive) { onAction(action.action) }
+-                        .disabled(isActionDisabled)
+-                        .accessibilityIdentifier(identifier(for: action.action))
+-                    if let consequence = action.consequence {
+-                        Text(consequence).font(.footnote).foregroundStyle(.secondary)
++                FlightDestructiveActionSection("Flight Actions") {
++                    ForEach(flightActions, id: \.action) { action in
++                        FlightActionGroup(consequence: action.consequence) {
++                            FlightActionButton(emphasis: .plain, role: .destructive) {
++                                onAction(action.action)
++                            } label: {
++                                Text(action.label)
++                            }
++                            .disabled(isActionDisabled)
++                            .accessibilityIdentifier(identifier(for: action.action))
++                        }
+                     }
+                 }
+             }
+diff --git a/NavigationFlight/Features/FlightPlans/FlightPlansFeatureView.swift b/NavigationFlight/Features/FlightPlans/FlightPlansFeatureView.swift
+index 00be918..ee285ec 100644
+--- a/NavigationFlight/Features/FlightPlans/FlightPlansFeatureView.swift
++++ b/NavigationFlight/Features/FlightPlans/FlightPlansFeatureView.swift
+@@ -85,6 +85,13 @@ struct FlightPlansFeatureView: View {
+                 await installDebugSeedIfNeeded()
+                 await refresh()
+                 openSelectedRecordIfNeeded()
++#if DEBUG
++                // Hold existing availability for deterministic disabled-state UI evidence.
++                // No extra production busy state or timer is introduced.
++                if ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_REVIEW_REQUEST_HELD"] == "1" {
++                    state.beginLoading(requestID: UUID())
++                }
++#endif
+                 if let debugImportData {
+                     await importFlightPlan(data: debugImportData)
+                 }
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index 6687913..02390f1 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -3505,6 +3505,97 @@ final class NavigationFlightUITests: ScopedUITestCase {
+         XCTAssertTrue(app.descendants(matching: .any)["flight-plan-inspection"].waitForExistence(timeout: 3))
+     }
+ 
++    @MainActor
++    func testSharedReviewActionsPortraitStatesAndTouchAreas() throws {
++        XCUIDevice.shared.orientation = .portrait
++        try verifySharedReviewActions(orientation: "portrait")
++    }
++
++    @MainActor
++    func testSharedReviewActionsInLandscape() throws {
++        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
++        XCUIDevice.shared.orientation = .landscapeLeft
++        defer { XCUIDevice.shared.orientation = .portrait }
++        try verifySharedReviewActions(orientation: "landscape")
++    }
++
++    @MainActor
++    private func verifySharedReviewActions(orientation: String) throws {
++        let loaded = try realFlightPlanData(named: "llhz-llmz")
++        let update = try changingRevision(in: loaded, by: 60)
++        for state in ["saved", "loaded", "update", "disabled"] {
++            let app = launchFlightPlans(
++                seedData: [state == "update" ? update : loaded],
++                loadedPlanData: state == "saved" ? nil : loaded,
++                holdReviewRequest: state == "disabled"
++            )
++            let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'flight-plan-row-'")).firstMatch
++            XCTAssertTrue(row.waitForExistence(timeout: 5))
++            row.tap()
++            let primary = app.buttons[state == "saved" ? "load-in-cockpit" : "return-to-cockpit"]
++            XCTAssertTrue(primary.waitForExistence(timeout: 3))
++            captureEvidence("286 \(state) initial \(orientation)")
++            revealReviewAction(primary, in: app)
++            XCTAssertGreaterThanOrEqual(primary.frame.height, 44)
++            XCTAssertGreaterThanOrEqual(primary.frame.width, 44)
++            XCTAssertEqual(primary.isEnabled, state != "disabled")
++            if state == "disabled" {
++                primary.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
++                XCTAssertTrue(primary.exists, "Disabled Continue must retain review")
++                XCTAssertFalse(app.buttons["start-leg"].exists)
++            }
++            if state == "update" {
++                let secondary = app.buttons["load-updated-plan"]
++                revealReviewAction(secondary, in: app)
++                XCTAssertGreaterThanOrEqual(secondary.frame.height, 44)
++                XCTAssertEqual(secondary.frame.width, primary.frame.width, accuracy: 1)
++            }
++            if state != "saved" {
++                let restart = app.buttons["restart-flight"]
++                revealReviewAction(restart, in: app)
++                XCTAssertGreaterThanOrEqual(restart.frame.height, 44)
++                XCTAssertGreaterThanOrEqual(restart.frame.width, 44)
++                XCTAssertEqual(restart.isEnabled, state != "disabled")
++                if state == "disabled" {
++                    restart.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
++                    XCTAssertFalse(app.alerts["Restart this Flight?"].exists)
++                    XCTAssertTrue(primary.exists)
++                }
++                XCTAssertTrue(app.staticTexts["Flight Actions"].exists)
++                XCTAssertTrue(app.staticTexts["Creates a new ready Flight from this Flight Plan. Existing progress or edits require confirmation."].exists)
++            }
++            let remove = app.buttons["remove-flight-plan"]
++            revealReviewAction(remove, in: app)
++            XCTAssertEqual(remove.isEnabled, state != "disabled")
++            XCTAssertTrue(app.staticTexts["Removes only the saved library copy."].exists)
++            captureEvidence("286 \(state) scrolled \(orientation)")
++            if state == "saved" {
++                remove.tap()
++                let alert = app.alerts["Remove saved plan?"]
++                XCTAssertTrue(alert.waitForExistence(timeout: 3))
++                alert.buttons["Cancel"].tap()
++                revealReviewAction(primary, in: app)
++                primary.tap()
++                XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 3))
++            }
++            app.terminate()
++        }
++    }
++
++    @MainActor
++    private func revealReviewAction(_ action: XCUIElement, in app: XCUIApplication) {
++        let scroll = app.scrollViews.containing(.button, identifier: action.identifier).firstMatch
++        for _ in 0..<8 {
++            if action.exists, action.isHittable,
++               scroll.frame.insetBy(dx: 0, dy: 4).contains(action.frame) { return }
++            let above = action.exists && action.frame.midY < scroll.frame.midY
++            let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: above ? 0.25 : 0.8))
++            let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: above ? 0.8 : 0.25))
++            start.press(forDuration: 0.05, thenDragTo: end)
++        }
++        XCTFail("Review action not fully reachable: \(action.identifier)")
++    }
++
+     @MainActor
+     func testListInspectionLoadCreatesReadyFlightInCockpit() throws {
+         let data = try oneLegPlanData()
+@@ -8785,6 +8876,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
+         protectLoadedFlight: Bool = false,
+         failFlightChange: Bool = false,
+         removalFailure: Bool = false,
++        holdReviewRequest: Bool = false,
+         preferredContentSizeCategory: String? = nil
+     ) -> XCUIApplication {
+         let app = XCUIApplication()
+@@ -8812,6 +8904,9 @@ final class NavigationFlightUITests: ScopedUITestCase {
+         if removalFailure {
+             app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_REMOVAL_FAILURE"] = "1"
+         }
++        if holdReviewRequest {
++            app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_REVIEW_REQUEST_HELD"] = "1"
++        }
+         if let preferredContentSizeCategory {
+             app.launchArguments += ["-UIPreferredContentSizeCategoryName", preferredContentSizeCategory]
+         }
+diff --git a/NavigationFlightUITests/UITestInventory.swift b/NavigationFlightUITests/UITestInventory.swift
+index 8dd0500..42e805e 100644
+--- a/NavigationFlightUITests/UITestInventory.swift
++++ b/NavigationFlightUITests/UITestInventory.swift
+@@ -249,6 +249,8 @@ enum UITestInventory {
+         "NavigationFlightUITests/testRouteAmendmentDraftCanPlotPauseResumeAndRecoverDeparture()",
+         "NavigationFlightUITests/testScheduledAmendmentInIPadLandscape()",
+         "NavigationFlightUITests/testScheduledAmendmentWaitsForManualStart()",
++        "NavigationFlightUITests/testSharedReviewActionsInLandscape()",
++        "NavigationFlightUITests/testSharedReviewActionsPortraitStatesAndTouchAreas()",
+         "NavigationFlightUITests/testSingleDestinationActionModesApplyLiveAndSurviveRecovery()",
+         "NavigationFlightUITests/testSingleRecoveryEndAsIncompleteRequiresConfirmation()",
+         "NavigationFlightUITests/testSingleRecoveryRequiresChoiceAndContinueOpensRestoredCockpit()",
+diff --git a/Routine.xctestplan b/Routine.xctestplan
+index ca834c8..9df90ba 100644
+--- a/Routine.xctestplan
++++ b/Routine.xctestplan
+@@ -282,6 +282,8 @@
+         "NavigationFlightUITests/testRouteAmendmentDraftCanPlotPauseResumeAndRecoverDeparture()",
+         "NavigationFlightUITests/testScheduledAmendmentInIPadLandscape()",
+         "NavigationFlightUITests/testScheduledAmendmentWaitsForManualStart()",
++        "NavigationFlightUITests/testSharedReviewActionsInLandscape()",
++        "NavigationFlightUITests/testSharedReviewActionsPortraitStatesAndTouchAreas()",
+         "NavigationFlightUITests/testSingleDestinationActionModesApplyLiveAndSurviveRecovery()",
+         "NavigationFlightUITests/testSingleRecoveryEndAsIncompleteRequiresConfirmation()",
+         "NavigationFlightUITests/testSingleRecoveryRequiresChoiceAndContinueOpensRestoredCockpit()",
+diff --git a/docs/features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md b/docs/features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md
+index 8d0e848..68966f2 100644
+--- a/docs/features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md
++++ b/docs/features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md
+@@ -415,3 +415,18 @@ explicit; decide their completion boundaries when approving the ticket breakdown
+ 
+ Technical interfaces, exact test selections, design-state coverage and ticket
+ boundaries follow their approval stages. No implementation ticket is ready yet.
++
++## Component inventory — issue #286
++
++| Design | Code mapping | Consumer / disposition |
++| --- | --- | --- |
++| NF/Action 77:46 (gallery 77:47) | `FlightActionButton`, emphasis and width policies | Flight Plan review primary, update and Restart actions migrated together. Native roles/styles/availability; no published Figma code library claimed. |
++| NF/ActionFooter 79:98 | `FlightActionGroup`, `FlightDestructiveActionSection` | Review consequences and separate Flight Actions region. Existing native library removal retained outside this group. |
++| Summary Close / Open Debrief | Remaining consumer, #287 | Not migrated by #286. |
++| Empty Flight Plans center Add | Remaining consumer, #288 | Not migrated by #286. |
++| Heading and amendment editors | IMP-04 exception | Preserved; unify complete editors in their own scope. |
++| Other cards, fields, statuses and buttons | IMP-05 exclusion | No general visual migration. |
++
++[Issue #286 evidence](../evidence/issue-286/README.md) records current verification
++and separate pending human visual acceptance. Historical approvals above remain
++unchanged; they do not establish runtime parity.
+diff --git a/docs/technical/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS-TECHNICAL-DESIGN.md b/docs/technical/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS-TECHNICAL-DESIGN.md
+index 00960c6..11f4412 100644
+--- a/docs/technical/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS-TECHNICAL-DESIGN.md
++++ b/docs/technical/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS-TECHNICAL-DESIGN.md
+@@ -229,3 +229,25 @@ Technical approval: John, 2026-12-06, “approved”. The
+ [enriched ticket breakdown](../evidence/imp-02-03/tickets/README.md) records
+ its subsequent approval and publication. Implementation,
+ commits, push, PR approval and issue closure remain separate steps.
++
++## Issue #286 implementation notes
++
++The first consumer uses `FlightActionButton`, `FlightActionEmphasis`,
++`FlightActionWidth`, `FlightActionGroup` and `FlightDestructiveActionSection`
++under `Features/Shared/Actions`. The button expands its label for fill width,
++uses native Large bordered-prominent/bordered/borderless styles and capsule
++shape, and retains native role/disabled/pressed behavior. Borderless labels have
++50-point minimum height because they have no native platter padding. Helpers
++use footnote text and 12-point spacing; groups retain natural wrapping.
++
++`FlightPlanInspectionPresentation` still owns labels, consequences, stable action
++identities and action selection. Review retains callbacks, availability,
++confirmations, identifiers, ScrollView, map split and separate library removal.
++No domain or persistence behavior changed. A DEBUG-only fixture begins an
++existing request after library bootstrap to hold the existing disabled input;
++it adds no production busy property or delayed task.
++
++Local previews group role/availability/width variations and footer compositions,
++including mixed Hebrew/English wrapping. Pressed feedback is native rather than
++an artificial preview state. Current evidence and limitations are maintained in
++[one acceptance matrix and ledger](../evidence/issue-286/README.md).
+diff --git a/scripts/ui-test-inventory.json b/scripts/ui-test-inventory.json
+index fbf3016..a750658 100644
+--- a/scripts/ui-test-inventory.json
++++ b/scripts/ui-test-inventory.json
+@@ -1,6 +1,9 @@
+ {
+   "version": 1,
+   "tests": [
++    {"id": "NavigationFlightUITests/testSharedReviewActionsPortraitStatesAndTouchAreas()", "disposition": "routine", "requirement": "Issue #286 shared review states, disabled activation, wrapping, scrolling, removal separation and touch areas", "helpers": ["changingRevision", "launchFlightPlans", "realFlightPlanData", "revealReviewAction", "verifySharedReviewActions"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
++    {"id": "NavigationFlightUITests/testSharedReviewActionsInLandscape()", "disposition": "routine", "requirement": "Issue #286 shared review states, disabled activation, wrapping, scrolling, removal separation and touch areas", "helpers": ["changingRevision", "launchFlightPlans", "realFlightPlanData", "revealReviewAction", "verifySharedReviewActions"], "coverageConditions": {"orientationBranches": true, "reduceMotion": false, "liveResize": false}},
++
+     {"id": "AIPDownloadsUITests/testDownloadRecoveryAndOfflineRelaunch()", "disposition": "routine", "requirement": "Download Recovery And Offline Relaunch", "helpers": ["capture", "exerciseUpdate", "makeApp", "openFixturePDF", "startDownload", "tab", "waitForStatus", "waitForUpdateIndicator"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
+     {"id": "AIPDownloadsUITests/testDownloadRecoveryOnIPadInLandscape()", "disposition": "routine", "requirement": "Download Recovery On IPad In Landscape", "helpers": ["capture", "exerciseUpdate", "makeApp", "openFixturePDF", "startDownload", "tab", "waitForStatus", "waitForUpdateIndicator"], "coverageConditions": {"orientationBranches": true, "reduceMotion": false, "liveResize": false}},
+     {"id": "AIPDownloadsUITests/testUpToDateAndUnreachableAreDistinct()", "disposition": "routine", "requirement": "Up To Date And Unreachable Are Distinct", "helpers": ["capture", "makeApp", "tab", "waitForStatus"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
+@@ -319,8 +322,11 @@
+     {"id": "NavigationFlightUITests/testLaunchPerformance()", "disposition": "routine", "requirement": "Launch Performance", "helpers": [], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}}
+   ],
+   "reviewedMixedOrientationPaths": {"NavigationFlightUITests/testCompletedSummaryDirectionalEndpointLabels": "cd6353bccff45bc9a4a651900d5f35cfab1e3488cb6296ed215be97444b5700e", "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence": "87658663ddc2684afb8965a38e7831d2394164566274e9c783e9c46433b384b2", "NavigationFlightUITests/testSingleDestinationActionModesApplyLiveAndSurviveRecovery": "b020492ab3a1e7052f35bee3b1c94cb59bb823a1bb75d1fb9bce0d87ac9172fc", "NavigationFlightUITests/testTabRoundTripAndRotationPreserveActiveFlight": "e7187831912156a0874c27593594f1e256732b9da0d563746439df51e8199699", "NavigationFlightUITests/testImportedWindPlanLaunchesCockpitWithNoWindValuesAndNoModeSelector": "78b84b1ca4bb7042c12e46dd7d7ca7dfc64fd26a9be010fa569160f04e4a3441", "NavigationFlightUITests/testManualAmendmentEntersCuesAndChecksWithoutChangingPilotValues": "44bb5d143e0f53c48e5145e020b0c5ccf965b9f5bddecd461c3bdf68eda61274", "NavigationFlightUITests/testAdaptiveCockpitKeepsOperationalActionsAvailableAcrossOrientations": "835204b059239b0e30458a4414d6c9b8b0ae4f9220b3545844e1f535319e2ee9", "NavigationFlightUITests/verifyAmendmentDebrief": "aeaceaef2ca4ff678020cc4d5d97600b4b38efc0c689b1be2014350e37d4bd61"},
+-  "reviewedSources": {"NavigationFlightUITests/NavigationFlightUITests.swift": "7af9333356d28ae35ad1e7d514529d9e84ae5102d150c09fe1227c523f2edce2", "NavigationFlightUITests/CockpitChartsUITests.swift": "84d7e008d76c2b83a18b40b1da2822780c5a9f69146f6e289c0e027c11a93270", "NavigationFlightUITests/ChartLibraryUITests.swift": "26f8a731729cfebe80c61c79ed2c55636a8b826cc27e3fd383bfac4f548ae9bb", "NavigationFlightUITests/AIPDownloadsUITests.swift": "85a9c92acef4e14f079a868299ad90f1ac6944fe2049d9f557ea9730a22b7e4e", "NavigationFlightUITests/ScopedUITestCase.swift": "4a955522071c948f627674ffe3e0c821c4937b3e6f5eac8bd44f7aaf7cb85a99", "NavigationFlightUITests/UITestScopePolicy.swift": "025772b148979b0a22e1b02397513ded3bd5c911d132ce029da00f5ca235efd8"},
++  "reviewedSources": {"NavigationFlightUITests/NavigationFlightUITests.swift": "f45e42a999e668440c74aed879d415c627e5d776c411d57ac56804154821298b", "NavigationFlightUITests/CockpitChartsUITests.swift": "84d7e008d76c2b83a18b40b1da2822780c5a9f69146f6e289c0e027c11a93270", "NavigationFlightUITests/ChartLibraryUITests.swift": "26f8a731729cfebe80c61c79ed2c55636a8b826cc27e3fd383bfac4f548ae9bb", "NavigationFlightUITests/AIPDownloadsUITests.swift": "85a9c92acef4e14f079a868299ad90f1ac6944fe2049d9f557ea9730a22b7e4e", "NavigationFlightUITests/ScopedUITestCase.swift": "4a955522071c948f627674ffe3e0c821c4937b3e6f5eac8bd44f7aaf7cb85a99", "NavigationFlightUITests/UITestScopePolicy.swift": "025772b148979b0a22e1b02397513ded3bd5c911d132ce029da00f5ca235efd8"},
+   "helperPaths": [
++    {"id": "NavigationFlightUITests/verifySharedReviewActions", "disposition": "routine", "calls": ["changingRevision", "launchFlightPlans", "realFlightPlanData", "revealReviewAction", "verifySharedReviewActions"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
++    {"id": "NavigationFlightUITests/revealReviewAction", "disposition": "routine", "calls": ["revealReviewAction"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
++
+     {"id": "NavigationFlightUITests/verifyContinuationReviewRetry", "disposition": "routine", "calls": ["completedSummaryPlanData", "launchCockpit", "startAmendmentFixture", "verifyContinuationReviewRetry"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": true},
+     {"id": "NavigationFlightUITests/verifyMistakenEnding", "disposition": "routine", "calls": ["assertCompletionChartRendered", "completedSummaryPlanData", "launchCockpit", "startAmendmentFixture", "verifyMistakenEnding"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": true},
+     {"id": "NavigationFlightUITests/assertCompletionChartRendered", "disposition": "routine", "calls": ["assertCompletionChartRendered"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},

@@ -1,0 +1,80 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "C4C578CB-74F5-4F57-911A-2F0077F7422D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "286 disabled scrolled portrait_0_6295512D-6F3A-460C-97F8-A6CBC03FDB3D.png",
+        "timestamp" : 1796572342.638
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "F67F7677-6623-44CE-9890-34E968CBB8AD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "286 disabled initial portrait_0_F9EFA20B-E080-47FB-9B61-95B4CF80B776.png",
+        "timestamp" : 1796572338.094
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "E5C89967-DDB4-4576-A2F1-3B14B053B58A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "286 update scrolled portrait_0_A282C453-8276-47BC-864D-065210427046.png",
+        "timestamp" : 1796572329.034
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "B32A131A-80A1-47A5-AA00-D0DBE3DA647D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "286 update initial portrait_0_28721EEC-5D2D-4F9D-931F-5ECB62631956.png",
+        "timestamp" : 1796572325.126
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "50044DE9-424B-4FB8-8AE0-1AA2C952BA49.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "286 loaded scrolled portrait_0_0CB5D7AE-AFBE-4EA3-8467-FB958FB4C593.png",
+        "timestamp" : 1796572316.114
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "24B86C79-691C-4E47-9743-D62135F24151.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "286 loaded initial portrait_0_585D99E9-15EF-4C4B-B9F9-AC6C5B90A982.png",
+        "timestamp" : 1796572312.539
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "92DA0BF2-E5BF-47B8-B819-7F848EC41448.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "286 saved scrolled portrait_0_5FEA842C-DCF1-47AF-AED3-D9DF9A8C211A.png",
+        "timestamp" : 1796572298.491
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "10C721F3-E946-4B83-962B-C7155810249B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "286 saved initial portrait_0_4B4DDFB4-6081-4120-9199-3B234933FDAD.png",
+        "timestamp" : 1796572296.809
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testSharedReviewActionsPortraitStatesAndTouchAreas()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testSharedReviewActionsPortraitStatesAndTouchAreas"
+  }
+]

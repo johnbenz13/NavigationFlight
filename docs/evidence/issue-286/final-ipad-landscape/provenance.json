@@ -1,0 +1,187 @@
+{
+  "exportedAt": "2026-12-06T15:59:16.196680+00:00",
+  "originalResultBundle": "/private/tmp/issue286-final-ipad.xcresult",
+  "resultInfoSHA256": "f78be674bc39dd8fad6623387863451ef7069925f61b7711a9f1ace69ea4b8cc",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+          "deviceName": "UIEvidence-iPad",
+          "modelName": "iPad Pro 11-inch (M5)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 1,
+        "passedTests": 9,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 1,
+    "finishTime": 1796572714.973,
+    "passedTests": 9,
+    "result": "Failed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796572456.172,
+    "statistics": [],
+    "testFailures": [
+      {
+        "failureText": "XCTAssertTrue failed",
+        "targetName": "NavigationFlightUITests",
+        "testIdentifier": 6,
+        "testIdentifierString": "NavigationFlightUITests/testRemovalFailurePreservesRecordAndInspection()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testRemovalFailurePreservesRecordAndInspection",
+        "testName": "testRemovalFailurePreservesRecordAndInspection()"
+      }
+    ],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 10
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "67f1842ffddad2fb72dcfd54f41e57f84b434c85",
+    "status": " M NavigationFlight/Features/FlightPlans/FlightPlanReviewView.swift\n M NavigationFlight/Features/FlightPlans/FlightPlansFeatureView.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M NavigationFlightUITests/UITestInventory.swift\n M Routine.xctestplan\n M docs/features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md\n M docs/technical/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS-TECHNICAL-DESIGN.md\n M scripts/ui-test-inventory.json\n?? NavigationFlight/Features/Shared/\n?? docs/evidence/issue-286/\n?? scripts/__pycache__/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testSharedReviewActionsInLandscape()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName": "UIEvidence-iPad",
+        "exportedFileName": "CBBFC67B-23FF-4D3E-87E7-E084BDC273D2.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "286 saved initial landscape_0_7FEA711A-926D-44FB-912B-544EBDD26B0F.png",
+        "timestamp": 1796572593.396
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2420,
+      "pixelHeight": 1668,
+      "sha256": "1dcda5eee35e408759956a99398a930e1f2bfcd8bf547eb6efc68d80354d847d"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testSharedReviewActionsInLandscape()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName": "UIEvidence-iPad",
+        "exportedFileName": "08289C54-D3D0-4AF8-B82F-220A2A13DB0B.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "286 saved scrolled landscape_0_E21CA2B8-2840-4D12-ABD0-C2745B33AAA5.png",
+        "timestamp": 1796572596.181
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2420,
+      "pixelHeight": 1668,
+      "sha256": "1dcda5eee35e408759956a99398a930e1f2bfcd8bf547eb6efc68d80354d847d"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testSharedReviewActionsInLandscape()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName": "UIEvidence-iPad",
+        "exportedFileName": "9495772A-ECAE-4E2F-93B8-6D781E4AFF0C.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "286 loaded initial landscape_0_B519A79A-CC1E-4C6F-BB83-19112544E905.png",
+        "timestamp": 1796572610.684
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2420,
+      "pixelHeight": 1668,
+      "sha256": "a430f64ebc3918a89be3a5447f7aef1ccfa0b4e811f005f5b683f59cbe8edcb7"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testSharedReviewActionsInLandscape()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName": "UIEvidence-iPad",
+        "exportedFileName": "4F055D79-9732-476B-A889-C5B983D28148.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "286 loaded scrolled landscape_0_C064B162-DE78-435A-94C0-2D45C6A67CF7.png",
+        "timestamp": 1796572615.559
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2420,
+      "pixelHeight": 1668,
+      "sha256": "d8e5465d27fc2894c28f06b3795d8507e87719b2fb6801137a9edd51dbce7ad6"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testSharedReviewActionsInLandscape()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName": "UIEvidence-iPad",
+        "exportedFileName": "65B7E50F-536F-4B2E-84DE-E3BCF916C244.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "286 update initial landscape_0_3C251F4E-16FC-4D87-BCBC-FB6662F10F2F.png",
+        "timestamp": 1796572625.457
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2420,
+      "pixelHeight": 1668,
+      "sha256": "1e1030a56089bb9521a10f2e863378a6e837fa20e8b51ba2d3387cd54591c9dc"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testSharedReviewActionsInLandscape()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName": "UIEvidence-iPad",
+        "exportedFileName": "7BCF53E8-8F48-4B16-90BA-540174A388A6.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "286 update scrolled landscape_0_FFF842BB-C93D-408D-A690-A04F3EC86F0B.png",
+        "timestamp": 1796572630.19
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2420,
+      "pixelHeight": 1668,
+      "sha256": "ebda2791272ff37c08d349bd620a3d65d2e1cc0de63dcbe6f08e729226a39de2"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testSharedReviewActionsInLandscape()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName": "UIEvidence-iPad",
+        "exportedFileName": "2CE5512A-FE41-4476-B210-33CC023E5448.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "286 disabled initial landscape_0_E2DDF67E-098D-418B-ADB3-DD3132736491.png",
+        "timestamp": 1796572639.357
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2420,
+      "pixelHeight": 1668,
+      "sha256": "1ac19bd0e3f27244a61f947b36f43ef5ad6d72099fe9d6cfd7f1922161b461be"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testSharedReviewActionsInLandscape()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName": "UIEvidence-iPad",
+        "exportedFileName": "80EFEFBE-52F9-4315-8002-025208B584BD.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "286 disabled scrolled landscape_0_E72BF07C-E535-4593-8E99-A3E950A2E378.png",
+        "timestamp": 1796572644.708
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2420,
+      "pixelHeight": 1668,
+      "sha256": "00180636a12e2d1b3d8804242a5bfdacc0f4c29f5324ced808e9e2274f4ef08b"
+    }
+  ]
+}

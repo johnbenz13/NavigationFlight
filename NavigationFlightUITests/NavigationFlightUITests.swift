@@ -3506,6 +3506,108 @@ final class NavigationFlightUITests: ScopedUITestCase {
     }
 
     @MainActor
+    func testSharedReviewActionsPortraitStatesAndTouchAreas() throws {
+        XCUIDevice.shared.orientation = .portrait
+        try verifySharedReviewActions(orientation: "portrait")
+    }
+
+    @MainActor
+    func testSharedReviewActionsInLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        try verifySharedReviewActions(orientation: "landscape")
+    }
+
+    @MainActor
+    private func verifySharedReviewActions(orientation: String) throws {
+        let loaded = try realFlightPlanData(named: "llhz-llmz")
+        let update = try changingRevision(in: loaded, by: 60)
+        for state in ["saved", "loaded", "update", "disabled"] {
+            let app = launchFlightPlans(
+                seedData: [state == "update" ? update : loaded],
+                loadedPlanData: state == "saved" ? nil : loaded,
+                holdReviewRequest: state == "disabled"
+            )
+            let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'flight-plan-row-'")).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 5))
+            row.tap()
+            let primary = app.buttons[state == "saved" ? "load-in-cockpit" : "return-to-cockpit"]
+            XCTAssertTrue(primary.waitForExistence(timeout: 3))
+            captureEvidence("286 \(state) initial \(orientation)")
+            revealReviewAction(primary, in: app)
+            XCTAssertGreaterThanOrEqual(primary.frame.height, 44)
+            XCTAssertGreaterThanOrEqual(primary.frame.width, 44)
+            XCTAssertEqual(primary.isEnabled, state != "disabled")
+            if state == "disabled" {
+                primary.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                XCTAssertTrue(primary.exists, "Disabled Continue must retain review")
+                XCTAssertFalse(app.buttons["start-leg"].exists)
+            }
+            if state == "update" {
+                let secondary = app.buttons["load-updated-plan"]
+                revealReviewAction(secondary, in: app)
+                XCTAssertGreaterThanOrEqual(secondary.frame.height, 44)
+                XCTAssertEqual(secondary.frame.width, primary.frame.width, accuracy: 1)
+            }
+            if state != "saved" {
+                let restart = app.buttons["restart-flight"]
+                revealReviewAction(restart, in: app)
+                XCTAssertGreaterThanOrEqual(restart.frame.height, 44)
+                XCTAssertGreaterThanOrEqual(restart.frame.width, 44)
+                XCTAssertEqual(restart.isEnabled, state != "disabled")
+                if state == "disabled" {
+                    restart.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                    XCTAssertFalse(app.alerts["Restart this Flight?"].exists)
+                    XCTAssertTrue(primary.exists)
+                }
+                XCTAssertTrue(app.staticTexts["Flight Actions"].exists)
+                XCTAssertTrue(app.staticTexts["Creates a new ready Flight from this Flight Plan. Existing progress or edits require confirmation."].exists)
+            }
+            let remove = app.buttons["remove-flight-plan"]
+            revealReviewAction(remove, in: app)
+            XCTAssertEqual(remove.isEnabled, state != "disabled")
+            XCTAssertTrue(app.staticTexts["Removes only the saved library copy."].exists)
+            let geometry = ["state": state, "viewport": scrollFrame(in: app).debugDescription,
+                            "primary": primary.frame.debugDescription, "removal": remove.frame.debugDescription]
+            let attachment = XCTAttachment(string: geometry.description + "\n" + app.debugDescription)
+            attachment.name = "286 \(state) geometry \(orientation)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            captureEvidence("286 \(state) scrolled \(orientation)")
+            if state == "saved" {
+                remove.tap()
+                let alert = app.alerts["Remove saved plan?"]
+                XCTAssertTrue(alert.waitForExistence(timeout: 3))
+                alert.buttons["Cancel"].tap()
+                revealReviewAction(primary, in: app)
+                primary.tap()
+                XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 3))
+            }
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    private func revealReviewAction(_ action: XCUIElement, in app: XCUIApplication) {
+        let scroll = app.scrollViews.containing(.button, identifier: action.identifier).firstMatch
+        for _ in 0..<8 {
+            if action.exists, action.isHittable,
+               scroll.frame.intersection(scrollFrame(in: app)).insetBy(dx: 0, dy: 4).contains(action.frame) { return }
+            let above = action.exists && action.frame.midY < scroll.frame.midY
+            let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: above ? 0.25 : 0.8))
+            let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: above ? 0.8 : 0.25))
+            start.press(forDuration: 0.05, thenDragTo: end)
+        }
+        XCTFail("Review action not fully reachable: \(action.identifier)")
+    }
+
+    @MainActor
+    private func scrollFrame(in app: XCUIApplication) -> CGRect {
+        app.windows.firstMatch.frame
+    }
+
+    @MainActor
     func testListInspectionLoadCreatesReadyFlightInCockpit() throws {
         let data = try oneLegPlanData()
         let title = try projectTitle(in: data)
@@ -8785,6 +8887,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
         protectLoadedFlight: Bool = false,
         failFlightChange: Bool = false,
         removalFailure: Bool = false,
+        holdReviewRequest: Bool = false,
         preferredContentSizeCategory: String? = nil
     ) -> XCUIApplication {
         let app = XCUIApplication()
@@ -8811,6 +8914,9 @@ final class NavigationFlightUITests: ScopedUITestCase {
         }
         if removalFailure {
             app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_REMOVAL_FAILURE"] = "1"
+        }
+        if holdReviewRequest {
+            app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_REVIEW_REQUEST_HELD"] = "1"
         }
         if let preferredContentSizeCategory {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", preferredContentSizeCategory]

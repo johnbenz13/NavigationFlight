@@ -85,6 +85,13 @@ struct FlightPlansFeatureView: View {
                 await installDebugSeedIfNeeded()
                 await refresh()
                 openSelectedRecordIfNeeded()
+#if DEBUG
+                // Hold existing availability for deterministic disabled-state UI evidence.
+                // No extra production busy state or timer is introduced.
+                if ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_REVIEW_REQUEST_HELD"] == "1" {
+                    state.beginLoading(requestID: UUID())
+                }
+#endif
                 if let debugImportData {
                     await importFlightPlan(data: debugImportData)
                 }

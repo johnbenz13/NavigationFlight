@@ -1,0 +1,86 @@
+["removal": "(20.0, 1043.5, 206.5, 20.5)", "state": "saved", "primary": "(20.0, 956.5, 794.0, 50.5)", "viewport": "(0.0, 0.0, 834.0, 1210.0)"]
+Attributes: Application, 0x115a04dc0, pid: 23287, label: 'Navigation Flight'
+Element subtree:
+ →Application, 0x115a04dc0, pid: 23287, label: 'Navigation Flight'
+    Window (Main), 0x115a04f00, {{0.0, 0.0}, {834.0, 1210.0}}
+      Other, 0x115a05040, {{0.0, 0.0}, {834.0, 1210.0}}
+      Other, 0x115a05180, {{0.0, 0.0}, {834.0, 1210.0}}
+        Other, 0x115a052c0, {{0.0, 0.0}, {834.0, 1210.0}}
+          Other, 0x115a05400, {{0.0, 0.0}, {834.0, 1210.0}}
+            Other, 0x115a05540, {{0.0, 0.0}, {834.0, 1210.0}}
+              Other, 0x115a05680, {{0.0, 0.0}, {834.0, 1210.0}}
+                Other, 0x115a057c0, {{0.0, 0.0}, {834.0, 1210.0}}
+                  Other, 0x115a05900, {{0.0, 0.0}, {834.0, 1210.0}}
+                    Other, 0x115a05a40, {{0.0, 0.0}, {834.0, 1210.0}}
+                      Other, 0x115a05b80, {{0.0, 0.0}, {834.0, 1210.0}}
+                        Other, 0x115a05cc0, {{0.0, 0.0}, {834.0, 1210.0}}
+                          Other, 0x115a05e00, {{0.0, 0.0}, {834.0, 1210.0}}
+                            NavigationBar, 0x115a05f40, {{0.0, 96.0}, {834.0, 108.0}}, identifier: 'LLHZ - LLMZ'
+                              Button, 0x115a06080, {{10.0, 96.0}, {44.0, 44.0}}, identifier: 'BackButton', label: 'Flight Plans'
+                              StaticText, 0x115a061c0, {{365.0, 161.5}, {103.5, 21.0}}, label: 'LLHZ - LLMZ'
+                            Other, 0x115a06300, {{0.0, 0.0}, {834.0, 1210.0}}
+                              Other, 0x115a06440, {{0.0, 0.0}, {834.0, 1210.0}}
+                                Other, 0x115a06580, {{0.0, 0.0}, {834.0, 1210.0}}
+                                  Other, 0x115a066c0, {{0.0, 0.0}, {834.0, 1210.0}}
+                                    Other, 0x115a06800, {{0.0, 204.0}, {834.0, 431.5}}, identifier: 'flight-plan-inspection', label: 'Route overview from ⁨שפיים⁩ to ⁨עין גדי⁩, 19 legs', value: Zoom 10x 1 annotat...
+                                      Button, 0x115a06940, {{786.0, 212.0}, {40.0, 40.0}}, label: 'Compass', value: north
+                                      Button, 0x115a06a80, {{333.0, 177.0}, {76.0, 34.0}}
+                                      Button, 0x115a06bc0, {{800.0, 601.5}, {26.0, 26.0}}, label: 'About this map'
+                                    Button, 0x115a06d00, {{699.5, 220.0}, {118.5, 37.5}}, identifier: 'flight-plan-inspection', label: 'Fit route'
+                                      StaticText, 0x115a06e40, {{699.5, 220.0}, {118.5, 37.5}}, label: 'Fit route'
+                                      Image, 0x115a06f80, {{713.0, 228.5}, {20.5, 20.5}}, identifier: 'scope', label: 'Scope Reticle'
+                                    StaticText, 0x115a070c0, {{672.5, 279.5}, {103.5, 20.5}}, identifier: 'flight-plan-inspection', label: 'LLHZ - LLMZ'
+                                    StaticText, 0x115a07200, {{672.5, 303.0}, {131.5, 14.5}}, identifier: 'flight-plan-inspection', label: '⁨שפיים⁩ → ⁨עין גדי⁩ · 19 legs'
+                                    ScrollView, 0x115a07340, {{0.0, 635.5}, {834.0, 574.5}}, identifier: 'flight-plan-inspection'
+                                      Other, 0x115a07480, {{0.0, 635.5}, {834.0, 482.5}}
+                                        StaticText, 0x115a075c0, {{20.0, 655.5}, {97.5, 14.5}}, label: 'Saved Flight Plan'
+                                        StaticText, 0x115a07700, {{20.0, 674.0}, {131.0, 26.5}}, label: 'LLHZ - LLMZ'
+                                        StaticText, 0x115a07840, {{20.0, 704.5}, {188.0, 14.5}}, label: 'Imported planning data · No wind'
+                                        StaticText, 0x115a07980, {{38.0, 753.5}, {87.5, 45.0}}, identifier: 'flight-plan-review-summary', label: 'DISTANCE, 75.9 NM'
+                                          StaticText, 0x115a07ac0, {{38.0, 753.5}, {56.5, 13.5}}, label: 'DISTANCE'
+                                          StaticText, 0x115a07c00, {{38.0, 772.0}, {87.5, 26.5}}, label: '75.9 NM'
+                                        StaticText, 0x115a07d40, {{392.8, 753.5}, {156.5, 45.0}}, identifier: 'flight-plan-review-summary', label: 'ESTIMATED EN-ROUTE TIME, 50m'
+                                          StaticText, 0x115a07e80, {{392.8, 753.5}, {156.5, 13.5}}, label: 'ESTIMATED EN-ROUTE TIME'
+                                          StaticText, 0x10ab7a580, {{392.8, 772.0}, {47.0, 26.5}}, label: '50m'
+                                        StaticText, 0x10ab7a440, {{742.5, 767.0}, {57.5, 18.0}}, identifier: 'flight-plan-review-summary', label: 'No wind'
+                                        Button, 0x10ab7a1c0, {{36.0, 849.0}, {232.5, 64.5}}, identifier: 'flight-plan-frequency-disclosure', label: 'Frequency Plan, Complete imported sequence · planning data'
+                                          StaticText, 0x10ab7b200, {{39.0, 849.0}, {141.0, 20.5}}, label: 'Frequency Plan'
+                                          Image, 0x10ab7bc00, {{39.0, 851.5}, {9.0, 15.0}}, identifier: 'chevron.right', label: 'Forward'
+                                          StaticText, 0x10ab7a080, {{36.0, 875.5}, {215.0, 38.0}}, label: 'Complete imported sequence · planning data'
+                                        Button, 0x10ab7aa80, {{304.0, 849.0}, {64.8, 20.5}}, identifier: 'flight-plan-route-disclosure', label: 'Route'
+                                          StaticText, 0x10ab79f40, {{304.0, 849.0}, {64.8, 20.5}}, label: 'Route'
+                                          Image, 0x10ab7b840, {{304.0, 851.5}, {9.0, 15.0}}, identifier: 'chevron.right', label: 'Forward'
+                                        StaticText, 0x10ab7a300, {{565.7, 849.0}, {83.5, 20.5}}, label: 'Flight Plan'
+                                        StaticText, 0x10ab7b0c0, {{300.8, 875.5}, {232.3, 20.5}}, label: 'Departure, שפיים'
+                                        StaticText, 0x10ab7ae40, {{565.7, 875.5}, {232.3, 20.5}}, label: 'Revision, 17/11/2026, 9:17'
+                                        StaticText, 0x10ab7be80, {{300.8, 902.0}, {232.3, 20.5}}, label: 'Destination, עין גדי'
+                                        StaticText, 0x10ab7b980, {{565.7, 902.0}, {232.3, 20.5}}, label: 'Imported, 06/12/2026, 17:57'
+                                        Button, 0x10ab7a800, {{20.0, 956.5}, {794.0, 50.5}}, identifier: 'load-in-cockpit', label: 'Load into Cockpit'
+                                        Button, 0x10ab7af80, {{20.0, 1043.5}, {206.5, 20.5}}, identifier: 'remove-flight-plan', label: 'Remove from Flight Plans…'
+                                        StaticText, 0x10ab7a6c0, {{20.0, 1082.0}, {224.0, 16.0}}, label: 'Removes only the saved library copy.'
+                                      Other, 0x10ab7bd40, {{801.0, 635.5}, {30.0, 544.5}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                        Other, 0x10ab7b340, {{828.0, 821.0}, {3.0, 390.5}}
+                                      Other, 0x10ab7ad00, {{801.0, 635.5}, {30.0, 544.5}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                        Other, 0x115b8c000, {{828.0, 821.0}, {3.0, 390.5}}
+                            Toolbar, 0x115b8c140, {{0.0, 0.0}, {834.0, 1210.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                              Other, 0x115b8c280, {{0.0, 0.0}, {834.0, 1210.0}}
+                Other, 0x115b8c3c0, {{0.0, 0.0}, {834.0, 1210.0}}
+                  Other, 0x115b8c500, {{0.0, 32.0}, {834.0, 44.0}}
+                    Button, 0x115b8c640, {{160.8, 36.0}, {56.0, 36.0}}, identifier: 'ToggleSideBar', label: 'Toggle sidebar'
+                    Button, 0x115b8c780, {{216.8, 36.0}, {92.5, 36.0}}, identifier: 'cockpit-tab', label: 'Cockpit'
+                      Button, 0x115b8c8c0, {{216.8, 36.0}, {92.5, 36.0}}, identifier: 'cockpit-tab', label: 'Cockpit'
+                    Button, 0x115b8ca00, {{309.2, 36.0}, {122.5, 36.0}}, identifier: 'folder', label: 'Flight Plans', Selected
+                      Button, 0x115b8cb40, {{309.2, 36.0}, {122.5, 36.0}}, identifier: 'folder', label: 'Flight Plans', Selected
+                    Button, 0x115b8cc80, {{431.8, 36.0}, {84.5, 36.0}}, identifier: 'clock.arrow.circlepath', label: 'Flights'
+                      Button, 0x115b8cdc0, {{431.8, 36.0}, {84.5, 36.0}}, identifier: 'clock.arrow.circlepath', label: 'Flights'
+                    Button, 0x115b8cf00, {{516.2, 36.0}, {84.5, 36.0}}, identifier: 'document', label: 'Charts'
+                      Button, 0x115b8d040, {{516.2, 36.0}, {84.5, 36.0}}, identifier: 'document', label: 'Charts'
+                    Button, 0x115b8d180, {{600.8, 36.0}, {72.5, 36.0}}, identifier: 'ellipsis', label: 'More'
+                      Button, 0x115b8d2c0, {{600.8, 36.0}, {72.5, 36.0}}, identifier: 'ellipsis', label: 'More'
+Path to element:
+ →Application, 0x115a04dc0, pid: 23287, label: 'Navigation Flight'
+Query chain:
+ →Find: Target Application 'com.bensaidj.NavigationFlight'
+  Output: {
+    Application, 0x115b8d400, pid: 23287, label: 'Navigation Flight'
+  }

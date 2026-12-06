@@ -1,5 +1,9 @@
 # Published baseline — IMP-02 / IMP-03
 
+Published baseline commit: `932213ba806274f086d3a551a9f10dd4b92c6d15`.
+[Publication receipt](PUBLICATION-RECEIPT.md) records pinned links and verified
+GitHub/Figma updates; it supersedes earlier pending-reference planning notes.
+
 Publication authorized by John, 2026-12-06: “Ok so proceed with the immutable
 published reference”. This checkpoint contains documentation and retained design
 evidence only. No implementation, runtime verification or merge is claimed.

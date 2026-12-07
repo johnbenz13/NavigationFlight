@@ -79,6 +79,8 @@ nonisolated struct NavigationMapPaths: Sendable {
 }
 
 actor NavigationMapArchiveStore {
+    nonisolated enum ReadError: Error { case unreadableReceipt }
+
     private struct Record: Codable, Sendable {
         let artifact: NavigationMapArtifactPin
         let generation: UUID
@@ -279,7 +281,7 @@ actor NavigationMapArchiveStore {
             let limit = 64 * 1024
             guard let data = try file.read(upToCount: limit + 1), data.count <= limit,
                   let receipt = try? JSONDecoder().decode(Receipt.self, from: data), receipt.schema == 1 else {
-                throw NavigationMapFailure.installation
+                throw ReadError.unreadableReceipt
             }
             return receipt
         } catch let error as CocoaError where [.fileNoSuchFile, .fileReadNoSuchFile].contains(error.code) {

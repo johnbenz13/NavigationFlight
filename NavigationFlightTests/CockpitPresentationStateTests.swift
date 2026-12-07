@@ -43,6 +43,19 @@ struct CockpitPresentationStateTests {
         #expect(state.quickFocusHideDeadline == secondInteraction.addingTimeInterval(4))
     }
 
+    @Test func navigationMapChooserSurvivesQuickFocusExpiryUntilDismissed() {
+        var state = CockpitPresentationState()
+        let now = Date(timeIntervalSince1970: 4_000)
+        state.mapInteractionOccurred(at: now)
+        state.setNavigationMapPresented(true)
+        state.hideQuickFocusControlsIfExpired(at: now.addingTimeInterval(4))
+        #expect(!state.areQuickFocusControlsVisible)
+        #expect(state.isNavigationMapPresented)
+        state.setNavigationMapPresented(false)
+        #expect(state.activeDisclosure == nil)
+        #expect(!state.areQuickFocusControlsVisible)
+    }
+
     @Test("Map Tools exposes only lower-frequency map actions")
     func mapToolsActions() {
         #expect(CockpitMapTool.allCases == [

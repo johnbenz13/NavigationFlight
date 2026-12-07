@@ -456,6 +456,9 @@ struct RootView: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active {
                 navigationMaps.activate()
+                if let active = navigationMaps.activeMap {
+                    Task { await navigationMaps.checkActiveArchive(active) }
+                }
                 if hasLoadedChartSnapshot { chartUpdates.refresh() }
             }
         }
@@ -523,6 +526,8 @@ struct RootView: View {
                     undoDuration: { settingsController.preferences.undoDuration },
                     chartCatalog: chartCatalog,
                     chartResources: chartResources,
+                    navigationMaps: navigationMaps,
+                    onOpenDownloads: appState.canSwitchAppSection ? { openMore(.downloads) } : nil,
                     shouldSimulateRecordingDegradation: shouldSimulateRecordingDegradation,
                     onIntent: handleCockpitIntent
                 )
@@ -538,6 +543,7 @@ struct RootView: View {
                         set: { appState.updateFlightPlans($0) }
                     ),
                     library: flightPlanLibrary,
+                    navigationMaps: navigationMaps,
                     fileReader: flightPlanFileReader,
                     loadedFlightPlan: appState.cockpit.flightPlan,
                     debugSeedData: debugLibrarySeedData,

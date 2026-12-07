@@ -143,3 +143,34 @@ closed before relaunching this owner preview. No acceptance inferred from handof
 Candidate production-view SHA-256: `199533143917f06e131631281317f386e72ec2932ead9883ffc01970676181ac`.
 
 Evidence source patches are stored losslessly as `source.patch.gz`; decompress with `gzip -dc source.patch.gz`. Each adjacent `patch-archive.json` records original and archive SHA-256 hashes. Compression preserves unified-diff context bytes while avoiding false whitespace errors when the patch itself is staged as repository text.
+
+## Review and integration update — 2026-12-07
+
+Owner requested resolving conflicts and merging if nothing remained after the
+[no-findings review](https://github.com/johnbenz13/NavigationFlight/pull/306#issuecomment-7490096709).
+In this conversation, after inspecting the rendered button, John chose “let's go
+with Apple standard instead”; retain native spacing without custom padding.
+This records the owner disposition of the spacing concern separately from the
+reviewer's objective comparison. The original pending-acceptance entries above
+remain historical evidence of the implementation handoff.
+
+Scope remains the existing record: default-size iPad portrait/landscape and phone
+portrait; no new motion, Larger Text or screen-reader work. Integration adds no
+new product requirement or exception. Main `e24b5ee` adds map functionality;
+its Flight Plans changes concern populated-plan inspection, not this empty-state
+control. The only textual conflict was inventory metadata. Preserve both the
+new main classifications and this branch's orientation-path registration;
+reviewed source hashes now describe the combined sources. Shared native action
+and empty-state test/assertions are unchanged, so passing device checks above
+remain valid and were not rerun.
+
+| Integration revision | Check | Result |
+| --- | --- | --- |
+| 77a27b6 + main e24b5ee | Inventory generation/consistency | Passed, 340 classified methods |
+| Same | UI scope guard regression tests | 14 passed |
+| Same | Xcode BuildProject | Passed, zero errors, 30.979 s; BuildProject-Log-20261207-194403.txt |
+| Same | PR diff against updated main, conflict-marker and whitespace checks | Passed before integration commit |
+
+No review findings required a code fix. Owner merge authorization is separate
+from the review. Additional active integration effort approximately 5 minutes;
+no application test reruns or avoidable build reruns in this phase.

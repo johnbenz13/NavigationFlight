@@ -217,6 +217,7 @@ struct FlightPlanReviewView: View {
     }
 
     let record: LibraryFlightPlan
+    let navigationMaps: NavigationMapLibrary
     let loadedFlightPlan: FlightPlan?
     let isActionDisabled: Bool
     let primaryAction: FlightPlanInspectionPresentation.PresentedAction
@@ -271,7 +272,6 @@ struct FlightPlanReviewView: View {
             }
             .presentationDetents([.large])
         }
-        .accessibilityIdentifier("flight-plan-inspection")
     }
 
     private var routeDetailsBinding: Binding<Bool> {
@@ -321,6 +321,7 @@ struct FlightPlanReviewView: View {
                     showsDriftReferenceArms: false,
                     focusRequest: mapFocusRequest,
                     placesEndpointLabelsOutward: true,
+                    navigationRaster: NavigationMapRasterInput(library: navigationMaps),
                     etaCalloutOffset: $destinationCalloutOffset,
                     vorDMECalloutOffset: $destinationVORCalloutOffset,
                     identificationPointCalloutOffsets: $identificationPointCalloutOffsets,
@@ -340,6 +341,7 @@ struct FlightPlanReviewView: View {
                     onMapInteraction: {}
                 )
                 .accessibilityLabel("Route overview from \(presentation.departure) to \(presentation.destination), \(presentation.legs.count) legs")
+                .cameraObservationForUITests(preservedMapCamera, isUserControlled: isMapCameraUserControlled)
                 .accessibilityIdentifier("flight-plan-review-map")
             } else {
                 ContentUnavailableView(
@@ -384,6 +386,8 @@ struct FlightPlanReviewView: View {
                         .foregroundStyle(FlightActionPalette.supportingText)
                     Text(presentation.title)
                         .font(.title2.weight(.semibold))
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("flight-plan-inspection")
                     Text(presentation.provenance)
                         .font(.caption)
                         .foregroundStyle(FlightActionPalette.supportingText)

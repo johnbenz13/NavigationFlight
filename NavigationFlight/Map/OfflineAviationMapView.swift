@@ -61,6 +61,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
     let placesEndpointLabelsOutward: Bool
     let resources: any AviationMapResourceProviding
     let visualStyle: AviationMapVisualStyle
+    let navigationRaster: NavigationMapRasterInput?
     @Binding var etaCalloutOffset: AviationMapCalloutOffset
     @Binding var vorDMECalloutOffset: AviationMapCalloutOffset
     @Binding var identificationPointCalloutOffsets: [IdentificationPointKey: AviationMapCalloutOffset]
@@ -93,6 +94,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
         placesEndpointLabelsOutward: Bool = false,
         resources: any AviationMapResourceProviding = BundledAviationMapResourceProvider(),
         visualStyle: AviationMapVisualStyle = .default,
+        navigationRaster: NavigationMapRasterInput? = nil,
         etaCalloutOffset: Binding<AviationMapCalloutOffset>,
         vorDMECalloutOffset: Binding<AviationMapCalloutOffset>,
         identificationPointCalloutOffsets: Binding<[IdentificationPointKey: AviationMapCalloutOffset]>,
@@ -124,6 +126,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
         self.placesEndpointLabelsOutward = placesEndpointLabelsOutward
         self.resources = resources
         self.visualStyle = visualStyle
+        self.navigationRaster = navigationRaster
         _etaCalloutOffset = etaCalloutOffset
         _vorDMECalloutOffset = vorDMECalloutOffset
         _identificationPointCalloutOffsets = identificationPointCalloutOffsets
@@ -184,6 +187,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
             coordinator.styleReloadStatusForUITests = styleReloadStatusForUITests
         }
 #endif
+        coordinator.navigationRaster.input = navigationRaster
         return coordinator
     }
 
@@ -214,7 +218,13 @@ struct OfflineAviationMapView: UIViewRepresentable {
         return mapView
     }
 
+    static func dismantleUIView(_ mapView: MLNMapView, coordinator: Coordinator) {
+        mapView.delegate = nil
+        coordinator.navigationRaster.stop()
+    }
+
     func updateUIView(_ mapView: MLNMapView, context: Context) {
+        context.coordinator.navigationRaster.input = navigationRaster
         context.coordinator.updateCameraOwnership($isCameraUserControlled)
         context.coordinator.updateHandlers(
             onSelectIdentificationPoint: onSelectIdentificationPoint,
@@ -245,6 +255,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
         )
         if let style = mapView.style {
             context.coordinator.installOperationalStyle(style, on: mapView)
+            context.coordinator.updateNavigationRaster(style, on: mapView)
         }
     }
 
@@ -372,6 +383,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
         private var isCameraUserControlled: Binding<Bool>
         private var reducesMotion: Bool
         private var styleIsReady = false
+        let navigationRaster = NavigationMapRasterRenderer()
 #if DEBUG
         var styleReloadStatusForUITests: Binding<String>?
         var rasterProof: MapRasterProof?
@@ -475,6 +487,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
 
         func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
             installOperationalStyle(style, on: mapView)
+            updateNavigationRaster(style, on: mapView)
 #if DEBUG
             rasterProof?.styleLoaded(style, on: mapView) { [weak self, weak mapView] in
                 self?.rasterProofFlightContext(on: mapView)
@@ -496,9 +509,9 @@ struct OfflineAviationMapView: UIViewRepresentable {
             // incorrectly skip restoring all operational layers in the new style.
             guard style.source(withIdentifier: Identifier.routeSource) == nil else { return }
 #if DEBUG
-            if rasterProof == nil { addChart(to: style) }
+            if rasterProof == nil, navigationRaster.input == nil { addChart(to: style) }
 #else
-            addChart(to: style)
+            if navigationRaster.input == nil { addChart(to: style) }
 #endif
             addRoute(to: style)
             addDriftReferences(to: style)
@@ -510,20 +523,35 @@ struct OfflineAviationMapView: UIViewRepresentable {
             styleIsReady = true
         }
 
+        func updateNavigationRaster(_ style: MLNStyle, on mapView: MLNMapView) {
 #if DEBUG
-        func mapView(_ mapView: MLNMapView, sourceDidChange source: MLNSource) {
-            rasterProof?.sourceDidChange(source.identifier)
+            guard rasterProof == nil else { return }
+#endif
+            guard let anchor = style.layer(withIdentifier: Identifier.routeLayer) else { return }
+            navigationRaster.update(on: mapView, style: style, below: anchor, bundledURL: chartURL)
         }
 
         nonisolated func mapView(
             _ mapView: MLNMapView, tileDidTriggerAction operation: MLNTileOperation,
             x: Int, y: Int, z: Int, wrap: Int, overscaledZ: Int, sourceID: String
         ) {
-            guard operation == .endParse || operation == .error, sourceID.hasPrefix("proof-") else { return }
-            // MapLibre can deliver tile events off the main thread. Only pass immutable event data.
-            Task { @MainActor [weak self] in
-                self?.rasterProof?.tileEvent(operation, sourceID: sourceID, z: z, x: x, y: y)
+            if operation == .error, sourceID.hasPrefix("navigation-raster-") {
+                Task { @MainActor [weak self] in
+                    await self?.navigationRaster.tileDidFail(sourceID: sourceID)
+                }
             }
+#if DEBUG
+            if (operation == .endParse || operation == .error), sourceID.hasPrefix("proof-") {
+                Task { @MainActor [weak self] in
+                    self?.rasterProof?.tileEvent(operation, sourceID: sourceID, z: z, x: x, y: y)
+                }
+            }
+#endif
+        }
+
+#if DEBUG
+        func mapView(_ mapView: MLNMapView, sourceDidChange source: MLNSource) {
+            rasterProof?.sourceDidChange(source.identifier)
         }
 
         private func rasterProofFlightContext(on mapView: MLNMapView?) -> MapRasterProof.FlightContext {

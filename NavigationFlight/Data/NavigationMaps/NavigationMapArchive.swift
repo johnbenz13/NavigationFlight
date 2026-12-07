@@ -1,17 +1,27 @@
 import CryptoKit
+import Darwin
 import Foundation
 
 nonisolated enum NavigationMapFailure: String, Error, Codable, Sendable {
-    case interrupted, connection, response, storage, integrity, installation
+    case canceled, interrupted, connection, response, releaseUnavailable, storage, integrity, installation
 
     static func writing(_ error: Error) -> Self {
         if let error = error as? Self { return error }
-        let error = error as NSError
-        if (error.domain == NSCocoaErrorDomain && error.code == CocoaError.fileWriteOutOfSpace.rawValue)
-            || (error.domain == NSPOSIXErrorDomain && error.code == Int(ENOSPC)) {
-            return .storage
+        return containsDiskExhaustion(error) ? .storage : .installation
+    }
+
+    static func containsDiskExhaustion(_ error: Error) -> Bool {
+        var cause: NSError? = error as NSError
+        while let current = cause {
+            if current.domain == NSCocoaErrorDomain && current.code == CocoaError.fileWriteOutOfSpace.rawValue {
+                return true
+            }
+            if current.domain == NSPOSIXErrorDomain && [Int(ENOSPC), Int(EDQUOT)].contains(current.code) {
+                return true
+            }
+            cause = current.userInfo[NSUnderlyingErrorKey] as? NSError
         }
-        return .installation
+        return false
     }
 }
 
@@ -56,8 +66,28 @@ nonisolated enum NavigationMapArchive {
         return VerifiedNavigationMapArchive(url: url, artifact: NavigationMapArtifactPin(offer), modified: modified)
     }
 
+    struct FileStamp: Equatable, Sendable {
+        let device: dev_t
+        let inode: ino_t
+        let changeTime: time_t
+        let changeNanoseconds: Int
+    }
+
+    static func fileStamp(_ url: URL) throws -> FileStamp {
+        var info = stat()
+        let result = url.withUnsafeFileSystemRepresentation { path in
+            guard let path else { return Int32(-1) }
+            return lstat(path, &info)
+        }
+        guard result == 0 else { throw NavigationMapFailure.integrity }
+        return FileStamp(device: info.st_dev, inode: info.st_ino,
+                         changeTime: info.st_ctimespec.tv_sec, changeNanoseconds: info.st_ctimespec.tv_nsec)
+    }
+
     static func inspect(_ url: URL, offer: NavigationMapOffer) throws -> Date {
-        let values = try url.resourceValues(forKeys: [
+        // URLs retained by the inventory can cache resource values across a file replacement.
+        let freshURL = URL(fileURLWithPath: url.path)
+        let values = try freshURL.resourceValues(forKeys: [
             .isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey, .contentModificationDateKey
         ])
         guard values.isRegularFile == true, values.isSymbolicLink != true,
@@ -69,7 +99,7 @@ nonisolated enum NavigationMapArchive {
         defer { try? file.close() }
         guard let header = try file.read(upToCount: headerSize), header.count == headerSize,
               header.prefix(8) == Data([0x50, 0x4d, 0x54, 0x69, 0x6c, 0x65, 0x73, 3]),
-              header[97] == 2, header[98] == 1, header[99] == 2,
+              [1, 2].contains(header[97]), header[98] == 1, header[99] == 2,
               header[100] == UInt8(offer.minZoom), header[101] == UInt8(offer.maxZoom) else {
             throw NavigationMapFailure.integrity
         }

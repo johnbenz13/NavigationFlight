@@ -3,6 +3,9 @@ import SwiftUI
 struct MapQuickFocusControls: View {
     let onShowWholeActiveLeg: () -> Void
     let onShowDestinationWaypoint: () -> Void
+    let isMapChooserPresented: Bool
+    let showsNavigationMapLayers: Bool
+    let onShowMapChooser: () -> Void
 
     var body: some View {
         VStack(spacing: 8) {
@@ -18,6 +21,26 @@ struct MapQuickFocusControls: View {
                 identifier: "show-destination-waypoint",
                 action: onShowDestinationWaypoint
             )
+            if showsNavigationMapLayers {
+                Button(action: onShowMapChooser) {
+                    Image(systemName: "square.3.layers.3d")
+                        .font(.system(size: 20))
+                        .foregroundStyle(isMapChooserPresented ? Color.accentColor : Color.primary)
+                        .frame(width: 44, height: 44)
+                        .background(Color(.systemBackground).opacity(0.96), in: .rect(cornerRadius: 12))
+                        .overlay {
+                            if isMapChooserPresented {
+                                RoundedRectangle(cornerRadius: 12)
+                                    .strokeBorder(Color.accentColor, lineWidth: 2)
+                            }
+                        }
+                        .shadow(color: .black.opacity(0.18), radius: 6, y: 3)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Navigation map layers")
+                .accessibilityIdentifier("navigation-map-layers")
+            }
         }
     }
 

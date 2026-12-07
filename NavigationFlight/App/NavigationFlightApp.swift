@@ -52,6 +52,10 @@ struct NavigationFlightApp: App {
         let catalog = (try? NavigationMapCatalog.bundled()) ?? NavigationMapCatalog(offers: [])
 #if DEBUG && targetEnvironment(simulator)
         if let testID = ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] {
+            if let scenario = ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_MAP_SELECTION"],
+               let fixture = try? NavigationMapSelectionFixture(catalog: catalog, testID: testID, scenario: scenario) {
+                return fixture.library
+            }
             return NavigationMapDownloadFixture.library(catalog: catalog, testID: testID)
         }
 #endif

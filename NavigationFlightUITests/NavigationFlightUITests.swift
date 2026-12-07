@@ -7295,7 +7295,8 @@ final class NavigationFlightUITests: ScopedUITestCase {
         XCTAssertGreaterThan(try rasterPixels(fullDetail: true, matching: { $0 > 0.05 }), 0.05)
         let review = app.descendants(matching: .any)["flight-plan-review-map"].firstMatch
         let cameraReady = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            (try? self.cameraValues(of: review)) != nil
+            guard let value = review.value as? String else { return false }
+            return value.split(separator: "|").compactMap { Double($0) }.count == 6
         }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [cameraReady], timeout: 8), .completed)
         let fitted = try settledCameraValues(of: review)

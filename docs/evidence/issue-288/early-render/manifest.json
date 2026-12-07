@@ -1,0 +1,116 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "6268BD91-BF8C-4F13-932C-4C8E2E5FA798.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "App UI hierarchy for com.bensaidj_0_0FDF4BEB-F7E8-479C-8C48-2C245ED4365D.NavigationFlight",
+        "timestamp" : 1796656725.216
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "AB620D4D-57F3-4A94-BF28-0293EBE1E7EC",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-07 at 05.18.45 PM",
+        "timestamp" : 1796656725.216
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "9E1D7D22-E56D-43E4-9DD8-5888CC2A7A8A.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `\"Cancel\" Button`_0_F6F6D806-616F-45C6-AF27-2CFBAE82EB09.txt",
+        "timestamp" : 1796656724.524
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "940846F4-6632-4B13-9DBC-74AAA009EA95.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `\"Cancel\" Button`_0_4099D199-C923-43D6-8805-E4408C79FE76.txt",
+        "timestamp" : 1796656724.178
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "803E8A5B-8AC9-436C-8D5A-85EF1B130370.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `\"Cancel\" Button`_0_359FF48B-2666-49FB-9070-5931E22BA307.txt",
+        "timestamp" : 1796656722.461
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "7C0B681A-7602-4E7F-BA8C-CFEEF91DD2FC.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `\"Cancel\" Button`_0_595C006B-B8AE-431E-828B-F31C8635B329.txt",
+        "timestamp" : 1796656721.443
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "C967296C-20A0-4F03-A1DD-B0C384A5AED6.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `\"Cancel\" Button`_0_C3B265AA-1E76-4501-87AC-75139F4F2512.txt",
+        "timestamp" : 1796656720.552
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "7139D260-8C48-47CE-B0EF-AEB7A81DEF09",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-07 at 05.18.38 PM",
+        "timestamp" : 1796656718.91
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "2420EA3D-ECF8-4B7C-81C6-9D0DB8ED9479",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-07 at 05.18.39 PM",
+        "timestamp" : 1796656719.365
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "35B52CB3-819F-4150-B67F-14C270BEC366.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 geometry portrait_0_A4B8EAFD-0C82-40A8-B919-D9B5833B7C77.txt",
+        "timestamp" : 1796656718.706
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "B65601C8-4850-43EF-A1CB-1F6070A0F9C4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 empty Add portrait_0_D767FA80-8624-46E7-9522-36AB4AE88142.png",
+        "timestamp" : 1796656718.125
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "9E250D7F-E55D-4FF3-AA04-783BA46B36C8.mp4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Screen Recording 2026-12-07 at 05.18.23 PM.mp4",
+        "timestamp" : 1796656703.294
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testFreshLaunchShowsEmptyFlightPlans()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testFreshLaunchShowsEmptyFlightPlans"
+  }
+]

@@ -1,0 +1,75 @@
+{
+  "exportedAt": "2026-12-07T15:19:03.227854+00:00",
+  "originalResultBundle": "/Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/Logs/Test/Test-NavigationFlight-2026.12.07_17-17-47-+0200.xcresult",
+  "resultInfoSHA256": "bb13b224ca1b3ed4992feb7ff2ff50064452d8afcbb0c0007438552fb58ee1f8",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+          "deviceName": "UIEvidence-iPad",
+          "modelName": "iPad Pro 11-inch (M5)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 1,
+        "passedTests": 0,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 1,
+    "finishTime": 1796656725.662,
+    "passedTests": 0,
+    "result": "Failed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796656667.472,
+    "statistics": [],
+    "testFailures": [
+      {
+        "failureText": "XCTAssertTrue failed",
+        "targetName": "NavigationFlightUITests",
+        "testIdentifier": 1,
+        "testIdentifierString": "NavigationFlightUITests/testFreshLaunchShowsEmptyFlightPlans()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testFreshLaunchShowsEmptyFlightPlans",
+        "testName": "testFreshLaunchShowsEmptyFlightPlans()"
+      }
+    ],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "5975792614579349a0806e078ed72be3649c665b",
+    "status": " M NavigationFlight/Features/FlightPlans/FlightPlansFeatureView.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M NavigationFlightUITests/UITestInventory.swift\n M Routine.xctestplan\n M docs/features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md\n M docs/technical/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS-TECHNICAL-DESIGN.md\n M scripts/ui-test-inventory.json\n?? docs/evidence/issue-288/\n?? scripts/__pycache__/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testFreshLaunchShowsEmptyFlightPlans()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName": "UIEvidence-iPad",
+        "exportedFileName": "B65601C8-4850-43EF-A1CB-1F6070A0F9C4.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "288 empty Add portrait_0_D767FA80-8624-46E7-9522-36AB4AE88142.png",
+        "timestamp": 1796656718.125
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "33b717c23403473ef72a16b5d2c37c5dab880432679602571d35c2ed13538641"
+    }
+  ]
+}

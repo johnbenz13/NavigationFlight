@@ -3431,12 +3431,65 @@ final class NavigationFlightUITests: ScopedUITestCase {
 
     @MainActor
     func testFreshLaunchShowsEmptyFlightPlans() throws {
-        let app = XCUIApplication()
-        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = UUID().uuidString
+        let app = launchFlightPlans()
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let orientations: [UIDeviceOrientation] = UIDevice.current.userInterfaceIdiom == .pad
+            ? [.portrait, .landscapeLeft] : [.portrait]
+        for orientation in orientations {
+            XCUIDevice.shared.orientation = orientation
+            let name = orientation == .portrait ? "portrait" : "landscape"
+            let centerAdd = app.buttons["empty-add-flight-plan"]
+            let toolbarAdd = app.buttons["add-flight-plan"]
+            XCTAssertTrue(app.staticTexts["No flight plans yet"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.staticTexts["Add a prepared .fplnav plan from Navigation Editor. Saved Flight Plans remain available offline."].exists)
+            XCTAssertTrue(centerAdd.isHittable)
+            XCTAssertTrue(toolbarAdd.isHittable)
+            XCTAssertTrue(centerAdd.label.contains("Add"))
+            XCTAssertGreaterThanOrEqual(centerAdd.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(centerAdd.frame.height, 44)
+            XCTAssertLessThan(centerAdd.frame.width, app.frame.width / 2)
+            XCTAssertTrue(app.frame.contains(centerAdd.frame))
+            captureEvidence("288 empty Add \(name)")
+            let geometry = XCTAttachment(string: "Center Add: \(centerAdd.frame); toolbar: \(toolbarAdd.frame); app: \(app.frame)\n\(app.debugDescription)")
+            geometry.name = "288 geometry \(name)"
+            geometry.lifetime = .keepAlways
+            add(geometry)
+
+            // Each real entry point must open the importer after the preceding cancel.
+            for entry in [centerAdd, toolbarAdd] {
+                entry.tap()
+                let cancel = app.buttons["Cancel"]
+                // Files runs in a native view service; cold startup can outlast app idling.
+                XCTAssertTrue(cancel.waitForExistence(timeout: 60))
+                captureEvidence("288 importer \(entry.identifier) \(name)")
+                cancel.tap()
+                XCTAssertTrue(centerAdd.waitForExistence(timeout: 5))
+                XCTAssertTrue(centerAdd.isHittable)
+                XCTAssertTrue(toolbarAdd.isHittable)
+                XCTAssertTrue(app.staticTexts["No flight plans yet"].exists)
+                XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'flight-plan-row-'")).count, 0)
+                XCTAssertFalse(app.alerts["Couldn’t add this plan"].exists)
+            }
+            captureEvidence("288 after cancel \(name)")
+        }
+    }
+
+    @MainActor
+    func testEmptyFlightPlansLoadingPreservesActionsAfterRefresh() throws {
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchFlightPlans(holdReviewRequest: true)
+        XCTAssertTrue(app.activityIndicators.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["empty-add-flight-plan"].exists)
+        XCTAssertFalse(app.buttons["add-flight-plan"].isEnabled)
+        XCTAssertTrue(app.staticTexts["No flight plans yet"].exists)
+        captureEvidence("288 loading portrait")
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_REVIEW_REQUEST_HELD")
         app.launchForTesting()
-        XCTAssertTrue(app.staticTexts["No flight plans yet"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.staticTexts["Add a prepared .fplnav plan from Navigation Editor. Saved Flight Plans remain available offline."].exists)
-        XCTAssertTrue(app.buttons["add-flight-plan"].exists)
+        XCTAssertTrue(app.buttons["empty-add-flight-plan"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["empty-add-flight-plan"].isHittable)
+        XCTAssertTrue(app.buttons["add-flight-plan"].isEnabled)
+        XCTAssertFalse(app.activityIndicators.firstMatch.exists)
     }
 
     @MainActor

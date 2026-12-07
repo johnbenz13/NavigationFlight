@@ -1,0 +1,15 @@
+Supplemental settled iPad portrait toolbar importer capture, 2026-12-07 18:20:54 local.
+Session: Issue 288 Settled Picker
+Device: UIEvidence-iPad 0F915431-D1D4-4A72-A07C-19BF5914ABD6
+Fresh UUID library: 28800000-0000-0000-0000-000000000099; default Large text.
+Toolbar add-flight-plan tapped using hierarchy hitPoint {784.5, 54.0}.
+Initial tap capture still showed empty state; subsequent capture showed settled Files picker.
+Screenshot and hierarchy inspected: portrait, native Cancel, Recents, No Recents; no loading/gray transition.
+Source screenshot: /var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/D09F342F-36A5-4ADA-8F5F-8576F7E88767/DeviceInteractionSynthesize/Issue 288 Settled Picker-18_20_54_872-screenshot.png
+Source hierarchy: /var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/D09F342F-36A5-4ADA-8F5F-8576F7E88767/DeviceInteractionSynthesize/Issue 288 Settled Picker-18_20_54_872-hierarchy.txt
+After this retained capture an unnecessary repeat tap activated native search; retained evidence precedes that tap.
+Cancel verification: native remote hierarchy was temporarily absent during search. Its reported Cancel {734.5, 69.0} had no effect; screenshot fallback {32, 64} dismissed successfully.
+After-cancel screenshot inspected: empty library and both Add controls restored, no false row or error.
+After-cancel screenshot: /var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/D09F342F-36A5-4ADA-8F5F-8576F7E88767/DeviceInteractionSynthesize/Issue 288 Settled Picker-18_21_35_929-screenshot.png
+After-cancel hierarchy: /var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/D09F342F-36A5-4ADA-8F5F-8576F7E88767/DeviceInteractionSynthesize/Issue 288 Settled Picker-18_21_35_929-hierarchy.txt
+Tool applicationState returned NotRun throughout despite visible app pid 10513 and successful interactions; no app exit observed.

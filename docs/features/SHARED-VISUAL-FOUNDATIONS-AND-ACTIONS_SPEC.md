@@ -470,14 +470,14 @@ explicit; decide their completion boundaries when approving the ticket breakdown
 Technical interfaces, exact test selections, design-state coverage and ticket
 boundaries follow their approval stages. No implementation ticket is ready yet.
 
-## Component inventory — issue #286
+## Component inventory — issues #286–#288
 
 | Design | Code mapping | Consumer / disposition |
 | --- | --- | --- |
 | NF/Action 77:46 (gallery 77:47) | `FlightActionButton`, emphasis and width policies | Flight Plan review primary, update and Restart actions migrated together. Native roles/styles/availability; no published Figma code library claimed. |
 | NF/ActionFooter 79:98 | `FlightActionGroup`, `FlightDestructiveActionSection` | Review consequences and separate Flight Actions region. Existing native library removal retained outside this group. |
 | Summary Close / Open Debrief | Remaining consumer, #287 | Not migrated by #286. |
-| Empty Flight Plans center Add | Remaining consumer, #288 | Not migrated by #286. |
+| Empty Flight Plans center Add, Pass 04 91:99 / 91:103 | `FlightActionButton(width: .intrinsic)` with native plus/Add Label | Issue #288 consumer; native Large primary in ContentUnavailableView actions. Toolbar and loading/import ownership retained. |
 | Heading and amendment editors | IMP-04 exception | Preserved; unify complete editors in their own scope. |
 | Other cards, fields, statuses and buttons | IMP-05 exclusion | No general visual migration. |
 

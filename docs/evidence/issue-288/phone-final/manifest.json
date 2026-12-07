@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "BC32EE64-A513-4F39-AA71-9F7A53866B0D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 after cancel portrait_0_DEBC7026-B198-4CCA-8629-1EE3EB346DD3.png",
+        "timestamp" : 1796659083.489
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "FBFCBA3C-18DB-401B-8303-1818FACCC52F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 importer add-flight-plan portrait_0_CB5E2B90-AA62-4BA3-A370-BE3A03EC0358.png",
+        "timestamp" : 1796659077.01
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "99CB7A45-EE7C-4EDD-9C96-7A649CB4F68C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 importer empty-add-flight-plan portrait_0_F705A937-F501-4472-B070-BD44EEDA5373.png",
+        "timestamp" : 1796659067.766
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "A6193C90-460D-4F30-8D47-880026918829.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 geometry portrait_0_2747D503-ABD3-41A5-83EC-BE723000A638.txt",
+        "timestamp" : 1796659049.716
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "2BA7ECC0-EA7A-40DB-81B6-0F97F08D5545.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 empty Add portrait_0_6B01D548-CF43-4CEA-9F18-E3E03A8E7BD1.png",
+        "timestamp" : 1796659038.115
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testFreshLaunchShowsEmptyFlightPlans()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testFreshLaunchShowsEmptyFlightPlans"
+  }
+]

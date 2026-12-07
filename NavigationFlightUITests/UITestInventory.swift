@@ -267,6 +267,9 @@ enum UITestInventory {
         "NavigationFlightUITests/testUnsupportedAndCorruptRecoveriesRemainExplicitLaunchStates()",
         "NavigationFlightUITests/testUseMapCenterPlotsBesideAnExistingAmendmentPoint()",
         "NavigationFlightUITests/testWaypointReachUndoRestoresActiveLeg()",
+        "NavigationMapDownloadsUITests/testCatalogAndReturnOnIPadInLandscape()",
+        "NavigationMapDownloadsUITests/testCatalogAndTransferLifecycleInPortrait()",
+        "NavigationMapDownloadsUITests/testSidebarOverlayOnIPadInPortrait()",
     ]
     static let deferred: Set<String> = [
         "AIPDownloadsUITests/testBackgroundCancellationAndKnownOfferAfterOfflineRelaunchWithLargerText()",

@@ -46,14 +46,16 @@ final class NavigationMapSelectionFixture: NavigationMapTransport {
         do {
             try await store.prepare()
             switch scenario {
-            case "seeded":
+            case "seeded", "seeded-full", "reject-candidate":
+                let selected = scenario == "seeded-full" ? NavigationMapID(area: .allIsrael, detail: .full)
+                    : NavigationMapID(area: .north, detail: .compact)
                 let marker = paths.root.appending(path: "seeded")
                 guard !FileManager.default.fileExists(atPath: marker.path) else { break }
                 for offer in catalog.offers {
                     let operation = NavigationMapOperation(offer: offer)
-                    try await install(operation, offer: offer)
-                    if offer.id == NavigationMapID(area: .north, detail: .compact) {
-                        try await store.setActive(.installed(generation: operation.id), replacing: .bundledNorth)
+                    let map = try await install(operation, offer: offer)
+                    if offer.id == selected {
+                        try await store.setActive(map, replacing: .bundledNorth)
                     }
                 }
                 try Data().write(to: marker)
@@ -70,13 +72,14 @@ final class NavigationMapSelectionFixture: NavigationMapTransport {
         return []
     }
 
-    private func install(_ operation: NavigationMapOperation, offer: NavigationMapOffer) async throws {
+    private func install(_ operation: NavigationMapOperation, offer: NavigationMapOffer) async throws -> InstalledNavigationMap {
         guard try await store.reserve(operation) else { throw NavigationMapFailure.installation }
         let staged = try stage(operation, offer: offer)
         let verified = try await NavigationMapArchive.verify(staged, offer: offer)
-        guard try await store.commit(operation, offer: offer, verified: verified) != nil else {
+        guard let map = try await store.commit(operation, offer: offer, verified: verified) else {
             throw NavigationMapFailure.installation
         }
+        return map
     }
 
     private func stage(_ operation: NavigationMapOperation, offer: NavigationMapOffer) throws -> URL {
@@ -93,6 +96,13 @@ final class NavigationMapSelectionFixture: NavigationMapTransport {
         } catch {
             continuation.yield(.failed(operation.id, .installation))
         }
+    }
+
+    static func invalidateCandidateIfRequested(in library: NavigationMapLibrary) {
+        guard ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_MAP_SELECTION"] == "reject-candidate",
+              let map = library.installed.first(where: { $0.offer.id == .init(area: .allIsrael, detail: .full) })
+        else { return }
+        try? FileManager.default.removeItem(at: map.archiveURL)
     }
 
     func cancel(taskID: Int) async {}

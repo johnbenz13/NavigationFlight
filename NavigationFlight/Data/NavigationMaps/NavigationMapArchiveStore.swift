@@ -86,6 +86,7 @@ actor NavigationMapArchiveStore {
     }
 
     private let paths: NavigationMapPaths
+    private var lastDigestCheck: (generation: UUID, stamp: NavigationMapArchive.FileStamp)?
     private let beforeReceiptWrite: @Sendable (URL) throws -> Void
     private var receiptURL: URL { paths.root.appending(path: "receipt.json") }
 
@@ -143,7 +144,8 @@ actor NavigationMapArchiveStore {
         return maps
     }
 
-    func checkReadable(_ map: InstalledNavigationMap) async throws {
+    @discardableResult
+    func checkReadable(_ map: InstalledNavigationMap, verifyDigest: Bool = false) async throws -> NavigationMapArchive.FileStamp {
         let receipt = try readReceipt()
         guard receipt.redownloads?.contains(map.offer.id) != true,
               let record = receipt.installed.first(where: { $0.generation == map.generation }),
@@ -151,26 +153,57 @@ actor NavigationMapArchiveStore {
               paths.archive(map.generation) == map.archiveURL else {
             throw NavigationMapFailure.integrity
         }
-        try await checkReadable(map, record: record)
+        return try await checkReadable(map, record: record, verifyDigest: verifyDigest)
     }
 
-    private func checkReadable(_ map: InstalledNavigationMap, record: Record) async throws {
-        if try NavigationMapArchive.inspect(map.archiveURL, offer: map.offer) != record.verifiedModificationDate {
+    @discardableResult
+    private func checkReadable(
+        _ map: InstalledNavigationMap, record: Record, verifyDigest: Bool = false
+    ) async throws -> NavigationMapArchive.FileStamp {
+        let stamp = try NavigationMapArchive.fileStamp(map.archiveURL)
+        let modified = try NavigationMapArchive.inspect(map.archiveURL, offer: map.offer)
+        let alreadyChecked = lastDigestCheck?.generation == map.generation && lastDigestCheck?.stamp == stamp
+        let needsDigest = !alreadyChecked && (verifyDigest || modified != record.verifiedModificationDate)
+        if needsDigest {
             _ = try await NavigationMapArchive.verify(map.archiveURL, offer: map.offer)
         }
         try NavigationMapRasterProbe.check(map.archiveURL)
+        guard try NavigationMapArchive.fileStamp(map.archiveURL) == stamp else {
+            throw NavigationMapFailure.integrity
+        }
+        if needsDigest { lastDigestCheck = (map.generation, stamp) }
+        return stamp
     }
 
-    func setActive(_ selection: NavigationMapSelection, replacing previous: NavigationMapSelection) throws {
+    enum SelectionFailure: Error {
+        case archiveUnavailable
+    }
+
+    func setActive(_ map: InstalledNavigationMap?, replacing previous: NavigationMapSelection) async throws {
+        let checkedStamp: NavigationMapArchive.FileStamp?
+        do {
+            if let map {
+                checkedStamp = try await checkReadable(map)
+            } else {
+                checkedStamp = nil
+            }
+        } catch {
+            throw SelectionFailure.archiveUnavailable
+        }
+
+        // Reopen the receipt after validation can suspend so any transfer mutations survive.
         var receipt = try readReceipt()
         guard receipt.active == previous else { throw NavigationMapFailure.installation }
-        if case let .installed(generation) = selection {
-            guard let record = receipt.installed.first(where: { $0.generation == generation }),
-                  receipt.redownloads?.contains(record.artifact.id) != true else {
-                throw NavigationMapFailure.integrity
+        if let map {
+            guard receipt.installed.contains(where: { $0.generation == map.generation }),
+                  receipt.redownloads?.contains(map.offer.id) != true,
+                  (try? NavigationMapArchive.fileStamp(map.archiveURL)) == checkedStamp else {
+                throw SelectionFailure.archiveUnavailable
             }
+            receipt.active = .installed(generation: map.generation)
+        } else {
+            receipt.active = .bundledNorth
         }
-        receipt.active = selection
         try save(receipt)
     }
 

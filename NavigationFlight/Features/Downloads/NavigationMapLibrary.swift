@@ -58,7 +58,13 @@ final class NavigationMapLibrary {
 
     @ObservationIgnored private var selectionPreparationID: UUID?
     @ObservationIgnored private var isCommittingSelection = false
-    @ObservationIgnored private var activeArchiveCheck: UUID?
+    private struct ActiveArchiveCheck: Hashable {
+        let generation: UUID
+        let verifiesDigest: Bool
+    }
+
+    @ObservationIgnored private var activeArchiveChecks: Set<ActiveArchiveCheck> = []
+    @ObservationIgnored private var deferredActiveFault: InstalledNavigationMap?
     @ObservationIgnored private var pendingFallback: (selection: NavigationMapSelection, id: NavigationMapID?)?
 
     private(set) var transfer = Transfer.idle
@@ -150,12 +156,21 @@ final class NavigationMapLibrary {
         defer {
             selectionRequest = nil
             isCommittingSelection = false
+            if let deferredActiveFault {
+                self.deferredActiveFault = nil
+                Task { await checkActiveArchive(deferredActiveFault, rendererFault: true) }
+            }
         }
         do {
             try await persistFallbackIfNeeded()
-            try await store.setActive(request.selection, replacing: activeSelection)
+            try await store.setActive(request.map, replacing: activeSelection)
             activeSelection = request.selection
             selectionNotice = nil
+        } catch NavigationMapArchiveStore.SelectionFailure.archiveUnavailable {
+            if protectedDataAvailable(), let map = request.map {
+                installed.removeAll { $0.generation == map.generation }
+            }
+            reject(request)
         } catch {
             reject(request)
         }
@@ -163,14 +178,19 @@ final class NavigationMapLibrary {
 
     func dismissSelectionNotice() { selectionNotice = nil }
 
-    func checkActiveArchive(_ map: InstalledNavigationMap) async {
-        guard activeMap == map, activeArchiveCheck == nil, protectedDataAvailable() else { return }
-        activeArchiveCheck = map.generation
-        defer { activeArchiveCheck = nil }
+    func checkActiveArchive(_ map: InstalledNavigationMap, rendererFault: Bool = false) async {
+        guard activeMap == map, protectedDataAvailable() else { return }
+        let check = ActiveArchiveCheck(generation: map.generation, verifiesDigest: rendererFault)
+        guard activeArchiveChecks.insert(check).inserted else { return }
+        defer { activeArchiveChecks.remove(check) }
         do {
-            try await store.checkReadable(map)
+            try await store.checkReadable(map, verifyDigest: rendererFault)
         } catch {
-            guard protectedDataAvailable(), activeMap == map, !isCommittingSelection else { return }
+            guard protectedDataAvailable(), activeMap == map else { return }
+            if isCommittingSelection {
+                deferredActiveFault = map
+                return
+            }
             resolveUnavailableSelection(.installed(generation: map.generation), id: map.offer.id)
             try? await persistFallbackIfNeeded()
         }

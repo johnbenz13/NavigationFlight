@@ -977,17 +977,6 @@ struct CockpitView: View {
                     .padding(.top, horizontalSizeClass == .compact ? 58 : 80)
                     .accessibilitySortPriority(85)
             }
-            if !isEditingRouteAmendment, let progressionNotice, !progressionNotice.supportsUndo {
-                ProgressionNoticeBanner(
-                    notice: progressionNotice,
-                    expiresAt: nil,
-                    now: .now,
-                    onUndo: {}
-                )
-                .padding(.horizontal, 18)
-                .padding(.bottom, 72)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-            }
             if !isEditingRouteAmendment, horizontalSizeClass == .compact,
                checklistState?.presentationState == .expanded {
                 LegStartChecklistOverlay(
@@ -1043,15 +1032,7 @@ struct CockpitView: View {
     @ViewBuilder
     private func navigationMapOverlays(mapWidth: CGFloat) -> some View {
         if !isEditingRouteAmendment {
-            if let notice = navigationMaps?.selectionNotice {
-                CockpitNavigationMapNotice(
-                    notice: notice, onDismiss: { navigationMaps?.dismissSelectionNotice() },
-                    canOpenDownloads: onOpenDownloads != nil, onOpenDownloads: { onOpenDownloads?() }
-                )
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, hasMapDisclosureStrip || progressionNotice != nil ? 60 : 12)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-            }
+            cockpitMapNotices
             if horizontalSizeClass != .compact, cockpitPresentationState.isNavigationMapPresented,
                let navigationMaps {
                 Button(action: { closeNavigationMapChooser() }) {
@@ -1061,8 +1042,11 @@ struct CockpitView: View {
                 .accessibilityLabel("Close navigation map chooser")
                 navigationMapChooser(navigationMaps, compact: false)
                     .frame(width: min(348, max(0, mapWidth - 84)))
-                    .background(Color(.systemBackground), in: .rect(cornerRadius: 20))
-                    .shadow(color: .black.opacity(0.18), radius: 6, y: 3)
+                    .background {
+                        RoundedRectangle(cornerRadius: 20)
+                            .fill(Color(.systemBackground))
+                            .shadow(color: .black.opacity(0.18), radius: 6, y: 3)
+                    }
                     .padding(.bottom, 12)
                     .padding(.top, 195)
                     .padding(.trailing, 72)
@@ -1082,6 +1066,25 @@ struct CockpitView: View {
                 .accessibilitySortPriority(80)
             }
         }
+    }
+
+    private var cockpitMapNotices: some View {
+        let mapNotice = navigationMaps?.selectionNotice
+        return VStack(spacing: 8) {
+            if let progressionNotice, !progressionNotice.supportsUndo {
+                ProgressionNoticeBanner(notice: progressionNotice, expiresAt: nil, now: .now, onUndo: {})
+                    .padding(.horizontal, 18)
+            }
+            if let mapNotice {
+                CockpitNavigationMapNotice(
+                    notice: mapNotice, onDismiss: { navigationMaps?.dismissSelectionNotice() },
+                    canOpenDownloads: onOpenDownloads != nil, onOpenDownloads: { onOpenDownloads?() }
+                )
+                .padding(.horizontal, 12)
+            }
+        }
+        .padding(.bottom, mapNotice == nil ? 72 : (hasMapDisclosureStrip ? 60 : 12))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
     }
 
     private var cockpitRaster: NavigationMapRasterInput? {
@@ -1125,6 +1128,11 @@ struct CockpitView: View {
 
     private func toggleNavigationMapChooser() {
         cockpitPresentationState.setNavigationMapPresented(!cockpitPresentationState.isNavigationMapPresented)
+#if DEBUG && targetEnvironment(simulator)
+        if cockpitPresentationState.isNavigationMapPresented, let navigationMaps {
+            NavigationMapSelectionFixture.invalidateCandidateIfRequested(in: navigationMaps)
+        }
+#endif
     }
 
     private func amendmentChartPanel(_ presentation: RouteAmendmentMapOverlay.Presentation, landscape: Bool) -> some View {
@@ -4529,7 +4537,7 @@ private struct CockpitTimeMetric: View {
     }
 }
 
-extension View {
+private extension View {
     @ViewBuilder
     func cameraObservationForUITests(_ camera: AviationMapCameraState?, isUserControlled: Bool) -> some View {
 #if DEBUG

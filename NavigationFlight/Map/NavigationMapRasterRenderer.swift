@@ -10,7 +10,7 @@ struct NavigationMapRasterInput {
         active = library.activeMap
         request = acceptsSelection ? library.selectionRequest : nil
         onSelection = library.finishMapSelection
-        onFault = library.checkActiveArchive
+        onFault = { await library.checkActiveArchive($0, rendererFault: true) }
     }
 }
 

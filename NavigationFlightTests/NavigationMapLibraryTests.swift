@@ -65,6 +65,64 @@ struct NavigationMapLibraryTests {
         #expect(library.selectionNotice == .rejected(attempted: full.offer.id.title, retained: compact.offer.id.title))
     }
 
+    @Test func candidateLostBeforeAcknowledgementDoesNotReplaceThePreviousMap() async throws {
+        let harness = try Harness()
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+        let compact = try await install(harness.compact, in: library, using: harness)
+        let full = try await install(harness.full, in: library, using: harness)
+        await library.selectMap(.installed(generation: compact.generation))
+        await library.finishMapSelection(try #require(library.selectionRequest), attached: true)
+
+        await library.selectMap(.installed(generation: full.generation))
+        let request = try #require(library.selectionRequest)
+        try FileManager.default.removeItem(at: full.archiveURL)
+        await library.finishMapSelection(request, attached: true)
+        #expect(library.activeMap == compact)
+        #expect(try await harness.store.activeSelection() == .installed(generation: compact.generation))
+        #expect(library.selectableMaps == [compact])
+        #expect(library.selectionNotice == .rejected(attempted: full.offer.id.title, retained: compact.offer.id.title))
+    }
+
+    @Test func rendererFaultDetectsDamageOutsideTheReadinessSampleEvenWithUnchangedModificationDate() async throws {
+        let harness = try Harness()
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+        let offer = harness.full
+        let stamp = Date(timeIntervalSince1970: 1_000_000_000)
+        await library.confirm(offer.id)
+        let operation = try #require(harness.transport.starts.last)
+        let staged = harness.paths.staged(operation.id)
+        let original = NavigationMapTestArchive.payload(detail: .full)
+        try original.write(to: staged)
+        try FileManager.default.setAttributes([.modificationDate: stamp], ofItemAtPath: staged.path)
+        harness.transport.emit(.staged(operation.id))
+        try await eventually { library.installed.count == 1 }
+        let map = try #require(library.installed.first)
+
+        await library.selectMap(.installed(generation: map.generation))
+        await library.finishMapSelection(try #require(library.selectionRequest), attached: true)
+        await library.checkActiveArchive(map, rendererFault: true)
+        #expect(library.activeMap == map)
+
+        var damaged = original
+        let metadataOffset = damaged.withUnsafeBytes {
+            Int(UInt64(littleEndian: $0.loadUnaligned(fromByteOffset: 24, as: UInt64.self)))
+        }
+        damaged[metadataOffset] ^= 1
+        try damaged.write(to: map.archiveURL, options: .atomic)
+        try FileManager.default.setAttributes([.modificationDate: stamp], ofItemAtPath: map.archiveURL.path)
+        #expect(try NavigationMapArchive.inspect(map.archiveURL, offer: offer) == stamp)
+        try NavigationMapRasterProbe.check(map.archiveURL)
+        await library.checkActiveArchive(map, rendererFault: true)
+
+        #expect(library.activeSelection == .bundledNorth)
+        #expect(library.selectionNotice == .unavailable(map.offer.id))
+        #expect(try await harness.store.activeSelection() == .bundledNorth)
+    }
+
     @Test(arguments: [true, false])
     func unavailableActiveMapFallsBackAndRequiresSeparateSelectionAfterRedownload(cold: Bool) async throws {
         let harness = try Harness()

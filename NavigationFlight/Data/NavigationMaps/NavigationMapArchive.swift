@@ -1,4 +1,5 @@
 import CryptoKit
+import Darwin
 import Foundation
 
 nonisolated enum NavigationMapFailure: String, Error, Codable, Sendable {
@@ -54,6 +55,24 @@ nonisolated enum NavigationMapArchive {
             throw NavigationMapFailure.integrity
         }
         return VerifiedNavigationMapArchive(url: url, artifact: NavigationMapArtifactPin(offer), modified: modified)
+    }
+
+    struct FileStamp: Equatable, Sendable {
+        let device: dev_t
+        let inode: ino_t
+        let changeTime: time_t
+        let changeNanoseconds: Int
+    }
+
+    static func fileStamp(_ url: URL) throws -> FileStamp {
+        var info = stat()
+        let result = url.withUnsafeFileSystemRepresentation { path in
+            guard let path else { return Int32(-1) }
+            return lstat(path, &info)
+        }
+        guard result == 0 else { throw NavigationMapFailure.integrity }
+        return FileStamp(device: info.st_dev, inode: info.st_ino,
+                         changeTime: info.st_ctimespec.tv_sec, changeNanoseconds: info.st_ctimespec.tv_nsec)
     }
 
     static func inspect(_ url: URL, offer: NavigationMapOffer) throws -> Date {

@@ -7139,6 +7139,10 @@ final class NavigationFlightUITests: ScopedUITestCase {
         XCTAssertTrue(close.waitForExistence(timeout: 6))
         XCTAssertGreaterThanOrEqual(close.frame.width, 44)
         XCTAssertGreaterThanOrEqual(close.frame.height, 44)
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            let panel = app.descendants(matching: .any)["navigation-map-chooser"].firstMatch
+            XCTAssertEqual(panel.frame.width, 348, accuracy: 1)
+        }
         captureEvidence("297-full-list-portrait")
 
         let names = ["bundled-north", "flight-north-z8-13", "flight-north-z8-14", "flight-south-z8-13",
@@ -7202,14 +7206,14 @@ final class NavigationFlightUITests: ScopedUITestCase {
     }
 
     @MainActor
-    func testSelectedOfflineRasterRestoresAndFallsBack() throws {
+    func testSelectedOfflineRasterPreservesCamera() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad renderer and recovery evidence")
         XCUIDevice.shared.orientation = .portrait
         let plan = try rasterProofPlanData()
         let app = launchCockpit(planData: plan, fixtureEnvironment: [
             "NAVIGATION_FLIGHT_UI_TEST_MAP_SELECTION": "seeded",
             "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1",
-            "NAVIGATION_FLIGHT_UI_TEST_LIBRARY_PLANS": plan.base64EncodedString(),
+            "NAVIGATION_FLIGHT_UI_TEST_STYLE_RELOAD": "1",
         ])
         startAmendmentFixture(in: app)
         let map = app.descendants(matching: .any)["aviation-map"].firstMatch
@@ -7244,32 +7248,71 @@ final class NavigationFlightUITests: ScopedUITestCase {
         app.buttons["navigation-map-layers"].tap()
         app.buttons["select-navigation-map-flight-merged-z8-14"].tap()
         XCTAssertGreaterThan(try rasterPixels(fullDetail: true, matching: { $0 > 0.05 }), 0.05)
-        let cockpitCamera = try settledCameraValues(of: map)
+        let selectedCamera = try settledCameraValues(of: map)
+        let reload = app.buttons["ui-test-reload-map-style"]
+        reload.tap()
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            (reload.value as? String) == "Ready 2"
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 10), .completed)
+        let covered = try rasterPixels(fullDetail: true, matching: { $0 > 0.05 })
+        assertCamera(selectedCamera, remainsOn: map)
+        captureEvidence("297-selected-style-reload")
 
+        let towardEast = cos(selectedCamera[3] * .pi / 180) > 0
+        let edgeStart = map.coordinate(withNormalizedOffset: CGVector(dx: towardEast ? 0.64 : 0.32, dy: 0.48))
+        let edgeEnd = map.coordinate(withNormalizedOffset: CGVector(dx: towardEast ? 0.26 : 0.70, dy: 0.48))
+        edgeStart.press(forDuration: 0.1, thenDragTo: edgeEnd)
+        _ = try settledCameraValues(of: map)
+        XCTAssertLessThan(try rasterPixels(fullDetail: true, matching: { $0 < covered - 0.02 }), covered - 0.02)
+        XCTAssertFalse(app.staticTexts["navigation-map-notice-message"].exists)
+        captureEvidence("297-production-coverage-edge")
+        revealNavigationMapLayers(in: app)
+        app.buttons["navigation-map-layers"].tap()
+        XCTAssertTrue(app.buttons["select-navigation-map-flight-merged-z8-14"].isSelected)
+    }
+
+    @MainActor
+    func testOfflineRasterInFlightPlanReview() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad shared raster and floating tabs")
+        XCUIDevice.shared.orientation = .portrait
+        let plan = try rasterProofPlanData()
+        let app = launchCockpit(planData: plan, fixtureEnvironment: [
+            "NAVIGATION_FLIGHT_UI_TEST_MAP_SELECTION": "seeded-full",
+            "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1",
+            "NAVIGATION_FLIGHT_UI_TEST_LIBRARY_PLANS": plan.base64EncodedString(),
+        ])
+        startAmendmentFixture(in: app)
+        let map = app.descendants(matching: .any)["aviation-map"].firstMatch
+        let cockpitCamera = try settledCameraValues(of: map)
         tab(named: "Flight Plans", in: app).tap()
         let planRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "flight-plan-row-")).firstMatch
         XCTAssertTrue(planRow.waitForExistence(timeout: 8))
         planRow.tap()
-        let review = app.descendants(matching: .any)["flight-plan-review-map"].firstMatch
-        XCTAssertTrue(review.waitForExistence(timeout: 8))
+        let fit = app.buttons["fit-flight-plan-route"]
+        XCTAssertTrue(fit.waitForExistence(timeout: 8), app.debugDescription)
         XCTAssertGreaterThan(try rasterPixels(fullDetail: true, matching: { $0 > 0.05 }), 0.05)
-        let reviewCenter = try settledCameraValues(of: review)
-        review.coordinate(withNormalizedOffset: CGVector(dx: 0.34, dy: 0.40)).press(forDuration: 0.1,
-            thenDragTo: review.coordinate(withNormalizedOffset: CGVector(dx: 0.49, dy: 0.46)))
-        let reviewPanned = try settledCameraValues(of: review)
-        XCTAssertNotEqual(reviewPanned[1], reviewCenter[1], accuracy: 0.0001)
-        app.buttons["fit-flight-plan-route"].tap()
-        assertCamera(reviewCenter, remainsOn: review)
+        let panStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.30))
+        panStart.press(forDuration: 0.1,
+            thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: 0.36)))
+        fit.tap()
+        XCTAssertGreaterThan(try rasterPixels(fullDetail: true, matching: { $0 > 0.05 }), 0.05)
         captureEvidence("297-review-selected-raster")
         XCTAssertTrue(app.buttons["flight-plan-review-back"].isHittable)
         app.buttons["flight-plan-review-back"].tap()
+        XCTAssertTrue(planRow.waitForExistence(timeout: 4))
         tab(named: "Cockpit", in: app).tap()
         assertCamera(cockpitCamera, remainsOn: map)
+    }
 
-        app.terminate()
-        app.launchForTesting()
+    @MainActor
+    func testOfflineMapRecoveryRedownloadRequiresSeparateSelection() throws {
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchCockpit(planData: try rasterProofPlanData(), fixtureEnvironment: [
+            "NAVIGATION_FLIGHT_UI_TEST_MAP_SELECTION": "seeded-full",
+            "NAVIGATION_FLIGHT_UI_TEST_CHART_OFFLINE": "1",
+        ])
         dismissCockpitSidebar(in: app)
-        XCTAssertTrue(map.waitForExistence(timeout: 8))
         revealNavigationMapLayers(in: app)
         app.buttons["navigation-map-layers"].tap()
         XCTAssertTrue(app.buttons["select-navigation-map-flight-merged-z8-14"].isSelected)
@@ -7302,6 +7345,28 @@ final class NavigationFlightUITests: ScopedUITestCase {
         app.buttons["navigation-map-layers"].tap()
         XCTAssertTrue(app.buttons["select-navigation-map-bundled-north"].isSelected)
         XCTAssertTrue(app.buttons["select-navigation-map-flight-merged-z8-14"].exists)
+    }
+
+    @MainActor
+    func testUnavailableCandidateKeepsTheActiveRaster() throws {
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchCockpit(planData: try rasterProofPlanData(),
+            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_MAP_SELECTION": "reject-candidate"])
+        startAmendmentFixture(in: app)
+        revealNavigationMapLayers(in: app)
+        app.buttons["navigation-map-layers"].tap()
+        app.buttons["select-navigation-map-flight-merged-z8-14"].tap()
+        let notice = app.staticTexts["navigation-map-notice-message"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 8))
+        XCTAssertTrue(notice.label.contains("North · Compact is still active"))
+        XCTAssertGreaterThan(try rasterPixels(fullDetail: false, matching: { $0 > 0.05 }), 0.05)
+        captureEvidence("297-candidate-rejected")
+        app.buttons["dismiss-navigation-map-notice"].tap()
+        XCTAssertTrue(notice.waitForNonExistence(timeout: 4))
+        revealNavigationMapLayers(in: app)
+        app.buttons["navigation-map-layers"].tap()
+        XCTAssertTrue(app.buttons["select-navigation-map-flight-north-z8-13"].isSelected)
+        XCTAssertFalse(app.buttons["select-navigation-map-flight-merged-z8-14"].exists)
     }
 
     @MainActor

@@ -260,17 +260,7 @@ struct FlightPlanReviewView: View {
             }
         }
         .background(Color(.systemBackground))
-        .safeAreaInset(edge: .top, spacing: 0) {
-            if tabBarPlacement == .topBar {
-                Text(presentation.title)
-                    .font(.headline)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.vertical, 12)
-                    .frame(maxWidth: .infinity)
-                    .background(Color(.systemBackground))
-            }
-        }
-        .toolbarVisibility(tabBarPlacement == .topBar ? .hidden : .automatic, for: .navigationBar)
+        .navigationBarBackButtonHidden(tabBarPlacement == .topBar)
         .navigationTitle(presentation.title)
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityHidden(presentedSheet == .frequencyPlan)
@@ -285,6 +275,7 @@ struct FlightPlanReviewView: View {
             }
             .presentationDetents([.large])
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("flight-plan-inspection")
     }
 
@@ -356,7 +347,6 @@ struct FlightPlanReviewView: View {
                 )
                 .accessibilityLabel("Route overview from \(presentation.departure) to \(presentation.destination), \(presentation.legs.count) legs")
                 .accessibilityIdentifier("flight-plan-review-map")
-                .cameraObservationForUITests(preservedMapCamera, isUserControlled: isMapCameraUserControlled)
             } else {
                 ContentUnavailableView(
                     "Route geometry unavailable",

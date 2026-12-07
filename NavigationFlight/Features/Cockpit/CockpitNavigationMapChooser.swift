@@ -135,8 +135,11 @@ struct CockpitNavigationMapNotice: View {
         .font(.subheadline)
         .padding(12)
         .frame(maxWidth: 420, alignment: .leading)
-        .background(Color(.systemBackground).opacity(0.96), in: .rect(cornerRadius: 16))
-        .shadow(color: .black.opacity(0.18), radius: 6, y: 3)
+        .background {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(.systemBackground).opacity(0.96))
+                .shadow(color: .black.opacity(0.18), radius: 6, y: 3)
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("navigation-map-notice")
     }

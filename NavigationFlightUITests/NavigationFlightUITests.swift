@@ -7139,11 +7139,11 @@ final class NavigationFlightUITests: ScopedUITestCase {
         XCTAssertTrue(close.waitForExistence(timeout: 6))
         XCTAssertGreaterThanOrEqual(close.frame.width, 44)
         XCTAssertGreaterThanOrEqual(close.frame.height, 44)
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            let panel = app.descendants(matching: .any)["navigation-map-chooser"].firstMatch
-            XCTAssertEqual(panel.frame.width, 348, accuracy: 1)
-        }
         captureEvidence("297-full-list-portrait")
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            let content = app.descendants(matching: .any)["navigation-map-chooser"].firstMatch
+            XCTAssertEqual(content.frame.width, 316, accuracy: 1, "The 348-pt panel includes two 16-pt insets")
+        }
 
         let names = ["bundled-north", "flight-north-z8-13", "flight-north-z8-14", "flight-south-z8-13",
                      "flight-south-z8-14", "flight-merged-z8-13", "flight-merged-z8-14"]
@@ -7176,6 +7176,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssertTrue(close.waitForExistence(timeout: 4))
         XCTAssertTrue(app.buttons["select-navigation-map-flight-merged-z8-14"].isHittable)
+        XCTAssertGreaterThan(try rasterPixels(fullDetail: false, matching: { $0 > 0.02 }), 0.02)
         captureEvidence("297-full-list-landscape")
         app.descendants(matching: .any)["aviation-map"].firstMatch
             .coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.42)).tap()
@@ -7292,10 +7293,20 @@ final class NavigationFlightUITests: ScopedUITestCase {
         let fit = app.buttons["fit-flight-plan-route"]
         XCTAssertTrue(fit.waitForExistence(timeout: 8), app.debugDescription)
         XCTAssertGreaterThan(try rasterPixels(fullDetail: true, matching: { $0 > 0.05 }), 0.05)
-        let panStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.30))
+        let review = app.descendants(matching: .any)["flight-plan-review-map"].firstMatch
+        let cameraReady = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            (try? self.cameraValues(of: review)) != nil
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [cameraReady], timeout: 8), .completed)
+        let fitted = try settledCameraValues(of: review)
+        let panStart = review.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.30))
         panStart.press(forDuration: 0.1,
-            thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: 0.36)))
+            thenDragTo: review.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: 0.36)))
+        let panned = try settledCameraValues(of: review)
+        XCTAssertNotEqual(panned[1], fitted[1], accuracy: 0.0001)
         fit.tap()
+        _ = try settledCameraValues(of: review)
+        assertCamera(fitted, remainsOn: review)
         XCTAssertGreaterThan(try rasterPixels(fullDetail: true, matching: { $0 > 0.05 }), 0.05)
         captureEvidence("297-review-selected-raster")
         XCTAssertTrue(app.buttons["flight-plan-review-back"].isHittable)

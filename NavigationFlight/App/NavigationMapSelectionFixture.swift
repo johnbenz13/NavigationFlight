@@ -55,7 +55,8 @@ final class NavigationMapSelectionFixture: NavigationMapTransport {
                     let operation = NavigationMapOperation(offer: offer)
                     let map = try await install(operation, offer: offer)
                     if offer.id == selected {
-                        try await store.setActive(map, replacing: .bundledNorth)
+                        let stamp = try await store.checkReadable(map)
+                        try await store.setActive(map, replacing: .bundledNorth, matching: stamp)
                     }
                 }
                 try Data().write(to: marker)

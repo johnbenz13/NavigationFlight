@@ -30,6 +30,7 @@ final class NavigationMapLibrary {
     nonisolated struct SelectionRequest: Equatable, Sendable {
         let id: UUID
         let map: InstalledNavigationMap?
+        let fileStamp: NavigationMapArchive.FileStamp?
 
         var selection: NavigationMapSelection {
             map.map { .installed(generation: $0.generation) } ?? .bundledNorth
@@ -131,17 +132,21 @@ final class NavigationMapLibrary {
         guard selection != activeSelection else { return }
         let map = installed.first { selection == .installed(generation: $0.generation) }
         guard selection == .bundledNorth || map != nil else { return }
-        let request = SelectionRequest(id: id, map: map)
         do {
-            if let map { try await store.checkReadable(map) }
+            let stamp: NavigationMapArchive.FileStamp?
+            if let map {
+                stamp = try await store.checkReadable(map)
+            } else {
+                stamp = nil
+            }
             guard selectionPreparationID == id else { return }
-            selectionRequest = request
+            selectionRequest = SelectionRequest(id: id, map: map, fileStamp: stamp)
         } catch {
             guard selectionPreparationID == id else { return }
             if protectedDataAvailable(), let map {
                 installed.removeAll { $0.generation == map.generation }
             }
-            reject(request)
+            reject(map)
         }
     }
 
@@ -149,7 +154,7 @@ final class NavigationMapLibrary {
         guard request == selectionRequest, !isCommittingSelection else { return }
         guard attached else {
             selectionRequest = nil
-            reject(request)
+            reject(request.map)
             return
         }
         isCommittingSelection = true
@@ -163,16 +168,16 @@ final class NavigationMapLibrary {
         }
         do {
             try await persistFallbackIfNeeded()
-            try await store.setActive(request.map, replacing: activeSelection)
+            try await store.setActive(request.map, replacing: activeSelection, matching: request.fileStamp)
             activeSelection = request.selection
             selectionNotice = nil
         } catch NavigationMapArchiveStore.SelectionFailure.archiveUnavailable {
             if protectedDataAvailable(), let map = request.map {
                 installed.removeAll { $0.generation == map.generation }
             }
-            reject(request)
+            reject(request.map)
         } catch {
-            reject(request)
+            reject(request.map)
         }
     }
 
@@ -196,9 +201,9 @@ final class NavigationMapLibrary {
         }
     }
 
-    private func reject(_ request: SelectionRequest) {
+    private func reject(_ map: InstalledNavigationMap?) {
         selectionNotice = .rejected(
-            attempted: request.map?.offer.id.title ?? "Bundled North",
+            attempted: map?.offer.id.title ?? "Bundled North",
             retained: activeMap?.offer.id.title ?? "Bundled North"
         )
     }

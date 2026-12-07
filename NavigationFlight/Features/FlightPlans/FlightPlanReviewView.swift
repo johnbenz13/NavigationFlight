@@ -275,8 +275,6 @@ struct FlightPlanReviewView: View {
             }
             .presentationDetents([.large])
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("flight-plan-inspection")
     }
 
     private var routeDetailsBinding: Binding<Bool> {
@@ -346,6 +344,7 @@ struct FlightPlanReviewView: View {
                     onMapInteraction: {}
                 )
                 .accessibilityLabel("Route overview from \(presentation.departure) to \(presentation.destination), \(presentation.legs.count) legs")
+                .cameraObservationForUITests(preservedMapCamera, isUserControlled: isMapCameraUserControlled)
                 .accessibilityIdentifier("flight-plan-review-map")
             } else {
                 ContentUnavailableView(
@@ -389,6 +388,8 @@ struct FlightPlanReviewView: View {
                         .foregroundStyle(.secondary)
                     Text(presentation.title)
                         .font(.title2.weight(.semibold))
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("flight-plan-inspection")
                     Text(presentation.provenance)
                         .font(.caption)
                         .foregroundStyle(.tertiary)

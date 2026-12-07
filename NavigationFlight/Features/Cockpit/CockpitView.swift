@@ -4537,7 +4537,7 @@ private struct CockpitTimeMetric: View {
     }
 }
 
-private extension View {
+extension View {
     @ViewBuilder
     func cameraObservationForUITests(_ camera: AviationMapCameraState?, isUserControlled: Bool) -> some View {
 #if DEBUG

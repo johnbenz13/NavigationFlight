@@ -179,13 +179,13 @@ actor NavigationMapArchiveStore {
         case archiveUnavailable
     }
 
-    func setActive(_ map: InstalledNavigationMap?, replacing previous: NavigationMapSelection) async throws {
-        let checkedStamp: NavigationMapArchive.FileStamp?
+    func setActive(
+        _ map: InstalledNavigationMap?, replacing previous: NavigationMapSelection,
+        matching preparedStamp: NavigationMapArchive.FileStamp?
+    ) async throws {
         do {
-            if let map {
-                checkedStamp = try await checkReadable(map)
-            } else {
-                checkedStamp = nil
+            if let map, try await checkReadable(map) != preparedStamp {
+                throw SelectionFailure.archiveUnavailable
             }
         } catch {
             throw SelectionFailure.archiveUnavailable
@@ -197,7 +197,7 @@ actor NavigationMapArchiveStore {
         if let map {
             guard receipt.installed.contains(where: { $0.generation == map.generation }),
                   receipt.redownloads?.contains(map.offer.id) != true,
-                  (try? NavigationMapArchive.fileStamp(map.archiveURL)) == checkedStamp else {
+                  (try? NavigationMapArchive.fileStamp(map.archiveURL)) == preparedStamp else {
                 throw SelectionFailure.archiveUnavailable
             }
             receipt.active = .installed(generation: map.generation)

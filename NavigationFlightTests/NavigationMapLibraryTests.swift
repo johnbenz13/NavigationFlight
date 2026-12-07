@@ -65,19 +65,25 @@ struct NavigationMapLibraryTests {
         #expect(library.selectionNotice == .rejected(attempted: full.offer.id.title, retained: compact.offer.id.title))
     }
 
-    @Test func candidateLostBeforeAcknowledgementDoesNotReplaceThePreviousMap() async throws {
+    @Test(arguments: [true, false])
+    func candidateChangedBeforeAcknowledgementDoesNotReplaceThePreviousMap(missing: Bool) async throws {
         let harness = try Harness()
         let library = harness.library()
         library.activate()
         try await eventually { library.isReady }
         let compact = try await install(harness.compact, in: library, using: harness)
-        let full = try await install(harness.full, in: library, using: harness)
+        let stamp = Date(timeIntervalSince1970: 1_000_000_000)
+        let full = try await install(harness.full, in: library, using: harness, modified: stamp)
         await library.selectMap(.installed(generation: compact.generation))
         await library.finishMapSelection(try #require(library.selectionRequest), attached: true)
 
         await library.selectMap(.installed(generation: full.generation))
         let request = try #require(library.selectionRequest)
-        try FileManager.default.removeItem(at: full.archiveURL)
+        if missing {
+            try FileManager.default.removeItem(at: full.archiveURL)
+        } else {
+            try damageMetadata(of: full, retaining: stamp)
+        }
         await library.finishMapSelection(request, attached: true)
         #expect(library.activeMap == compact)
         #expect(try await harness.store.activeSelection() == .installed(generation: compact.generation))
@@ -90,32 +96,15 @@ struct NavigationMapLibraryTests {
         let library = harness.library()
         library.activate()
         try await eventually { library.isReady }
-        let offer = harness.full
         let stamp = Date(timeIntervalSince1970: 1_000_000_000)
-        await library.confirm(offer.id)
-        let operation = try #require(harness.transport.starts.last)
-        let staged = harness.paths.staged(operation.id)
-        let original = NavigationMapTestArchive.payload(detail: .full)
-        try original.write(to: staged)
-        try FileManager.default.setAttributes([.modificationDate: stamp], ofItemAtPath: staged.path)
-        harness.transport.emit(.staged(operation.id))
-        try await eventually { library.installed.count == 1 }
-        let map = try #require(library.installed.first)
+        let map = try await install(harness.full, in: library, using: harness, modified: stamp)
 
         await library.selectMap(.installed(generation: map.generation))
         await library.finishMapSelection(try #require(library.selectionRequest), attached: true)
         await library.checkActiveArchive(map, rendererFault: true)
         #expect(library.activeMap == map)
 
-        var damaged = original
-        let metadataOffset = damaged.withUnsafeBytes {
-            Int(UInt64(littleEndian: $0.loadUnaligned(fromByteOffset: 24, as: UInt64.self)))
-        }
-        damaged[metadataOffset] ^= 1
-        try damaged.write(to: map.archiveURL, options: .atomic)
-        try FileManager.default.setAttributes([.modificationDate: stamp], ofItemAtPath: map.archiveURL.path)
-        #expect(try NavigationMapArchive.inspect(map.archiveURL, offer: offer) == stamp)
-        try NavigationMapRasterProbe.check(map.archiveURL)
+        try damageMetadata(of: map, retaining: stamp)
         await library.checkActiveArchive(map, rendererFault: true)
 
         #expect(library.activeSelection == .bundledNorth)
@@ -161,15 +150,40 @@ struct NavigationMapLibraryTests {
         #expect(try await harness.store.activeSelection() == .installed(generation: redownload.generation))
     }
 
+    private func damageMetadata(of map: InstalledNavigationMap, retaining stamp: Date) throws {
+        let previousFile = try NavigationMapArchive.fileStamp(map.archiveURL)
+        let handle = try FileHandle(forUpdating: map.archiveURL)
+        defer { try? handle.close() }
+        try handle.seek(toOffset: 24)
+        let location = try #require(handle.read(upToCount: 8))
+        let offset = location.withUnsafeBytes {
+            UInt64(littleEndian: $0.loadUnaligned(as: UInt64.self))
+        }
+        try handle.seek(toOffset: offset)
+        let byte = try #require(handle.read(upToCount: 1)?.first)
+        try handle.seek(toOffset: offset)
+        try handle.write(contentsOf: Data([byte ^ 1]))
+        try FileManager.default.setAttributes([.modificationDate: stamp], ofItemAtPath: map.archiveURL.path)
+        let writtenFile = try NavigationMapArchive.fileStamp(map.archiveURL)
+        #expect(writtenFile.inode == previousFile.inode)
+        #expect(writtenFile != previousFile)
+        #expect(try NavigationMapArchive.inspect(map.archiveURL, offer: map.offer) == stamp)
+        try NavigationMapRasterProbe.check(map.archiveURL)
+    }
+
     private func install(
         _ offer: NavigationMapOffer, in library: NavigationMapLibrary, using harness: Harness,
-        transport: Transport? = nil
+        transport: Transport? = nil, modified: Date? = nil
     ) async throws -> InstalledNavigationMap {
         let transport = transport ?? harness.transport
         await library.confirm(offer.id)
         let operation = try #require(transport.starts.last)
         let data = NavigationMapTestArchive.payload(detail: offer.id.detail)
-        try data.write(to: harness.paths.staged(operation.id))
+        let staged = harness.paths.staged(operation.id)
+        try data.write(to: staged)
+        if let modified {
+            try FileManager.default.setAttributes([.modificationDate: modified], ofItemAtPath: staged.path)
+        }
         transport.emit(.staged(operation.id))
         try await eventually { library.installed.contains { $0.generation == operation.id } }
         return try #require(library.installed.first { $0.generation == operation.id })

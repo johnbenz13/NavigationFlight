@@ -143,6 +143,9 @@ enum UITestInventory {
         "NavigationFlightUITests/testDraftSaveFailureRetryAndNondestructiveExit()",
         "NavigationFlightUITests/testDraftSaveFailureRetryInLandscape()",
         "NavigationFlightUITests/testDriftLineVisibilityPersistsAcrossPlanInspection()",
+        "NavigationFlightUITests/testEditorV10ImportOutcomesKeepExistingFlightAndLibrary()",
+        "NavigationFlightUITests/testEditorV10ImportReopensForSeparateInspectionAndLoad()",
+        "NavigationFlightUITests/testEditorV10ImportReopensInIPadLandscape()",
         "NavigationFlightUITests/testExportFailureExplainsNoFileWasSharedAndOffersRetry()",
         "NavigationFlightUITests/testFailedDeletionPreservesDetailAndOffersRetry()",
         "NavigationFlightUITests/testFailedLoadPreservesOriginalFlightAndInspection()",
@@ -172,6 +175,7 @@ enum UITestInventory {
         "NavigationFlightUITests/testLegacyAcceptedLegTimeRemainsUntilWheelEdit()",
         "NavigationFlightUITests/testListInspectionLoadCreatesReadyFlightInCockpit()",
         "NavigationFlightUITests/testLoadedPlanRemovalPreservesCockpitInspectionAndRestart()",
+        "NavigationFlightUITests/testLocalRasterSwitchingPreservesFlight()",
         "NavigationFlightUITests/testLowStorageStatusRemainsVisibleAndOpensAccessibleDetails()",
         "NavigationFlightUITests/testManualAmendmentChartSelectsLegsAndDisambiguatesTheirRoles()",
         "NavigationFlightUITests/testManualAmendmentChooserIdentifiesRepeatedOriginalOccurrences()",
@@ -266,6 +270,9 @@ enum UITestInventory {
         "NavigationFlightUITests/testUnsupportedAndCorruptRecoveriesRemainExplicitLaunchStates()",
         "NavigationFlightUITests/testUseMapCenterPlotsBesideAnExistingAmendmentPoint()",
         "NavigationFlightUITests/testWaypointReachUndoRestoresActiveLeg()",
+        "NavigationMapDownloadsUITests/testCatalogAndReturnOnIPadInLandscape()",
+        "NavigationMapDownloadsUITests/testCatalogAndTransferLifecycleInPortrait()",
+        "NavigationMapDownloadsUITests/testSidebarOverlayOnIPadInPortrait()",
     ]
     static let deferred: Set<String> = [
         "AIPDownloadsUITests/testBackgroundCancellationAndKnownOfferAfterOfflineRelaunchWithLargerText()",

@@ -58,6 +58,30 @@ the download runs and after a failed or canceled transfer. When an update
 installs, choose **Open Charts**. A PDF already open keeps its original
 edition until you close it. [Approved Downloads design](https://www.figma.com/design/WfBJGtbq2I37ODQZj44Yz1?node-id=28-2840)
 
+## Download navigation maps
+
+Open **More → Downloads** and choose Compact or Full detail for North, South,
+or All Israel. The app ships the six offers from the
+[pinned navigation-2026-qgis-1 release](https://github.com/johnbenz13/fplnav-downloads/releases/tag/navigation-2026-qgis-1)
+and checks the bundled manifest's SHA-256 before displaying them. The catalog
+and Bundled North are available on first launch offline. Confirm the size to
+download one map at a time. The background session can keep receiving the
+archive when you leave Downloads, subject to iOS scheduling. Cancel is available
+during transfer. Installation keeps the current map selected.
+
+The app stages the downloaded file in Application Support/NavigationMaps,
+checks its exact length, PMTiles v3 raster header and SHA-256 with reads of up to
+1 MiB, then moves it into an immutable archive generation on the same volume.
+It records the install in a versioned, atomically written receipt and restores
+that inventory after relaunch. Reinstallable archives are excluded from backup.
+The app privacy manifest declares E174.1 for the local storage preflight and
+C617.1 for the local archive-modification check. Both values stay on the device.
+
+Simulator fixtures exercise progress, cancellation, verification and offline
+relaunch. The real-device background check uses the pinned All Israel Full
+detail asset (542,742,975 bytes), with a tab switch, screen lock, return to
+Downloads, and a memory trace during receiving and hashing.
+
 ## Architecture boundaries
 
 The [codebase and UI improvement roadmap](docs/architecture/CODEBASE-AND-UI-IMPROVEMENT-ROADMAP.md)

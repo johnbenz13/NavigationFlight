@@ -9,18 +9,16 @@ struct MoreSectionsView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    row("Downloads", icon: "arrow.down.circle", id: "more-downloads", pending: hasUpdate, action: onDownloads)
-                    row("Settings", icon: "gearshape", id: "more-settings", action: onSettings)
-                }
+        List {
+            Section {
+                row("Downloads", icon: "arrow.down.circle", id: "more-downloads", pending: hasUpdate, action: onDownloads)
+                row("Settings", icon: "gearshape", id: "more-settings", action: onSettings)
             }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .contentMargins(.horizontal, horizontalSizeClass == .regular ? 52 : nil, for: .scrollContent)
-            .navigationTitle("More")
         }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .contentMargins(.horizontal, horizontalSizeClass == .regular ? 52 : nil, for: .scrollContent)
+        .navigationTitle("More")
     }
 
     private func row(_ title: String, icon: String, id: String, pending: Bool = false, action: @escaping () -> Void) -> some View {

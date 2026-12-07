@@ -7,8 +7,10 @@ struct RootView: View {
     private let settingsController: SettingsController
     @State private var appState: AppFeatureState
     @State private var tabBarPlacement: TabBarPlacement?
+    @State private var downloadsToolbarBottom: CGFloat = 0
     @State private var moreDestination = MoreDestination.root
     private let chartUpdates: AIPChartUpdates
+    private let navigationMaps: NavigationMapLibrary
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
     private let chartSnapshotStore: ChartSnapshotStore
@@ -45,10 +47,14 @@ struct RootView: View {
     private let debugDebriefStore: (any FlightRecordingStore)?
 #endif
 
-    init(settingsController: SettingsController, chartSnapshotStore: ChartSnapshotStore, chartUpdates: AIPChartUpdates) {
+    init(
+        settingsController: SettingsController, chartSnapshotStore: ChartSnapshotStore, chartUpdates: AIPChartUpdates,
+        navigationMaps: NavigationMapLibrary
+    ) {
         self.settingsController = settingsController
         self.chartSnapshotStore = chartSnapshotStore
         self.chartUpdates = chartUpdates
+        self.navigationMaps = navigationMaps
         let defaultLibraryDirectory = FileManager.default.urls(
             for: .applicationSupportDirectory,
             in: .userDomainMask
@@ -447,8 +453,11 @@ struct RootView: View {
             hasLoadedChartSnapshot = true
             chartUpdates.refresh()
         }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active && hasLoadedChartSnapshot { chartUpdates.refresh() }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active {
+                navigationMaps.activate()
+                if hasLoadedChartSnapshot { chartUpdates.refresh() }
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
             chartUpdates.cancel()
@@ -578,16 +587,20 @@ struct RootView: View {
                 Group {
                     switch moreDestination {
                     case .root:
-                        MoreSectionsView(hasUpdate: chartUpdates.offer != nil) {
-                            moreDestination = .downloads
-                        } onSettings: {
-                            moreDestination = .settings
+                        NavigationStack {
+                            MoreSectionsView(hasUpdate: chartUpdates.offer != nil) {
+                                moreDestination = .downloads
+                            } onSettings: {
+                                moreDestination = .settings
+                            }
                         }
                     case .downloads:
-                        AIPDownloadsView(updates: chartUpdates) {
-                            moreDestination = .root
-                        } onOpenCharts: {
-                            appState.selectAppSection(.charts)
+                        NavigationStack {
+                            DownloadsView(updates: chartUpdates, navigationMaps: navigationMaps) {
+                                moreDestination = .root
+                            } onOpenCharts: {
+                                appState.selectAppSection(.charts)
+                            }
                         }
                     case .settings:
                         SettingsFeatureView(controller: settingsController, arrivalShadow: flightRecordingCoordinator.arrivalShadow, onBackToMore: { moreDestination = .root })
@@ -600,6 +613,22 @@ struct RootView: View {
         .tabViewStyle(.sidebarAdaptable)
         .defaultAdaptableTabBarPlacement(dynamicTypeSize.isAccessibilitySize ? .sidebar : .automatic)
         .dynamicTypeSize(tabBarTextSize)
+        .overlay(alignment: .topLeading) {
+            if appState.selectedAppSection == .settings, moreDestination == .downloads, tabBarPlacement == .topBar {
+                // The floating tabs occupy the window's top row above the selected tab's navigation bar.
+                DownloadsBackButton { moreDestination = .root }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
+                    .onGeometryChange(for: CGFloat.self) { geometry in
+                        geometry.frame(in: .global).maxY
+                    } action: { bottom in
+                        downloadsToolbarBottom = bottom
+                    }
+                    .padding(.leading, 10)
+                    .padding(.top, -3)
+            }
+        }
+        .environment(\.downloadsToolbarBottom, downloadsToolbarBottom)
         .fullScreenCover(item: chartSelection, onDismiss: {
             appState.chartLibrary.didDismissChart()
         }) { presentation in

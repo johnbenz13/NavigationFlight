@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "releaseId": "navigation-2026-qgis-1",
+  "sourceManifestSha256": "76e35517f1eeeecba3fb6e273b67bf2c6ca2e28de71aeed4ce7c2dd0c8be8cd5",
+  "charts": [
+    {
+      "id": "north-navigation-2026",
+      "title": "Northern navigation map",
+      "edition": {
+        "id": "עדכון 2026",
+        "publicationDate": null,
+        "revisionDate": null,
+        "effectiveDate": null
+      }
+    },
+    {
+      "id": "south-navigation-2026",
+      "title": "Southern navigation map",
+      "edition": {
+        "id": "עדכון 2026",
+        "publicationDate": null,
+        "revisionDate": null,
+        "effectiveDate": null
+      }
+    },
+    {
+      "id": "merged-navigation-2026",
+      "title": "All Israel navigation map",
+      "edition": {
+        "id": "עדכון 2026",
+        "publicationDate": null,
+        "revisionDate": null,
+        "effectiveDate": null
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "editor-north",
+      "chartId": "north-navigation-2026",
+      "representation": "cog-geotiff",
+      "consumer": "editor",
+      "mapId": "north-navigation",
+      "bytes": 224148735,
+      "sha256": "b4a92ac38cecb29f1d536405b7e2568aec19310d1d8adc3bda29a539aa97bca3",
+      "spatial": {
+        "projection": "EPSG:3857",
+        "boundsWgs84": [
+          34.069436,
+          31.1832679,
+          35.9443649,
+          33.434726
+        ],
+        "scaleMetresPerMillimetre": 250
+      },
+      "filename": "navigation-2026-north-print.cog.tif"
+    },
+    {
+      "id": "editor-south",
+      "chartId": "south-navigation-2026",
+      "representation": "cog-geotiff",
+      "consumer": "editor",
+      "mapId": "south-navigation",
+      "bytes": 184005747,
+      "sha256": "58d5cbd2fcbe0b0f225d37444135fc4bc24886c8273474d7082821a96d51ff92",
+      "spatial": {
+        "projection": "EPSG:3857",
+        "boundsWgs84": [
+          34.0301626,
+          29.340485,
+          35.8738879,
+          31.6014605
+        ],
+        "scaleMetresPerMillimetre": 250
+      },
+      "filename": "navigation-2026-south-print.cog.tif"
+    },
+    {
+      "id": "editor-merged",
+      "chartId": "merged-navigation-2026",
+      "representation": "cog-geotiff",
+      "consumer": "editor",
+      "mapId": "merged-navigation",
+      "bytes": 406615943,
+      "sha256": "77cce0fd4f206c264e4e76eee593149bb2620df5d2a770abc82d85ed415b5fd5",
+      "spatial": {
+        "projection": "EPSG:3857",
+        "boundsWgs84": [
+          34.1112422,
+          29.4377416,
+          35.9035379,
+          33.3532293
+        ],
+        "scaleMetresPerMillimetre": 250
+      },
+      "filename": "navigation-2026-merged.cog.tif"
+    },
+    {
+      "id": "flight-north-z8-13",
+      "chartId": "north-navigation-2026",
+      "representation": "pmtiles",
+      "consumer": "flight",
+      "mapId": "north-navigation",
+      "bytes": 125999398,
+      "sha256": "4583c0321bd47c8c4606d28987cfa6150a69f50cdd31db8ae46741c6c458b857",
+      "spatial": {
+        "projection": "EPSG:3857",
+        "boundsWgs84": [
+          34.1119933,
+          31.2659032,
+          35.9035373,
+          33.3532293
+        ],
+        "scaleMetresPerMillimetre": null
+      },
+      "filename": "navigation-2026-north-z8-13.pmtiles",
+      "minZoom": 8,
+      "maxZoom": 13
+    },
+    {
+      "id": "flight-north-z8-14",
+      "chartId": "north-navigation-2026",
+      "representation": "pmtiles",
+      "consumer": "flight",
+      "mapId": "north-navigation",
+      "bytes": 328605276,
+      "sha256": "fc3dfb71dffdc9c1f6c5b59fd41546f16fa4b18aedb49bb02f64c4fad9621963",
+      "spatial": {
+        "projection": "EPSG:3857",
+        "boundsWgs84": [
+          34.1119933,
+          31.2659032,
+          35.9035373,
+          33.3532293
+        ],
+        "scaleMetresPerMillimetre": null
+      },
+      "filename": "navigation-2026-north-z8-14.pmtiles",
+      "minZoom": 8,
+      "maxZoom": 14
+    },
+    {
+      "id": "flight-south-z8-13",
+      "chartId": "south-navigation-2026",
+      "representation": "pmtiles",
+      "consumer": "flight",
+      "mapId": "south-navigation",
+      "bytes": 107589934,
+      "sha256": "f0159b0fa6fa59481e03db37fa37ac02c39ddb28b04aae1b4d5fc7ef20d7671e",
+      "spatial": {
+        "projection": "EPSG:3857",
+        "boundsWgs84": [
+          34.1112422,
+          29.4377699,
+          35.7936953,
+          31.5161824
+        ],
+        "scaleMetresPerMillimetre": null
+      },
+      "filename": "navigation-2026-south-z8-13.pmtiles",
+      "minZoom": 8,
+      "maxZoom": 13
+    },
+    {
+      "id": "flight-south-z8-14",
+      "chartId": "south-navigation-2026",
+      "representation": "pmtiles",
+      "consumer": "flight",
+      "mapId": "south-navigation",
+      "bytes": 262504822,
+      "sha256": "77a91a1e6ed966f360018168ebc392894dde0171622ed7d3b8683e03640ebbc5",
+      "spatial": {
+        "projection": "EPSG:3857",
+        "boundsWgs84": [
+          34.1112422,
+          29.4377699,
+          35.7936953,
+          31.5161824
+        ],
+        "scaleMetresPerMillimetre": null
+      },
+      "filename": "navigation-2026-south-z8-14.pmtiles",
+      "minZoom": 8,
+      "maxZoom": 14
+    },
+    {
+      "id": "flight-merged-z8-13",
+      "chartId": "merged-navigation-2026",
+      "representation": "pmtiles",
+      "consumer": "flight",
+      "mapId": "merged-navigation",
+      "bytes": 214844609,
+      "sha256": "0e46b9e0a01e3a1565306a2591a97580dfe57e084d6ebc4132bc6c622ea89d60",
+      "spatial": {
+        "projection": "EPSG:3857",
+        "boundsWgs84": [
+          34.1112422,
+          29.4377734,
+          35.9035586,
+          33.3532293
+        ],
+        "scaleMetresPerMillimetre": null
+      },
+      "filename": "navigation-2026-merged-z8-13.pmtiles",
+      "minZoom": 8,
+      "maxZoom": 13
+    },
+    {
+      "id": "flight-merged-z8-14",
+      "chartId": "merged-navigation-2026",
+      "representation": "pmtiles",
+      "consumer": "flight",
+      "mapId": "merged-navigation",
+      "bytes": 542742975,
+      "sha256": "120843e011a80e1aa69b86b078711909a7f86d1f7a75510276e124b12fcc311a",
+      "spatial": {
+        "projection": "EPSG:3857",
+        "boundsWgs84": [
+          34.1112422,
+          29.4377734,
+          35.9035586,
+          33.3532293
+        ],
+        "scaleMetresPerMillimetre": null
+      },
+      "filename": "navigation-2026-merged-z8-14.pmtiles",
+      "minZoom": 8,
+      "maxZoom": 14
+    }
+  ]
+}

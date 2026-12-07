@@ -328,6 +328,7 @@ final class NavigationMapLibrary {
         let task = await transport.tasks().first { $0.operationID == operation.id && $0.url == offer.url }
         do {
             let staged = try await store.verificationInput(for: operation)
+            await cancellation?.value
             guard operation.id == awaitingBackgroundDelivery else { return }
             if staged != nil {
                 startVerification(operation, offer: offer)
@@ -351,6 +352,8 @@ final class NavigationMapLibrary {
              && !protectedDataAvailable() {
             // Keep the reservation until the device can reopen its archive.
         } catch {
+            await cancellation?.value
+            guard operation.id == awaitingBackgroundDelivery else { return }
             await fail(NavigationMapFailure.writing(error), operation: operation, offer: offer)
         }
     }

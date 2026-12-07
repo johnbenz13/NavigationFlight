@@ -52,8 +52,9 @@ nonisolated struct NavigationMapPaths: Sendable {
     func staged(_ id: UUID) -> URL { file(id, in: stagedDirectory) }
 
     func staged(_ operation: NavigationMapOperation) -> URL {
-        stagedDirectory.appending(path: "\(operation.id.uuidString)-\(operation.artifact.artifactID).pmtiles",
-                                  directoryHint: .notDirectory)
+        // A decoded receipt can carry an invalid pin. The typed map ID supplies the filesystem name.
+        let name = "\(operation.id.uuidString)-\(operation.artifact.id.artifactID).pmtiles"
+        return stagedDirectory.appending(path: name, directoryHint: .notDirectory)
     }
     func archive(_ id: UUID) -> URL { file(id, in: archivesDirectory) }
 

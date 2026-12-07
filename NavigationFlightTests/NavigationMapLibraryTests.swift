@@ -681,6 +681,31 @@ struct NavigationMapLibraryTests {
         #expect(try await harness.store.unavailableReleaseOperationID() == operation.id)
     }
 
+    @Test func malformedReceiptPinStillUsesOnlyTheTypedStagingName() async throws {
+        let harness = try Harness()
+        let previous = try await harness.installPreviousMap()
+        let operation = NavigationMapOperation(offer: harness.full)
+        #expect(try await harness.store.reserve(operation))
+        let receipt = harness.paths.root.appending(path: "receipt.json")
+        var fields = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: receipt)) as? [String: Any])
+        var pending = try #require(fields["pending"] as? [String: Any])
+        var pin = try #require(pending["artifact"] as? [String: Any])
+        pin["artifactID"] = "invalid/receipt"
+        pending["artifact"] = pin
+        fields["pending"] = pending
+        try JSONSerialization.data(withJSONObject: fields).write(to: receipt, options: .atomic)
+        let malformed = try #require(try await harness.store.pending())
+        #expect(malformed != operation)
+        #expect(harness.paths.staged(malformed) == harness.paths.staged(operation))
+
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+        #expect(try await harness.store.pending() == nil)
+        #expect(library.installed == [previous])
+        #expect(harness.transport.starts.isEmpty)
+    }
+
     private func eventually(_ condition: @MainActor () -> Bool) async throws {
         let deadline = ContinuousClock.now + .seconds(5)
         while !condition(), ContinuousClock.now < deadline {

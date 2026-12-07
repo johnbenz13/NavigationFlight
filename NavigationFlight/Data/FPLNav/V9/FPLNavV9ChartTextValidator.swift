@@ -4,8 +4,7 @@ import Foundation
 /// Validates V9's chart-only source and style additions before the operational
 /// V7/V8 mapper projects the unchanged execution contract into FlightPlan.
 nonisolated struct FPLNavV9ChartTextValidator {
-    func validate(_ data: Data) throws {
-        let root = try object(JSONSerialization.jsonObject(with: data), "project")
+    func validate(_ root: [String: Any]) throws {
         let navigation = try object(root["navigation"], "navigation")
         let notes = try array(navigation["chartTexts"], "navigation.chartTexts")
         try require(notes.count <= 100, "navigation.chartTexts", "must contain at most 100 records")

@@ -7,7 +7,6 @@ struct RootView: View {
     private let settingsController: SettingsController
     @State private var appState: AppFeatureState
     @State private var tabBarPlacement: TabBarPlacement?
-    @State private var flightPlanNavigationPath: [UUID] = []
     @State private var downloadsToolbarBottom: CGFloat = 0
     @State private var moreDestination = MoreDestination.root
     private let chartUpdates: AIPChartUpdates
@@ -543,7 +542,6 @@ struct RootView: View {
                         get: { appState.flightPlans },
                         set: { appState.updateFlightPlans($0) }
                     ),
-                    navigationPath: $flightPlanNavigationPath,
                     library: flightPlanLibrary,
                     navigationMaps: navigationMaps,
                     fileReader: flightPlanFileReader,
@@ -634,22 +632,6 @@ struct RootView: View {
                     }
                     .padding(.leading, 10)
                     .padding(.top, -3)
-            } else if appState.selectedAppSection == .flightPlans, tabBarPlacement == .topBar,
-                      !flightPlanNavigationPath.isEmpty {
-                Button {
-                    flightPlanNavigationPath.removeLast()
-                } label: {
-                    Image(systemName: "chevron.backward")
-                        .font(.body.weight(.semibold))
-                        .frame(minWidth: 28, minHeight: 28)
-                }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .controlSize(.large)
-                .accessibilityLabel("Back")
-                .accessibilityIdentifier("flight-plan-review-back")
-                .padding(.leading, 10)
-                .padding(.top, -3)
             }
         }
         .environment(\.downloadsToolbarBottom, downloadsToolbarBottom)

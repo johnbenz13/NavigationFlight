@@ -3,7 +3,6 @@ import UniformTypeIdentifiers
 
 struct FlightPlansFeatureView: View {
     @Binding var state: FlightPlansFeatureState
-    @Binding var navigationPath: [UUID]
 
     let library: FlightPlanLibrary
     let navigationMaps: NavigationMapLibrary
@@ -13,6 +12,7 @@ struct FlightPlansFeatureView: View {
     let debugImportData: Data?
     let onIntent: (FlightPlansFeatureIntent) -> Void
 
+    @State private var navigationPath: [UUID] = []
     @State private var scrollPosition: UUID?
     @State private var isFileImporterPresented = false
     @State private var hasLoadedLibrary = false

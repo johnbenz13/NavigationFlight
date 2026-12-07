@@ -216,8 +216,6 @@ struct FlightPlanReviewView: View {
         var id: String { rawValue }
     }
 
-    @Environment(\.tabBarPlacement) private var tabBarPlacement
-
     let record: LibraryFlightPlan
     let navigationMaps: NavigationMapLibrary
     let loadedFlightPlan: FlightPlan?
@@ -260,7 +258,6 @@ struct FlightPlanReviewView: View {
             }
         }
         .background(Color(.systemBackground))
-        .navigationBarBackButtonHidden(tabBarPlacement == .topBar)
         .navigationTitle(presentation.title)
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityHidden(presentedSheet == .frequencyPlan)

@@ -7505,6 +7505,97 @@ final class NavigationFlightUITests: ScopedUITestCase {
     }
 
     @MainActor
+    func testActiveMapRemovalAcrossCockpitAndFlightPlanReview() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Retained iPad map surfaces")
+        XCUIDevice.shared.orientation = .portrait
+        let plan = try rasterProofPlanData()
+        let app = launchCockpit(planData: plan, fixtureEnvironment: [
+            "NAVIGATION_FLIGHT_UI_TEST_MAP_SELECTION": "seeded",
+            "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1",
+            "NAVIGATION_FLIGHT_UI_TEST_LIBRARY_PLANS": plan.base64EncodedString(),
+            "NAVIGATION_FLIGHT_UI_TEST_DOWNLOADS": "current",
+        ])
+        startAmendmentFixture(in: app)
+        revealNavigationMapLayers(in: app)
+        app.buttons["navigation-map-layers"].tap()
+        app.buttons["select-navigation-map-flight-merged-z8-14"].tap()
+        XCTAssertTrue(app.buttons["close-navigation-map"].waitForNonExistence(timeout: 5))
+        XCTAssertGreaterThan(try rasterPixels(fullDetail: true, matching: { $0 > 0.05 }), 0.05)
+
+        let cockpit = app.descendants(matching: .any)["aviation-map"].firstMatch
+        let camera = try settledCameraValues(of: cockpit)
+        let routeAction = app.buttons["waypoint-identified"]
+        XCTAssertTrue(routeAction.exists)
+        let routeActionLabel = routeAction.label
+        captureEvidence("298-cockpit-before-fallback")
+
+        let reviewMap = app.descendants(matching: .any)["flight-plan-review-map"].firstMatch
+        let fit = app.buttons["fit-flight-plan-route"]
+        tab(named: "Flight Plans", in: app).tap()
+        let planRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "flight-plan-row-")).firstMatch
+        XCTAssertTrue(planRow.waitForExistence(timeout: 8))
+        planRow.tap()
+        XCTAssertTrue(fit.waitForExistence(timeout: 8))
+        let reviewLabel = reviewMap.label
+        XCTAssertGreaterThan(try rasterPixels(fullDetail: true, matching: { $0 > 0.05 }), 0.05)
+        captureEvidence("298-review-before-fallback")
+
+        tab(named: "More", in: app).tap()
+        app.buttons["more-downloads"].tap()
+        let remove = app.buttons["map-remove-flight-merged-z8-14"]
+        for _ in 0..<4 where !remove.isHittable { app.scrollViews.firstMatch.swipeUp() }
+        XCTAssertTrue(remove.isHittable)
+        remove.tap()
+        let alert = app.alerts["Remove All Israel Full detail?"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.buttons["Remove"].tap()
+        XCTAssertTrue(app.staticTexts["map-removal-status-flight-merged-z8-14"].waitForExistence(timeout: 8))
+
+        tab(named: "Flight Plans", in: app).tap()
+        XCTAssertTrue(fit.waitForExistence(timeout: 8))
+        XCTAssertEqual(reviewMap.label, reviewLabel)
+        XCTAssertLessThan(try rasterPixels(fullDetail: true, matching: { $0 < 0.015 }), 0.015)
+        captureEvidence("298-review-bundled-fallback")
+
+        tab(named: "Cockpit", in: app).tap()
+        XCTAssertEqual(routeAction.label, routeActionLabel)
+        assertCamera(camera, remainsOn: cockpit)
+        XCTAssertLessThan(try rasterPixels(fullDetail: true, matching: { $0 < 0.015 }), 0.015)
+        captureEvidence("298-cockpit-bundled-fallback")
+        revealNavigationMapLayers(in: app)
+        app.buttons["navigation-map-layers"].tap()
+        XCTAssertTrue(app.buttons["select-navigation-map-bundled-north"].isSelected)
+        XCTAssertFalse(app.buttons["select-navigation-map-flight-merged-z8-14"].exists)
+        captureEvidence("298-retired-map-absent-from-chooser")
+
+        app.terminate()
+        app.launchForTesting()
+        let resume = app.buttons["Continue Flight"]
+        XCTAssertTrue(resume.waitForExistence(timeout: 10))
+        resume.tap()
+        dismissCockpitSidebar(in: app)
+        XCTAssertTrue(routeAction.waitForExistence(timeout: 8))
+        XCTAssertEqual(routeAction.label, routeActionLabel)
+        revealNavigationMapLayers(in: app)
+        app.buttons["navigation-map-layers"].tap()
+        XCTAssertTrue(app.buttons["select-navigation-map-bundled-north"].isSelected)
+        XCTAssertFalse(app.buttons["select-navigation-map-flight-merged-z8-14"].exists)
+        app.buttons["close-navigation-map"].tap()
+        XCTAssertLessThan(try rasterPixels(fullDetail: true, matching: { $0 < 0.015 }), 0.015)
+        captureEvidence("298-cockpit-after-relaunch")
+
+        tab(named: "Flight Plans", in: app).tap()
+        if !fit.exists {
+            XCTAssertTrue(planRow.waitForExistence(timeout: 8))
+            planRow.tap()
+        }
+        XCTAssertTrue(fit.waitForExistence(timeout: 8))
+        XCTAssertEqual(reviewMap.label, reviewLabel)
+        XCTAssertLessThan(try rasterPixels(fullDetail: true, matching: { $0 < 0.015 }), 0.015)
+        captureEvidence("298-review-after-relaunch")
+    }
+
+    @MainActor
     func testOfflineMapRecoveryRedownloadRequiresSeparateSelection() throws {
         XCUIDevice.shared.orientation = .portrait
         let app = launchCockpit(planData: try rasterProofPlanData(), fixtureEnvironment: [

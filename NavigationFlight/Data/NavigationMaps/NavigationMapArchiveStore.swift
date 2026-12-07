@@ -82,6 +82,21 @@ nonisolated struct NavigationMapPaths: Sendable {
 actor NavigationMapArchiveStore {
     nonisolated enum ReadError: Error { case unreadableReceipt }
 
+    nonisolated struct RemovalIntent: Codable, Equatable, Sendable {
+        let generation: UUID
+        let artifact: NavigationMapArtifactPin
+        let wasActive: Bool
+        let wasMissing: Bool
+    }
+
+    nonisolated struct RemovalResult: Sendable {
+        enum Outcome: Equatable, Sendable { case removed, missing, retained }
+
+        let intent: RemovalIntent
+        let outcome: Outcome
+        let receiptFinalized: Bool
+    }
+
     private struct Record: Codable, Sendable {
         let artifact: NavigationMapArtifactPin
         let generation: UUID
@@ -96,6 +111,7 @@ actor NavigationMapArchiveStore {
         var unavailableReleaseOperationID: UUID?
         var installed: [Record] = []
         var redownloads: Set<NavigationMapID>?
+        var removal: RemovalIntent?
     }
 
     private let paths: NavigationMapPaths
@@ -103,6 +119,7 @@ actor NavigationMapArchiveStore {
     private let beforeReceiptRead: @Sendable () throws -> Void
     private var lastDigestCheck: (generation: UUID, stamp: NavigationMapArchive.FileStamp)?
     private let beforeReceiptWrite: @Sendable (URL) throws -> Void
+    private let beforeArchiveUnlink: @Sendable (URL) throws -> Void
     private var receiptURL: URL { paths.root.appending(path: "receipt.json") }
 
     init(
@@ -111,12 +128,14 @@ actor NavigationMapArchiveStore {
             (try? $0.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage
         },
         beforeReceiptRead: @escaping @Sendable () throws -> Void = {},
+        beforeArchiveUnlink: @escaping @Sendable (URL) throws -> Void = { _ in },
         beforeReceiptWrite: @escaping @Sendable (URL) throws -> Void = { _ in }
     ) {
         self.paths = paths
         self.availableCapacity = availableCapacity
         self.beforeReceiptRead = beforeReceiptRead
         self.beforeReceiptWrite = beforeReceiptWrite
+        self.beforeArchiveUnlink = beforeArchiveUnlink
     }
 
     func prepare() throws {
@@ -141,7 +160,7 @@ actor NavigationMapArchiveStore {
         try save(receipt)
     }
 
-    func activeSelection() throws -> NavigationMapSelection { try readReceipt().active }
+    func activeSelection() throws -> NavigationMapSelection { try savedSelection().selection }
 
     struct SavedSelection: Sendable {
         let selection: NavigationMapSelection
@@ -150,7 +169,7 @@ actor NavigationMapArchiveStore {
     }
 
     func savedSelection() throws -> SavedSelection {
-        let receipt = try readReceipt()
+        let receipt = try readReceiptResolvingCompletedRemoval()
         let savedMapID = receipt.installed.first { receipt.active == .installed(generation: $0.generation) }?.artifact.id
         return SavedSelection(selection: receipt.active, savedMapID: savedMapID, redownloads: receipt.redownloads ?? [])
     }
@@ -159,13 +178,14 @@ actor NavigationMapArchiveStore {
         let receipt = try readReceipt()
         var maps: [InstalledNavigationMap] = []
         for record in receipt.installed {
-            guard receipt.redownloads?.contains(record.artifact.id) != true,
+            guard receipt.removal?.generation != record.generation,
+                  receipt.redownloads?.contains(record.artifact.id) != true,
                   let offer = catalog[record.artifact.id], NavigationMapArtifactPin(offer) == record.artifact else {
                 continue
             }
             let map = InstalledNavigationMap(offer: offer, generation: record.generation, archiveURL: paths.archive(record.generation))
             do {
-                try await checkReadable(map, record: record)
+                try await checkReadable(map)
                 maps.append(map)
             } catch CocoaError.fileReadNoPermission where defersProtectedDataErrors {
                 throw CocoaError(.fileReadNoPermission)
@@ -179,14 +199,23 @@ actor NavigationMapArchiveStore {
 
     @discardableResult
     func checkReadable(_ map: InstalledNavigationMap, verifyDigest: Bool = false) async throws -> NavigationMapArchive.FileStamp {
+        let record = try readableRecord(for: map)
+        let stamp = try await checkReadable(map, record: record, verifyDigest: verifyDigest)
+        // A concurrent verifier may suspend while removal takes ownership.
+        _ = try readableRecord(for: map)
+        return stamp
+    }
+
+    private func readableRecord(for map: InstalledNavigationMap) throws -> Record {
         let receipt = try readReceipt()
-        guard receipt.redownloads?.contains(map.offer.id) != true,
+        guard receipt.removal?.generation != map.generation,
+              receipt.redownloads?.contains(map.offer.id) != true,
               let record = receipt.installed.first(where: { $0.generation == map.generation }),
               record.artifact == NavigationMapArtifactPin(map.offer),
               paths.archive(map.generation) == map.archiveURL else {
             throw NavigationMapFailure.integrity
         }
-        return try await checkReadable(map, record: record, verifyDigest: verifyDigest)
+        return record
     }
 
     @discardableResult
@@ -228,7 +257,8 @@ actor NavigationMapArchiveStore {
         var receipt = try readReceipt()
         guard receipt.active == previous else { throw NavigationMapFailure.installation }
         if let map {
-            guard receipt.installed.contains(where: { $0.generation == map.generation }),
+            guard receipt.removal?.generation != map.generation,
+                  receipt.installed.contains(where: { $0.generation == map.generation }),
                   receipt.redownloads?.contains(map.offer.id) != true,
                   (try? NavigationMapArchive.fileStamp(map.archiveURL)) == preparedStamp else {
                 throw SelectionFailure.archiveUnavailable
@@ -242,7 +272,8 @@ actor NavigationMapArchiveStore {
 
     func fallBack(from selection: NavigationMapSelection, unavailable id: NavigationMapID?) throws {
         var receipt = try readReceipt()
-        guard receipt.active == selection else { return }
+        guard receipt.active == selection,
+              receipt.removal.map({ selection != .installed(generation: $0.generation) }) ?? true else { return }
         receipt.active = .bundledNorth
         if let id { receipt.redownloads = (receipt.redownloads ?? []).union([id]) }
         try save(receipt)
@@ -250,7 +281,8 @@ actor NavigationMapArchiveStore {
 
     func reserve(_ operation: NavigationMapOperation) throws -> Bool {
         var receipt = try readReceipt()
-        guard receipt.pending == nil, !receipt.installed.contains(where: { $0.generation == operation.id }) else {
+        guard receipt.pending == nil, receipt.removal?.artifact.id != operation.artifact.id,
+              !receipt.installed.contains(where: { $0.generation == operation.id }) else {
             return false
         }
         let metadataReserve: Int64 = 2 * 1024 * 1024
@@ -332,6 +364,107 @@ actor NavigationMapArchiveStore {
         try? FileManager.default.removeItem(at: paths.staged(operation.id))
         try? FileManager.default.removeItem(at: paths.archive(operation.id))
         return true
+    }
+
+    func beginRemoval(_ map: InstalledNavigationMap) throws -> RemovalIntent? {
+        var receipt = try readReceipt()
+        let artifact = NavigationMapArtifactPin(map.offer)
+        guard receipt.removal == nil, receipt.pending?.artifact.id != map.offer.id,
+              receipt.installed.contains(where: { $0.generation == map.generation && $0.artifact == artifact }),
+              paths.archive(map.generation) == map.archiveURL else { return nil }
+
+        let intent = RemovalIntent(
+            generation: map.generation, artifact: artifact,
+            wasActive: receipt.active == .installed(generation: map.generation),
+            wasMissing: try !archiveExists(map.archiveURL)
+        )
+        receipt.removal = intent
+        try save(receipt)
+        return intent
+    }
+
+    // The caller must finish detaching the generation before entering this method.
+    func finishRemoval(_ intent: RemovalIntent) throws -> RemovalResult? {
+        let receipt = try readReceipt()
+        guard receipt.removal == intent,
+              receipt.installed.contains(where: { $0.generation == intent.generation && $0.artifact == intent.artifact })
+        else { return nil }
+
+        let archive = paths.archive(intent.generation)
+        do {
+            if try archiveExists(archive) {
+                try beforeArchiveUnlink(archive)
+                try unlinkArchive(archive)
+            }
+        } catch {
+            if try archiveExists(archive) {
+                return finalizeRemoval(intent, outcome: .retained, in: receipt)
+            }
+        }
+        return finalizeRemoval(intent, outcome: intent.wasMissing ? .missing : .removed, in: receipt)
+    }
+
+    // Process death with a file still present means unlink did not happen.
+    // Replaying the receipt never unlinks an archive.
+    func reconcileRemoval() throws -> RemovalResult? {
+        let receipt = try readReceipt()
+        guard let intent = receipt.removal else { return nil }
+        let exists = try archiveExists(paths.archive(intent.generation))
+        let outcome: RemovalResult.Outcome = exists ? .retained : (intent.wasMissing ? .missing : .removed)
+        return finalizeRemoval(intent, outcome: outcome, in: receipt)
+    }
+
+    private func finalizeRemoval(
+        _ intent: RemovalIntent, outcome: RemovalResult.Outcome, in original: Receipt
+    ) -> RemovalResult {
+        var receipt = original
+        applyRemoval(intent, outcome: outcome, to: &receipt)
+        do {
+            try save(receipt)
+            return RemovalResult(intent: intent, outcome: outcome, receiptFinalized: true)
+        } catch {
+            // The durable intent makes a completed unlink recoverable even if this write fails.
+            return RemovalResult(intent: intent, outcome: outcome, receiptFinalized: false)
+        }
+    }
+
+    private func applyRemoval(_ intent: RemovalIntent, outcome: RemovalResult.Outcome, to receipt: inout Receipt) {
+        receipt.removal = nil
+        guard outcome != .retained else { return }
+        receipt.installed.removeAll { $0.generation == intent.generation && $0.artifact == intent.artifact }
+        if receipt.active == .installed(generation: intent.generation) {
+            receipt.active = .bundledNorth
+            if outcome == .missing {
+                receipt.redownloads = (receipt.redownloads ?? []).union([intent.artifact.id])
+            }
+        }
+    }
+
+    private func readReceiptResolvingCompletedRemoval() throws -> Receipt {
+        var receipt = try readReceipt()
+        if let intent = receipt.removal, try !archiveExists(paths.archive(intent.generation)) {
+            applyRemoval(intent, outcome: intent.wasMissing ? .missing : .removed, to: &receipt)
+        }
+        return receipt
+    }
+
+    private func unlinkArchive(_ archive: URL) throws {
+        try archive.withUnsafeFileSystemRepresentation { path in
+            guard let path else { throw CocoaError(.fileWriteInvalidFileName) }
+            guard unlink(path) == 0 || errno == ENOENT else {
+                throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
+            }
+        }
+    }
+
+    private func archiveExists(_ archive: URL) throws -> Bool {
+        try archive.withUnsafeFileSystemRepresentation { path in
+            guard let path else { throw CocoaError(.fileReadInvalidFileName) }
+            var info = stat()
+            if lstat(path, &info) == 0 { return true }
+            if errno == ENOENT { return false }
+            throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
+        }
     }
 
     func discardStaged(_ operation: NavigationMapOperation) {

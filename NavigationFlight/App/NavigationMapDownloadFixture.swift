@@ -9,12 +9,18 @@ nonisolated enum NavigationMapTestArchive {
 
     static func offer(_ source: NavigationMapOffer, padded: Bool = false) -> NavigationMapOffer {
         let detail = source.id.detail
+        let digest: String
+        if !padded {
+            digest = detail == .compact ? compactDigest : fullDigest
+        } else if source.id == .init(area: .south, detail: .full) {
+            digest = paddedSouthFullDigest
+        } else {
+            digest = detail == .compact ? paddedCompactDigest : paddedFullDigest
+        }
         return NavigationMapOffer(
             id: source.id, release: source.release,
             byteCount: padded ? source.byteCount : Int64(payload(detail: detail).count),
-            sha256: detail == .compact
-                ? (padded ? paddedCompactDigest : compactDigest)
-                : (padded ? paddedFullDigest : fullDigest),
+            sha256: digest,
             bounds: source.bounds, minZoom: source.minZoom, maxZoom: source.maxZoom, url: source.url
         )
     }
@@ -32,6 +38,7 @@ nonisolated enum NavigationMapTestArchive {
     // The UI fixture keeps the approved displayed byte count. Its archive is sparse on disk.
     private static let paddedCompactDigest = "40de39c92d3df588b266a64f6767a5b2110001eac44e45f489ceeb0d904d2e1c"
     private static let paddedFullDigest = "0ed831e989e092713b3b7e710b1f86852b44922b6202a5ebce1324d142c03782"
+    private static let paddedSouthFullDigest = "bdb7dd6aa0160786291f3f75ae076cc42ad550a05730dfdc6151dbe61df5c195"
     private static let compactDigest = "d139cce52b026884627be6ef7e5faf47f53fc6650c155d5202c9c8757b91505c"
     private static let fullDigest = "0e2223f893c732c09585ee489097b6fb9705e0f34fd8b8cbc7500739888b6f8e"
 

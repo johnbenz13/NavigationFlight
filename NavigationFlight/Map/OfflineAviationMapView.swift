@@ -218,6 +218,11 @@ struct OfflineAviationMapView: UIViewRepresentable {
         return mapView
     }
 
+    static func dismantleUIView(_ mapView: MLNMapView, coordinator: Coordinator) {
+        mapView.delegate = nil
+        coordinator.navigationRaster.stop()
+    }
+
     func updateUIView(_ mapView: MLNMapView, context: Context) {
         context.coordinator.navigationRaster.input = navigationRaster
         context.coordinator.updateCameraOwnership($isCameraUserControlled)

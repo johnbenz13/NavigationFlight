@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import MapLibre
 import Synchronization
 import Testing
 @testable import NavigationFlight
@@ -971,6 +972,215 @@ struct NavigationMapLibraryTests {
         #expect(harness.transport.starts.isEmpty)
     }
 
+    @Test func inactiveRemovalKeepsSiblingAndAnUnrelatedTransferAndRejectsAnOldGeneration() async throws {
+        let harness = try Harness()
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+        let compact = try await install(harness.compact, in: library, using: harness)
+        let full = try await install(harness.full, in: library, using: harness)
+        await library.selectMap(.installed(generation: compact.generation))
+        await library.finishMapSelection(try #require(library.selectionRequest), attached: true)
+
+        await library.confirm(harness.unrelated.id)
+        let pending = try #require(harness.transport.starts.last)
+        let request = try #require(library.removalRequest(for: full))
+        #expect(!request.isActive)
+        // Presenting then dismissing a prompt never persists or unlinks anything.
+        #expect(try await harness.store.installed(catalog: harness.catalog) == [compact, full])
+        #expect(FileManager.default.fileExists(atPath: full.archiveURL.path))
+
+        await library.remove(request)
+        #expect(library.activeMap == compact)
+        #expect(library.removalNotices[full.offer.id] == .removed(switchedToBundledNorth: false))
+        #expect(!FileManager.default.fileExists(atPath: full.archiveURL.path))
+        #expect(FileManager.default.fileExists(atPath: compact.archiveURL.path))
+        #expect(try await harness.store.pending() == pending)
+        #expect(try await harness.store.installed(catalog: harness.catalog) == [compact])
+
+        let unrelatedData = NavigationMapTestArchive.payload(detail: .compact)
+        try harness.stage(pending, data: unrelatedData)
+        try await eventually { library.installed.contains { $0.generation == pending.id } }
+        let replacement = try await install(harness.full, in: library, using: harness)
+        await library.remove(request)
+        harness.transport.emit(.staged(NavigationMapOperation(id: full.generation, offer: full.offer)))
+        #expect(replacement.generation != full.generation)
+        #expect(FileManager.default.fileExists(atPath: replacement.archiveURL.path))
+        #expect(library.activeMap == compact)
+        #expect(try await harness.store.installed(catalog: harness.catalog).contains(replacement))
+    }
+
+    @Test func anUnlinkFailureRestoresTheActiveArchiveAndCanBeRetried() async throws {
+        let failOnce = Mutex(true)
+        let harness = try Harness(beforeUnlink: { _ in
+            if failOnce.withLock({ fail in defer { fail = false }; return fail }) {
+                throw CocoaError(.fileWriteNoPermission)
+            }
+        })
+        let map = try await harness.installPreviousMap(makeActive: true)
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+
+        let request = try #require(library.removalRequest(for: map))
+        #expect(request.isActive)
+        await library.remove(request)
+        #expect(library.activeMap == map)
+        #expect(library.removalNotices[map.offer.id] == .failed)
+        #expect(FileManager.default.fileExists(atPath: map.archiveURL.path))
+        #expect(try await harness.store.activeSelection() == .installed(generation: map.generation))
+        #expect(try await harness.store.installed(catalog: harness.catalog) == [map])
+        #expect(try await harness.store.reconcileRemoval() == nil)
+
+        await library.remove(try #require(library.removalRequest(for: map)))
+        #expect(library.activeSelection == .bundledNorth)
+        #expect(try await harness.store.activeSelection() == .bundledNorth)
+        #expect(!FileManager.default.fileExists(atPath: map.archiveURL.path))
+        #expect(library.selectableMaps.isEmpty)
+    }
+
+    @Test(arguments: [true, false])
+    func relaunchUsesDiskToReconcileInterruptedRemoval(unlinked: Bool) async throws {
+        let harness = try Harness()
+        let map = try await harness.installPreviousMap(makeActive: true)
+        let intent = try #require(try await harness.store.beginRemoval(map))
+        #expect(intent.wasActive)
+        #expect(try await harness.store.installed(catalog: harness.catalog).isEmpty)
+        await #expect(throws: NavigationMapFailure.integrity) { try await harness.store.checkReadable(map) }
+        if unlinked { try FileManager.default.removeItem(at: map.archiveURL) }
+
+        let reopened = NavigationMapArchiveStore(paths: harness.paths)
+        let result = try #require(try await reopened.reconcileRemoval())
+        #expect(result.outcome == (unlinked ? .removed : .retained))
+        #expect(result.receiptFinalized)
+        #expect(try await reopened.activeSelection() == (unlinked ? .bundledNorth : .installed(generation: map.generation)))
+        #expect(try await reopened.installed(catalog: harness.catalog) == (unlinked ? [] : [map]))
+        #expect(FileManager.default.fileExists(atPath: map.archiveURL.path) != unlinked)
+        #expect(try await reopened.reconcileRemoval() == nil)
+        #expect(try await reopened.finishRemoval(intent) == nil)
+    }
+
+    @Test func failedFinalizationCannotResurrectADeletedArchive() async throws {
+        let failWrite = Mutex(false)
+        let harness = try Harness(beforeUnlink: { _ in failWrite.withLock { $0 = true } }) { _ in
+            if failWrite.withLock({ $0 }) { throw CocoaError(.fileWriteUnknown) }
+        }
+        let map = try await harness.installPreviousMap(makeActive: true)
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+        await library.remove(try #require(library.removalRequest(for: map)))
+        #expect(!FileManager.default.fileExists(atPath: map.archiveURL.path))
+        #expect(library.activeSelection == .bundledNorth)
+        #expect(library.selectableMaps.isEmpty)
+        #expect(try await harness.store.activeSelection() == .bundledNorth)
+        #expect(try await harness.store.installed(catalog: harness.catalog).isEmpty)
+        let receipt = harness.paths.root.appending(path: "receipt.json")
+        let fields = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: receipt)) as? [String: Any])
+        #expect(fields["removal"] != nil)
+
+        failWrite.withLock { $0 = false }
+        let relaunched = harness.library(transport: Transport())
+        relaunched.activate()
+        try await eventually { relaunched.isReady }
+        #expect(relaunched.activeSelection == .bundledNorth)
+        #expect(relaunched.installed.isEmpty)
+        #expect(relaunched.removalNotices[map.offer.id] == .removed(switchedToBundledNorth: true))
+        #expect(try await harness.store.reconcileRemoval() == nil)
+    }
+
+    @Test func removingAnAlreadyMissingActiveFileOffersRedownload() async throws {
+        let harness = try Harness()
+        let map = try await harness.installPreviousMap(makeActive: true)
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+        try FileManager.default.removeItem(at: map.archiveURL)
+
+        await library.remove(try #require(library.removalRequest(for: map)))
+        #expect(library.selectionNotice == .unavailable(map.offer.id))
+        #expect(library.redownloads == [map.offer.id])
+        #expect(library.selectableMaps.isEmpty)
+        #expect(try await harness.store.savedSelection().redownloads == [map.offer.id])
+        #expect(try await harness.store.activeSelection() == .bundledNorth)
+    }
+
+    @Test func bothRetainedMapLibreStylesDetachBeforeUnlinkAndKeepTheirOverlays() async throws {
+        let detachedCount = DetachmentCount()
+        let harness = try Harness(beforeUnlink: { url in
+            guard detachedCount.value.withLock({ $0 }) == 2, FileManager.default.fileExists(atPath: url.path) else {
+                throw CocoaError(.fileWriteUnknown)
+            }
+        })
+        let archive = try await harness.installPreviousMap(makeActive: true)
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+        let resources = BundledAviationMapResourceProvider()
+        let styleURL = try #require(resources.styleURL())
+        let bundled = try #require(resources.chartURL())
+        let maps = (0..<2).map { _ in
+            MLNMapView(frame: CGRect(x: 0, y: 0, width: 320, height: 240), styleURL: styleURL)
+        }
+        try await eventually { maps.allSatisfy { $0.style != nil } }
+        let readers = try maps.map { map in
+            let style = try #require(map.style)
+            let route = MLNShapeSource(identifier: "route", shape: nil, options: nil)
+            let overlay = MLNLineStyleLayer(identifier: "overlay", source: route)
+            style.addSource(route)
+            style.addLayer(overlay)
+            let renderer = NavigationMapRasterRenderer()
+            renderer.input = NavigationMapRasterInput(library: library)
+            renderer.update(on: map, style: style, below: overlay, bundledURL: bundled)
+            let source = try #require(style.sources.first { $0.identifier.hasPrefix("navigation-raster-") })
+            let proof = RasterDetachProof(renderer: renderer, style: style, sourceID: source.identifier, count: detachedCount)
+            library.registerRasterConsumer(proof)
+            return proof
+        }
+
+        await library.remove(try #require(library.removalRequest(for: archive)))
+        #expect(detachedCount.value.withLock { $0 } == 2)
+        #expect(!FileManager.default.fileExists(atPath: archive.archiveURL.path))
+        #expect(library.activeSelection == .bundledNorth)
+        for (map, reader) in zip(maps, readers) {
+            let overlay = try #require(reader.style.layer(withIdentifier: "overlay"))
+            // Even a callback with the old input must keep the bundled source.
+            reader.renderer.update(on: map, style: reader.style, below: overlay, bundledURL: bundled)
+            #expect(reader.style.source(withIdentifier: reader.sourceID) == nil)
+            #expect(reader.style.source(withIdentifier: "route") != nil)
+            #expect(reader.style.sources.filter { $0.identifier.hasPrefix("navigation-raster-") }.count == 1)
+        }
+    }
+
+    private nonisolated final class DetachmentCount: Sendable {
+        let value = Mutex(0)
+    }
+
+    private final class RasterDetachProof: NavigationMapRasterConsumer {
+        let renderer: NavigationMapRasterRenderer
+        let style: MLNStyle
+        let sourceID: String
+        let count: DetachmentCount
+
+        init(renderer: NavigationMapRasterRenderer, style: MLNStyle, sourceID: String, count: DetachmentCount) {
+            self.renderer = renderer
+            self.style = style
+            self.sourceID = sourceID
+            self.count = count
+        }
+
+        func refreshRaster() { renderer.refreshRaster() }
+
+        func detachArchive(generation: UUID) -> Bool {
+            guard renderer.detachArchive(generation: generation),
+                  style.source(withIdentifier: sourceID) == nil,
+                  style.layer(withIdentifier: sourceID + "-layer") == nil,
+                  style.layer(withIdentifier: "overlay") != nil else { return false }
+            count.value.withLock { $0 += 1 }
+            return true
+        }
+    }
+
     private func eventually(_ condition: @MainActor () -> Bool) async throws {
         let deadline = ContinuousClock.now + .seconds(5)
         while !condition(), ContinuousClock.now < deadline {
@@ -983,6 +1193,7 @@ struct NavigationMapLibraryTests {
         let catalog: NavigationMapCatalog
         let compact: NavigationMapOffer
         let full: NavigationMapOffer
+        let unrelated: NavigationMapOffer
         let paths: NavigationMapPaths
         let store: NavigationMapArchiveStore
         let transport = Transport()
@@ -990,15 +1201,18 @@ struct NavigationMapLibraryTests {
         init(
             availableCapacity: @escaping @Sendable (URL) -> Int64? = { _ in nil },
             beforeRead: @escaping @Sendable () throws -> Void = {},
+            beforeUnlink: @escaping @Sendable (URL) throws -> Void = { _ in },
             beforeWrite: @escaping @Sendable (URL) throws -> Void = { _ in }
         ) throws {
             let pinned = try NavigationMapCatalog.bundled()
             compact = NavigationMapTestArchive.offer(try #require(pinned[.init(area: .south, detail: .compact)]))
             full = NavigationMapTestArchive.offer(try #require(pinned[.init(area: .south, detail: .full)]))
-            catalog = NavigationMapCatalog(offers: [compact, full])
+            unrelated = NavigationMapTestArchive.offer(try #require(pinned[.init(area: .allIsrael, detail: .compact)]))
+            catalog = NavigationMapCatalog(offers: [compact, full, unrelated])
             paths = NavigationMapPaths(root: URL.temporaryDirectory.appending(path: UUID().uuidString))
             store = NavigationMapArchiveStore(
-                paths: paths, availableCapacity: availableCapacity, beforeReceiptRead: beforeRead, beforeReceiptWrite: beforeWrite
+                paths: paths, availableCapacity: availableCapacity, beforeReceiptRead: beforeRead,
+                beforeArchiveUnlink: beforeUnlink, beforeReceiptWrite: beforeWrite
             )
         }
 

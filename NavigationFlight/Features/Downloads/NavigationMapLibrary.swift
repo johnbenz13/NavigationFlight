@@ -1,6 +1,12 @@
 import Foundation
 import Observation
 
+@MainActor
+protocol NavigationMapRasterConsumer: AnyObject {
+    func detachArchive(generation: UUID) -> Bool
+    func refreshRaster()
+}
+
 @MainActor @Observable
 final class NavigationMapLibrary {
     enum Transfer: Equatable {
@@ -42,6 +48,16 @@ final class NavigationMapLibrary {
         case rejected(attempted: String, retained: String)
     }
 
+    struct RemovalRequest: Equatable {
+        let map: InstalledNavigationMap
+        let isActive: Bool
+    }
+
+    enum RemovalNotice: Equatable {
+        case removed(switchedToBundledNorth: Bool)
+        case failed
+    }
+
     let catalog: NavigationMapCatalog
     private(set) var installed: [InstalledNavigationMap] = []
     private(set) var activeSelection = NavigationMapSelection.bundledNorth
@@ -54,8 +70,22 @@ final class NavigationMapLibrary {
     }
 
     var selectableMaps: [InstalledNavigationMap] {
-        catalog.offers.compactMap { offer in installed.first { $0.offer.id == offer.id } }
+        catalog.offers.compactMap { offer in
+            installed.first { $0.offer.id == offer.id && $0.generation != retiringGeneration }
+        }
     }
+
+    var renderedMap: InstalledNavigationMap? {
+        guard let activeMap, activeMap.generation != retiringGeneration else { return nil }
+        return activeMap
+    }
+
+    private(set) var removalNotices: [NavigationMapID: RemovalNotice] = [:]
+    private var removalInProgress = false
+    private var retiringGeneration: UUID?
+    @ObservationIgnored private let rasterConsumers = NSHashTable<AnyObject>.weakObjects()
+    @ObservationIgnored private var removalTarget: UUID?
+    @ObservationIgnored private var unreconciledRemoval: UUID?
 
     @ObservationIgnored private var selectionPreparationID: UUID?
     @ObservationIgnored private var isCommittingSelection = false
@@ -137,6 +167,9 @@ final class NavigationMapLibrary {
                 }
             }
         }
+        if isReady, unreconciledRemoval != nil, !removalInProgress {
+            Task { await retryRemovalReconciliation() }
+        }
         if !isReady, startup == nil {
             startup = Task { [weak self] in await self?.restore() }
         } else if case let .verifying(offer) = transfer, let operation {
@@ -151,7 +184,7 @@ final class NavigationMapLibrary {
     }
 
     func selectMap(_ selection: NavigationMapSelection) async {
-        guard isReady, !isCommittingSelection else { return }
+        guard isReady, removalTarget == nil, !isCommittingSelection else { return }
         let id = UUID()
         selectionPreparationID = id
         selectionRequest = nil
@@ -177,7 +210,7 @@ final class NavigationMapLibrary {
     }
 
     func finishMapSelection(_ request: SelectionRequest, attached: Bool) async {
-        guard request == selectionRequest, !isCommittingSelection else { return }
+        guard request == selectionRequest, removalTarget == nil, !isCommittingSelection else { return }
         guard attached else {
             selectionRequest = nil
             reject(request.map)
@@ -193,6 +226,7 @@ final class NavigationMapLibrary {
             }
         }
         do {
+            try await reconcileRemovalReceiptIfNeeded()
             try await persistFallbackIfNeeded()
             try await store.setActive(request.map, replacing: activeSelection, matching: request.fileStamp)
             activeSelection = request.selection
@@ -210,14 +244,16 @@ final class NavigationMapLibrary {
     func dismissSelectionNotice() { selectionNotice = nil }
 
     func checkActiveArchive(_ map: InstalledNavigationMap, rendererFault: Bool = false) async {
-        guard activeMap == map, protectedDataAvailable() else { return }
+        guard activeMap == map, map.generation != removalTarget,
+              map.generation != unreconciledRemoval, protectedDataAvailable() else { return }
         let check = ActiveArchiveCheck(generation: map.generation, verifiesDigest: rendererFault)
         guard activeArchiveChecks.insert(check).inserted else { return }
         defer { activeArchiveChecks.remove(check) }
         do {
             try await store.checkReadable(map, verifyDigest: rendererFault)
         } catch {
-            guard protectedDataAvailable(), activeMap == map else { return }
+            guard protectedDataAvailable(), activeMap == map, map.generation != removalTarget,
+                  map.generation != unreconciledRemoval else { return }
             if isCommittingSelection {
                 deferredActiveFault = map
                 return
@@ -249,6 +285,116 @@ final class NavigationMapLibrary {
             try await store.fallBack(from: fallback.selection, unavailable: fallback.id)
             if pendingFallback?.selection == fallback.selection { pendingFallback = nil }
         }
+    }
+
+    func registerRasterConsumer(_ consumer: any NavigationMapRasterConsumer) {
+        rasterConsumers.add(consumer)
+    }
+
+    func unregisterRasterConsumer(_ consumer: any NavigationMapRasterConsumer) {
+        rasterConsumers.remove(consumer)
+    }
+
+    private var liveRasterConsumers: [any NavigationMapRasterConsumer] {
+        rasterConsumers.allObjects.compactMap { $0 as? any NavigationMapRasterConsumer }
+    }
+
+    func canRemove(_ map: InstalledNavigationMap) -> Bool {
+        isReady && !removalInProgress && !isCommittingSelection && installed.contains(map)
+            && !(transfer.isBusy && transfer.offer?.id == map.offer.id)
+    }
+
+    func removalRequest(for map: InstalledNavigationMap) -> RemovalRequest? {
+        guard canRemove(map) else { return nil }
+        return RemovalRequest(map: map, isActive: activeMap == map)
+    }
+
+    func remove(_ request: RemovalRequest) async {
+        let map = request.map
+        let id = map.offer.id
+        guard canRemove(map) else { return }
+        guard request.isActive == (activeMap == map) else {
+            removalNotices[id] = .failed
+            return
+        }
+        removalInProgress = true
+        removalTarget = map.generation
+        selectionPreparationID = nil
+        selectionRequest = nil
+        defer {
+            removalTarget = nil
+            if retiringGeneration != nil {
+                retiringGeneration = nil
+                for consumer in liveRasterConsumers { consumer.refreshRaster() }
+            }
+            removalInProgress = false
+        }
+        do {
+            try await reconcileRemovalReceiptIfNeeded()
+            try await persistFallbackIfNeeded()
+            guard let intent = try await store.beginRemoval(map) else {
+                removalNotices[id] = .failed
+                return
+            }
+            unreconciledRemoval = intent.generation
+
+            // A retained or newly created view cannot attach the retiring generation.
+            retiringGeneration = map.generation
+            var allDetached = true
+            for consumer in liveRasterConsumers {
+                if !consumer.detachArchive(generation: map.generation) { allDetached = false }
+            }
+            guard allDetached else {
+                try await reconcileRemovalReceiptIfNeeded()
+                removalNotices[id] = .failed
+                return
+            }
+            guard let result = try await store.finishRemoval(intent) else {
+                removalNotices[id] = .failed
+                return
+            }
+            applyRemoval(result, reportsRetained: true)
+        } catch {
+            removalNotices[id] = .failed
+        }
+    }
+
+    private func applyRemoval(_ result: NavigationMapArchiveStore.RemovalResult, reportsRetained: Bool) {
+        unreconciledRemoval = result.receiptFinalized ? nil : result.intent.generation
+        let intent = result.intent
+        let id = intent.artifact.id
+        guard result.outcome != .retained else {
+            if reportsRetained { removalNotices[id] = .failed }
+            return
+        }
+
+        installed.removeAll { $0.generation == intent.generation }
+        if activeSelection == .installed(generation: intent.generation) {
+            activeSelection = .bundledNorth
+            selectionNotice = nil
+        }
+        if result.outcome == .missing, intent.wasActive {
+            redownloads.insert(id)
+            selectionNotice = .unavailable(id)
+        } else {
+            removalNotices[id] = .removed(switchedToBundledNorth: intent.wasActive)
+        }
+    }
+
+    private func reconcileRemovalReceiptIfNeeded() async throws {
+        guard unreconciledRemoval != nil else { return }
+        guard let result = try await store.reconcileRemoval() else {
+            unreconciledRemoval = nil
+            return
+        }
+        applyRemoval(result, reportsRetained: false)
+    }
+
+    private func retryRemovalReconciliation() async {
+        guard unreconciledRemoval != nil, !removalInProgress else { return }
+        removalInProgress = true
+        defer { removalInProgress = false }
+        try? await reconcileRemovalReceiptIfNeeded()
     }
 
     func onBackgroundEvents(_ completion: @escaping () -> Void) {
@@ -299,8 +445,10 @@ final class NavigationMapLibrary {
         guard canDownload(id), operation == nil else { return }
 
         let operation = NavigationMapOperation(offer: offer)
+        removalNotices[id] = nil
         transfer = .preparing(offer)
         do {
+            await retryRemovalReconciliation()
             try await persistFallbackIfNeeded()
             guard try await store.reserve(operation) else {
                 transfer = .failed(offer, .interrupted)
@@ -343,6 +491,12 @@ final class NavigationMapLibrary {
         let tasks = await transport.tasks()
         do {
             try await store.prepare()
+            if let removal = try await store.reconcileRemoval() {
+                if removal.outcome == .retained, !removal.receiptFinalized {
+                    throw CocoaError(.fileWriteUnknown)
+                }
+                applyRemoval(removal, reportsRetained: false)
+            }
             unavailableReleaseOperationID = try await store.unavailableReleaseOperationID()
             let saved = try await store.savedSelection()
             installed = try await store.installed(catalog: catalog, defersProtectedDataErrors: !protectedDataAvailable())

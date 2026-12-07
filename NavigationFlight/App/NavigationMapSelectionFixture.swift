@@ -1,6 +1,7 @@
 #if DEBUG && targetEnvironment(simulator)
 import CryptoKit
 import Foundation
+import Synchronization
 
 /// Seeds the MAP-01 archives through the real install receipt and uses an offline transfer for redownload.
 @MainActor
@@ -13,6 +14,12 @@ final class NavigationMapSelectionFixture: NavigationMapTransport {
     private let scenario: String
     private let inputs: URL
     private var prepared = false
+    private let usesCatalogSizes: Bool
+    private static let sizedRemovalIDs: Set<NavigationMapID> = [
+        .init(area: .south, detail: .compact),
+        .init(area: .south, detail: .full),
+        .init(area: .allIsrael, detail: .full),
+    ]
 
     var library: NavigationMapLibrary {
         NavigationMapLibrary(catalog: catalog, store: store, transport: self)
@@ -20,14 +27,24 @@ final class NavigationMapSelectionFixture: NavigationMapTransport {
 
     init(catalog: NavigationMapCatalog, testID: String, scenario: String) throws {
         self.scenario = scenario
+        usesCatalogSizes = ["removal-sized", "removal-failure"].contains(scenario)
         let directory = URL.temporaryDirectory.appending(path: "\(testID)-map-selection")
         paths = NavigationMapPaths(root: directory)
-        store = NavigationMapArchiveStore(paths: paths)
+        let failRemoval = Mutex(scenario == "removal-failure")
+        store = NavigationMapArchiveStore(paths: paths, beforeArchiveUnlink: { _ in
+            if failRemoval.withLock({ fail in defer { fail = false }; return fail }) {
+                throw CocoaError(.fileWriteNoPermission)
+            }
+        })
         inputs = directory.appending(path: "Fixtures")
         try MapRasterProofArchive.prepare(in: inputs)
         let compact = try Data(contentsOf: MapRasterProofArchive.url(for: .compact, in: inputs))
         let full = try Data(contentsOf: MapRasterProofArchive.url(for: .full, in: inputs))
+        let usesCatalogSizes = self.usesCatalogSizes
         self.catalog = NavigationMapCatalog(offers: catalog.offers.map { offer in
+            if usesCatalogSizes {
+                return Self.sizedRemovalIDs.contains(offer.id) ? NavigationMapTestArchive.offer(offer, padded: true) : offer
+            }
             let bytes = offer.id.detail == .compact ? compact : full
             return NavigationMapOffer(
                 id: offer.id, release: offer.release,
@@ -46,12 +63,13 @@ final class NavigationMapSelectionFixture: NavigationMapTransport {
         do {
             try await store.prepare()
             switch scenario {
-            case "seeded", "seeded-full", "reject-candidate":
-                let selected = scenario == "seeded-full" ? NavigationMapID(area: .allIsrael, detail: .full)
+            case "seeded", "seeded-full", "reject-candidate", "removal-sized", "removal-failure":
+                let selected = (scenario == "seeded-full" || usesCatalogSizes)
+                    ? NavigationMapID(area: .allIsrael, detail: .full)
                     : NavigationMapID(area: .north, detail: .compact)
                 let marker = paths.root.appending(path: "seeded")
                 guard !FileManager.default.fileExists(atPath: marker.path) else { break }
-                for offer in catalog.offers {
+                for offer in catalog.offers where !usesCatalogSizes || Self.sizedRemovalIDs.contains(offer.id) {
                     let operation = NavigationMapOperation(offer: offer)
                     let map = try await install(operation, offer: offer)
                     if offer.id == selected {
@@ -85,8 +103,12 @@ final class NavigationMapSelectionFixture: NavigationMapTransport {
 
     private func stage(_ operation: NavigationMapOperation, offer: NavigationMapOffer) throws -> URL {
         let url = paths.staged(operation)
-        let source = MapRasterProofArchive.url(for: offer.id.detail == .compact ? .compact : .full, in: inputs)
-        try FileManager.default.copyItem(at: source, to: url)
+        if usesCatalogSizes {
+            try NavigationMapTestArchive.write(offer, to: url)
+        } else {
+            let source = MapRasterProofArchive.url(for: offer.id.detail == .compact ? .compact : .full, in: inputs)
+            try FileManager.default.copyItem(at: source, to: url)
+        }
         return url
     }
 

@@ -108,6 +108,9 @@ Unresolved owner decisions: none identified at preflight.
   secondary helpers were not changed or certified by this R1 correction.
 - R2 diagnosis at original reviewed binary `3b87cb0cbfd3d51e1c53ee50ab8f1a4f01f1829f8f2b01b881e7eb6db40938df`:
   manual reference iPad session, default-size portrait 834×1194, iPadOS 27.2.
+  Manual device UUID `07C2B017-8241-45BD-B859-E82C930C634F` is the fourth-generation
+  11-inch iPad, distinct from the automated M5 destination above. Exact device,
+  binary and capture hashes: [R2 provenance](review-r2-provenance.json).
   [Cold push](review-r2-initial-screenshot.png) / [hierarchy](review-r2-initial-hierarchy.txt)
   puts Back center y118 versus tab center y54. [Tab return](review-r2-tab-return-screenshot.png)
   / [hierarchy](review-r2-tab-return-hierarchy.txt) aligns both at y54, same binary

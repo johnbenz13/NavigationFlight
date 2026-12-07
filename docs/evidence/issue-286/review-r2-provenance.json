@@ -1,0 +1,33 @@
+{
+  "reviewedSourceRevision": "158878cb611ac6e50e4f55dad03a59eea90f99f9",
+  "candidateExecutableSHA256": "3b87cb0cbfd3d51e1c53ee50ab8f1a4f01f1829f8f2b01b881e7eb6db40938df",
+  "manualDevice": {
+    "requestedIdentifier": "AP01-iPad-11-Reference",
+    "returnedUUID": "07C2B017-8241-45BD-B859-E82C930C634F",
+    "model": "iPad Pro (11-inch) fourth generation",
+    "osVersion": "27.2",
+    "portraitViewportPoints": [
+      834,
+      1194
+    ],
+    "textSize": "default"
+  },
+  "captureTool": "Xcode DeviceInteractionSynthesize",
+  "states": {
+    "initial": {
+      "backCenterY": 118,
+      "tabCenterY": 54
+    },
+    "tabReturn": {
+      "backCenterY": 54,
+      "tabCenterY": 54
+    }
+  },
+  "note": "Manual device is distinct from automated R1 M5 destination 5D24EA92-83E2-4BE0-9A50-54AA1599984A. Original build provenance is the recorded implementation build; no independent source-to-binary rebuild of the reviewed baseline was performed. Same installed binary used for both manual states.",
+  "sha256": {
+    "review-r2-initial-screenshot.png": "94152e4fa5a719addc77b46b386d1c4a6ed976841915641dc43409629e9ebc9e",
+    "review-r2-initial-hierarchy.txt": "9ae93670feacfa1c5fed011be8c736e82543f3a3aba4939b0c95feb4b7271707",
+    "review-r2-tab-return-screenshot.png": "4795c97ae0ecef35aff9fe2c9f3847913d99914cda7360c7db77ad6c78bc401c",
+    "review-r2-tab-return-hierarchy.txt": "f115e70a8e62008d355b4ad5c7f431dc0c5918d02be8032d4415a863ab047fef"
+  }
+}

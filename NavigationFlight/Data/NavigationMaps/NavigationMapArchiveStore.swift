@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
 
-nonisolated struct NavigationMapArtifactPin: Equatable, Codable, Sendable {
+nonisolated struct NavigationMapArtifactPin: Hashable, Codable, Sendable {
     let id: NavigationMapID
     let release: String
     let artifactID: String
@@ -17,7 +17,7 @@ nonisolated struct NavigationMapArtifactPin: Equatable, Codable, Sendable {
     }
 }
 
-nonisolated struct NavigationMapOperation: Equatable, Codable, Sendable {
+nonisolated struct NavigationMapOperation: Hashable, Codable, Sendable {
     let id: UUID
     let artifact: NavigationMapArtifactPin
 
@@ -48,7 +48,13 @@ nonisolated struct NavigationMapPaths: Sendable {
     var stagedDirectory: URL { root.appending(path: "Staging", directoryHint: .isDirectory) }
     var archivesDirectory: URL { root.appending(path: "Archives", directoryHint: .isDirectory) }
 
+    // Keep the original lookup for reservations staged by an earlier app version.
     func staged(_ id: UUID) -> URL { file(id, in: stagedDirectory) }
+
+    func staged(_ operation: NavigationMapOperation) -> URL {
+        stagedDirectory.appending(path: "\(operation.id.uuidString)-\(operation.artifact.artifactID).pmtiles",
+                                  directoryHint: .notDirectory)
+    }
     func archive(_ id: UUID) -> URL { file(id, in: archivesDirectory) }
 
     private func file(_ id: UUID, in directory: URL) -> URL {
@@ -62,10 +68,13 @@ nonisolated struct NavigationMapPaths: Sendable {
     }
 
     func takeCustody(of source: URL, at destination: URL) throws {
-        let result = source.withUnsafeFileSystemRepresentation { from in
-            destination.withUnsafeFileSystemRepresentation { to in renamex_np(from, to, UInt32(RENAME_EXCL)) }
+        try source.withUnsafeFileSystemRepresentation { from in
+            try destination.withUnsafeFileSystemRepresentation { to in
+                guard renamex_np(from, to, UInt32(RENAME_EXCL)) == 0 else {
+                    throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
+                }
+            }
         }
-        guard result == 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
     }
 }
 
@@ -81,15 +90,27 @@ actor NavigationMapArchiveStore {
         var active = NavigationMapSelection.bundledNorth
         var pending: NavigationMapOperation?
         var lastFailure: NavigationMapRecordedFailure?
+        var unavailableReleaseOperationID: UUID?
         var installed: [Record] = []
     }
 
     private let paths: NavigationMapPaths
+    private let availableCapacity: @Sendable (URL) -> Int64?
+    private let beforeReceiptRead: @Sendable () throws -> Void
     private let beforeReceiptWrite: @Sendable (URL) throws -> Void
     private var receiptURL: URL { paths.root.appending(path: "receipt.json") }
 
-    init(paths: NavigationMapPaths, beforeReceiptWrite: @escaping @Sendable (URL) throws -> Void = { _ in }) {
+    init(
+        paths: NavigationMapPaths,
+        availableCapacity: @escaping @Sendable (URL) -> Int64? = {
+            (try? $0.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage
+        },
+        beforeReceiptRead: @escaping @Sendable () throws -> Void = {},
+        beforeReceiptWrite: @escaping @Sendable (URL) throws -> Void = { _ in }
+    ) {
         self.paths = paths
+        self.availableCapacity = availableCapacity
+        self.beforeReceiptRead = beforeReceiptRead
         self.beforeReceiptWrite = beforeReceiptWrite
     }
 
@@ -106,6 +127,15 @@ actor NavigationMapArchiveStore {
 
     func pending() throws -> NavigationMapOperation? { try readReceipt().pending }
     func lastFailure() throws -> NavigationMapRecordedFailure? { try readReceipt().lastFailure }
+    func unavailableReleaseOperationID() throws -> UUID? { try readReceipt().unavailableReleaseOperationID }
+
+    func clearReleaseFailure(recordedBy id: UUID) throws {
+        var receipt = try readReceipt()
+        guard receipt.unavailableReleaseOperationID == id else { return }
+        receipt.unavailableReleaseOperationID = nil
+        try save(receipt)
+    }
+
     func activeSelection() throws -> NavigationMapSelection { try readReceipt().active }
 
     func installed(catalog: NavigationMapCatalog) async throws -> [InstalledNavigationMap] {
@@ -136,10 +166,11 @@ actor NavigationMapArchiveStore {
         guard receipt.pending == nil, !receipt.installed.contains(where: { $0.generation == operation.id }) else {
             return false
         }
-        let values = try? paths.root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
         let metadataReserve: Int64 = 2 * 1024 * 1024
-        if let capacity = values?.volumeAvailableCapacityForImportantUsage,
-           capacity < operation.artifact.bytes + metadataReserve {
+        if let capacity = availableCapacity(paths.root), capacity < operation.artifact.bytes + metadataReserve {
+            receipt.lastFailure = NavigationMapRecordedFailure(operation: operation, failure: .storage)
+            // The existing receipt still protects inventory if the volume cannot record this attempt.
+            try? save(receipt)
             throw NavigationMapFailure.storage
         }
         receipt.pending = operation
@@ -150,7 +181,7 @@ actor NavigationMapArchiveStore {
 
     func verificationInput(for operation: NavigationMapOperation) throws -> URL? {
         guard try pending() == operation else { return nil }
-        for url in [paths.staged(operation.id), paths.archive(operation.id)] {
+        for url in [paths.staged(operation), paths.staged(operation.id), paths.archive(operation.id)] {
             // Opening checks protected-data access as well as existence.
             do {
                 let file = try FileHandle(forReadingFrom: url)
@@ -172,7 +203,7 @@ actor NavigationMapArchiveStore {
         let source = verified.url
         // A relaunched operation may already have performed the rename before its receipt committed.
         guard verified.artifact == operation.artifact,
-              source == paths.staged(operation.id) || source == archive,
+              [paths.staged(operation), paths.staged(operation.id), archive].contains(source),
               try NavigationMapArchive.inspect(source, offer: offer) == verified.modified else {
             throw NavigationMapFailure.integrity
         }
@@ -186,6 +217,7 @@ actor NavigationMapArchiveStore {
                 artifact: operation.artifact, generation: operation.id, verifiedModificationDate: verified.modified
             ))
             receipt.pending = nil
+            receipt.unavailableReleaseOperationID = nil
             try save(receipt)
         } catch {
             // Keep an interrupted operation recoverable while iOS is protecting its data.
@@ -205,33 +237,42 @@ actor NavigationMapArchiveStore {
         guard receipt.pending == operation else { return false }
         receipt.pending = nil
         receipt.lastFailure = failure.map { NavigationMapRecordedFailure(operation: operation, failure: $0) }
+        if failure == .releaseUnavailable { receipt.unavailableReleaseOperationID = operation.id }
         try save(receipt)
-        discardStaged(operation.id)
+        discardStaged(operation)
+        try? FileManager.default.removeItem(at: paths.staged(operation.id))
         try? FileManager.default.removeItem(at: paths.archive(operation.id))
         return true
     }
 
-    func discardStaged(_ id: UUID) { try? FileManager.default.removeItem(at: paths.staged(id)) }
+    func discardStaged(_ operation: NavigationMapOperation) {
+        try? FileManager.default.removeItem(at: paths.staged(operation))
+    }
 
     func cleanOrphans() throws {
         let receipt = try readReceipt()
-        let pending = receipt.pending.map { Set([$0.id]) } ?? []
-        var installed = Set(receipt.installed.map(\.generation))
-        if case let .installed(generation) = receipt.active { installed.insert(generation) }
-        try clean(paths.stagedDirectory, retaining: pending)
-        try clean(paths.archivesDirectory, retaining: installed.union(pending))
+        let pending = receipt.pending
+        let staged = pending.map { Set([paths.staged($0), paths.staged($0.id)]) } ?? []
+        var archives = Set(receipt.installed.map { paths.archive($0.generation) })
+        if let pending { archives.insert(paths.archive(pending.id)) }
+        if case let .installed(generation) = receipt.active { archives.insert(paths.archive(generation)) }
+        try clean(paths.stagedDirectory, retaining: staged)
+        try clean(paths.archivesDirectory, retaining: archives)
     }
 
-    private func clean(_ directory: URL, retaining ids: Set<UUID>) throws {
+    private func clean(_ directory: URL, retaining urls: Set<URL>) throws {
         let contents = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
-        for url in contents where url.pathExtension == "pmtiles" {
-            if let id = UUID(uuidString: url.deletingPathExtension().lastPathComponent), !ids.contains(id) {
+        let retainedNames = Set(urls.map(\.lastPathComponent))
+        for url in contents where url.pathExtension == "pmtiles" && !retainedNames.contains(url.lastPathComponent) {
+            let name = url.deletingPathExtension().lastPathComponent
+            if UUID(uuidString: String(name.prefix(36))) != nil {
                 try? FileManager.default.removeItem(at: url)
             }
         }
     }
 
     private func readReceipt() throws -> Receipt {
+        try beforeReceiptRead()
         do {
             let file = try FileHandle(forReadingFrom: receiptURL)
             defer { try? file.close() }

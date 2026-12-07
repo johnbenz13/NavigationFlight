@@ -34,11 +34,16 @@ final class NavigationMapLibrary {
     private(set) var isReady = false
     private(set) var storageUnavailable = false
     private(set) var isCanceling = false
+    private(set) var isCheckingRelease = false
+    var releaseUnavailable: Bool { unavailableReleaseOperationID != nil }
+
+    private var unavailableReleaseOperationID: UUID?
 
     @ObservationIgnored private let store: NavigationMapArchiveStore
     @ObservationIgnored private let transport: any NavigationMapTransport
     @ObservationIgnored private let protectedDataAvailable: () -> Bool
     @ObservationIgnored private let backgroundHandoffGrace: Duration
+    @ObservationIgnored private let checkRelease: @Sendable () async throws -> Void
     @ObservationIgnored private let verify: @Sendable (URL, NavigationMapOffer) async throws -> VerifiedNavigationMapArchive
     @ObservationIgnored private var operation: NavigationMapOperation?
     @ObservationIgnored private var startup: Task<Void, Never>?
@@ -46,6 +51,8 @@ final class NavigationMapLibrary {
     @ObservationIgnored private var verification: Task<Void, Never>?
     @ObservationIgnored private var cancellation: Task<Void, Never>?
     @ObservationIgnored private var terminalFailure: NavigationMapFailure?
+    @ObservationIgnored private var recordingTerminal = false
+    @ObservationIgnored private var earlyTerminals: [NavigationMapOperation: NavigationMapTransferEvent] = [:]
     @ObservationIgnored private var backgroundCompletions: [() -> Void] = []
     @ObservationIgnored private var backgroundEventsDrained = false
     @ObservationIgnored private var awaitingBackgroundDelivery: UUID?
@@ -55,6 +62,7 @@ final class NavigationMapLibrary {
         catalog: NavigationMapCatalog, store: NavigationMapArchiveStore, transport: any NavigationMapTransport,
         protectedDataAvailable: @escaping () -> Bool = { true },
         backgroundHandoffGrace: Duration = .seconds(2),
+        checkRelease: @escaping @Sendable () async throws -> Void = NavigationMapRelease.checkAvailability,
         verify: @escaping @Sendable (URL, NavigationMapOffer) async throws -> VerifiedNavigationMapArchive = NavigationMapArchive.verify
     ) {
         self.catalog = catalog
@@ -62,6 +70,7 @@ final class NavigationMapLibrary {
         self.transport = transport
         self.protectedDataAvailable = protectedDataAvailable
         self.backgroundHandoffGrace = backgroundHandoffGrace
+        self.checkRelease = checkRelease
         self.verify = verify
     }
 
@@ -71,9 +80,16 @@ final class NavigationMapLibrary {
             events = Task { [weak self] in
                 for await event in stream {
                     guard let self else { return }
-                    await self.startup?.value
-                    await self.cancellation?.value
-                    await self.receive(event)
+                    if case .finishedEvents = event {
+                        await self.startup?.value
+                        await self.cancellation?.value
+                        await self.finishBackgroundDelivery()
+                    } else if self.isReady {
+                        await self.cancellation?.value
+                        await self.receive(event)
+                    } else {
+                        self.retainEarlyTerminal(event)
+                    }
                 }
             }
         }
@@ -93,15 +109,45 @@ final class NavigationMapLibrary {
     }
 
     func onProtectedDataAvailable() {
-        if events != nil { activate() }
+        guard events != nil else { return }
+        if let interrupted = startup ?? verification {
+            Task { [weak self] in
+                await interrupted.value
+                self?.activate()
+            }
+        } else {
+            activate()
+        }
+    }
+
+    func retryReleaseCheck() async {
+        guard let id = unavailableReleaseOperationID, !isCheckingRelease else { return }
+        isCheckingRelease = true
+        defer { isCheckingRelease = false }
+        do {
+            try await checkRelease()
+            try await store.clearReleaseFailure(recordedBy: id)
+            if unavailableReleaseOperationID == id { unavailableReleaseOperationID = nil }
+        } catch {
+            // Keep the notice and pinned catalog available for another explicit check.
+        }
     }
 
     func canDownload(_ id: NavigationMapID) -> Bool {
-        isReady && !storageUnavailable && !transfer.isBusy && !installed.contains { $0.offer.id == id }
+        guard isReady, !transfer.isBusy, !installed.contains(where: { $0.offer.id == id }) else { return false }
+        if operation != nil {
+            return terminalFailure != nil && transfer.offer?.id == id && !recordingTerminal
+        }
+        return !storageUnavailable
     }
 
     func confirm(_ id: NavigationMapID) async {
-        guard canDownload(id), operation == nil, let offer = catalog[id] else { return }
+        guard canDownload(id), let offer = catalog[id] else { return }
+        if let pending = operation, let terminalFailure {
+            await fail(terminalFailure, operation: pending, offer: offer)
+        }
+        guard canDownload(id), operation == nil else { return }
+
         let operation = NavigationMapOperation(offer: offer)
         transfer = .preparing(offer)
         do {
@@ -118,7 +164,8 @@ final class NavigationMapLibrary {
     }
 
     func cancel() {
-        guard case let .downloading(offer, _) = transfer, let operation, cancellation == nil else { return }
+        guard case let .downloading(offer, _) = transfer, let operation,
+              cancellation == nil, terminalFailure == nil else { return }
         isCanceling = true
         cancellation = Task {
             defer {
@@ -126,7 +173,7 @@ final class NavigationMapLibrary {
                 cancellation = nil
             }
             do {
-                guard try await store.abandon(operation) else { return }
+                guard try await store.abandon(operation, failure: .canceled) else { return }
                 await transport.cancel(operationID: operation.id)
                 self.operation = nil
                 storageUnavailable = false
@@ -145,75 +192,99 @@ final class NavigationMapLibrary {
             try await store.prepare()
             installed = try await store.installed(catalog: catalog)
             activeSelection = try await store.activeSelection()
+            unavailableReleaseOperationID = try await store.unavailableReleaseOperationID()
             let pending = try await store.pending()
-            var matchingTask: NavigationMapTransferTask?
             if let pending, let offer = catalog[pending.artifact.id], pending.artifact == NavigationMapArtifactPin(offer) {
-                matchingTask = tasks.first { $0.operationID == pending.id && $0.url == offer.url }
-                operation = pending
-                if try await store.verificationInput(for: pending) != nil {
-                    startVerification(pending, offer: offer)
-                } else if let matchingTask, matchingTask.bytes <= offer.byteCount {
-                    transfer = .downloading(offer, max(0, matchingTask.bytes))
-                } else if matchingTask == nil, !backgroundCompletions.isEmpty {
-                    // A finished system task may already be absent from the snapshot while its callbacks are still queued.
-                    awaitingBackgroundDelivery = pending.id
-                    transfer = .downloading(offer, 0)
-                } else {
-                    let failure: NavigationMapFailure = matchingTask == nil ? .interrupted : .integrity
-                    await fail(failure, operation: pending, offer: offer)
+                try await restore(pending, offer: offer, tasks: tasks)
+            } else {
+                if let pending {
+                    _ = try await store.abandon(pending)
+                } else if let recorded = try await store.lastFailure(),
+                          let offer = catalog[recorded.operation.artifact.id],
+                          recorded.operation.artifact == NavigationMapArtifactPin(offer),
+                          !installed.contains(where: { $0.offer.id == offer.id }) {
+                    transfer = terminalTransfer(offer, recorded.failure)
                 }
-            } else if let pending {
-                _ = try await store.abandon(pending)
-            } else if let recorded = try await store.lastFailure(),
-                      let offer = catalog[recorded.operation.artifact.id],
-                      recorded.operation.artifact == NavigationMapArtifactPin(offer),
-                      !installed.contains(where: { $0.offer.id == offer.id }) {
-                transfer = .failed(offer, recorded.failure)
+                for task in tasks { await transport.cancel(taskID: task.taskID) }
+                try await store.cleanOrphans()
             }
-            for task in tasks where task.taskID != matchingTask?.taskID {
-                await transport.cancel(taskID: task.taskID)
-            }
-            try await store.cleanOrphans()
             isReady = true
             storageUnavailable = terminalFailure != nil
+            let terminals = earlyTerminals.values
+            earlyTerminals.removeAll()
+            for terminal in terminals { await receive(terminal) }
             if backgroundEventsDrained { await finishBackgroundDelivery() }
         } catch {
             storageUnavailable = true
         }
     }
 
-    private func receive(_ event: NavigationMapTransferEvent) async {
-        if case .finishedEvents = event {
-            await finishBackgroundDelivery()
-            return
+    private func restore(
+        _ pending: NavigationMapOperation, offer: NavigationMapOffer, tasks: [NavigationMapTransferTask]
+    ) async throws {
+        let matchingTask = tasks.first { $0.operationID == pending.id && $0.url == offer.url }
+        for task in tasks where task.taskID != matchingTask?.taskID {
+            await transport.cancel(taskID: task.taskID)
         }
-        guard isReady else { return }
+        try await store.cleanOrphans()
+        let staged = try await store.verificationInput(for: pending)
+        operation = pending
+        let earlyTerminal = earlyTerminals.removeValue(forKey: pending)
+        if case let .failed(_, failure) = earlyTerminal {
+            await fail(failure, operation: pending, offer: offer)
+        } else if case .staged = earlyTerminal {
+            startVerification(pending, offer: offer)
+        } else if staged != nil {
+            startVerification(pending, offer: offer)
+        } else if let matchingTask, matchingTask.bytes <= offer.byteCount {
+            transfer = .downloading(offer, max(0, matchingTask.bytes))
+        } else if matchingTask == nil, !backgroundCompletions.isEmpty {
+            // The task can disappear from the snapshot before its background events arrive.
+            awaitingBackgroundDelivery = pending.id
+            transfer = .downloading(offer, 0)
+        } else {
+            await fail(matchingTask == nil ? .interrupted : .integrity, operation: pending, offer: offer)
+        }
+    }
+
+    private func retainEarlyTerminal(_ event: NavigationMapTransferEvent) {
         switch event {
-        case let .progress(id, bytes):
-            guard let operation, operation.id == id,
+        case let .staged(operation), let .failed(operation, _):
+            if earlyTerminals[operation] == nil { earlyTerminals[operation] = event }
+        case .progress, .finishedEvents:
+            break
+        }
+    }
+
+    private func receive(_ event: NavigationMapTransferEvent) async {
+        switch event {
+        case let .progress(reported, bytes):
+            guard operation == reported, terminalFailure == nil,
                   case let .downloading(offer, previous) = transfer else { return }
             if bytes > offer.byteCount {
-                await fail(.integrity, operation: operation, offer: offer)
+                await fail(.integrity, operation: reported, offer: offer)
             } else if bytes > previous {
                 transfer = .downloading(offer, bytes)
             }
-        case let .staged(id):
-            guard let operation, operation.id == id else {
-                await store.discardStaged(id)
+        case let .staged(reported):
+            guard operation == reported else {
+                await store.discardStaged(reported)
                 return
             }
-            if case let .downloading(offer, _) = transfer { startVerification(operation, offer: offer) }
-        case let .failed(id, failure):
-            guard let operation, operation.id == id,
+            if terminalFailure == nil, case let .downloading(offer, _) = transfer {
+                startVerification(reported, offer: offer)
+            }
+        case let .failed(reported, failure):
+            guard operation == reported, terminalFailure == nil,
                   case let .downloading(offer, _) = transfer else { return }
-            await fail(failure, operation: operation, offer: offer)
+            await fail(failure, operation: reported, offer: offer)
         case .finishedEvents:
             break
         }
     }
 
     private func startVerification(_ operation: NavigationMapOperation, offer: NavigationMapOffer) {
-        guard verification == nil else { return }
+        guard verification == nil, terminalFailure == nil else { return }
         transfer = .verifying(offer)
         verification = Task {
             defer { verification = nil }
@@ -227,6 +298,7 @@ final class NavigationMapLibrary {
                 installed.removeAll { $0.offer.id == offer.id }
                 installed.append(map)
                 self.operation = nil
+                unavailableReleaseOperationID = nil
                 storageUnavailable = false
                 transfer = .idle
             } catch let error as CocoaError
@@ -239,20 +311,28 @@ final class NavigationMapLibrary {
     }
 
     private func fail(_ failure: NavigationMapFailure, operation: NavigationMapOperation, offer: NavigationMapOffer) async {
-        guard self.operation == operation else { return }
+        guard self.operation == operation, !recordingTerminal else { return }
+        terminalFailure = failure
+        recordingTerminal = true
+        defer {
+            recordingTerminal = false
+            completeBackgroundEventsIfReady()
+        }
         do {
             _ = try await store.abandon(operation, failure: failure)
             await transport.cancel(operationID: operation.id)
-            guard self.operation == operation else { return }
             self.operation = nil
             terminalFailure = nil
             storageUnavailable = false
         } catch {
-            terminalFailure = failure
             storageUnavailable = true
         }
-        transfer = .failed(offer, failure)
-        completeBackgroundEventsIfReady()
+        if failure == .releaseUnavailable { unavailableReleaseOperationID = operation.id }
+        transfer = terminalTransfer(offer, failure)
+    }
+
+    private func terminalTransfer(_ offer: NavigationMapOffer, _ failure: NavigationMapFailure) -> Transfer {
+        failure == .canceled ? .canceled(offer) : .failed(offer, failure)
     }
 
     private func finishBackgroundDelivery() async {
@@ -274,7 +354,7 @@ final class NavigationMapLibrary {
     }
 
     private func completeBackgroundEventsIfReady() {
-        guard isReady, terminalFailure == nil else { return }
+        guard isReady, terminalFailure == nil, !recordingTerminal else { return }
         completeBackgroundEvents()
     }
 

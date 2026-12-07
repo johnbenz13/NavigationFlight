@@ -4,6 +4,7 @@ import XCTest
 final class NavigationMapDownloadsUITests: ScopedUITestCase {
     private let largest = "flight-merged-z8-14"
     private let north = "flight-north-z8-13"
+    private let south = "flight-south-z8-13"
 
     func testCatalogAndTransferLifecycleInPortrait() {
         XCUIDevice.shared.orientation = .portrait
@@ -138,11 +139,154 @@ final class NavigationMapDownloadsUITests: ScopedUITestCase {
         captureEvidence("maps-ipad-portrait-sidebar")
     }
 
-    private func makeApp() -> XCUIApplication {
+    func testFailureStatesAndRetryStayReachableWhenScrolled() {
+        XCUIDevice.shared.orientation = .portrait
+        let failures = [
+            ("connection", "Connection lost", "Reconnect to the internet and retry this download."),
+            ("storage", "Not enough storage", "Free up space on this device, then retry."),
+            ("verification", "Map could not be verified", "The downloaded file could not be verified. Retry to get a fresh copy."),
+            ("installation", "Map could not be installed", "The download could not be saved for offline use. Check available storage and retry.")
+        ]
+        for (mode, title, reason) in failures {
+            let app = makeApp(mode: "recovery-\(mode)")
+            app.launchForTesting()
+            openDownloads(app)
+            let installed = app.staticTexts["map-size-\(south)"]
+            XCTAssertEqual(installed.label, "108 MB · Installed")
+            let action = app.buttons["map-download-\(largest)"]
+            reveal(action, in: app)
+            action.tap()
+            app.alerts["Download navigation map?"].buttons["Download"].tap()
+            let failure = app.staticTexts[title]
+            XCTAssertTrue(failure.waitForExistence(timeout: 8))
+            reveal(action, in: app)
+            XCTAssertTrue(failure.isHittable)
+            XCTAssertTrue(app.staticTexts[reason].isHittable)
+            XCTAssertTrue(app.staticTexts["All Israel · Full detail"].isHittable)
+            XCTAssertEqual(action.label, "Retry download")
+            XCTAssertGreaterThanOrEqual(action.frame.height, 44)
+            let back = app.buttons["downloads-back"]
+            XCTAssertTrue(back.isHittable)
+            captureEvidence("maps-recovery-\(mode)")
+            action.tap()
+            let alert = app.alerts["Download navigation map?"]
+            XCTAssertTrue(alert.staticTexts["All Israel · Full detail (543 MB) will be downloaded for offline use."].exists)
+            if mode == "connection" { captureEvidence("maps-recovery-retry-confirmation") }
+            alert.buttons["Cancel"].tap()
+            back.tap()
+            XCTAssertTrue(app.buttons["more-downloads"].waitForExistence(timeout: 5))
+            app.terminate()
+        }
+    }
+
+    func testInterruptedAndLiveTransfersRecoverAfterRelaunch() {
+        XCUIDevice.shared.orientation = .portrait
+        let app = makeApp(mode: "recovery-held")
+        app.launchForTesting()
+        openDownloads(app)
+        let download = app.buttons["map-download-\(largest)"]
+        reveal(download, in: app)
+        download.tap()
+        let alert = app.alerts["Download navigation map?"]
+        alert.buttons["Download"].tap()
+        let cancel = app.buttons["map-cancel"]
+        reveal(cancel, in: app)
+        XCTAssertEqual(app.staticTexts["map-bytes"].label, "248 MB of 543 MB")
+
+        app.terminate()
+        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_MAP_DOWNLOADS"] = "recovery-live"
+        app.launchForTesting()
+        openDownloads(app)
+        reveal(cancel, in: app)
+        XCTAssertEqual(app.staticTexts["map-bytes"].label, "248 MB of 543 MB")
+        XCTAssertFalse(app.buttons["map-download-\(north)"].isEnabled)
+        XCTAssertTrue(app.buttons["downloads-back"].isHittable)
+        captureEvidence("maps-recovery-live")
+
+        app.terminate()
+        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_MAP_DOWNLOADS"] = "recovery-complete"
+        app.launchForTesting()
+        openDownloads(app)
+        reveal(download, in: app)
+        XCTAssertTrue(app.staticTexts["Download interrupted"].isHittable)
+        XCTAssertTrue(app.staticTexts["The transfer ended before verification. Retry when you’re ready."].isHittable)
+        XCTAssertEqual(app.staticTexts["map-size-\(south)"].label, "108 MB · Installed")
+        XCTAssertEqual(download.label, "Retry download")
+        XCTAssertTrue(app.buttons["downloads-back"].isHittable)
+        captureEvidence("maps-recovery-interrupted")
+        download.tap()
+        XCTAssertTrue(alert.staticTexts["All Israel · Full detail (543 MB) will be downloaded for offline use."].exists)
+        alert.buttons["Download"].tap()
+        let installed = app.staticTexts["map-size-\(largest)"]
+        XCTAssertTrue(installed.waitForExistence(timeout: 12))
+        reveal(installed, in: app)
+        XCTAssertEqual(installed.label, "543 MB · Installed")
+    }
+
+    func testReleaseHostRetryPreservesDownloadedMapInPortrait() {
+        XCUIDevice.shared.orientation = .portrait
+        let app = makeApp(mode: "recovery-host")
+        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_DOWNLOADS"] = "offline"
+        app.launchForTesting()
+        openDownloads(app, expectedChartStatus: "Update status unavailable")
+        let installed = app.staticTexts["map-size-\(south)"]
+        XCTAssertEqual(installed.label, "108 MB · Installed")
+        let download = app.buttons["map-download-\(largest)"]
+        reveal(download, in: app)
+        download.tap()
+        app.alerts["Download navigation map?"].buttons["Download"].tap()
+
+        let retry = app.buttons["map-release-retry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 6))
+        for _ in 0..<3 where !retry.isHittable { app.scrollViews.firstMatch.swipeDown() }
+        XCTAssertTrue(retry.isHittable)
+        XCTAssertGreaterThanOrEqual(retry.frame.height, 44)
+        XCTAssertTrue(app.staticTexts["Downloads unavailable"].isHittable)
+        XCTAssertTrue(app.staticTexts["Bundled North"].exists)
+        XCTAssertTrue(app.staticTexts["The release host couldn’t be reached. Bundled North and downloaded maps are available offline."].isHittable)
+        XCTAssertEqual(installed.label, "108 MB · Installed")
+        captureEvidence("maps-recovery-host")
+        retry.tap()
+        XCTAssertTrue(retry.isHittable)
+        XCTAssertEqual(installed.label, "108 MB · Installed")
+        retry.tap()
+        let cleared = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: retry)
+        XCTAssertEqual(XCTWaiter.wait(for: [cleared], timeout: 5), .completed)
+        XCTAssertEqual(installed.label, "108 MB · Installed")
+        reveal(download, in: app)
+        XCTAssertEqual(download.label, "Retry download")
+    }
+
+    func testConnectionRecoveryAndBackOnIPadInLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = makeApp(mode: "recovery-connection")
+        app.launchForTesting()
+        openDownloads(app)
+        let sidebar = app.buttons["ToggleSidebar"]
+        if sidebar.exists, sidebar.label == "Show Sidebar" { sidebar.tap() }
+        let action = app.buttons["map-download-\(largest)"]
+        reveal(action, in: app)
+        action.tap()
+        app.alerts["Download navigation map?"].buttons["Download"].tap()
+        XCTAssertTrue(app.staticTexts["Connection lost"].waitForExistence(timeout: 5))
+        reveal(action, in: app)
+        XCTAssertEqual(action.label, "Retry download")
+        XCTAssertTrue(app.staticTexts["Reconnect to the internet and retry this download."].isHittable)
+        XCTAssertEqual(app.staticTexts["map-size-\(south)"].label, "108 MB · Installed")
+        let back = app.buttons["downloads-back"]
+        XCTAssertTrue(back.isHittable)
+        captureEvidence("maps-recovery-landscape")
+        back.tap()
+        XCTAssertTrue(app.buttons["more-downloads"].waitForExistence(timeout: 5))
+    }
+
+    private func makeApp(mode: String = "held") -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = "NavigationMaps-\(UUID())"
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_DOWNLOADS"] = "current"
-        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_MAP_DOWNLOADS"] = "held"
+        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_MAP_DOWNLOADS"] = mode
         return app
     }
 

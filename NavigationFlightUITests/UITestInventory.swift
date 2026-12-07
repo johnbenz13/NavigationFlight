@@ -272,6 +272,10 @@ enum UITestInventory {
         "NavigationFlightUITests/testWaypointReachUndoRestoresActiveLeg()",
         "NavigationMapDownloadsUITests/testCatalogAndReturnOnIPadInLandscape()",
         "NavigationMapDownloadsUITests/testCatalogAndTransferLifecycleInPortrait()",
+        "NavigationMapDownloadsUITests/testConnectionRecoveryAndBackOnIPadInLandscape()",
+        "NavigationMapDownloadsUITests/testFailureStatesAndRetryStayReachableWhenScrolled()",
+        "NavigationMapDownloadsUITests/testInterruptedAndLiveTransfersRecoverAfterRelaunch()",
+        "NavigationMapDownloadsUITests/testReleaseHostRetryPreservesDownloadedMapInPortrait()",
         "NavigationMapDownloadsUITests/testSidebarOverlayOnIPadInPortrait()",
     ]
     static let deferred: Set<String> = [

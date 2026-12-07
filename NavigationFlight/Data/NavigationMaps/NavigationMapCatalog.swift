@@ -135,3 +135,83 @@ nonisolated struct NavigationMapCatalog: Sendable {
 extension SHA256.Digest {
     nonisolated var hexDigest: String { map { String(format: "%02x", $0) }.joined() }
 }
+
+nonisolated enum NavigationMapRelease {
+    static let manifestURL = NavigationMapCatalog.releaseURL.appending(path: "manifest.json")
+    private static let assetHosts: Set<String> = [
+        "release-assets.githubusercontent.com", "objects.githubusercontent.com", "github-releases.githubusercontent.com"
+    ]
+
+    @concurrent static func checkAvailability() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = 15
+        configuration.timeoutIntervalForResource = 30
+        configuration.httpShouldSetCookies = false
+        configuration.httpCookieStorage = nil
+        configuration.urlCredentialStorage = nil
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        let session = URLSession(configuration: configuration, delegate: ManifestRedirects(), delegateQueue: nil)
+        defer { session.invalidateAndCancel() }
+        let (body, response) = try await session.bytes(from: manifestURL)
+        _ = try await readPinnedManifest(body, response: response)
+    }
+
+    static func readPinnedManifest<Body: AsyncSequence>(
+        _ body: Body, response: URLResponse
+    ) async throws -> NavigationMapCatalog where Body.Element == UInt8 {
+        if let failure = responseFailure(response, for: manifestURL) { throw failure }
+        let limit = NavigationMapCatalog.manifestLimit
+        guard response.expectedContentLength <= Int64(limit) else { throw NavigationMapCatalog.InvalidManifest() }
+        var data = Data()
+        for try await byte in body {
+            guard data.count < limit else { throw NavigationMapCatalog.InvalidManifest() }
+            data.append(byte)
+        }
+        try Task.checkCancellation()
+        if response.expectedContentLength >= 0, response.expectedContentLength != Int64(data.count) {
+            throw NavigationMapCatalog.InvalidManifest()
+        }
+        return try NavigationMapCatalog.parse(data)
+    }
+
+    static func responseFailure(_ response: URLResponse?, for original: URL) -> NavigationMapFailure? {
+        guard let http = response as? HTTPURLResponse, let url = http.url,
+              url == original || permitsReleaseAsset(url) else { return .response }
+        switch http.statusCode {
+        case 200 where http.value(forHTTPHeaderField: "Content-Range") == nil: return nil
+        case 403, 404, 410, 429, 500...599: return .releaseUnavailable
+        default: return .response
+        }
+    }
+
+    static func transferFailure(_ error: Error) -> NavigationMapFailure {
+        if NavigationMapFailure.containsDiskExhaustion(error) { return .storage }
+        switch (error as? URLError)?.code {
+        case .dataLengthExceedsMaximum: return .integrity
+        case .cancelled: return .interrupted
+        case .dnsLookupFailed, .cannotFindHost, .cannotConnectToHost: return .releaseUnavailable
+        case .cannotCreateFile, .cannotOpenFile, .cannotCloseFile, .cannotWriteToFile, .cannotMoveFile:
+            return .installation
+        default: return .connection
+        }
+    }
+
+    private static func permitsReleaseAsset(_ url: URL) -> Bool {
+        url.scheme == "https" && url.user == nil && url.password == nil && (url.port == nil || url.port == 443)
+            && url.host.map(assetHosts.contains) == true
+    }
+
+    private final class ManifestRedirects: NSObject, URLSessionTaskDelegate {
+        func urlSession(
+            _ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+            newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void
+        ) {
+            guard let url = request.url, NavigationMapRelease.permitsReleaseAsset(url) else {
+                completionHandler(nil)
+                return
+            }
+            completionHandler(request)
+        }
+    }
+}

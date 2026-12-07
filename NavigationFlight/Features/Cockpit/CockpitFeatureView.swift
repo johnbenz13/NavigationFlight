@@ -51,6 +51,8 @@ struct CockpitFeatureView: View {
     private let draftPersistence: AmendmentDraftPersistence?
     private let chartCatalog: ChartCatalog?
     private let chartResources: ChartResources
+    private let navigationMaps: NavigationMapLibrary?
+    private let onOpenDownloads: (() -> Void)?
     private let shouldSimulateRecordingDegradation: Bool
     private let onIntent: (CockpitFeatureIntent) -> Void
 
@@ -68,6 +70,8 @@ struct CockpitFeatureView: View {
         undoDuration: @escaping () -> UndoDuration = { .fiveSeconds },
         chartCatalog: ChartCatalog? = nil,
         chartResources: ChartResources = .bundled,
+        navigationMaps: NavigationMapLibrary? = nil,
+        onOpenDownloads: (() -> Void)? = nil,
         shouldSimulateRecordingDegradation: Bool = false,
         onIntent: @escaping (CockpitFeatureIntent) -> Void
     ) {
@@ -84,6 +88,8 @@ struct CockpitFeatureView: View {
         self.draftPersistence = draftPersistence
         self.chartCatalog = chartCatalog
         self.chartResources = chartResources
+        self.navigationMaps = navigationMaps
+        self.onOpenDownloads = onOpenDownloads
         self.shouldSimulateRecordingDegradation = shouldSimulateRecordingDegradation
         self.onIntent = onIntent
     }
@@ -374,6 +380,8 @@ struct CockpitFeatureView: View {
                         isSectionSelected: isSectionSelected,
                         chartCatalog: chartCatalog,
                         chartResources: chartResources,
+                        navigationMaps: navigationMaps,
+                        onOpenDownloads: onOpenDownloads,
                         operationalContext: flightPlan.operationalContext,
                         operationalCues: operationalCues,
                         emphasizedCueEvents: emphasizedCueEvents,

@@ -27,9 +27,40 @@ final class NavigationMapLibrary {
         }
     }
 
+    nonisolated struct SelectionRequest: Equatable, Sendable {
+        let id: UUID
+        let map: InstalledNavigationMap?
+
+        var selection: NavigationMapSelection {
+            map.map { .installed(generation: $0.generation) } ?? .bundledNorth
+        }
+    }
+
+    enum SelectionNotice: Equatable {
+        case unavailable(NavigationMapID)
+        case rejected(attempted: String, retained: String)
+    }
+
     let catalog: NavigationMapCatalog
     private(set) var installed: [InstalledNavigationMap] = []
     private(set) var activeSelection = NavigationMapSelection.bundledNorth
+    private(set) var selectionRequest: SelectionRequest?
+    private(set) var selectionNotice: SelectionNotice?
+    private(set) var redownloads: Set<NavigationMapID> = []
+
+    var activeMap: InstalledNavigationMap? {
+        installed.first { activeSelection == .installed(generation: $0.generation) }
+    }
+
+    var selectableMaps: [InstalledNavigationMap] {
+        catalog.offers.compactMap { offer in installed.first { $0.offer.id == offer.id } }
+    }
+
+    @ObservationIgnored private var selectionPreparationID: UUID?
+    @ObservationIgnored private var isCommittingSelection = false
+    @ObservationIgnored private var activeArchiveCheck: UUID?
+    @ObservationIgnored private var pendingFallback: (selection: NavigationMapSelection, id: NavigationMapID?)?
+
     private(set) var transfer = Transfer.idle
     private(set) var isReady = false
     private(set) var storageUnavailable = false
@@ -86,6 +117,89 @@ final class NavigationMapLibrary {
         }
     }
 
+    func selectMap(_ selection: NavigationMapSelection) async {
+        guard isReady, !isCommittingSelection else { return }
+        let id = UUID()
+        selectionPreparationID = id
+        selectionRequest = nil
+        guard selection != activeSelection else { return }
+        let map = installed.first { selection == .installed(generation: $0.generation) }
+        guard selection == .bundledNorth || map != nil else { return }
+        let request = SelectionRequest(id: id, map: map)
+        do {
+            if let map { try await store.checkReadable(map) }
+            guard selectionPreparationID == id else { return }
+            selectionRequest = request
+        } catch {
+            guard selectionPreparationID == id else { return }
+            if protectedDataAvailable(), let map {
+                installed.removeAll { $0.generation == map.generation }
+            }
+            reject(request)
+        }
+    }
+
+    func finishMapSelection(_ request: SelectionRequest, attached: Bool) async {
+        guard request == selectionRequest, !isCommittingSelection else { return }
+        guard attached else {
+            selectionRequest = nil
+            reject(request)
+            return
+        }
+        isCommittingSelection = true
+        defer {
+            selectionRequest = nil
+            isCommittingSelection = false
+        }
+        do {
+            try await persistFallbackIfNeeded()
+            try await store.setActive(request.selection, replacing: activeSelection)
+            activeSelection = request.selection
+            selectionNotice = nil
+        } catch {
+            reject(request)
+        }
+    }
+
+    func dismissSelectionNotice() { selectionNotice = nil }
+
+    func checkActiveArchive(_ map: InstalledNavigationMap) async {
+        guard activeMap == map, activeArchiveCheck == nil, protectedDataAvailable() else { return }
+        activeArchiveCheck = map.generation
+        defer { activeArchiveCheck = nil }
+        do {
+            try await store.checkReadable(map)
+        } catch {
+            guard protectedDataAvailable(), activeMap == map, !isCommittingSelection else { return }
+            resolveUnavailableSelection(.installed(generation: map.generation), id: map.offer.id)
+            try? await persistFallbackIfNeeded()
+        }
+    }
+
+    private func reject(_ request: SelectionRequest) {
+        selectionNotice = .rejected(
+            attempted: request.map?.offer.id.title ?? "Bundled North",
+            retained: activeMap?.offer.id.title ?? "Bundled North"
+        )
+    }
+
+    private func resolveUnavailableSelection(_ selection: NavigationMapSelection, id: NavigationMapID?) {
+        activeSelection = .bundledNorth
+        installed.removeAll { selection == .installed(generation: $0.generation) }
+        pendingFallback = (selection, id)
+        if let id {
+            redownloads.insert(id)
+            selectionNotice = .unavailable(id)
+        }
+    }
+
+    private func persistFallbackIfNeeded() async throws {
+        if let fallback = pendingFallback {
+            try await store.fallBack(from: fallback.selection, unavailable: fallback.id)
+            if pendingFallback?.selection == fallback.selection { pendingFallback = nil }
+        }
+    }
+
     func onBackgroundEvents(_ completion: @escaping () -> Void) {
         backgroundCompletions.append(completion)
         activate()
@@ -105,6 +219,7 @@ final class NavigationMapLibrary {
         let operation = NavigationMapOperation(offer: offer)
         transfer = .preparing(offer)
         do {
+            try await persistFallbackIfNeeded()
             guard try await store.reserve(operation) else {
                 transfer = .failed(offer, .interrupted)
                 return
@@ -143,8 +258,22 @@ final class NavigationMapLibrary {
         let tasks = await transport.tasks()
         do {
             try await store.prepare()
-            installed = try await store.installed(catalog: catalog)
-            activeSelection = try await store.activeSelection()
+            let saved = try await store.savedSelection()
+            installed = try await store.installed(catalog: catalog, defersProtectedDataErrors: !protectedDataAvailable())
+            redownloads = saved.redownloads
+            switch saved.selection {
+            case .bundledNorth:
+                activeSelection = saved.selection
+            case let .installed(generation):
+                if installed.contains(where: { $0.generation == generation }) {
+                    activeSelection = saved.selection
+                } else if protectedDataAvailable() {
+                    resolveUnavailableSelection(saved.selection, id: saved.savedMapID)
+                    try? await persistFallbackIfNeeded()
+                } else {
+                    throw CocoaError(.fileReadNoPermission)
+                }
+            }
             let pending = try await store.pending()
             var matchingTask: NavigationMapTransferTask?
             if let pending, let offer = catalog[pending.artifact.id], pending.artifact == NavigationMapArtifactPin(offer) {
@@ -226,6 +355,7 @@ final class NavigationMapLibrary {
                 guard let map = try await store.commit(operation, offer: offer, verified: verified) else { return }
                 installed.removeAll { $0.offer.id == offer.id }
                 installed.append(map)
+                redownloads.remove(offer.id)
                 self.operation = nil
                 storageUnavailable = false
                 transfer = .idle

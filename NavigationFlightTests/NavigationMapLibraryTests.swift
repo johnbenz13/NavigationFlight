@@ -5,6 +5,113 @@ import Testing
 
 @MainActor
 struct NavigationMapLibraryTests {
+    @Test func onlyCurrentRendererAcknowledgementPersistsAndRestoresSelection() async throws {
+        let harness = try Harness()
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+        let compact = try await install(harness.compact, in: library, using: harness)
+        let full = try await install(harness.full, in: library, using: harness)
+
+        await library.selectMap(.installed(generation: compact.generation))
+        let retired = try #require(library.selectionRequest)
+        await library.selectMap(.installed(generation: full.generation))
+        let current = try #require(library.selectionRequest)
+        await library.finishMapSelection(retired, attached: true)
+        #expect(library.activeSelection == .bundledNorth)
+        #expect(try await harness.store.activeSelection() == .bundledNorth)
+
+        await library.finishMapSelection(current, attached: true)
+        await library.finishMapSelection(retired, attached: false)
+        #expect(library.activeMap == full)
+        #expect(library.selectionNotice == nil)
+        #expect(try await harness.store.activeSelection() == .installed(generation: full.generation))
+
+        let reopened = harness.library()
+        reopened.activate()
+        try await eventually { reopened.isReady }
+        #expect(reopened.activeMap == full)
+        #expect(reopened.selectableMaps == [compact, full])
+    }
+
+    @Test func rejectedCandidateAndReceiptFailureRetainPreviousMap() async throws {
+        let rejectNextWrite = Mutex(false)
+        let harness = try Harness { _ in
+            if rejectNextWrite.withLock({ reject in defer { reject = false }; return reject }) {
+                throw CocoaError(.fileWriteUnknown)
+            }
+        }
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+        let compact = try await install(harness.compact, in: library, using: harness)
+        let full = try await install(harness.full, in: library, using: harness)
+        await library.selectMap(.installed(generation: compact.generation))
+        await library.finishMapSelection(try #require(library.selectionRequest), attached: true)
+
+        await library.selectMap(.installed(generation: full.generation))
+        rejectNextWrite.withLock { $0 = true }
+        await library.finishMapSelection(try #require(library.selectionRequest), attached: true)
+        #expect(library.activeMap == compact)
+        #expect(try await harness.store.activeSelection() == .installed(generation: compact.generation))
+
+        var damaged = try Data(contentsOf: full.archiveURL)
+        damaged[damaged.count - 1] ^= 1
+        try damaged.write(to: full.archiveURL, options: .atomic)
+        await library.selectMap(.installed(generation: full.generation))
+        #expect(library.selectionRequest == nil)
+        #expect(library.selectableMaps == [compact])
+        #expect(library.activeMap == compact)
+        #expect(library.selectionNotice == .rejected(attempted: full.offer.id.title, retained: compact.offer.id.title))
+    }
+
+    @Test(arguments: [true, false])
+    func unavailableActiveMapFallsBackAndRequiresSeparateSelectionAfterRedownload(cold: Bool) async throws {
+        let harness = try Harness()
+        let original = harness.library()
+        original.activate()
+        try await eventually { original.isReady }
+        let full = try await install(harness.full, in: original, using: harness)
+        await original.selectMap(.installed(generation: full.generation))
+        await original.finishMapSelection(try #require(original.selectionRequest), attached: true)
+        try FileManager.default.removeItem(at: full.archiveURL)
+
+        let library: NavigationMapLibrary
+        if cold {
+            library = harness.library()
+            library.activate()
+            try await eventually { library.isReady }
+        } else {
+            library = original
+            await library.checkActiveArchive(full)
+        }
+        #expect(library.activeSelection == .bundledNorth)
+        #expect(try await harness.store.activeSelection() == .bundledNorth)
+        #expect(library.selectableMaps.isEmpty)
+        #expect(library.selectionNotice == .unavailable(full.offer.id))
+        #expect(library.redownloads == [full.offer.id])
+
+        let redownload = try await install(harness.full, in: library, using: harness)
+        #expect(redownload.generation != full.generation)
+        #expect(library.activeSelection == .bundledNorth)
+        #expect(library.redownloads.isEmpty)
+
+        await library.selectMap(.installed(generation: redownload.generation))
+        await library.finishMapSelection(try #require(library.selectionRequest), attached: true)
+        #expect(library.activeMap == redownload)
+        #expect(try await harness.store.activeSelection() == .installed(generation: redownload.generation))
+    }
+
+    private func install(
+        _ offer: NavigationMapOffer, in library: NavigationMapLibrary, using harness: Harness
+    ) async throws -> InstalledNavigationMap {
+        await library.confirm(offer.id)
+        let operation = try #require(harness.transport.starts.last)
+        try harness.stage(operation, data: NavigationMapTestArchive.payload(detail: offer.id.detail))
+        try await eventually { library.installed.contains { $0.generation == operation.id } }
+        return try #require(library.installed.first { $0.generation == operation.id })
+    }
+
     @Test func oneReservationCancelRejectsLateFileAndRetryInstallsOffline() async throws {
         let harness = try Harness()
         let offer = harness.compact

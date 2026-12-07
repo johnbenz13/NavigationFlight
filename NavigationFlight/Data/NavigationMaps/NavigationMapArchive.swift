@@ -69,7 +69,7 @@ nonisolated enum NavigationMapArchive {
         defer { try? file.close() }
         guard let header = try file.read(upToCount: headerSize), header.count == headerSize,
               header.prefix(8) == Data([0x50, 0x4d, 0x54, 0x69, 0x6c, 0x65, 0x73, 3]),
-              header[97] == 2, header[98] == 1, header[99] == 2,
+              [1, 2].contains(header[97]), header[98] == 1, header[99] == 2,
               header[100] == UInt8(offer.minZoom), header[101] == UInt8(offer.maxZoom) else {
             throw NavigationMapFailure.integrity
         }

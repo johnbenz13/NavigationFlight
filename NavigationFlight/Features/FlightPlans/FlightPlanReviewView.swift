@@ -216,7 +216,10 @@ struct FlightPlanReviewView: View {
         var id: String { rawValue }
     }
 
+    @Environment(\.tabBarPlacement) private var tabBarPlacement
+
     let record: LibraryFlightPlan
+    let navigationMaps: NavigationMapLibrary
     let loadedFlightPlan: FlightPlan?
     let isActionDisabled: Bool
     let primaryAction: FlightPlanInspectionPresentation.PresentedAction
@@ -257,6 +260,17 @@ struct FlightPlanReviewView: View {
             }
         }
         .background(Color(.systemBackground))
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if tabBarPlacement == .topBar {
+                Text(presentation.title)
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity)
+                    .background(Color(.systemBackground))
+            }
+        }
+        .toolbarVisibility(tabBarPlacement == .topBar ? .hidden : .automatic, for: .navigationBar)
         .navigationTitle(presentation.title)
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityHidden(presentedSheet == .frequencyPlan)
@@ -321,6 +335,7 @@ struct FlightPlanReviewView: View {
                     showsDriftReferenceArms: false,
                     focusRequest: mapFocusRequest,
                     placesEndpointLabelsOutward: true,
+                    navigationRaster: NavigationMapRasterInput(library: navigationMaps),
                     etaCalloutOffset: $destinationCalloutOffset,
                     vorDMECalloutOffset: $destinationVORCalloutOffset,
                     identificationPointCalloutOffsets: $identificationPointCalloutOffsets,
@@ -341,6 +356,7 @@ struct FlightPlanReviewView: View {
                 )
                 .accessibilityLabel("Route overview from \(presentation.departure) to \(presentation.destination), \(presentation.legs.count) legs")
                 .accessibilityIdentifier("flight-plan-review-map")
+                .cameraObservationForUITests(preservedMapCamera, isUserControlled: isMapCameraUserControlled)
             } else {
                 ContentUnavailableView(
                     "Route geometry unavailable",

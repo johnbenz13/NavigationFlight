@@ -24,8 +24,16 @@ struct NavigationMapDownloadsCard: View {
                     .foregroundStyle(.secondary)
             }
 
+            ForEach(library.catalog.offers.filter { library.redownloads.contains($0.id) }) { offer in
+                if library.transfer.offer?.id == offer.id {
+                    transfer(offer)
+                } else {
+                    redownloadRow(offer)
+                }
+            }
+
             ForEach(NavigationMapArea.allCases, id: \.self) { area in
-                let offers = library.catalog.offers.filter { $0.id.area == area }
+                let offers = library.catalog.offers.filter { $0.id.area == area && !library.redownloads.contains($0.id) }
                 if !offers.isEmpty {
                     Divider()
                     VStack(alignment: .leading, spacing: 2) {
@@ -58,6 +66,27 @@ struct NavigationMapDownloadsCard: View {
 
     private var confirmationShown: Binding<Bool> {
         Binding(get: { confirmation != nil }, set: { if !$0 { confirmation = nil } })
+    }
+
+    private func redownloadRow(_ offer: NavigationMapOffer) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(offer.id.title).font(.headline)
+            Text("Download required · \(size(offer.byteCount))")
+                .font(.subheadline.weight(.semibold))
+            if library.activeSelection == .bundledNorth {
+                Text("Bundled North is active. After downloading, choose \(offer.id.area.title) again from the Cockpit map chooser.")
+                    .font(.subheadline)
+            } else {
+                Text("After downloading, choose \(offer.id.area.title) again from the Cockpit map chooser.")
+                    .font(.subheadline)
+            }
+            downloadButton("Download", offer: offer)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(Color(.systemBackground), in: .rect(cornerRadius: 16))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("map-redownload-\(offer.id.artifactID)")
     }
 
     private func offerRow(_ offer: NavigationMapOffer) -> some View {

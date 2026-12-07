@@ -82,6 +82,7 @@ actor NavigationMapArchiveStore {
         var pending: NavigationMapOperation?
         var lastFailure: NavigationMapRecordedFailure?
         var installed: [Record] = []
+        var redownloads: Set<NavigationMapID>?
     }
 
     private let paths: NavigationMapPaths
@@ -108,20 +109,31 @@ actor NavigationMapArchiveStore {
     func lastFailure() throws -> NavigationMapRecordedFailure? { try readReceipt().lastFailure }
     func activeSelection() throws -> NavigationMapSelection { try readReceipt().active }
 
-    func installed(catalog: NavigationMapCatalog) async throws -> [InstalledNavigationMap] {
-        let records = try readReceipt().installed
+    struct SavedSelection: Sendable {
+        let selection: NavigationMapSelection
+        let savedMapID: NavigationMapID?
+        let redownloads: Set<NavigationMapID>
+    }
+
+    func savedSelection() throws -> SavedSelection {
+        let receipt = try readReceipt()
+        let savedMapID = receipt.installed.first { receipt.active == .installed(generation: $0.generation) }?.artifact.id
+        return SavedSelection(selection: receipt.active, savedMapID: savedMapID, redownloads: receipt.redownloads ?? [])
+    }
+
+    func installed(catalog: NavigationMapCatalog, defersProtectedDataErrors: Bool = true) async throws -> [InstalledNavigationMap] {
+        let receipt = try readReceipt()
         var maps: [InstalledNavigationMap] = []
-        for record in records {
-            guard let offer = catalog[record.artifact.id], NavigationMapArtifactPin(offer) == record.artifact else {
+        for record in receipt.installed {
+            guard receipt.redownloads?.contains(record.artifact.id) != true,
+                  let offer = catalog[record.artifact.id], NavigationMapArtifactPin(offer) == record.artifact else {
                 continue
             }
-            let url = paths.archive(record.generation)
+            let map = InstalledNavigationMap(offer: offer, generation: record.generation, archiveURL: paths.archive(record.generation))
             do {
-                if try NavigationMapArchive.inspect(url, offer: offer) != record.verifiedModificationDate {
-                    _ = try await NavigationMapArchive.verify(url, offer: offer)
-                }
-                maps.append(InstalledNavigationMap(offer: offer, generation: record.generation, archiveURL: url))
-            } catch CocoaError.fileReadNoPermission {
+                try await checkReadable(map, record: record)
+                maps.append(map)
+            } catch CocoaError.fileReadNoPermission where defersProtectedDataErrors {
                 throw CocoaError(.fileReadNoPermission)
             } catch {
                 // Keep the receipt and archive for recovery even when this generation is unreadable.
@@ -129,6 +141,45 @@ actor NavigationMapArchiveStore {
             }
         }
         return maps
+    }
+
+    func checkReadable(_ map: InstalledNavigationMap) async throws {
+        let receipt = try readReceipt()
+        guard receipt.redownloads?.contains(map.offer.id) != true,
+              let record = receipt.installed.first(where: { $0.generation == map.generation }),
+              record.artifact == NavigationMapArtifactPin(map.offer),
+              paths.archive(map.generation) == map.archiveURL else {
+            throw NavigationMapFailure.integrity
+        }
+        try await checkReadable(map, record: record)
+    }
+
+    private func checkReadable(_ map: InstalledNavigationMap, record: Record) async throws {
+        if try NavigationMapArchive.inspect(map.archiveURL, offer: map.offer) != record.verifiedModificationDate {
+            _ = try await NavigationMapArchive.verify(map.archiveURL, offer: map.offer)
+        }
+        try NavigationMapRasterProbe.check(map.archiveURL)
+    }
+
+    func setActive(_ selection: NavigationMapSelection, replacing previous: NavigationMapSelection) throws {
+        var receipt = try readReceipt()
+        guard receipt.active == previous else { throw NavigationMapFailure.installation }
+        if case let .installed(generation) = selection {
+            guard let record = receipt.installed.first(where: { $0.generation == generation }),
+                  receipt.redownloads?.contains(record.artifact.id) != true else {
+                throw NavigationMapFailure.integrity
+            }
+        }
+        receipt.active = selection
+        try save(receipt)
+    }
+
+    func fallBack(from selection: NavigationMapSelection, unavailable id: NavigationMapID?) throws {
+        var receipt = try readReceipt()
+        guard receipt.active == selection else { return }
+        receipt.active = .bundledNorth
+        if let id { receipt.redownloads = (receipt.redownloads ?? []).union([id]) }
+        try save(receipt)
     }
 
     func reserve(_ operation: NavigationMapOperation) throws -> Bool {
@@ -176,6 +227,7 @@ actor NavigationMapArchiveStore {
               try NavigationMapArchive.inspect(source, offer: offer) == verified.modified else {
             throw NavigationMapFailure.integrity
         }
+        try NavigationMapRasterProbe.check(source)
         let previous = receipt.installed.first { $0.artifact.id == offer.id }
         if source != archive { try paths.takeCustody(of: source, at: archive) }
         do {
@@ -186,6 +238,7 @@ actor NavigationMapArchiveStore {
                 artifact: operation.artifact, generation: operation.id, verifiedModificationDate: verified.modified
             ))
             receipt.pending = nil
+            receipt.redownloads?.remove(offer.id)
             try save(receipt)
         } catch {
             // Keep an interrupted operation recoverable while iOS is protecting its data.

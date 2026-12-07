@@ -7,6 +7,7 @@ struct RootView: View {
     private let settingsController: SettingsController
     @State private var appState: AppFeatureState
     @State private var tabBarPlacement: TabBarPlacement?
+    @State private var flightPlanNavigationPath: [UUID] = []
     @State private var downloadsToolbarBottom: CGFloat = 0
     @State private var moreDestination = MoreDestination.root
     private let chartUpdates: AIPChartUpdates
@@ -456,6 +457,9 @@ struct RootView: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active {
                 navigationMaps.activate()
+                if let active = navigationMaps.activeMap {
+                    Task { await navigationMaps.checkActiveArchive(active) }
+                }
                 if hasLoadedChartSnapshot { chartUpdates.refresh() }
             }
         }
@@ -523,6 +527,8 @@ struct RootView: View {
                     undoDuration: { settingsController.preferences.undoDuration },
                     chartCatalog: chartCatalog,
                     chartResources: chartResources,
+                    navigationMaps: navigationMaps,
+                    onOpenDownloads: appState.canSwitchAppSection ? { openMore(.downloads) } : nil,
                     shouldSimulateRecordingDegradation: shouldSimulateRecordingDegradation,
                     onIntent: handleCockpitIntent
                 )
@@ -537,7 +543,9 @@ struct RootView: View {
                         get: { appState.flightPlans },
                         set: { appState.updateFlightPlans($0) }
                     ),
+                    navigationPath: $flightPlanNavigationPath,
                     library: flightPlanLibrary,
+                    navigationMaps: navigationMaps,
                     fileReader: flightPlanFileReader,
                     loadedFlightPlan: appState.cockpit.flightPlan,
                     debugSeedData: debugLibrarySeedData,
@@ -626,6 +634,22 @@ struct RootView: View {
                     }
                     .padding(.leading, 10)
                     .padding(.top, -3)
+            } else if appState.selectedAppSection == .flightPlans, tabBarPlacement == .topBar,
+                      !flightPlanNavigationPath.isEmpty {
+                Button {
+                    flightPlanNavigationPath.removeLast()
+                } label: {
+                    Image(systemName: "chevron.backward")
+                        .font(.body.weight(.semibold))
+                        .frame(minWidth: 28, minHeight: 28)
+                }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .controlSize(.large)
+                .accessibilityLabel("Back")
+                .accessibilityIdentifier("flight-plan-review-back")
+                .padding(.leading, 10)
+                .padding(.top, -3)
             }
         }
         .environment(\.downloadsToolbarBottom, downloadsToolbarBottom)

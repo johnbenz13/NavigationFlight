@@ -110,6 +110,28 @@ A fresh scene initializes the selected app section to Flight Plans and construct
 empty `CockpitFeatureState`. It asynchronously loads only the saved Flight Plans
 library. No active-Flight value is read from disk.
 
+## PR #290 native navigation reconciliation — in review
+
+The product-spec [correction](../features/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY_SPEC.md#pr-290-native-navigation-reconciliation--changes-requested-2026-12-07)
+and [Figma contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492)
+await renewed owner approval. Preserve native adaptive `TabView` and per-section
+`NavigationStack`. Do not use fixed header offsets, custom Back/tab chrome,
+artificial tab switches, forced rotations or view-identity resets to align a
+capture. Preserve pop gestures, navigation path and Flight state.
+
+At reviewed head on iPadOS Simulator 27.2, cold portrait push places Back 64
+points below the tabs; tab return or rotation aligns it in the same binary.
+This proves a lifecycle-dependent native layout discrepancy, not a framework
+root cause. Switching to `toolbarTitleDisplayMode(.inline)`, synchronizing root
+title mode with the path and explicit `toolbarRole(.navigationStack)` did not
+fix it; all three diagnostic changes were reverted. R2 remains open until an
+appropriate fix passes initial-push and return/rotation checks. Results and
+limits belong in the existing [ledger](../evidence/issue-286/README.md).
+
+Use shared bootstrap/capture helpers. Verify effective hit regions through bounds
+and activation probes, not text geometry alone; verify scrolling against actual
+floating-bar occlusion. Keep existing text-size/screen-reader scope.
+
 ## Core values
 
 ### Terminology migration boundary

@@ -15,7 +15,7 @@ struct FlightDestructiveActionSection<Content: View>: View {
                 .padding(.vertical, 6)
             Text(title)
                 .font(.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary)
             content
         }
     }

@@ -1,5 +1,32 @@
 # Issue #286 — shared actions in Flight Plan review
 
+## PR #290 remediation scope — 2026-12-07
+
+Authority: John's request to address the [review and Apple HIG addendum](https://github.com/johnbenz13/NavigationFlight/pull/290#issuecomment-7460679684),
+his supplied Back-alignment references, and his decision to retain scrolling
+actions while deferring reachability redesign to [#292](https://github.com/johnbenz13/NavigationFlight/issues/292).
+Starting revision: `158878cb611ac6e50e4f55dad03a59eea90f99f9`; existing PR branch,
+clean and synchronized with its remote. Standing address-review authorization
+includes scoped fixes, verification, commit, push and mapped PR response.
+
+Required: R1 heading contrast correction; R2 native navigation diagnosis and
+paired contract reconciliation; explicit screen-level safe-area, touch,
+hierarchy/contrast and material standards. Verify changed UI at default system
+text size on iPad Pro 11-inch portrait/landscape and iPhone 16 Pro portrait.
+Reuse passing workflow evidence unless affected; rerun changed rendered states,
+relevant focused UI assertions, compiler diagnostics and app build. No new motion
+is planned. Use existing bootstrap, capture and evidence export helpers.
+Exclude Larger Text, new screen-reader audits, iPhone landscape, pinned actions
+(#292), Heading/amendment and #287/#288 consumers. Preserve navigation semantics,
+map gestures, action eligibility, confirmations and persistence.
+
+Skills: address-review, SwiftUI Pro, Figma translation/editing as required, and
+device-interaction (delegated runtime checks). Unresolved: R2 cause is not yet
+established; any revised visual contract needs the repository's paired-artifact
+review gate before dependent implementation. R1 restores existing contrast
+requirements and proceeds independently. Status/evidence will be recorded in
+the existing acceptance matrix and ledger below.
+
 ## Validation scope record
 
 Task: #286; branch `feature/shared-actions-flight-plan-review`, base `67f1842`.
@@ -36,8 +63,81 @@ Unresolved owner decisions: none identified at preflight.
 | Identifiers and native semantics | Same identifiers, enabled propagation and native feedback | Source and UI regressions | Passed |
 | Inventory | Mapping, remaining consumers and IMP-04/05 exclusions | Documentation review | Passed |
 | Visual baseline | Exact-node comparison for every affected state on baseline devices | Figma + simulator evidence; separate owner approval | Scoped objective comparisons recorded; human approval unchecked |
+| R1 review remediation | Semantic primary heading; loaded/update/disabled rendered states on all three variants | New 2 iPad + 1 phone tests; nine retained captures; pixel sample | Fixed and objectively verified; human visual acceptance pending |
+| R2 navigation alignment | First push must agree with tab-return/rotation alignment | Same-binary native hierarchy and captures | Reproduced, not fixed; proposed paired contract awaits approval |
+| Apple standards addendum | Navigation, touch, safe-area, hierarchy/contrast and material contract; keep #292 deferred | Four spec/technical updates and Figma 169:492 | Proposed/in review; full-screen legacy hit/contrast certification remains unverified |
 
 ## Design trace and verification ledger
+
+### PR #290 remediation ledger — 2026-12-07
+
+- R1 source: only `FlightDestructiveActionSection` changes `.secondary` to
+  `.primary`. Native `.body`, spacing, controls, roles, handlers and availability
+  remain intact. Current source hashes: [manifest](remediation-source-sha256.json).
+  Approved restoration target: [footer 160:409](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=160-409),
+  retrieved with high-fidelity context and screenshot during remediation.
+  The explicit native semantic-color rule allows adaptive primary text; this
+  is contrast restoration, not a numeric Figma color-match claim.
+- Xcode app build passed (8.923s), log:
+  `/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/363B36B8-4DCF-4C11-997A-CC971D17497F/BuildProject/BuildProject-Log-20261207-094349.txt`.
+  Changed-file diagnostics: zero. Final source matches that heading-only build
+  after diagnostic probes were reverted; UI runs also rebuilt final source.
+- Existing `testSharedReviewActionsPortraitStatesAndTouchAreas` and
+  `testSharedReviewActionsInLandscape`: iPad **2 passed / 0 failed**. Phone
+  portrait method: **1 passed / 0 failed**. No new/deferred tests or broad suite
+  reruns. Original results `/private/tmp/pr290-r1-{ipad,phone}.xcresult`, logs
+  with the same stems, [summaries](remediation-test-summaries.json).
+  Reused the previously diagnosed UI-only mirror/test-plan workaround; source
+  symlinks reference this checkout. Commands retain `-testPlan Routine`, exact
+  method selectors and `-parallel-testing-enabled NO` from the original ledger.
+  Destinations: iPad `5D24EA92-83E2-4BE0-9A50-54AA1599984A`, phone
+  `9F90CD21-A508-4DE1-9A64-E719176F17D7`. Automated results identify M5 iPad
+  (1668×2420 portrait / 2420×1668 landscape) and iPhone 16 Pro (1206×2622).
+- Nine changed-heading captures were exported once from those original bundles
+  with `scripts/export-ui-evidence.py`, then personally inspected. See
+  [iPad portrait provenance](review-r1-ipad-portrait/provenance.json),
+  [iPad landscape provenance](review-r1-ipad-landscape/provenance.json) and
+  [phone provenance](review-r1-phone-portrait/provenance.json) for exact state,
+  attachment and image hashes. Loaded/update/disabled preserve action ordering,
+  wrapping and reachable scrolling. Figma footer targets remain 160:409/492/569
+  (loaded), 160:677/756 (update), 160:906 (disabled), under the native adaptive
+  rules in the existing comparison index. These checks do not verify R2.
+- Pixel sample in [loaded iPad portrait](review-r1-ipad-portrait/24D37B3E-F159-4999-8E65-AB862FFC6112.png):
+  solid heading glyphs `#000000`, background `#FFFFFF`, **21:1** (minimum 4.5:1).
+  The same primary heading is visibly retained across all nine captures. Existing
+  secondary helpers were not changed or certified by this R1 correction.
+- R2 diagnosis at original reviewed binary `3b87cb0cbfd3d51e1c53ee50ab8f1a4f01f1829f8f2b01b881e7eb6db40938df`:
+  manual reference iPad session, default-size portrait 834×1194, iPadOS 27.2.
+  [Cold push](review-r2-initial-screenshot.png) / [hierarchy](review-r2-initial-hierarchy.txt)
+  puts Back center y118 versus tab center y54. [Tab return](review-r2-tab-return-screenshot.png)
+  / [hierarchy](review-r2-tab-return-hierarchy.txt) aligns both at y54, same binary
+  and retained inspection. Rotation also aligns. No stale-binary or image-scale
+  explanation; framework versus application root cause is not yet established.
+- Three bounded native API probes were built and inspected, failed to correct
+  first push, and reverted: modern inline title modifier, synchronized root
+  title mode, explicit navigation-stack toolbar role. No forced tab/rotation,
+  fixed offsets, custom Back or navigation-identity workaround was retained.
+  Back measured 44×44. Route and Remove activated outside their text bounds;
+  these probes do not certify an entire 44-point square. Fit remains unverified.
+- Apple contract proposal: [Figma 169:492](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492),
+  [retained render](review-native-contract.png). Separate editable native Apple
+  toolbar instance, SF Pro throughout, no full-screen raster or replacement of
+  approved frames. Includes lifecycle, safe-area, full touch, hierarchy/contrast,
+  material and #292 rules. Four governing documents link this candidate and
+  preserve historical approval records. New paired approval is pending under
+  the product-spec/Figma workflow; R2 and new-contract implementation stay open.
+- Existing workflow regressions and known main-baseline removal/compilation
+  limitations below remain valid; they were not rerun or recast as passing.
+  Inventory consistency passes (318 tests); `git diff --check` passes. Local
+  document paths and new anchors reviewed.
+- Overhead: no test reruns. A premature result read preceded iPad bundle
+  finalization; waiting recovered it. TestReport-cache permission required an
+  elevated export, not another run. Figma imported-definition IDs and nested
+  overrides required recovery reads after stale-node errors; final specimen
+  was rendered and inspected. These tooling corrections changed no app behavior.
+  Exported raw patches also needed the existing `.gitattributes` evidence
+  whitespace convention; the unpublished checkpoint was corrected while keeping
+  those patches byte-for-byte. The final checkpoint diff check passed.
 
 Pre-edit Figma session: `1eca1f82-0c0d-4368-a8cb-d89c6a3e660d`.
 Retrieved and inspected loaded iPad portrait `BjpTMuX6RmEE7Ifs59Al7M / 160:313`.

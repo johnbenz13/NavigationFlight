@@ -126,6 +126,37 @@ do not invent unused component variants merely to fill a library.
 
 ## Behavior
 
+### PR #290 Apple HIG reconciliation — changes requested, 2026-12-07
+
+John requested remediation of the [review and standards addendum](https://github.com/johnbenz13/NavigationFlight/pull/290#issuecomment-7460679684).
+The [paired native-toolbar specimen and review contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492)
+is in review; historical gallery/Pass 04 approvals remain intact. R1 restores
+the existing contrast requirement independently. New visual-contract changes
+await renewed paired approval.
+
+- Measure heading and helper/consequence text against actual rendered backgrounds:
+  at least 4.5:1 for normal text and 3:1 for large text. Native semantic styling
+  alone is not proof. Disabled controls are exempt from these text thresholds;
+  their disabled state must remain recognizable. Preserve typography/scaling.
+- Retain one routine prominent primary action, a quieter update action when
+  available and a separate destructive region. Distinguish choices through native
+  styles/roles, labels and consequences rather than arbitrary sizes or color alone.
+- Use native Liquid Glass where appropriate for navigation/floating controls;
+  standard backgrounds/materials belong in the content layer. Do not turn all
+  inline actions or information cards into glass. Preserve system feedback.
+- Screen acceptance includes the full touch, safe-area/scroll and navigation
+  lifecycle checks in the [navigation correction](APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY_SPEC.md#pr-290-native-navigation-reconciliation--changes-requested-2026-12-07),
+  including controls outside the component migration. Record legacy gaps
+  explicitly rather than counting them as passing migrated-control evidence.
+- Primary actions keep their current scrolling placement; persistent reachability
+  is deferred to [#292](https://github.com/johnbenz13/NavigationFlight/issues/292).
+
+Sources: Apple's [buttons](https://developer.apple.com/design/human-interface-guidelines/buttons),
+[materials](https://developer.apple.com/design/human-interface-guidelines/materials#Liquid-Glass)
+and [UI design guidance](https://developer.apple.com/design/tips/).
+Retain the default-size device baseline and Larger Text/screen-reader deferrals;
+these standards do not authorize unrelated restyling.
+
 1. Equivalent action roles share approved geometry, typography, spacing and
    interaction treatment across the migrated consumers. Primary, secondary,
    destructive and completion meanings remain distinguishable. Completed status

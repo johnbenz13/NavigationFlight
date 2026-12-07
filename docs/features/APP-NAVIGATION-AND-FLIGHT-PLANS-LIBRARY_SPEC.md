@@ -54,6 +54,39 @@ Existing cockpit behavior remains governed by [Flying a Leg](FLYING-A-LEG_SPEC.m
 
 ## Behavior
 
+### PR #290 native navigation reconciliation — changes requested, 2026-12-07
+
+John requested the [Apple HIG review findings](https://github.com/johnbenz13/NavigationFlight/pull/290#issuecomment-7460679684)
+be addressed and supplied the desired Back alignment. This correction and its
+[paired editable native-toolbar specimen](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492)
+are **in review**; renewed paired approval is pending. Preserve historical approvals.
+
+- In regular-width iPad's top-tab presentation, native Back shares the tab bar's
+  horizontal band; the route title remains distinct below. On iPhone portrait,
+  Back shares the inline-title row. Sidebar presentation retains native placement.
+  Use adaptive system geometry, not fixed offsets or replacement navigation chrome.
+- Verify cold launch/first push, scrolled inspection, Back/reopen, tab return and
+  iPad rotation. Preserve navigation position, Flight state/timing and native pop
+  gestures. A passing capture after a layout refresh does not prove first push.
+- Respect system safe areas, margins and automatic scroll-edge treatment.
+  Content/background underlap is permitted; all essential actions and final
+  helpers must scroll into an unobscured region. Avoid duplicate safe-area padding.
+- Verify effective touch regions of at least 44×44 points for Back, Fit route,
+  disclosures, library removal and other accepted screen controls. Text/AX bounds
+  alone neither prove nor disprove effective hit areas. Keep destructive actions
+  clearly separated from routine controls.
+- Keep scrolling Load/Continue after the information cards. John's 2026-12-07
+  decision defers persistent action reachability to [#292](https://github.com/johnbenz13/NavigationFlight/issues/292);
+  no pinned footer or information-density redesign is approved here.
+
+Sources: Apple's [toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars#iPadOS),
+[layout](https://developer.apple.com/design/human-interface-guidelines/layout),
+[scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views#Scroll-edge-effects)
+and [UI design guidance](https://developer.apple.com/design/tips/).
+Apple permits combining toolbars and tabs; the exact alignment above is John's
+screen requirement, not a universal HIG mandate. Retain AGENTS.md text-size and
+screen-reader scope.
+
 ### App navigation and launch
 
 1. The app exposes three top-level app sections in this order: **Cockpit**, **Flight Plans**, **Settings**. Every app section has a text label and icon, with the selected section clearly identifiable.

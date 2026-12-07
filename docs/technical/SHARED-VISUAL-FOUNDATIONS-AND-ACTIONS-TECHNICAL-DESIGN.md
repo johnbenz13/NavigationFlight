@@ -91,6 +91,18 @@ add state and appearance maintenance; use built-in styles instead.
 
 ## Consumer integration
 
+### PR #290 standards reconciliation — in review
+
+Follow the product-spec [correction](../features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md#pr-290-apple-hig-reconciliation--changes-requested-2026-12-07)
+and paired Figma contract. Historical approvals remain intact; new presentation
+changes need renewed owner approval. R1 restores the existing contrast contract:
+the section heading uses semantic `.primary` with `.body`, preserving native
+role/state behavior and typography. Measure actual rendered contrast; semantic
+`.secondary` alone does not guarantee sufficient contrast on content backgrounds.
+Use existing geometry assertions plus effective-hit probes for the full accepted
+screen, including controls outside this family. Preserve scrolling actions under
+the owner's #292 disposition.
+
 ### Flight Plan review
 
 Change only the action region in

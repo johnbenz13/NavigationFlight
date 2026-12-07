@@ -295,6 +295,9 @@ struct CockpitView: View {
     }
     @State private var mapHeaderHeight: CGFloat = 0
     @State private var mapStyleReloadStatusForUITests = "Not reloaded"
+#if DEBUG
+    @State private var rasterProof = MapRasterProof.launchFixture()
+#endif
 
     private var amendmentMapPresentation: RouteAmendmentMapOverlay.Presentation? {
         guard isAmendmentWorkspaceVisible, let routeForAmendment, let routeAmendmentDraft else { return nil }
@@ -905,6 +908,9 @@ struct CockpitView: View {
                 onMapInteraction: mapInteractionOccurred,
                 styleReloadStatusForUITests: $mapStyleReloadStatusForUITests
                 )
+#if DEBUG
+                .environment(\.mapRasterProof, rasterProof)
+#endif
                 .id(mapIdentity)
                 .accessibilityIdentifier("aviation-map")
                 .cameraObservationForUITests(preservedMapCamera, isUserControlled: isMapCameraUserControlled)
@@ -1020,6 +1026,13 @@ struct CockpitView: View {
             }
         }
         .clipped()
+#if DEBUG
+        .overlay(alignment: .bottomTrailing) {
+            if let rasterProof {
+                MapRasterProofControls(proof: rasterProof)
+            }
+        }
+#endif
         .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { amendmentMapWidth = $0 }
     }
 

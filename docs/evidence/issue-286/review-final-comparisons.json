@@ -12,7 +12,7 @@
       "runtimeImage": "review-final-ipad-portrait/E492909E-CF81-43F6-BB7E-349E1A8F41D1.png",
       "runtimeSHA256": "387b3d2a4b2370ed162e215cc1172faa9181b6639a3b7c171ce866f890b624fa",
       "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately"
     },
     {
       "variant": "ipad-portrait",
@@ -24,7 +24,7 @@
       "runtimeImage": "review-final-ipad-portrait/D4BD9F1E-5F35-4C2B-8C80-30A35A544CD7.png",
       "runtimeSHA256": "387b3d2a4b2370ed162e215cc1172faa9181b6639a3b7c171ce866f890b624fa",
       "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately"
     },
     {
       "variant": "ipad-portrait",
@@ -36,7 +36,7 @@
       "runtimeImage": "review-final-ipad-portrait/6CDAB881-0924-4279-A15B-716C5E5ADBB7.png",
       "runtimeSHA256": "f9654c5e51e3abdac384fb9781423bcf7e30b9802d1680e3db051620399f8051",
       "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately"
     },
     {
       "variant": "ipad-portrait",
@@ -48,7 +48,7 @@
       "runtimeImage": "review-final-ipad-portrait/2F5FB89F-19C3-4E9A-85F6-B4CE4A685558.png",
       "runtimeSHA256": "5f7cdca9ff2d1671c7fa5862c2561ef482c74cfc96ee584f48ba278322c502a2",
       "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately"
     },
     {
       "variant": "ipad-portrait",
@@ -60,7 +60,7 @@
       "runtimeImage": "review-final-ipad-portrait/CE9BC8B9-E981-41B1-BF2C-47E735CFAB8E.png",
       "runtimeSHA256": "123a0bb64efddf452deceb183bf50d69338c0adfedbb89842b9f28881d69aad6",
       "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately"
     },
     {
       "variant": "ipad-portrait",
@@ -72,7 +72,7 @@
       "runtimeImage": "review-final-ipad-portrait/49821C7C-7AEE-4301-89BD-8472E72277C8.png",
       "runtimeSHA256": "81382ea726955b75c19b685eac61e4dedf0fcb610472fdb9695c058893cb4f60",
       "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately"
     },
     {
       "variant": "ipad-portrait",
@@ -84,7 +84,7 @@
       "runtimeImage": "review-final-ipad-portrait/4BB5A51B-3754-4CC5-B556-59C63F634134.png",
       "runtimeSHA256": "f94ff36d4e03f1619b21f75740ccfe963ed79c383c88784ae8db16bb57864eba",
       "comparison": "inspected after owner D1 approval: native disabled gray consistent; initial/scrolled structure preserved",
-      "humanVisualAcceptance": "pending",
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately",
       "originalDesign": {
         "figmaNode": "179:2718",
         "designImage": "figma-native-final/../figma-native-iteration/179-2718.png"
@@ -101,7 +101,7 @@
       "runtimeImage": "review-final-ipad-portrait/69658271-006F-45F1-9762-0EE1963ADDEE.png",
       "runtimeSHA256": "6de5604cf5e2e6c7a57a2557bc6913255fc14e7d614a8c7f25c305e57fdd370a",
       "comparison": "inspected after owner D1 approval: native disabled gray consistent; initial/scrolled structure preserved",
-      "humanVisualAcceptance": "pending",
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately",
       "originalDesign": {
         "figmaNode": "179:2858",
         "designImage": "figma-native-final/../figma-native-iteration/179-2858.png"
@@ -118,7 +118,7 @@
       "runtimeImage": "review-final-ipad-landscape/B76D2A96-B7AA-4D22-B51E-54DF9D61BDC9.png",
       "runtimeSHA256": "eb0ff838895e81af0213383f7371c01731cff866209ecf7ca9951da9933f5ec6",
       "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately"
     },
     {
       "variant": "ipad-landscape",
@@ -130,7 +130,7 @@
       "runtimeImage": "review-final-ipad-landscape/F03B9801-2970-48E2-9AFB-B0F02C657900.png",
       "runtimeSHA256": "eb0ff838895e81af0213383f7371c01731cff866209ecf7ca9951da9933f5ec6",
       "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately"
     },
     {
       "variant": "ipad-landscape",
@@ -142,7 +142,7 @@
       "runtimeImage": "review-final-ipad-landscape/B99AB3EC-A1D9-430B-9969-5B459887A6BA.png",
       "runtimeSHA256": "73a74aebb2bdc37c18531bcc6a108ae128ceb7ff54d4528f63beb1aedfa40665",
       "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately"
     },
     {
       "variant": "ipad-landscape",
@@ -154,7 +154,7 @@
       "runtimeImage": "review-final-ipad-landscape/9293CDE8-0AA0-4163-89D5-22B5BF94ACAC.png",
       "runtimeSHA256": "0e2aeb4484bbd0826eba19d70d68ad4ef41bd2acbe03c00c9af3592f03fe89f2",
       "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately"
     },
     {
       "variant": "ipad-landscape",
@@ -166,7 +166,7 @@
       "runtimeImage": "review-final-ipad-landscape/FE0D152D-F5C0-415E-9CC4-659E6027CB31.png",
       "runtimeSHA256": "a3afd310a51b5c5d5f93194ffe8db3d854537b01bd18b194bbd08efef4a9ac77",
       "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately"
     },
     {
       "variant": "ipad-landscape",
@@ -178,7 +178,7 @@
       "runtimeImage": "review-final-ipad-landscape/C0B88329-AB2F-4152-A75E-B46505CFACB5.png",
       "runtimeSHA256": "a0080a6fa9434d2fc5a04b65efc0654098e0e688ae56069e19ef5f4363e6b6ed",
       "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately"
     },
     {
       "variant": "ipad-landscape",
@@ -190,7 +190,7 @@
       "runtimeImage": "review-final-ipad-landscape/EAEB9375-0B56-460E-8178-925AC6649DB7.png",
       "runtimeSHA256": "9891018659cc65e6048edcc12b099e600199c5a995d1b03865b242c5bb2c979c",
       "comparison": "inspected after owner D1 approval: native disabled gray consistent; initial/scrolled structure preserved",
-      "humanVisualAcceptance": "pending",
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately",
       "originalDesign": {
         "figmaNode": "179:3034",
         "designImage": "figma-native-final/179-3034.png"
@@ -207,7 +207,7 @@
       "runtimeImage": "review-final-ipad-landscape/D7934E44-3C1A-4272-9D41-D57EC29290A1.png",
       "runtimeSHA256": "4a88e3dfa680c9c86759071a9c6b98eb30478c64ced5dc6700d0685bb7d591bb",
       "comparison": "inspected after owner D1 approval: native disabled gray consistent; initial/scrolled structure preserved",
-      "humanVisualAcceptance": "pending",
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately",
       "originalDesign": {
         "figmaNode": "179:3172",
         "designImage": "figma-native-final/179-3172.png"
@@ -224,7 +224,7 @@
       "runtimeImage": "review-final-phone-portrait/0510F9B8-A7DC-420D-8ED3-A6CB3DA6A262.png",
       "runtimeSHA256": "11ae19c6c8a7647956e69af41b25ba1066caadf3af2ad6b4370479aa62c14c35",
       "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately"
     },
     {
       "variant": "phone-portrait",
@@ -236,7 +236,7 @@
       "runtimeImage": "review-final-phone-portrait/D1B30CFD-4C16-4316-98D0-CAE2912F6932.png",
       "runtimeSHA256": "94a0b7ff2980bbc420933b18b3bf5b6bec83de291b370ccbd4f709dadfba0d87",
       "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately"
     },
     {
       "variant": "phone-portrait",
@@ -248,7 +248,7 @@
       "runtimeImage": "review-final-phone-portrait/A689B759-09D3-46C4-B35C-0BB64F971584.png",
       "runtimeSHA256": "ca6bed4d8de2a1ac21962317926219780f6b919bb6c7ad14803d8e4a77adbb54",
       "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately"
     },
     {
       "variant": "phone-portrait",
@@ -260,7 +260,7 @@
       "runtimeImage": "review-final-phone-portrait/CC207462-50D2-4C88-9909-06828BE98BEC.png",
       "runtimeSHA256": "48343a135c521ec3fd86cab95d71fa4adbda90cd573419323ed7d1d510a1d934",
       "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately"
     },
     {
       "variant": "phone-portrait",
@@ -272,7 +272,7 @@
       "runtimeImage": "review-final-phone-portrait/F1DD9D60-A0AE-457B-8166-2B7A8CCFC8A8.png",
       "runtimeSHA256": "958636b1b6596787644d22a35c9aa11caa0a41a1224781aa13f3e51264b811ee",
       "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately"
     },
     {
       "variant": "phone-portrait",
@@ -284,7 +284,7 @@
       "runtimeImage": "review-final-phone-portrait/82545B8D-2522-4E32-9A42-67C632A954B5.png",
       "runtimeSHA256": "7539e97ec6259cbb751b6b38805e4524c1b6239c516530173469e1400bcb3fdd",
       "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately"
     },
     {
       "variant": "phone-portrait",
@@ -296,7 +296,7 @@
       "runtimeImage": "review-final-phone-portrait/3E01F77C-C013-4C09-AB84-3E02AE1018EF.png",
       "runtimeSHA256": "323589ad66ced6a9631d164beef1884e45044b1371671616d7556ab57c37abcf",
       "comparison": "inspected after owner D1 approval: native disabled gray consistent; initial/scrolled structure preserved",
-      "humanVisualAcceptance": "pending",
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately",
       "originalDesign": {
         "figmaNode": "179:3346",
         "designImage": "figma-native-final/../figma-native-iteration/179-3346.png"
@@ -313,7 +313,7 @@
       "runtimeImage": "review-final-phone-portrait/E8780170-B9F8-4C64-84B2-28AA81F7AF0B.png",
       "runtimeSHA256": "293ae69b7d6f2a128894fb4601681ceb58fb926f01ae811ad338f18e74486634",
       "comparison": "inspected after owner D1 approval: native disabled gray consistent; initial/scrolled structure preserved",
-      "humanVisualAcceptance": "pending",
+      "humanVisualAcceptance": "approved by John, 2026-12-07, at 3c2690b; main integration checked separately",
       "originalDesign": {
         "figmaNode": "179:3475",
         "designImage": "figma-native-final/../figma-native-iteration/179-3475.png"
@@ -327,5 +327,12 @@
     "Real llhz-llmz fixture, 19 legs, saved/import dates, distance, ETE and offline chart differ from illustrative Training route 7 / four-leg map.",
     "Permitted scroll-edge underlap can clip a previously visible primary at the top while final helpers are revealed; each action is separately verified fully reachable."
   ],
-  "resolvedDesignDecision": "D1: John approved native disabled gray on 2026-12-07; approved-d1-gray.json records corrected named iteration and renders. Runtime visual acceptance remains pending."
+  "resolvedDesignDecision": "D1: John approved native disabled gray on 2026-12-07; approved-d1-gray.json records corrected named iteration and renders. Runtime visual acceptance remains pending.",
+  "ownerAcceptance": {
+    "owner": "John",
+    "date": "2026-12-07",
+    "instruction": "I approve",
+    "revision": "3c2690befbfd136b1ff72917afd9fa8be685690c",
+    "scope": "Presented corrected design/runtime evidence; subsequent main integration verified separately. No merge or issue closure inferred."
+  }
 }

@@ -6,6 +6,7 @@ nonisolated enum FPLNavDecoderError: Error, Equatable, Sendable {
     case invalidV5Document(String)
     case invalidV7Document(String)
     case invalidV9Document(String)
+    case invalidV10Document(String)
     case invalidV7Execution(FPLNavV7ValidationError)
     case mapping(FPLNavMappingError)
 }
@@ -35,11 +36,17 @@ nonisolated struct FPLNavDecoder: Sendable {
             } catch {
                 throw FPLNavDecoderError.invalidV5Document(String(describing: error))
             }
-        case 7, 8, 9:
+        case 7, 8, 9, 10:
             do {
-                try validateStrictExecutionObjects(in: data)
-                if metadata.formatVersion == 9 {
-                    try FPLNavV9ChartTextValidator().validate(data)
+                guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                    throw FPLNavDecoderError.invalidV7Document("Missing execution object")
+                }
+                try validateStrictExecutionObjects(in: root)
+                if metadata.formatVersion == 10 {
+                    try FPLNavV10DocumentValidator().validate(root)
+                }
+                if metadata.formatVersion >= 9 {
+                    try FPLNavV9ChartTextValidator().validate(root)
                 }
                 let overrides = metadata.formatVersion >= 8
                     ? try decoder.decode(FPLNavV8SourceSpeeds.self, from: data).overrides
@@ -69,9 +76,8 @@ nonisolated struct FPLNavDecoder: Sendable {
         return decoder
     }
 
-    private func validateStrictExecutionObjects(in data: Data) throws {
-        guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let execution = root["execution"] as? [String: Any] else {
+    private func validateStrictExecutionObjects(in root: [String: Any]) throws {
+        guard let execution = root["execution"] as? [String: Any] else {
             throw FPLNavDecoderError.invalidV7Document("Missing execution object")
         }
         try keys(execution, allowed: ["calculationVersion", "altitudeReference", "legs", "annotations", "vorDmeReferences", "frequenciesByPhase"], path: "execution")

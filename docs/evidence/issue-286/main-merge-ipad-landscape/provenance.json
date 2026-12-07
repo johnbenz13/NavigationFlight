@@ -1,0 +1,66 @@
+{
+  "exportedAt": "2026-12-07T13:22:24.672883+00:00",
+  "originalResultBundle": "/private/tmp/pr290-main-merge-ipad.xcresult",
+  "resultInfoSHA256": "2aeab3f8469b5333072b362a831ec83d4bbea069b94a407a6b11138b749dbb96",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+          "deviceName": "UIEvidence-iPad",
+          "modelName": "iPad Pro 11-inch (M5)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 2,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796649452.642,
+    "passedTests": 2,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796649022.284,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 2
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "3c2690befbfd136b1ff72917afd9fa8be685690c",
+    "status": "M  NavigationFlight/App/MoreSectionsView.swift\nM  NavigationFlight/App/NavigationFlightApp.swift\nA  NavigationFlight/App/NavigationMapDownloadFixture.swift\nM  NavigationFlight/App/RootView.swift\nM  NavigationFlight/Data/FPLNav/FPLNavDecoder.swift\nA  NavigationFlight/Data/FPLNav/V10/FPLNavV10DocumentValidator.swift\nM  NavigationFlight/Data/FPLNav/V9/FPLNavV9ChartTextValidator.swift\nA  NavigationFlight/Data/NavigationMaps/BackgroundNavigationMapTransfer.swift\nA  NavigationFlight/Data/NavigationMaps/NavigationMapArchive.swift\nA  NavigationFlight/Data/NavigationMaps/NavigationMapArchiveStore.swift\nA  NavigationFlight/Data/NavigationMaps/NavigationMapCatalog.swift\nM  NavigationFlight/Features/Cockpit/CockpitFeatureState.swift\nM  NavigationFlight/Features/Cockpit/CockpitView.swift\nR  NavigationFlight/Features/Downloads/AIPDownloadsView.swift -> NavigationFlight/Features/Downloads/AIPChartDownloadsCard.swift\nA  NavigationFlight/Features/Downloads/DownloadsView.swift\nA  NavigationFlight/Features/Downloads/NavigationMapDownloadsCard.swift\nA  NavigationFlight/Features/Downloads/NavigationMapLibrary.swift\nA  NavigationFlight/Map/MapRasterProof.swift\nA  NavigationFlight/Map/MapRasterProofArchive.swift\nM  NavigationFlight/Map/OfflineAviationMapView.swift\nA  NavigationFlight/PrivacyInfo.xcprivacy\nA  NavigationFlight/Resources/Maps/navigation-map-manifest.json\nA  NavigationFlightTests/FPLNavV10DecoderTests.swift\nM  NavigationFlightTests/FPLNavV8DecoderTests.swift\nM  NavigationFlightTests/FPLNavV9DecoderTests.swift\nA  NavigationFlightTests/Fixtures/FPLNav/V10/PROVENANCE-V10.md\nA  NavigationFlightTests/Fixtures/FPLNav/V10/editor-v10.fplnav\nA  NavigationFlightTests/Fixtures/FPLNav/V10/representative-v10.fplnav\nA  NavigationFlightTests/NavigationMapCatalogTests.swift\nA  NavigationFlightTests/NavigationMapLibraryTests.swift\nUU NavigationFlightUITests/NavigationFlightUITests.swift\nA  NavigationFlightUITests/NavigationMapDownloadsUITests.swift\nM  NavigationFlightUITests/UITestInventory.swift\nM  README.md\nM  Routine.xctestplan\n M docs/evidence/issue-286/COMPARISONS.md\n M docs/evidence/issue-286/README.md\n M docs/evidence/issue-286/review-final-comparisons.json\nA  docs/evidence/issue-293/README.md\nM  scripts/check-ui-test-scope.py\nUU scripts/ui-test-inventory.json\n?? docs/evidence/issue-286/main-merge-ipad-portrait/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testSharedReviewActionsInLandscape()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName": "UIEvidence-iPad",
+        "exportedFileName": "DCF50C7C-8555-44EA-9BC0-C6EB2CAAC667.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "286 disabled scrolled landscape_0_575DE3E2-54AC-47AC-9788-F3AB172A5128.png",
+        "timestamp": 1796649324.405
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2420,
+      "pixelHeight": 1668,
+      "sha256": "44a4a7e7e53c3eca0929fbb0f3371ecdb779209a7ff71094f102781627e4a731"
+    }
+  ]
+}

@@ -69,6 +69,55 @@ the existing native disabled state is gray. The owner was asked to resolve this
 paired-artifact conflict; those Figma edits and full visual acceptance wait on
 that decision. Independent verified source delivery remains authorized.
 
+### Main integration and owner acceptance — 2026-12-07
+
+John explicitly said “I approve” and requested merging latest main, resolving
+conflicts and pushing the existing PR branch. This records acceptance of the
+presented correction and evidence; merge/issue closure remain separate. Integrate
+main without changing either feature's behavior. Resolve additive fixture options
+in `launchFlightPlans` and retain both branches' reviewed test inventory. Verify
+inventory/policy fixtures, Swift compilation and relevant focused review/fixture
+tests after inspecting their bodies. Reuse unchanged rendered evidence; no new
+visual design is introduced. Default text size, existing device baseline and
+exclusions above remain. Main's downloads/map changes remain upstream scope.
+Record any test/build limitation rather than declaring unrun checks passed.
+
+Main integration result: merged `origin/main` at
+`27b012097ba5ba6adf93838c09a990eff9f2c37c`. Conflict resolution retains all
+`launchFlightPlans` options (`holdReviewRequest`, text size, offline and position
+check) and both inventories. The automatic inventory merge initially omitted two
+PR tests; restored before verification. **325 classified tests**, **14/14 policy
+fixtures**, both parent test sets retained, conflict-marker scan and diff check
+pass. Native Back placement dependency correction survives the automatic RootView
+merge. No upstream feature code was rewritten.
+
+Xcode **BuildProject passed**, zero errors, 66.528s; log:
+`/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/BuildProject/BuildProject-Log-20261207-150728.txt`.
+The normal focused-test attempt hit the unchanged main-baseline actor compilation
+error at `FlightRecordingEngineTests.swift:742`; no tests ran in that attempt.
+Build-error log:
+`ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/GetBuildLog/26EA7246-5947-4AAF-A1D1-5535C8C18F64.txt`.
+Reused the documented temporary UI-only Routine mirror (current source symlinks,
+current UI target selections; production plans unchanged): **2/2 iPad tests pass**
+(portrait and landscape, 280.160s), **1/1 phone portrait passes** (156.823s).
+These cover saved/loaded/update/disabled states, held-request availability, touch,
+scrolling, Back/reopen, tab return and iPad rotation at default size. Original
+results/logs: `/private/tmp/pr290-main-merge-{ipad,phone}.{xcresult,log}`.
+Inspected retained [iPad portrait](main-merge-ipad-portrait/provenance.json),
+[iPad landscape](main-merge-ipad-landscape/provenance.json) and
+[phone portrait](main-merge-phone-portrait/provenance.json) screenshots confirm
+native alignment, gray disabled removal and readable/reachable helpers. Earlier
+exact-node design comparisons remain valid for unchanged review presentation;
+this is integration regression evidence, not a new design approval request.
+
+Approximate effort: merge/conflict diagnosis 5min; resolution/inventory 4min;
+build/test/evidence 14min; documentation/delivery 3min (some phases overlap).
+No failed UI-test reruns. Overhead: inventory correction required one repeated
+policy check; sandboxed simulator query and evidence export needed elevated access;
+exports reused the same original result. Phone used a separate derived-data path
+for concurrent verification, adding compilation time. Existing unit-target and
+removal-error baseline limitations remain; no full-domain-suite pass is claimed.
+
 ### D1 disabled-removal correction — owner approval, 2026-12-07
 
 John approved gray disabled Remove after seeing the red Figma and gray runtime
@@ -121,9 +170,9 @@ Unresolved owner decisions: none identified at preflight.
 | Disabled / long mixed text / scrolling / touch | No disabled activation, readable helper and reachable destructive groups | Deterministic fixture; baseline captures and assertions | Objective checks passed on all three baseline variants; visual judgment pending |
 | Identifiers and native semantics | Same identifiers, enabled propagation and native feedback | Source and UI regressions | Passed |
 | Inventory | Mapping, remaining consumers and IMP-04/05 exclusions | Documentation review | Passed |
-| Visual baseline | Exact-node comparison for every affected state on baseline devices | 24 current comparisons and 32 original state/lifecycle captures | 24 governed-rule comparisons consistent after approved D1 correction; human runtime approval unchecked |
-| R1 review remediation | Semantic primary heading; loaded/update/disabled rendered states on all three variants | New 2 iPad + 1 phone tests; nine retained captures; pixel sample | Fixed and objectively verified; human visual acceptance pending |
-| R2 navigation alignment | First push, Back/reopen, tab return and rotation; native sidebar exception | Current build, focused assertions, native hierarchy and direct pop probes | Fixed and objectively verified; human runtime visual acceptance pending |
+| Visual baseline | Exact-node comparison for every affected state on baseline devices | 24 current comparisons and 32 original state/lifecycle captures | 24 governed-rule comparisons consistent after approved D1 correction; owner approved presented result at `3c2690b`; main integration verified separately |
+| R1 review remediation | Semantic primary heading; loaded/update/disabled rendered states on all three variants | New 2 iPad + 1 phone tests; nine retained captures; pixel sample | Fixed and objectively verified; owner approved at `3c2690b` |
+| R2 navigation alignment | First push, Back/reopen, tab return and rotation; native sidebar exception | Current build, focused assertions, native hierarchy and direct pop probes | Fixed and objectively verified; owner approved at `3c2690b` |
 | Apple standards addendum | Native navigation, effective touch, unobscured scrolling, hierarchy/contrast and material boundaries; keep #292 deferred | Approved pair, seven passing focused device checks, direct probes and 24 exact-frame comparisons | Objective screen checks passed; D1 gray-disabled correction approved and rendered on all three variants; no blanket certification |
 
 ## Design trace and verification ledger

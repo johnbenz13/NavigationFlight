@@ -4021,6 +4021,153 @@ final class NavigationFlightUITests: ScopedUITestCase {
     }
 
     @MainActor
+    func testEditorV10ImportReopensForSeparateInspectionAndLoad() throws {
+        XCUIDevice.shared.orientation = .portrait
+        try verifyEditorV10ImportReopens(screenshotOrientation: "portrait")
+    }
+
+    @MainActor
+    func testEditorV10ImportReopensInIPadLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Requires iPad landscape")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        try verifyEditorV10ImportReopens(screenshotOrientation: "landscape")
+    }
+
+    @MainActor
+    private func verifyEditorV10ImportReopens(screenshotOrientation: String) throws {
+        let fixture = try fixtureData(named: "editor-v10", directory: "V10")
+        var projectFile = try XCTUnwrap(JSONSerialization.jsonObject(with: fixture) as? [String: Any])
+        var workspace = try XCTUnwrap(projectFile["workspace"] as? [String: Any])
+        workspace["selectedMapId"] = "issue-295-unknown-map"
+        projectFile["workspace"] = workspace
+        let data = try JSONSerialization.data(withJSONObject: projectFile)
+        let title = try projectTitle(in: data)
+        let previous = try changingIdentity(in: oneLegPlanData())
+        let app = launchFlightPlans(
+            seedData: [previous], importData: data, loadedPlanData: previous,
+            offline: true, positionCheckFixture: "unavailable"
+        )
+
+        let added = app.alerts["Flight Plan added"]
+        XCTAssertTrue(added.waitForExistence(timeout: 5))
+        captureEvidence("295 saved \(screenshotOrientation)")
+        added.buttons["Done"].tap()
+
+        let previousRow = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Alternate Flight Plan")).firstMatch
+        let importedRow = app.buttons["flight-plan-row-00000000-0000-4000-8000-000000000295"]
+        XCTAssertTrue(importedRow.waitForExistence(timeout: 5))
+        XCTAssertTrue(importedRow.label.contains(title))
+        XCTAssertFalse(importedRow.label.contains("Loaded in Cockpit"))
+        XCTAssertTrue(previousRow.label.contains("Loaded in Cockpit"))
+
+        app.terminate()
+        // Reuse the on-disk library without supplying the original source or any seeds.
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_LIBRARY_PLANS")
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_IMPORT_PLAN")
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_LOADED_PLAN")
+        app.launchForTesting()
+
+        XCTAssertTrue(importedRow.waitForExistence(timeout: 5))
+        captureEvidence("295 reopened library \(screenshotOrientation)")
+        importedRow.tap()
+        let load = app.buttons["load-in-cockpit"]
+        XCTAssertTrue(load.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["start-leg"].exists)
+        captureEvidence("295 inspection \(screenshotOrientation)")
+        load.tap()
+        XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.descendants(matching: .any)["cockpit-time"].label.contains("Running"))
+        captureEvidence("295 explicit load \(screenshotOrientation)")
+    }
+
+    @MainActor
+    func testEditorV10ImportOutcomesKeepExistingFlightAndLibrary() throws {
+        XCUIDevice.shared.orientation = .portrait
+        let source = try fixtureData(named: "editor-v10", directory: "V10")
+        let title = try projectTitle(in: source)
+        let app = launchFlightPlans(
+            seedData: [source], importData: source, loadedPlanData: source,
+            positionCheckFixture: "unavailable"
+        )
+        let alreadyImported = app.alerts["Already imported"]
+        XCTAssertTrue(alreadyImported.waitForExistence(timeout: 5))
+        captureEvidence("295 same revision portrait")
+        alreadyImported.buttons["Done"].tap()
+
+        let savedRow = app.buttons["flight-plan-row-00000000-0000-4000-8000-000000000295"]
+        XCTAssertTrue(savedRow.label.contains("Loaded in Cockpit"))
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            app.buttons["add-flight-plan"].tap()
+            let pickerCancel = app.buttons["Cancel"]
+            XCTAssertTrue(pickerCancel.waitForExistence(timeout: 5))
+            captureEvidence("295 picker portrait")
+            pickerCancel.tap()
+            XCTAssertTrue(savedRow.label.contains("Loaded in Cockpit"))
+            XCTAssertFalse(app.alerts.firstMatch.exists)
+        }
+
+        // All subsequent launches use the saved revision already in the library.
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_LIBRARY_PLANS")
+        let older = try changingRevision(in: source, by: -60)
+        app.terminate()
+        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_IMPORT_PLAN"] = older.base64EncodedString()
+        app.launchForTesting()
+        let olderConfirmation = app.alerts["Replace with older revision?"]
+        XCTAssertTrue(olderConfirmation.waitForExistence(timeout: 5))
+        captureEvidence("295 older revision portrait")
+        olderConfirmation.buttons["Cancel"].tap()
+        XCTAssertTrue(savedRow.label.contains("Loaded in Cockpit"))
+
+        let newer = try changingRevision(in: source, by: 60)
+        app.terminate()
+        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_IMPORT_PLAN"] = newer.base64EncodedString()
+        app.launchForTesting()
+        let newerConfirmation = app.alerts["Replace saved plan?"]
+        XCTAssertTrue(newerConfirmation.waitForExistence(timeout: 5))
+        captureEvidence("295 newer revision portrait")
+        newerConfirmation.buttons["Replace"].tap()
+        let added = app.alerts["Flight Plan added"]
+        XCTAssertTrue(added.waitForExistence(timeout: 5))
+        added.buttons["Done"].tap()
+        XCTAssertTrue(savedRow.label.contains(title))
+        XCTAssertFalse(savedRow.label.contains("Loaded in Cockpit"))
+
+        // The library now holds the newer revision, while the Flight retains its original revision.
+        savedRow.tap()
+        XCTAssertTrue(app.buttons["return-to-cockpit"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["load-updated-plan"].exists)
+
+        var invalid = try XCTUnwrap(JSONSerialization.jsonObject(with: source) as? [String: Any])
+        var workspace = try XCTUnwrap(invalid["workspace"] as? [String: Any])
+        workspace["selectedMapId"] = ""
+        invalid["workspace"] = workspace
+        app.terminate()
+        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_IMPORT_PLAN"] =
+            try JSONSerialization.data(withJSONObject: invalid).base64EncodedString()
+        app.launchForTesting()
+        let rejected = app.alerts["Couldn’t add this plan"]
+        XCTAssertTrue(rejected.waitForExistence(timeout: 5))
+        captureEvidence("295 invalid file portrait")
+        rejected.buttons["Done"].tap()
+        XCTAssertTrue(savedRow.exists)
+
+        app.terminate()
+        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_IMPORT_PLAN"] = older.base64EncodedString()
+        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_STORAGE_FAILURE"] = "1"
+        app.launchForTesting()
+        XCTAssertTrue(olderConfirmation.waitForExistence(timeout: 5))
+        olderConfirmation.buttons["Replace"].tap()
+        let saveFailed = app.alerts["Plan wasn’t saved"]
+        XCTAssertTrue(saveFailed.waitForExistence(timeout: 5))
+        captureEvidence("295 save failed portrait")
+        saveFailed.buttons["Done"].tap()
+        savedRow.tap()
+        XCTAssertTrue(app.buttons["return-to-cockpit"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["load-updated-plan"].exists)
+    }
+
+    @MainActor
     func testActionOnlyRecordingStatusAndEndConfirmation() throws {
         let app = launchCockpit(planData: try oneLegPlanData())
 
@@ -7160,6 +7307,276 @@ final class NavigationFlightUITests: ScopedUITestCase {
     }
 
     @MainActor
+    func testLocalRasterSwitchingPreservesFlight() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad Pro portrait renderer proof")
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchCockpit(planData: try rasterProofPlanData(),
+            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_RASTER_PROOF": "1"])
+        startAmendmentFixture(in: app)
+        let proof = app.buttons["raster-proof"]
+        let map = app.descendants(matching: .any)["aviation-map"].firstMatch
+        XCTAssertTrue(proof.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["waypoint-identified"].exists)
+        _ = try rasterState(of: proof, action: "start")
+
+        let panStart = map.coordinate(withNormalizedOffset: CGVector(dx: 0.43, dy: 0.46))
+        let panEnd = map.coordinate(withNormalizedOffset: CGVector(dx: 0.48, dy: 0.48))
+        panStart.press(forDuration: 0.1, thenDragTo: panEnd)
+        let compactStart = try rasterCommand("snapshot", using: proof, in: app)
+        XCTAssertTrue(compactStart.flight.userControlled)
+        let fullAtSameZoom = try rasterCommand("full", using: proof, in: app)
+        XCTAssertEqual(fullAtSameZoom.generation, compactStart.generation)
+        XCTAssertNotEqual(fullAtSameZoom.source, compactStart.source)
+        XCTAssertEqual(fullAtSameZoom.layers.filter { !$0.hasPrefix("proof-") },
+                       compactStart.layers.filter { !$0.hasPrefix("proof-") })
+        assertRasterContext(fullAtSameZoom, matches: compactStart, zoom: compactStart.camera[2])
+
+        _ = try rasterCommand("frame", using: proof, in: app)
+        let etaInstrument = app.buttons["cockpit-eta"]
+        XCTAssertTrue(etaInstrument.waitForExistence(timeout: 6))
+        etaInstrument.tap()
+        let full = try rasterCommand("snapshot", using: proof, in: app)
+        XCTAssertEqual(full.flight.state, "active")
+        XCTAssertFalse(full.flight.userControlled, "Opening the callout hands camera ownership to Cockpit")
+        XCTAssertTrue(full.flight.annotations.contains { $0.hasPrefix("eta-") })
+        XCTAssertGreaterThan(full.camera[3], 20)
+        XCTAssertGreaterThan(full.camera[4], 10)
+        XCTAssertEqual(full.camera[2], 14, accuracy: 0.001)
+        let fullCoverage = try rasterPixels(fullDetail: true, matching: { $0 > 0.12 })
+        XCTAssertGreaterThan(fullCoverage, 0.12)
+        _ = try rasterState(of: proof, action: "snapshot", parsedZoom: 14)
+        let timer = app.staticTexts["cockpit-time"]
+        let elapsed = try rasterTimerSeconds(timer)
+        XCTAssertGreaterThan(elapsed, 0)
+        let eta = etaInstrument.label
+        let heading = app.buttons["cockpit-heading"].label
+        captureEvidence("293-full-detail-z14")
+
+        let compact = try rasterCommand("compact", using: proof, in: app)
+        XCTAssertEqual(compact.outcome, "ready")
+        XCTAssertEqual(compact.generation, full.generation)
+        XCTAssertNotEqual(compact.source, full.source)
+        assertRasterContext(compact, matches: full, zoom: 13)
+        let compactLayer = try XCTUnwrap(compact.source) + "-raster"
+        XCTAssertEqual(compact.layers.filter { $0.hasPrefix("proof-") }, [compactLayer])
+        let rasterIndex = try XCTUnwrap(compact.layers.firstIndex(of: compactLayer))
+        XCTAssertEqual(rasterIndex, 1, "The raster belongs immediately above the background")
+        XCTAssertGreaterThanOrEqual(try rasterTimerSeconds(timer), elapsed)
+        XCTAssertEqual(etaInstrument.label, eta)
+        XCTAssertEqual(app.buttons["cockpit-heading"].label, heading)
+        for layer in ["planned-route-layer", "active-leg-layer", "route-waypoint-layer",
+                      "active-leg-minute-mark-layer", "drift-reference-layer"] {
+            XCTAssertGreaterThan(try XCTUnwrap(compact.layers.firstIndex(of: layer)), rasterIndex)
+        }
+        let covered = try rasterPixels(fullDetail: false, matching: { $0 > 0.12 })
+        XCTAssertGreaterThan(covered, 0.12)
+        _ = try rasterState(of: proof, action: "compact", parsedZoom: 13)
+        captureEvidence("293-compact-z13")
+
+        let rejectedWhileCovered = try rasterCommand("unusable", using: proof, in: app)
+        XCTAssertEqual(rejectedWhileCovered.outcome, "unusable")
+        XCTAssertEqual(rejectedWhileCovered.source, compact.source)
+        assertRasterContext(rejectedWhileCovered, matches: compact, zoom: 13)
+        XCTAssertGreaterThan(try rasterPixels(fullDetail: false, matching: { $0 > 0.12 }), 0.12)
+        captureEvidence("293-invalid-candidate-retained")
+
+        let edge = try rasterCommand("edge", using: proof, in: app)
+        XCTAssertEqual(edge.source, compact.source)
+        XCTAssertEqual(edge.flight, compact.flight)
+        let edgeCoverage = try rasterPixels(fullDetail: false, matching: { $0 > 0.03 && $0 < covered - 0.04 })
+        XCTAssertGreaterThan(edgeCoverage, 0.03)
+        XCTAssertLessThan(edgeCoverage, covered - 0.04)
+        captureEvidence("293-coverage-edge")
+
+        let uncovered = try rasterCommand("uncovered", using: proof, in: app)
+        XCTAssertEqual(uncovered.source, compact.source)
+        XCTAssertEqual(uncovered.flight, compact.flight)
+        XCTAssertLessThan(try rasterPixels(fullDetail: false, matching: { $0 < 0.015 }), 0.015)
+        let unmapped = try rasterCommand("compact", using: proof, in: app)
+        XCTAssertEqual(unmapped.outcome, "ready")
+        XCTAssertNotEqual(unmapped.source, uncovered.source)
+        assertRasterContext(unmapped, matches: uncovered, zoom: 13)
+        let uncoveredSource = try XCTUnwrap(unmapped.source)
+        _ = try rasterState(of: proof, action: "compact", changedSource: uncoveredSource)
+        XCTAssertLessThan(try rasterPixels(fullDetail: false, matching: { $0 < 0.015 }), 0.015)
+        captureEvidence("293-valid-uncovered")
+
+        let superseded = try rasterCommand("stale", using: proof, in: app)
+        XCTAssertEqual(superseded.ignoredError, compact.source)
+        XCTAssertEqual(superseded.source, uncoveredSource)
+        XCTAssertEqual(superseded.generation, unmapped.generation)
+        XCTAssertEqual(superseded.layers, unmapped.layers)
+        assertRasterContext(superseded, matches: unmapped, zoom: 13)
+
+        for failure in ["missing", "truncated", "unusable"] {
+            let rejected = try rasterCommand(failure, using: proof, in: app)
+            XCTAssertEqual(rejected.outcome, failure)
+            XCTAssertEqual(rejected.source, unmapped.source)
+            XCTAssertNotEqual(rejected.candidate, rejected.source)
+            XCTAssertEqual(rejected.generation, compact.generation)
+            XCTAssertEqual(rejected.layers, unmapped.layers)
+            assertRasterContext(rejected, matches: unmapped, zoom: 13)
+        }
+
+        _ = try rasterCommand("full", using: proof, in: app)
+        let fullBeforeReload = try rasterCommand("frame", using: proof, in: app)
+        let fullSource = try XCTUnwrap(fullBeforeReload.source)
+        XCTAssertTrue(fullSource.hasPrefix("proof-full-"))
+        XCTAssertEqual(fullBeforeReload.camera[2], 14, accuracy: 0.001)
+        XCTAssertEqual(fullBeforeReload.flight, unmapped.flight)
+        XCTAssertGreaterThan(try rasterPixels(fullDetail: true, matching: { $0 > 0.12 }), 0.12)
+        captureEvidence("293-full-before-reload")
+
+        let reloaded = try rasterCommand("reload", using: proof, in: app)
+        XCTAssertEqual(reloaded.generation, fullBeforeReload.generation + 1)
+        let reloadedSource = fullSource.replacingOccurrences(of: "-s\(fullBeforeReload.generation)-",
+                                                             with: "-s\(reloaded.generation)-")
+        XCTAssertEqual(reloaded.source, reloadedSource, "Reload preserves the committed request and fixture")
+        XCTAssertEqual(reloaded.layers.filter { !$0.hasPrefix("proof-") },
+                       fullBeforeReload.layers.filter { !$0.hasPrefix("proof-") })
+        assertRasterContext(reloaded, matches: fullBeforeReload, zoom: 14)
+        _ = try rasterState(of: proof, action: "reload", parsedZoom: 14, changedSource: reloadedSource)
+
+        let stale = try rasterCommand("stale", using: proof, in: app)
+        XCTAssertEqual(stale.ignoredError, fullSource)
+        XCTAssertEqual(stale.source, reloadedSource)
+        XCTAssertEqual(stale.generation, reloaded.generation)
+        XCTAssertEqual(stale.layers, reloaded.layers)
+        assertRasterContext(stale, matches: reloaded, zoom: 14)
+        XCTAssertGreaterThan(try rasterPixels(fullDetail: true, matching: { $0 > 0.12 }), 0.12)
+        captureEvidence("293-style-reloaded")
+        XCTAssertTrue(app.buttons["waypoint-identified"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["cockpit-time"].firstMatch.label.contains("Not started"))
+    }
+
+    private struct RasterProofState: Decodable {
+        struct FlightContext: Decodable, Equatable {
+            let state: String
+            let leg: String?
+            let route: [String]
+            let annotations: [String]
+            let userControlled: Bool
+        }
+
+        let action: String
+        let outcome: String
+        let source: String?
+        let maximumParsedZoom: Int?
+        let sourceChanged: Bool
+        let candidate: String?
+        let generation: Int
+        let map: String
+        let camera: [Double]
+        let layers: [String]
+        let flight: FlightContext
+        let ignoredError: String?
+    }
+
+    @MainActor
+    private func rasterCommand(_ name: String, using proof: XCUIElement, in app: XCUIApplication) throws -> RasterProofState {
+        proof.tap()
+        let command = app.buttons["raster-proof-" + name]
+        XCTAssertTrue(command.waitForExistence(timeout: 5))
+        command.tap()
+        return try rasterState(of: proof, action: name)
+    }
+
+    @MainActor
+    private func rasterState(
+        of proof: XCUIElement, action: String, parsedZoom: Int? = nil, changedSource: String? = nil
+    ) throws -> RasterProofState {
+        func decode() -> RasterProofState? {
+            guard let value = proof.value as? String else { return nil }
+            return try? JSONDecoder().decode(RasterProofState.self, from: Data(value.utf8))
+        }
+        let matches = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            MainActor.assumeIsolated {
+                guard let state = decode(), state.action == action,
+                      parsedZoom == nil || state.maximumParsedZoom == parsedZoom else { return false }
+                guard let changedSource else { return true }
+                return state.source == changedSource && state.sourceChanged
+            }
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [matches], timeout: 10), .completed, String(describing: proof.value))
+        let diagnostic = XCTAttachment(string: try XCTUnwrap(proof.value as? String))
+        diagnostic.name = "293-state-\(action)"
+        diagnostic.lifetime = .keepAlways
+        add(diagnostic)
+        return try XCTUnwrap(decode())
+    }
+
+    @MainActor
+    private func rasterTimerSeconds(_ timer: XCUIElement) throws -> Int {
+        let fields = timer.label.components(separatedBy: ", ").dropFirst().first?
+            .split(separator: ":").compactMap { Int($0) } ?? []
+        XCTAssertTrue((2...3).contains(fields.count), timer.label)
+        return fields.reduce(0) { $0 * 60 + $1 }
+    }
+
+    private func assertRasterContext(_ actual: RasterProofState, matches original: RasterProofState, zoom: Double) {
+        XCTAssertEqual(actual.map, original.map)
+        XCTAssertEqual(actual.flight, original.flight)
+        XCTAssertEqual(actual.camera[0], original.camera[0], accuracy: 0.000_001)
+        XCTAssertEqual(actual.camera[1], original.camera[1], accuracy: 0.000_001)
+        XCTAssertEqual(actual.camera[2], zoom, accuracy: 0.001)
+        XCTAssertEqual(actual.camera[3], original.camera[3], accuracy: 0.01)
+        XCTAssertEqual(actual.camera[4], original.camera[4], accuracy: 0.01)
+    }
+
+    @MainActor
+    private func rasterPixels(fullDetail: Bool, matching predicate: @escaping (Double) -> Bool) throws -> Double {
+        var fraction: Double?
+        let matches = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            MainActor.assumeIsolated {
+                fraction = self.rasterPixelFraction(fullDetail: fullDetail)
+                return fraction.map(predicate) ?? false
+            }
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [matches], timeout: 12), .completed, "Observed raster fraction: \(String(describing: fraction))")
+        return try XCTUnwrap(fraction)
+    }
+
+    @MainActor
+    private func rasterPixelFraction(fullDetail: Bool) -> Double? {
+        let size = 96
+        let screenshot = XCUIScreen.main.screenshot()
+        guard let image = screenshot.image.cgImage,
+              let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let sample = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8,
+                                     bytesPerRow: size * 4, space: space,
+                                     bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let bytes = sample.data else { return nil }
+        sample.interpolationQuality = .none
+        sample.draw(image, in: CGRect(x: 0, y: 0, width: size, height: size))
+        let pixels = bytes.assumingMemoryBound(to: UInt8.self)
+        var count = 0
+        for offset in stride(from: 0, to: size * size * 4, by: 4) {
+            let (r, g, b) = (Int(pixels[offset]), Int(pixels[offset + 1]), Int(pixels[offset + 2]))
+            let teal = (84...168).contains(r) && (150...225).contains(g) && (133...219).contains(b)
+                && g - r > 34 && b - r > 23 && g > b
+            let gold = r > 200 && (135...220).contains(g) && b < 140 && r - g > 20
+            if fullDetail ? teal : gold { count += 1 }
+        }
+        return Double(count) / Double(size * size)
+    }
+
+    private func rasterProofPlanData() throws -> Data {
+        var document = try XCTUnwrap(JSONSerialization.jsonObject(with: operationalAmendmentPlanData()) as? [String: Any])
+        var navigation = try XCTUnwrap(document["navigation"] as? [String: Any])
+        var route = try XCTUnwrap(navigation["route"] as? [String: Any])
+        var waypoints = try XCTUnwrap(route["waypoints"] as? [[String: Any]])
+        let positions = [(32.137, 34.841), (32.146, 34.878), (32.155, 34.917),
+                         (32.140, 34.974), (32.134, 35.012)]
+        for (index, position) in positions.enumerated() {
+            waypoints[index]["position"] = ["latitude": position.0, "longitude": position.1]
+        }
+        route["waypoints"] = waypoints
+        navigation["route"] = route
+        document["navigation"] = navigation
+        return try JSONSerialization.data(withJSONObject: document)
+    }
+
+    @MainActor
     func testArmedOperationalRouteSurvivesStyleReload() throws {
         try verifyArmedOperationalRoute(manual: false, assisted: true, reloadStyle: true)
     }
@@ -8972,7 +9389,9 @@ final class NavigationFlightUITests: ScopedUITestCase {
         failFlightChange: Bool = false,
         removalFailure: Bool = false,
         holdReviewRequest: Bool = false,
-        preferredContentSizeCategory: String? = nil
+        preferredContentSizeCategory: String? = nil,
+        offline: Bool = false,
+        positionCheckFixture: String? = nil
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = UUID().uuidString
@@ -9001,6 +9420,12 @@ final class NavigationFlightUITests: ScopedUITestCase {
         }
         if holdReviewRequest {
             app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_REVIEW_REQUEST_HELD"] = "1"
+        }
+        if offline {
+            app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_CHART_OFFLINE"] = "1"
+        }
+        if let positionCheckFixture {
+            app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_POSITION_CHECK_STATE"] = positionCheckFixture
         }
         if let preferredContentSizeCategory {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", preferredContentSizeCategory]

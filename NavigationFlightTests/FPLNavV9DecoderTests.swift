@@ -83,8 +83,8 @@ struct FPLNavV9DecoderTests {
 
     @Test func futureVersionIsRejectedBeforeChartTextCanBeDiscarded() throws {
         var root = try fixtureObject("representative-v9")
-        root["formatVersion"] = 10
-        #expect(throws: FPLNavDecoderError.unsupportedFormatVersion(10)) {
+        root["formatVersion"] = 11
+        #expect(throws: FPLNavDecoderError.unsupportedFormatVersion(11)) {
             try FPLNavDecoder().decode(JSONSerialization.data(withJSONObject: root))
         }
     }

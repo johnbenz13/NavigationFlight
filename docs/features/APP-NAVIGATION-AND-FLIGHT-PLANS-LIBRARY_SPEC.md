@@ -66,7 +66,8 @@ iPad landscape `196:2467`/`196:2596`, phone portrait `196:2725`/`196:2854`
 The original `2032f85` pair remains historical. See the [decision and inspected
 renders](../evidence/issue-286/approved-d1-gray.json) and [current comparison
 record](../evidence/issue-286/review-final-comparisons.json). Application behavior
-already complies; runtime visual acceptance remains separate and pending.
+already complies. John subsequently approved the presented runtime evidence at
+`3c2690b` on 2026-12-07; subsequent main integration checks are recorded separately.
 
 ## Behavior
 

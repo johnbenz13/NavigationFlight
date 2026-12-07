@@ -51,6 +51,9 @@ struct BundledAviationMapResourceProvider: AviationMapResourceProviding {
 
 struct OfflineAviationMapView: UIViewRepresentable {
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
+#if DEBUG
+    @Environment(\.mapRasterProof) private var rasterProof
+#endif
     let presentation: AviationMapPresentation
     let legState: Flight.LegState
     let showsDriftReferenceArms: Bool
@@ -176,6 +179,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
             onMapInteraction: onMapInteraction
         )
 #if DEBUG
+        coordinator.rasterProof = rasterProof
         if ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_STYLE_RELOAD"] == "1" {
             coordinator.styleReloadStatusForUITests = styleReloadStatusForUITests
         }
@@ -370,6 +374,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
         private var styleIsReady = false
 #if DEBUG
         var styleReloadStatusForUITests: Binding<String>?
+        var rasterProof: MapRasterProof?
         private var loadedStyleCount = 0
 #endif
         private var needsInitialFocus = true
@@ -471,6 +476,9 @@ struct OfflineAviationMapView: UIViewRepresentable {
         func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
             installOperationalStyle(style, on: mapView)
 #if DEBUG
+            rasterProof?.styleLoaded(style, on: mapView) { [weak self, weak mapView] in
+                self?.rasterProofFlightContext(on: mapView)
+            }
             loadedStyleCount += 1
             let layers = [Identifier.routeLayer, Identifier.replacementLayer, Identifier.activeLayer,
                           Identifier.minuteMarkLayer, Identifier.driftReferenceLayer]
@@ -487,7 +495,11 @@ struct OfflineAviationMapView: UIViewRepresentable {
             // its user camera survive reload. A coordinator-wide flag would
             // incorrectly skip restoring all operational layers in the new style.
             guard style.source(withIdentifier: Identifier.routeSource) == nil else { return }
+#if DEBUG
+            if rasterProof == nil { addChart(to: style) }
+#else
             addChart(to: style)
+#endif
             addRoute(to: style)
             addDriftReferences(to: style)
             addWaypoints(to: style)
@@ -497,6 +509,38 @@ struct OfflineAviationMapView: UIViewRepresentable {
             updateEndpointAnnotations(on: mapView)
             styleIsReady = true
         }
+
+#if DEBUG
+        func mapView(_ mapView: MLNMapView, sourceDidChange source: MLNSource) {
+            rasterProof?.sourceDidChange(source.identifier)
+        }
+
+        nonisolated func mapView(
+            _ mapView: MLNMapView, tileDidTriggerAction operation: MLNTileOperation,
+            x: Int, y: Int, z: Int, wrap: Int, overscaledZ: Int, sourceID: String
+        ) {
+            guard operation == .endParse || operation == .error, sourceID.hasPrefix("proof-") else { return }
+            // MapLibre can deliver tile events off the main thread. Only pass immutable event data.
+            Task { @MainActor [weak self] in
+                self?.rasterProof?.tileEvent(operation, sourceID: sourceID, z: z, x: x, y: y)
+            }
+        }
+
+        private func rasterProofFlightContext(on mapView: MLNMapView?) -> MapRasterProof.FlightContext {
+            let annotations = (mapView?.annotations ?? []).compactMap { annotation -> String? in
+                if let endpoint = annotation as? EndpointAnnotation { return "endpoint-\(endpoint.identifier)" }
+                if let callout = annotation as? DestinationCalloutAnnotation {
+                    return "eta-\(callout.targetID.legID)-\(callout.targetID.targetID)"
+                }
+                return nil
+            }
+            return .init(state: String(describing: legState),
+                         leg: presentation.activeLeg?.id.uuidString,
+                         route: presentation.legs.map { $0.id.uuidString },
+                         annotations: annotations.sorted(),
+                         userControlled: isCameraUserControlled.wrappedValue)
+        }
+#endif
 
         func mapViewDidFinishRenderingFrame(_ mapView: MLNMapView, fullyRendered: Bool) {
             // Fit against the laid-out viewport instead of the zero-sized view

@@ -1,0 +1,437 @@
+import Foundation
+import Synchronization
+import Testing
+@testable import NavigationFlight
+
+@MainActor
+struct NavigationMapLibraryTests {
+    @Test func oneReservationCancelRejectsLateFileAndRetryInstallsOffline() async throws {
+        let harness = try Harness()
+        let offer = harness.compact
+        let gate = TestGate()
+        let library = harness.library { url, offer in
+            await gate.wait()
+            return try await NavigationMapArchive.verify(url, offer: offer)
+        }
+        library.activate()
+        try await eventually { library.isReady }
+        #expect(harness.transport.starts.isEmpty)
+
+        async let first: Void = library.confirm(offer.id)
+        async let second: Void = library.confirm(offer.id)
+        _ = await (first, second)
+        let canceled = try #require(harness.transport.starts.first)
+        #expect(harness.transport.starts.count == 1)
+        #expect(try await harness.store.pending() == canceled)
+        harness.transport.emit(.progress(canceled.id, 250))
+        try await eventually { library.transfer == .downloading(offer, 250) }
+        #expect(!library.canDownload(harness.full.id))
+        #expect(library.installed.isEmpty)
+
+        library.cancel()
+        try await eventually { library.transfer == .canceled(offer) }
+        #expect(try await harness.store.pending() == nil)
+        #expect(harness.transport.canceled == [canceled.id])
+        try harness.stage(canceled, data: NavigationMapTestArchive.payload(detail: .compact))
+        try await eventually { !FileManager.default.fileExists(atPath: harness.paths.staged(canceled.id).path) }
+        #expect(library.installed.isEmpty)
+
+        await library.confirm(offer.id)
+        let retry = try #require(harness.transport.starts.last)
+        #expect(retry.id != canceled.id)
+        try harness.stage(retry, data: NavigationMapTestArchive.payload(detail: .compact))
+        try await eventually { library.transfer == .verifying(offer) }
+        #expect(try await harness.store.installed(catalog: harness.catalog).isEmpty)
+        #expect(library.installed.isEmpty)
+        await gate.open()
+        try await eventually { library.installed.count == 1 }
+        let installed = try #require(library.installed.first)
+        #expect(installed.generation == retry.id)
+        #expect(installed.offer.sha256 == "d139cce52b026884627be6ef7e5faf47f53fc6650c155d5202c9c8757b91505c")
+        #expect(library.activeSelection == .bundledNorth)
+        #expect(try Data(contentsOf: installed.archiveURL) == NavigationMapTestArchive.payload(detail: .compact))
+
+        let reopened = NavigationMapArchiveStore(paths: harness.paths)
+        #expect(try await reopened.installed(catalog: harness.catalog) == [installed])
+        #expect(try await reopened.activeSelection() == .bundledNorth)
+        #expect(try await reopened.pending() == nil)
+    }
+
+    @Test func retryWaitsUntilTheOriginalSystemTaskHasBeenCanceled() async throws {
+        let harness = try Harness()
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+        await library.confirm(harness.compact.id)
+        let original = try #require(harness.transport.starts.first)
+        let gate = TestGate()
+        var cancellationRequested = false
+        harness.transport.beforeCancel = {
+            cancellationRequested = true
+            await gate.wait()
+        }
+
+        library.cancel()
+        try await eventually { cancellationRequested }
+        #expect(try await harness.store.pending() == nil)
+        #expect(!library.canDownload(harness.compact.id))
+        await library.confirm(harness.compact.id)
+        #expect(harness.transport.starts == [original])
+
+        await gate.open()
+        try await eventually { library.transfer == .canceled(harness.compact) }
+        #expect(harness.transport.canceled == [original.id])
+        await library.confirm(harness.compact.id)
+        #expect(harness.transport.starts.count == 2)
+    }
+
+    @Test func installsBothSouthVariantsWithoutChangingActiveSelection() async throws {
+        let harness = try Harness()
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+        for offer in [harness.compact, harness.full] {
+            await library.confirm(offer.id)
+            let operation = try #require(harness.transport.starts.last)
+            try harness.stage(operation, data: NavigationMapTestArchive.payload(detail: offer.id.detail))
+            try await eventually { library.installed.contains { $0.offer.id == offer.id } }
+        }
+
+        let reopened = NavigationMapArchiveStore(paths: harness.paths)
+        let records = try await reopened.installed(catalog: harness.catalog)
+        #expect(records.map(\.offer.id) == [harness.compact.id, harness.full.id])
+        #expect(Set(records.map(\.generation)).count == 2)
+        #expect(try await reopened.activeSelection() == .bundledNorth)
+    }
+
+    @Test(arguments: [-1, 1, 0])
+    func failedVerificationKeepsPreviouslyInstalledMap(difference: Int) async throws {
+        let harness = try Harness()
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+
+        await library.confirm(harness.compact.id)
+        let compact = try #require(harness.transport.starts.last)
+        try harness.stage(compact, data: NavigationMapTestArchive.payload(detail: .compact))
+        try await eventually { library.installed.count == 1 }
+        let installed = library.installed
+
+        await library.confirm(harness.full.id)
+        let full = try #require(harness.transport.starts.last)
+        var damaged = NavigationMapTestArchive.payload(detail: .full)
+        switch difference {
+        case -1: damaged.removeLast()
+        case 1: damaged.append(0)
+        default: damaged[damaged.count - 1] ^= 1
+        }
+        try harness.stage(full, data: damaged)
+        try await eventually { library.canDownload(harness.full.id) && library.transfer == .failed(harness.full, .integrity) }
+        #expect(library.installed == installed)
+        #expect(try await harness.store.installed(catalog: harness.catalog) == installed)
+        #expect(!FileManager.default.fileExists(atPath: harness.paths.staged(full.id).path))
+    }
+
+    @Test func receiptWriteFailureDiscardsTheUncommittedGeneration() async throws {
+        let rejectNextWrite = Mutex(false)
+        let harness = try Harness { _ in
+            if rejectNextWrite.withLock({ reject in defer { reject = false }; return reject }) {
+                throw CocoaError(.fileWriteUnknown)
+            }
+        }
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+
+        await library.confirm(harness.full.id)
+        let operation = try #require(harness.transport.starts.last)
+        rejectNextWrite.withLock { $0 = true }
+        try harness.stage(operation, data: NavigationMapTestArchive.payload(detail: .full))
+        try await eventually { library.canDownload(harness.full.id) && library.transfer == .failed(harness.full, .installation) }
+
+        #expect(try await harness.store.installed(catalog: harness.catalog).isEmpty)
+        #expect(try await harness.store.pending() == nil)
+        #expect(!FileManager.default.fileExists(atPath: harness.paths.archive(operation.id).path))
+    }
+
+    @Test func relaunchRestoresMatchingTransferAndDiscardsUnknownTasks() async throws {
+        let harness = try Harness()
+        let offer = harness.full
+        try await harness.store.prepare()
+        let operation = NavigationMapOperation(offer: offer)
+        #expect(try await harness.store.reserve(operation))
+        harness.transport.existing = [
+            .init(taskID: 1, operationID: operation.id, url: offer.url, bytes: 500),
+            .init(taskID: 2, operationID: UUID(), url: offer.url, bytes: 900),
+        ]
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+
+        #expect(library.transfer == .downloading(offer, 500))
+        #expect(harness.transport.starts.isEmpty)
+        #expect(harness.transport.canceledTasks == [2])
+    }
+
+    @Test(arguments: [true, false])
+    func relaunchCommitsOnlyCompletePendingFiles(hasArchive: Bool) async throws {
+        let harness = try Harness()
+        let offer = harness.full
+        try await harness.store.prepare()
+        let operation = NavigationMapOperation(offer: offer)
+        #expect(try await harness.store.reserve(operation))
+        if hasArchive {
+            try NavigationMapTestArchive.payload(detail: .full).write(to: harness.paths.archive(operation.id))
+        }
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+
+        if hasArchive {
+            try await eventually { library.installed.count == 1 }
+            #expect(library.installed.first?.generation == operation.id)
+        } else {
+            #expect(library.transfer == .failed(offer, .interrupted))
+            #expect(try await harness.store.pending() == nil)
+        }
+        #expect(harness.transport.starts.isEmpty)
+    }
+
+    @Test func backgroundCompletionFollowsDurableEventHandoff() async throws {
+        let harness = try Harness()
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+        await library.confirm(harness.full.id)
+        let operation = try #require(harness.transport.starts.last)
+        var completions = 0
+        library.onBackgroundEvents { completions += 1 }
+        #expect(completions == 0)
+        harness.transport.emit(.failed(operation.id, .connection))
+        harness.transport.emit(.finishedEvents)
+        try await eventually { completions == 1 }
+
+        #expect(library.transfer == .failed(harness.full, .connection))
+        #expect(try await harness.store.pending() == nil)
+    }
+
+    @Test func backgroundCompletionWaitsForTerminalReceiptWrite() async throws {
+        let failReceiptWrite = Mutex(false)
+        let harness = try Harness { _ in
+            if failReceiptWrite.withLock({ $0 }) { throw CocoaError(.fileWriteNoPermission) }
+        }
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+        await library.confirm(harness.full.id)
+        let operation = try #require(harness.transport.starts.last)
+        var completions = 0
+        library.onBackgroundEvents { completions += 1 }
+        failReceiptWrite.withLock { $0 = true }
+        harness.transport.emit(.failed(operation.id, .connection))
+        harness.transport.emit(.finishedEvents)
+        try await eventually { library.storageUnavailable && library.transfer == .failed(harness.full, .connection) }
+
+        #expect(completions == 0)
+        #expect(try await harness.store.pending() == operation)
+        failReceiptWrite.withLock { $0 = false }
+        library.onProtectedDataAvailable()
+        try await eventually { completions == 1 }
+        let reopened = NavigationMapArchiveStore(paths: harness.paths)
+        #expect(try await reopened.pending() == nil)
+        let recorded = try #require(try await reopened.lastFailure())
+        #expect(recorded.operation == operation)
+        #expect(recorded.failure == .connection)
+        #expect(library.canDownload(harness.full.id))
+    }
+
+    @Test func drainedBackgroundHandlerReturnsIfTerminalWriteRemainsUnavailable() async throws {
+        let failReceiptWrite = Mutex(false)
+        let harness = try Harness { _ in
+            if failReceiptWrite.withLock({ $0 }) { throw CocoaError(.fileWriteOutOfSpace) }
+        }
+        let library = harness.library(backgroundHandoffGrace: .milliseconds(25))
+        library.activate()
+        try await eventually { library.isReady }
+        await library.confirm(harness.full.id)
+        let operation = try #require(harness.transport.starts.last)
+        var completions = 0
+        library.onBackgroundEvents { completions += 1 }
+        failReceiptWrite.withLock { $0 = true }
+        harness.transport.emit(.failed(operation.id, .connection))
+        try await eventually { library.storageUnavailable }
+        #expect(completions == 0)
+        harness.transport.emit(.finishedEvents)
+        try await eventually { completions == 1 }
+        #expect(try await harness.store.pending() == operation)
+
+        failReceiptWrite.withLock { $0 = false }
+        library.onProtectedDataAvailable()
+        try await eventually { library.canDownload(harness.full.id) }
+        #expect(try await harness.store.pending() == nil)
+        #expect(completions == 1)
+    }
+
+    @Test func unknownReceiptDoesNotStrandDrainedBackgroundHandler() async throws {
+        let harness = try Harness()
+        try await harness.store.prepare()
+        let receipt = harness.paths.root.appending(path: "receipt.json")
+        let futureReceipt = Data(#"{"schema":2}"#.utf8)
+        try futureReceipt.write(to: receipt)
+        let library = harness.library(backgroundHandoffGrace: .milliseconds(25))
+        var completions = 0
+        library.onBackgroundEvents { completions += 1 }
+        try await eventually { library.storageUnavailable }
+        #expect(completions == 0)
+        harness.transport.emit(.finishedEvents)
+        try await eventually { completions == 1 }
+        #expect(try Data(contentsOf: receipt) == futureReceipt)
+        #expect(harness.transport.starts.isEmpty)
+    }
+
+    @Test(arguments: [true, false])
+    func backgroundRelaunchWaitsForCallbacksWithoutALiveTask(receivesFile: Bool) async throws {
+        let harness = try Harness()
+        let offer = harness.full
+        try await harness.store.prepare()
+        let operation = NavigationMapOperation(offer: offer)
+        #expect(try await harness.store.reserve(operation))
+        let library = harness.library()
+        var completions = 0
+        library.onBackgroundEvents { completions += 1 }
+        try await eventually { library.isReady }
+
+        #expect(try await harness.store.pending() == operation)
+        #expect(completions == 0)
+        if receivesFile {
+            try harness.stage(operation, data: NavigationMapTestArchive.payload(detail: .full))
+        }
+        harness.transport.emit(.finishedEvents)
+        try await eventually { completions == 1 }
+
+        if receivesFile {
+            try await eventually { library.installed.first?.generation == operation.id }
+        } else {
+            #expect(library.transfer == .failed(offer, .interrupted))
+        }
+        #expect(try await harness.store.pending() == nil)
+        #expect(harness.transport.starts.isEmpty)
+    }
+
+    @Test(arguments: [true, false])
+    func verificationPermissionFailureWaitsOnlyForProtectedData(initiallyLocked: Bool) async throws {
+        let harness = try Harness()
+        let offer = harness.full
+        let attempts = Mutex(0)
+        var protectedDataAvailable = !initiallyLocked
+        let library = harness.library(protectedDataAvailable: { protectedDataAvailable }) { url, offer in
+            let attempt = attempts.withLock { count in
+                count += 1
+                return count
+            }
+            if attempt == 1 { throw CocoaError(.fileReadNoPermission) }
+            return try await NavigationMapArchive.verify(url, offer: offer)
+        }
+        library.activate()
+        try await eventually { library.isReady }
+        await library.confirm(offer.id)
+        let operation = try #require(harness.transport.starts.last)
+        try harness.stage(operation, data: NavigationMapTestArchive.payload(detail: .full))
+        if initiallyLocked {
+            try await eventually { attempts.withLock { $0 } == 1 }
+            #expect(library.transfer == .verifying(offer))
+            #expect(try await harness.store.pending() == operation)
+            protectedDataAvailable = true
+            try await eventually {
+                library.onProtectedDataAvailable()
+                return library.installed.first?.generation == operation.id
+            }
+        } else {
+            try await eventually { library.transfer == .failed(offer, .installation) }
+            #expect(library.canDownload(offer.id))
+            #expect(try await harness.store.pending() == nil)
+        }
+    }
+
+    private func eventually(_ condition: @MainActor () -> Bool) async throws {
+        let deadline = ContinuousClock.now + .seconds(5)
+        while !condition(), ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(condition())
+    }
+
+    @MainActor private struct Harness {
+        let catalog: NavigationMapCatalog
+        let compact: NavigationMapOffer
+        let full: NavigationMapOffer
+        let paths: NavigationMapPaths
+        let store: NavigationMapArchiveStore
+        let transport = Transport()
+
+        init(beforeWrite: @escaping @Sendable (URL) throws -> Void = { _ in }) throws {
+            let pinned = try NavigationMapCatalog.bundled()
+            compact = NavigationMapTestArchive.offer(try #require(pinned[.init(area: .south, detail: .compact)]))
+            full = NavigationMapTestArchive.offer(try #require(pinned[.init(area: .south, detail: .full)]))
+            catalog = NavigationMapCatalog(offers: [compact, full])
+            paths = NavigationMapPaths(root: URL.temporaryDirectory.appending(path: UUID().uuidString))
+            store = NavigationMapArchiveStore(paths: paths, beforeReceiptWrite: beforeWrite)
+        }
+
+        func library(
+            protectedDataAvailable: @escaping () -> Bool = { true },
+            backgroundHandoffGrace: Duration = .seconds(2),
+            verify: @escaping @Sendable (URL, NavigationMapOffer) async throws -> VerifiedNavigationMapArchive = NavigationMapArchive.verify
+        ) -> NavigationMapLibrary {
+            NavigationMapLibrary(
+                catalog: catalog, store: store, transport: transport,
+                protectedDataAvailable: protectedDataAvailable, backgroundHandoffGrace: backgroundHandoffGrace, verify: verify
+            )
+        }
+
+        func stage(_ operation: NavigationMapOperation, data: Data) throws {
+            try data.write(to: paths.staged(operation.id))
+            transport.emit(.staged(operation.id))
+        }
+    }
+
+    private final class Transport: NavigationMapTransport {
+        let events: AsyncStream<NavigationMapTransferEvent>
+        private let continuation: AsyncStream<NavigationMapTransferEvent>.Continuation
+        var existing: [NavigationMapTransferTask] = []
+        var starts: [NavigationMapOperation] = []
+        var canceled: [UUID] = []
+        var canceledTasks: [Int] = []
+        var beforeCancel: (() async -> Void)?
+
+        init() {
+            let stream = AsyncStream.makeStream(of: NavigationMapTransferEvent.self)
+            events = stream.stream
+            continuation = stream.continuation
+        }
+
+        func start(_ operation: NavigationMapOperation, offer: NavigationMapOffer) { starts.append(operation) }
+        func tasks() async -> [NavigationMapTransferTask] { existing }
+        func cancel(taskID: Int) async { canceledTasks.append(taskID) }
+        func cancel(operationID: UUID) async {
+            await beforeCancel?()
+            canceled.append(operationID)
+        }
+        func emit(_ event: NavigationMapTransferEvent) { continuation.yield(event) }
+    }
+
+    private actor TestGate {
+        private var waiter: CheckedContinuation<Void, Never>?
+        private var isOpen = false
+
+        func wait() async {
+            if !isOpen { await withCheckedContinuation { waiter = $0 } }
+        }
+
+        func open() {
+            isOpen = true
+            waiter?.resume()
+            waiter = nil
+        }
+    }
+}

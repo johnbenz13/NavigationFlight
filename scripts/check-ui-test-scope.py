@@ -13,7 +13,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
-SUITES = ('NavigationFlightUITests', 'CockpitChartsUITests', 'ChartLibraryUITests', 'AIPDownloadsUITests')
+SUITES = ('NavigationFlightUITests', 'CockpitChartsUITests', 'ChartLibraryUITests', 'AIPDownloadsUITests', 'NavigationMapDownloadsUITests')
 SCHEME = Path('NavigationFlight.xcodeproj/xcshareddata/xcschemes/NavigationFlight.xcscheme')
 SENSITIVE = re.compile(r'largerText: true|largeText: true|voiceOver: true|audit: true|UICTContentSizeCategory(?!L\b)\w+|voiceOverService|performAccessibilityAudit')
 

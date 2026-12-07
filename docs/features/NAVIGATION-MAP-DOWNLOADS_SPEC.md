@@ -2,6 +2,8 @@
 
 Product agreement approved by John · 6 December 2026
 
+[Original product approval baseline](https://github.com/johnbenz13/NavigationFlight/blob/d1b8254eb894e007dd91ee7ae41c8eb4d48735c9/docs/features/NAVIGATION-MAP-DOWNLOADS_SPEC.md)
+
 Navigation Flight pilots can prepare for flights beyond the bundled North map by downloading Compact or Full detail maps for North, South or All Israel. In Cockpit the pilot explicitly chooses the active navigation map, including when offline.
 
 ## Baseline and agreed direction
@@ -44,10 +46,14 @@ Sizes are rounded decimal MB. Use the six Flight PMTiles entries from immutable 
 
 The release archive saves 22,765,521 bytes (15.3%). Its declared extent is narrower on all four sides, about 9 km inward at both the north and south edges. The bundled archive was matched to the `main` LFS pointer by SHA-256 before reading its PMTiles header. The release extent is from the manifest. Extents describe bounding rectangles. A future starter replacement needs an actual coverage and legibility comparison using representative routes and edge areas. [Bundled archive on main](https://github.com/johnbenz13/NavigationFlight/blob/67f1842ffddad2fb72dcfd54f41e57f84b434c85/NavigationFlight/Resources/Maps/navigation-north.pmtiles), [release manifest](https://github.com/johnbenz13/fplnav-downloads/releases/download/navigation-2026-qgis-1/manifest.json)
 
+## Editor V10 import in this delivery
+
+**FPL-01** — This delivery includes import of valid Editor exports in the released V10 schema through the existing Flight Plans flow. Preserve V5, V7, V8 and V9 import and saved-plan behavior. A V10 plan opens and can be loaded explicitly offline, with its original bytes available after relaunch. Import leaves the active map and Flight in place. The map ID must satisfy the released V10 schema. A schema-valid ID unknown to Flight still permits import. EDITOR-01 can ship alongside the map work and has no dependency on the manual map tickets. [Released V10 contract](https://github.com/johnbenz13/fplnav-spec/blob/db819b3b06ce03720965eb3c5fcde1031d7dc2b3/packages/fplnav-spec/docs/FORMAT-V10.md), [Flight decoder baseline](https://github.com/johnbenz13/NavigationFlight/blob/67f1842ffddad2fb72dcfd54f41e57f84b434c85/NavigationFlight/Data/FPLNav/FPLNavDecoder.swift)
+
 ## Separate work
 
-- **Editor V10 import.** Navigation Flight `main` accepts V5, V7, V8 and V9. Add V10 compatibility as its own work item, with existing formats preserved. Manual downloads and selection have no dependency on this work. [Flight decoder on main](https://github.com/johnbenz13/NavigationFlight/blob/67f1842ffddad2fb72dcfd54f41e57f84b434c85/NavigationFlight/Data/FPLNav/FPLNavDecoder.swift)
-- **Editor map recommendation.** After V10 import, recognize the saved `workspace.selectedMapId` as a map area and offer the pilot an explicit choice to select an installed map or download the area. The current map stays selected until the pilot chooses to switch. Missing or unknown IDs leave import usable. Track this independently from V10 import and manual downloads. The Editor rollout was delivered in PR #224. [Editor rollout](https://github.com/johnbenz13/ppl-navigation-editor/pull/224)
+- **Editor map recommendation.** After V10 import, recognize the saved `workspace.selectedMapId` as a map area and offer the pilot an explicit choice to select an installed map or download the area. The current map stays selected until the pilot chooses to switch. An unknown ID, or an older saved plan without a usable map ID, yields no recommendation. Track this separately from the current delivery. The Editor rollout was delivered in PR #224. [Editor rollout](https://github.com/johnbenz13/ppl-navigation-editor/pull/224)
+- **Format compatibility and release policy.** Audit version support and differences across Flight, Editor and the shared schemas, then implement a rollout and compatibility policy before wider distribution. [Navigation Flight backlog #291](https://github.com/johnbenz13/NavigationFlight/issues/291)
 - **Legacy map adoption.** `fplnav-spec` #12 owns the baseline bundled-map adoption work. [Legacy map adoption issue](https://github.com/johnbenz13/fplnav-spec/issues/12)
 
 ## Figma
@@ -81,13 +87,24 @@ Status **approved**, iteration **02 · Expanded coverage**, approved by John on 
 
 The rendered direction and expanded designs were inspected for iPad Pro 11-inch portrait and landscape and iPhone 16 Pro portrait at default text size. The iPhone 16 portrait width check shows all seven chooser rows. Scroll positions, control placement, 44-point chooser targets, and the text-plus-checkmark selection treatment are represented in Figma. Runtime accessibility, resizing, localization when relevant, and motion behavior remain for implementation validation under the repository scope. [iPhone 16 portrait width check](https://www.figma.com/design/XTaW450lgLA7pB0odXlUsI?node-id=13-102), [Navigation Flight Figma project](https://www.figma.com/files/folder/676737789), [product and Figma workflow](https://github.com/johnbenz13/NavigationFlight/blob/67f1842ffddad2fb72dcfd54f41e57f84b434c85/docs/workflows/PRODUCT-SPEC-FIGMA-WORKFLOW.md)
 
+### Iteration 03 · Native navigation and shared actions
+
+John approved Iteration 03 on 7 December 2026. Use it as the implementation design baseline for the navigation and action treatments in this table. Iteration 02 supplies the remaining workflow and state coverage. The shared foundations first delivery supplies the Large content button roles. The platform owns the Back, tab and sidebar presentation, chooser Close and confirmation alerts. The AIP chart card keeps its current Check again treatment. [Approved Iteration 03 index](https://www.figma.com/design/XTaW450lgLA7pB0odXlUsI?node-id=30-1139), [pinned shared foundations spec](https://github.com/johnbenz13/NavigationFlight/blob/932213ba806274f086d3a551a9f10dd4b92c6d15/docs/features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md), [first-delivery button gallery](https://www.figma.com/design/FDSRcz1yl7bkSoziKvGzQ1?node-id=77-47)
+
+| Region | Approved design |
+| --- | --- |
+| Downloads | The iPad leading **Back to More** and floating tabs share one row. In portrait the open sidebar covers and dims the detail view. The large Downloads title follows the native content margin. Regular landscape represents the persistent sidebar, and iPhone shows the pinned Back with the inline title on scroll. [iPad portrait with sidebar open and closed](https://www.figma.com/design/XTaW450lgLA7pB0odXlUsI?node-id=27-574), [iPad landscape and iPhone](https://www.figma.com/design/XTaW450lgLA7pB0odXlUsI?node-id=27-857) |
+| Flight Plan review | Native chevron-only Back aligns with the iPad tabs and with the centered iPhone title. The content follows the shared first-delivery treatments for Load into Cockpit and Remove from Flight Plans. [Flight Plan review layouts](https://www.figma.com/design/XTaW450lgLA7pB0odXlUsI?node-id=29-1139), [shared Flight Plan reference](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=161-17) |
+| Cockpit chooser and recovery | The chooser uses the native glass Close control. Open Downloads and recovery actions use their shared content button roles. [Chooser layouts](https://www.figma.com/design/XTaW450lgLA7pB0odXlUsI?node-id=29-1572), [iPhone 16 width check](https://www.figma.com/design/XTaW450lgLA7pB0odXlUsI?node-id=31-1072), [Cockpit recovery](https://www.figma.com/design/XTaW450lgLA7pB0odXlUsI?node-id=29-1981) |
+| Downloads actions | Use Large secondary bordered, plain cancel, and destructive content roles as shown. Use the corresponding native alert roles for confirmation and cancellation. [Shared map action roles](https://www.figma.com/design/XTaW450lgLA7pB0odXlUsI?node-id=30-898), [native confirmations](https://www.figma.com/design/XTaW450lgLA7pB0odXlUsI?node-id=30-935), [retry and redownload](https://www.figma.com/design/XTaW450lgLA7pB0odXlUsI?node-id=30-1046) |
+
 ## Approval and handoff
 
 | Stage | Status |
 | --- | --- |
 | Product agreement | Approved by John on 6 December 2026. The owner accepted all four review decisions in this chat. |
-| Figma direction and complete coverage | John approved iterations 01 and 02 on 6 December 2026. The Iteration 02 Figma index is the design authority for this baseline. |
-| Technical agreement | In preparation. Plan disk-backed transfer, staging and verification for files up to 542,742,975 bytes. Review storage during coexistence, cancellation and interruption, offline restoration and safe map switching with the existing overlays and camera. |
-| Ticket approval | Awaits technical approval. Navigation Flight runtime delivery and the Editor-related work have separate dependencies. |
+| Figma direction and complete coverage | John approved iterations 01 and 02 on 6 December 2026 and Iteration 03 on 7 December 2026. |
+| Technical agreement | Approved by John. The design covers disk-backed transfer, staging, verification and offline restoration. [Approved technical design](../technical/NAVIGATION-MAP-DOWNLOADS-TECHNICAL-DESIGN.md) |
+| Ticket review | John accepted the breakdown and approved Iteration 03 as the design baseline for the affected ticket contracts. The delivery consists of MAP-01 through MAP-05 and EDITOR-01. |
 
 The app baseline for this agreement is `main` at `67f1842ffddad2fb72dcfd54f41e57f84b434c85`.

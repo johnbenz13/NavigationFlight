@@ -7133,11 +7133,13 @@ final class NavigationFlightUITests: ScopedUITestCase {
         XCTAssertGreaterThanOrEqual(layer.frame.width, 44)
         XCTAssertGreaterThanOrEqual(layer.frame.height, 44)
         captureEvidence("297-layers-revealed")
+        revealNavigationMapLayers(in: app)
         layer.tap()
         let close = app.buttons["close-navigation-map"]
         XCTAssertTrue(close.waitForExistence(timeout: 6))
         XCTAssertGreaterThanOrEqual(close.frame.width, 44)
         XCTAssertGreaterThanOrEqual(close.frame.height, 44)
+        captureEvidence("297-full-list-portrait")
 
         let names = ["bundled-north", "flight-north-z8-13", "flight-north-z8-14", "flight-south-z8-13",
                      "flight-south-z8-14", "flight-merged-z8-13", "flight-merged-z8-14"]
@@ -7147,7 +7149,6 @@ final class NavigationFlightUITests: ScopedUITestCase {
             XCTAssertGreaterThanOrEqual(row.frame.height, 44, name)
             XCTAssertEqual(row.isSelected, name == "flight-north-z8-13", name)
         }
-        captureEvidence("297-full-list-portrait")
         close.tap()
         XCTAssertTrue(close.waitForNonExistence(timeout: 4))
         XCTAssertTrue(layer.waitForNonExistence(timeout: 6))
@@ -7308,9 +7309,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
         let map = app.descendants(matching: .any)["aviation-map"].firstMatch
         XCTAssertTrue(map.waitForExistence(timeout: 8))
         let layers = app.buttons["navigation-map-layers"]
-        if !layers.isHittable {
-            map.coordinate(withNormalizedOffset: CGVector(dx: 0.26, dy: 0.42)).tap()
-        }
+        map.coordinate(withNormalizedOffset: CGVector(dx: 0.26, dy: 0.42)).tap()
         XCTAssertTrue(layers.waitForExistence(timeout: 3))
     }
 

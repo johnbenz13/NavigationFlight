@@ -508,7 +508,7 @@ struct CockpitView: View {
         .sheet(isPresented: compactNavigationMapBinding) {
             if let navigationMaps {
                 navigationMapChooser(navigationMaps, compact: true)
-                    .presentationDetents([.height(navigationMaps.selectableMaps.isEmpty ? 226 : 426), .large])
+                    .presentationDetents([.height(navigationMapSheetHeight(navigationMaps)), .large])
                     .presentationDragIndicator(.visible)
                     .presentationBackground(Color(.systemBackground))
             }
@@ -1098,6 +1098,12 @@ struct CockpitView: View {
             get: { horizontalSizeClass == .compact && cockpitPresentationState.isNavigationMapPresented },
             set: { if !$0, horizontalSizeClass == .compact { closeNavigationMapChooser() } }
         )
+    }
+
+    private func navigationMapSheetHeight(_ library: NavigationMapLibrary) -> CGFloat {
+        let installedCount = library.selectableMaps.count
+        // The grabber, heading and close stay above the scrollable rows.
+        return installedCount == 0 ? 244 : 104 + 48 * CGFloat(installedCount + 1)
     }
 
     private func navigationMapChooser(_ library: NavigationMapLibrary, compact: Bool) -> some View {

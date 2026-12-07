@@ -77,8 +77,9 @@ struct NavigationMapLibraryTests {
         try FileManager.default.removeItem(at: full.archiveURL)
 
         let library: NavigationMapLibrary
+        let transport = cold ? Transport() : harness.transport
         if cold {
-            library = harness.library()
+            library = harness.library(transport: transport)
             library.activate()
             try await eventually { library.isReady }
         } else {
@@ -91,7 +92,7 @@ struct NavigationMapLibraryTests {
         #expect(library.selectionNotice == .unavailable(full.offer.id))
         #expect(library.redownloads == [full.offer.id])
 
-        let redownload = try await install(harness.full, in: library, using: harness)
+        let redownload = try await install(harness.full, in: library, using: harness, transport: transport)
         #expect(redownload.generation != full.generation)
         #expect(library.activeSelection == .bundledNorth)
         #expect(library.redownloads.isEmpty)
@@ -103,11 +104,15 @@ struct NavigationMapLibraryTests {
     }
 
     private func install(
-        _ offer: NavigationMapOffer, in library: NavigationMapLibrary, using harness: Harness
+        _ offer: NavigationMapOffer, in library: NavigationMapLibrary, using harness: Harness,
+        transport: Transport? = nil
     ) async throws -> InstalledNavigationMap {
+        let transport = transport ?? harness.transport
         await library.confirm(offer.id)
-        let operation = try #require(harness.transport.starts.last)
-        try harness.stage(operation, data: NavigationMapTestArchive.payload(detail: offer.id.detail))
+        let operation = try #require(transport.starts.last)
+        let data = NavigationMapTestArchive.payload(detail: offer.id.detail)
+        try data.write(to: harness.paths.staged(operation.id))
+        transport.emit(.staged(operation.id))
         try await eventually { library.installed.contains { $0.generation == operation.id } }
         return try #require(library.installed.first { $0.generation == operation.id })
     }
@@ -486,12 +491,13 @@ struct NavigationMapLibraryTests {
         }
 
         func library(
+            transport: Transport? = nil,
             protectedDataAvailable: @escaping () -> Bool = { true },
             backgroundHandoffGrace: Duration = .seconds(2),
             verify: @escaping @Sendable (URL, NavigationMapOffer) async throws -> VerifiedNavigationMapArchive = NavigationMapArchive.verify
         ) -> NavigationMapLibrary {
             NavigationMapLibrary(
-                catalog: catalog, store: store, transport: transport,
+                catalog: catalog, store: store, transport: transport ?? self.transport,
                 protectedDataAvailable: protectedDataAvailable, backgroundHandoffGrace: backgroundHandoffGrace, verify: verify
             )
         }

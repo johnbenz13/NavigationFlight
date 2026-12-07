@@ -18,7 +18,7 @@ struct CockpitNavigationMapChooser: View {
                 Spacer()
                 Button(action: onClose) {
                     Image(systemName: "xmark")
-                        .frame(minWidth: 28, minHeight: 28)
+                        .frame(minWidth: 22, minHeight: 22)
                 }
                 .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
@@ -113,13 +113,15 @@ struct CockpitNavigationMapNotice: View {
                     .accessibilityIdentifier("navigation-map-notice-message")
             }
             HStack {
-                Button("Dismiss", action: onDismiss)
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.tint)
-                    .padding(.horizontal, 20)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                    .accessibilityIdentifier("dismiss-navigation-map-notice")
+                Button(action: onDismiss) {
+                    Text("Dismiss")
+                        .padding(.horizontal, 20)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.tint)
+                .accessibilityIdentifier("dismiss-navigation-map-notice")
                 Spacer(minLength: 6)
                 if canOpenDownloads {
                     Button("Open Downloads", action: onOpenDownloads)

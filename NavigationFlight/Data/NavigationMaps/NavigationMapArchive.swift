@@ -57,7 +57,9 @@ nonisolated enum NavigationMapArchive {
     }
 
     static func inspect(_ url: URL, offer: NavigationMapOffer) throws -> Date {
-        let values = try url.resourceValues(forKeys: [
+        // URLs retained by the inventory can cache resource values across a file replacement.
+        let freshURL = URL(fileURLWithPath: url.path)
+        let values = try freshURL.resourceValues(forKeys: [
             .isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey, .contentModificationDateKey
         ])
         guard values.isRegularFile == true, values.isSymbolicLink != true,

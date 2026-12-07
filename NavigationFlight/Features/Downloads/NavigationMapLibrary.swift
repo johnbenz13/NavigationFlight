@@ -356,6 +356,7 @@ final class NavigationMapLibrary {
                 installed.removeAll { $0.offer.id == offer.id }
                 installed.append(map)
                 redownloads.remove(offer.id)
+                if selectionNotice == .unavailable(offer.id) { selectionNotice = nil }
                 self.operation = nil
                 storageUnavailable = false
                 transfer = .idle

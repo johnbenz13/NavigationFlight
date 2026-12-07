@@ -8,7 +8,7 @@ struct NavigationMapLibraryTests {
     @Test func oneReservationCancelRejectsLateFileAndRetryInstallsOffline() async throws {
         let harness = try Harness()
         let offer = harness.compact
-        let gate = VerificationGate()
+        let gate = TestGate()
         let library = harness.library { url, offer in
             await gate.wait()
             return try await NavigationMapArchive.verify(url, offer: offer)
@@ -55,6 +55,34 @@ struct NavigationMapLibraryTests {
         #expect(try await reopened.installed(catalog: harness.catalog) == [installed])
         #expect(try await reopened.activeSelection() == .bundledNorth)
         #expect(try await reopened.pending() == nil)
+    }
+
+    @Test func retryWaitsUntilTheOriginalSystemTaskHasBeenCanceled() async throws {
+        let harness = try Harness()
+        let library = harness.library()
+        library.activate()
+        try await eventually { library.isReady }
+        await library.confirm(harness.compact.id)
+        let original = try #require(harness.transport.starts.first)
+        let gate = TestGate()
+        var cancellationRequested = false
+        harness.transport.beforeCancel = {
+            cancellationRequested = true
+            await gate.wait()
+        }
+
+        library.cancel()
+        try await eventually { cancellationRequested }
+        #expect(try await harness.store.pending() == nil)
+        #expect(!library.canDownload(harness.compact.id))
+        await library.confirm(harness.compact.id)
+        #expect(harness.transport.starts == [original])
+
+        await gate.open()
+        try await eventually { library.transfer == .canceled(harness.compact) }
+        #expect(harness.transport.canceled == [original.id])
+        await library.confirm(harness.compact.id)
+        #expect(harness.transport.starts.count == 2)
     }
 
     @Test func installsBothSouthVariantsWithoutChangingActiveSelection() async throws {
@@ -217,6 +245,50 @@ struct NavigationMapLibraryTests {
         #expect(library.canDownload(harness.full.id))
     }
 
+    @Test func drainedBackgroundHandlerReturnsIfTerminalWriteRemainsUnavailable() async throws {
+        let failReceiptWrite = Mutex(false)
+        let harness = try Harness { _ in
+            if failReceiptWrite.withLock({ $0 }) { throw CocoaError(.fileWriteOutOfSpace) }
+        }
+        let library = harness.library(backgroundHandoffGrace: .milliseconds(25))
+        library.activate()
+        try await eventually { library.isReady }
+        await library.confirm(harness.full.id)
+        let operation = try #require(harness.transport.starts.last)
+        var completions = 0
+        library.onBackgroundEvents { completions += 1 }
+        failReceiptWrite.withLock { $0 = true }
+        harness.transport.emit(.failed(operation.id, .connection))
+        try await eventually { library.storageUnavailable }
+        #expect(completions == 0)
+        harness.transport.emit(.finishedEvents)
+        try await eventually { completions == 1 }
+        #expect(try await harness.store.pending() == operation)
+
+        failReceiptWrite.withLock { $0 = false }
+        library.onProtectedDataAvailable()
+        try await eventually { library.canDownload(harness.full.id) }
+        #expect(try await harness.store.pending() == nil)
+        #expect(completions == 1)
+    }
+
+    @Test func unknownReceiptDoesNotStrandDrainedBackgroundHandler() async throws {
+        let harness = try Harness()
+        try await harness.store.prepare()
+        let receipt = harness.paths.root.appending(path: "receipt.json")
+        let futureReceipt = Data(#"{"schema":2}"#.utf8)
+        try futureReceipt.write(to: receipt)
+        let library = harness.library(backgroundHandoffGrace: .milliseconds(25))
+        var completions = 0
+        library.onBackgroundEvents { completions += 1 }
+        try await eventually { library.storageUnavailable }
+        #expect(completions == 0)
+        harness.transport.emit(.finishedEvents)
+        try await eventually { completions == 1 }
+        #expect(try Data(contentsOf: receipt) == futureReceipt)
+        #expect(harness.transport.starts.isEmpty)
+    }
+
     @Test(arguments: [true, false])
     func backgroundRelaunchWaitsForCallbacksWithoutALiveTask(receivesFile: Bool) async throws {
         let harness = try Harness()
@@ -308,11 +380,12 @@ struct NavigationMapLibraryTests {
 
         func library(
             protectedDataAvailable: @escaping () -> Bool = { true },
+            backgroundHandoffGrace: Duration = .seconds(2),
             verify: @escaping @Sendable (URL, NavigationMapOffer) async throws -> VerifiedNavigationMapArchive = NavigationMapArchive.verify
         ) -> NavigationMapLibrary {
             NavigationMapLibrary(
                 catalog: catalog, store: store, transport: transport,
-                protectedDataAvailable: protectedDataAvailable, verify: verify
+                protectedDataAvailable: protectedDataAvailable, backgroundHandoffGrace: backgroundHandoffGrace, verify: verify
             )
         }
 
@@ -329,6 +402,7 @@ struct NavigationMapLibraryTests {
         var starts: [NavigationMapOperation] = []
         var canceled: [UUID] = []
         var canceledTasks: [Int] = []
+        var beforeCancel: (() async -> Void)?
 
         init() {
             let stream = AsyncStream.makeStream(of: NavigationMapTransferEvent.self)
@@ -338,12 +412,15 @@ struct NavigationMapLibraryTests {
 
         func start(_ operation: NavigationMapOperation, offer: NavigationMapOffer) { starts.append(operation) }
         func tasks() async -> [NavigationMapTransferTask] { existing }
-        func cancel(taskID: Int) { canceledTasks.append(taskID) }
-        func cancel(operationID: UUID) { canceled.append(operationID) }
+        func cancel(taskID: Int) async { canceledTasks.append(taskID) }
+        func cancel(operationID: UUID) async {
+            await beforeCancel?()
+            canceled.append(operationID)
+        }
         func emit(_ event: NavigationMapTransferEvent) { continuation.yield(event) }
     }
 
-    private actor VerificationGate {
+    private actor TestGate {
         private var waiter: CheckedContinuation<Void, Never>?
         private var isOpen = false
 

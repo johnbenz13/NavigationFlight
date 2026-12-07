@@ -38,6 +38,7 @@ final class NavigationMapLibrary {
     @ObservationIgnored private let store: NavigationMapArchiveStore
     @ObservationIgnored private let transport: any NavigationMapTransport
     @ObservationIgnored private let protectedDataAvailable: () -> Bool
+    @ObservationIgnored private let backgroundHandoffGrace: Duration
     @ObservationIgnored private let verify: @Sendable (URL, NavigationMapOffer) async throws -> VerifiedNavigationMapArchive
     @ObservationIgnored private var operation: NavigationMapOperation?
     @ObservationIgnored private var startup: Task<Void, Never>?
@@ -48,16 +49,19 @@ final class NavigationMapLibrary {
     @ObservationIgnored private var backgroundCompletions: [() -> Void] = []
     @ObservationIgnored private var backgroundEventsDrained = false
     @ObservationIgnored private var awaitingBackgroundDelivery: UUID?
+    @ObservationIgnored private var handoffDeadline: Task<Void, Never>?
 
     init(
         catalog: NavigationMapCatalog, store: NavigationMapArchiveStore, transport: any NavigationMapTransport,
         protectedDataAvailable: @escaping () -> Bool = { true },
+        backgroundHandoffGrace: Duration = .seconds(2),
         verify: @escaping @Sendable (URL, NavigationMapOffer) async throws -> VerifiedNavigationMapArchive = NavigationMapArchive.verify
     ) {
         self.catalog = catalog
         self.store = store
         self.transport = transport
         self.protectedDataAvailable = protectedDataAvailable
+        self.backgroundHandoffGrace = backgroundHandoffGrace
         self.verify = verify
     }
 
@@ -123,10 +127,10 @@ final class NavigationMapLibrary {
             }
             do {
                 guard try await store.abandon(operation) else { return }
+                await transport.cancel(operationID: operation.id)
                 self.operation = nil
                 storageUnavailable = false
                 transfer = .canceled(offer)
-                transport.cancel(operationID: operation.id)
             } catch {
                 // A cancellation must be durable before the task is stopped.
                 storageUnavailable = true
@@ -166,7 +170,9 @@ final class NavigationMapLibrary {
                       !installed.contains(where: { $0.offer.id == offer.id }) {
                 transfer = .failed(offer, recorded.failure)
             }
-            for task in tasks where task.taskID != matchingTask?.taskID { transport.cancel(taskID: task.taskID) }
+            for task in tasks where task.taskID != matchingTask?.taskID {
+                await transport.cancel(taskID: task.taskID)
+            }
             try await store.cleanOrphans()
             isReady = true
             storageUnavailable = terminalFailure != nil
@@ -236,8 +242,8 @@ final class NavigationMapLibrary {
         guard self.operation == operation else { return }
         do {
             _ = try await store.abandon(operation, failure: failure)
+            await transport.cancel(operationID: operation.id)
             guard self.operation == operation else { return }
-            transport.cancel(operationID: operation.id)
             self.operation = nil
             terminalFailure = nil
             storageUnavailable = false
@@ -257,10 +263,25 @@ final class NavigationMapLibrary {
         awaitingBackgroundDelivery = nil
         backgroundEventsDrained = !backgroundCompletions.isEmpty
         completeBackgroundEventsIfReady()
+        if backgroundEventsDrained, handoffDeadline == nil {
+            // If the receipt stays inaccessible, return UIKit's drained handler and retry the durable operation later.
+            handoffDeadline = Task { [weak self, backgroundHandoffGrace] in
+                do { try await Task.sleep(for: backgroundHandoffGrace) }
+                catch { return }
+                self?.completeBackgroundEvents()
+            }
+        }
     }
 
     private func completeBackgroundEventsIfReady() {
-        guard isReady, backgroundEventsDrained, terminalFailure == nil, !backgroundCompletions.isEmpty else { return }
+        guard isReady, terminalFailure == nil else { return }
+        completeBackgroundEvents()
+    }
+
+    private func completeBackgroundEvents() {
+        guard backgroundEventsDrained, !backgroundCompletions.isEmpty else { return }
+        handoffDeadline?.cancel()
+        handoffDeadline = nil
         backgroundEventsDrained = false
         let completions = backgroundCompletions
         backgroundCompletions.removeAll()

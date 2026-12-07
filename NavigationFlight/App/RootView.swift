@@ -7,6 +7,7 @@ struct RootView: View {
     private let settingsController: SettingsController
     @State private var appState: AppFeatureState
     @State private var tabBarPlacement: TabBarPlacement?
+    @State private var downloadsToolbarBottom: CGFloat = 0
     @State private var moreDestination = MoreDestination.root
     private let chartUpdates: AIPChartUpdates
     private let navigationMaps: NavigationMapLibrary
@@ -616,11 +617,17 @@ struct RootView: View {
                 DownloadsBackButton { moreDestination = .root }
                     .buttonStyle(.glass)
                     .controlSize(.large)
+                    .onGeometryChange(for: CGFloat.self) { geometry in
+                        geometry.frame(in: .named(DownloadsView.tabChromeCoordinateSpace)).maxY
+                    } action: { bottom in
+                        downloadsToolbarBottom = bottom
+                    }
                     .padding(.leading, 10)
                     .padding(.top, -3)
             }
         }
         .coordinateSpace(.named(DownloadsView.tabChromeCoordinateSpace))
+        .environment(\.downloadsToolbarBottom, downloadsToolbarBottom)
         .fullScreenCover(item: chartSelection, onDismiss: {
             appState.chartLibrary.didDismissChart()
         }) { presentation in

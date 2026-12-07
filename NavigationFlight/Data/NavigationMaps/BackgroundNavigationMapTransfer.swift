@@ -18,8 +18,8 @@ nonisolated enum NavigationMapTransferEvent: Sendable {
     var events: AsyncStream<NavigationMapTransferEvent> { get }
     func start(_ operation: NavigationMapOperation, offer: NavigationMapOffer)
     func tasks() async -> [NavigationMapTransferTask]
-    func cancel(taskID: Int)
-    func cancel(operationID: UUID)
+    func cancel(taskID: Int) async
+    func cancel(operationID: UUID) async
 }
 
 @MainActor final class BackgroundNavigationMapTransfer: NavigationMapTransport {
@@ -58,16 +58,12 @@ nonisolated enum NavigationMapTransferEvent: Sendable {
         }
     }
 
-    func cancel(taskID: Int) {
-        Task {
-            await session.allTasks.first { $0.taskIdentifier == taskID }?.cancel()
-        }
+    func cancel(taskID: Int) async {
+        await session.allTasks.first { $0.taskIdentifier == taskID }?.cancel()
     }
 
-    func cancel(operationID: UUID) {
-        Task {
-            await session.allTasks.first { $0.taskDescription == operationID.uuidString }?.cancel()
-        }
+    func cancel(operationID: UUID) async {
+        await session.allTasks.first { $0.taskDescription == operationID.uuidString }?.cancel()
     }
 
     private nonisolated final class Delegate: NSObject, URLSessionDownloadDelegate {

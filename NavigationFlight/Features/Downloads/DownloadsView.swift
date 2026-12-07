@@ -2,13 +2,13 @@ import SwiftUI
 
 struct DownloadsView: View {
     static let tabChromeCoordinateSpace = "downloads-tab-chrome"
-    private static let floatingToolbarHeight: CGFloat = 56
 
     let updates: AIPChartUpdates
     let navigationMaps: NavigationMapLibrary
     let onBack: () -> Void
     let onOpenCharts: () -> Void
     @Environment(\.tabBarPlacement) private var tabBarPlacement
+    @Environment(\.downloadsToolbarBottom) private var toolbarBottom
     @State private var scrollTop: CGFloat = 0
 
     private var hasFloatingTabs: Bool { tabBarPlacement == .topBar }
@@ -33,7 +33,7 @@ struct DownloadsView: View {
             .frame(maxWidth: .infinity)
         }
         .contentMargins(
-            .top, hasFloatingTabs ? max(0, Self.floatingToolbarHeight - scrollTop) : 0,
+            .top, hasFloatingTabs ? max(0, toolbarBottom + 12 - scrollTop) : 0,
             for: .scrollContent
         )
         .onGeometryChange(for: CGFloat.self) { geometry in
@@ -67,4 +67,8 @@ struct DownloadsBackButton: View {
         }
         .accessibilityIdentifier("downloads-back")
     }
+}
+
+extension EnvironmentValues {
+    @Entry var downloadsToolbarBottom: CGFloat = 0
 }

@@ -121,8 +121,8 @@ nonisolated enum NavigationMapTestArchive {
         }
 
         func tasks() async -> [NavigationMapTransferTask] { [] }
-        func cancel(taskID: Int) {}
-        func cancel(operationID: UUID) { current?.cancel() }
+        func cancel(taskID: Int) async {}
+        func cancel(operationID: UUID) async { current?.cancel() }
     }
 }
 #endif

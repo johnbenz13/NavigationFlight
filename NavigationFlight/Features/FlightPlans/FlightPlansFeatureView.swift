@@ -3,15 +3,16 @@ import UniformTypeIdentifiers
 
 struct FlightPlansFeatureView: View {
     @Binding var state: FlightPlansFeatureState
+    @Binding var navigationPath: [UUID]
 
     let library: FlightPlanLibrary
+    let navigationMaps: NavigationMapLibrary
     let fileReader: FlightPlanFileReader
     let loadedFlightPlan: FlightPlan?
     let debugSeedData: [Data]
     let debugImportData: Data?
     let onIntent: (FlightPlansFeatureIntent) -> Void
 
-    @State private var navigationPath: [UUID] = []
     @State private var scrollPosition: UUID?
     @State private var isFileImporterPresented = false
     @State private var hasLoadedLibrary = false
@@ -47,6 +48,7 @@ struct FlightPlansFeatureView: View {
                 if let record = reviewRecord(id: id) {
                     FlightPlanInspectionView(
                         record: record,
+                        navigationMaps: navigationMaps,
                         loadedFlightPlan: loadedFlightPlan,
                         isActionDisabled: state.inFlightRequestID != nil,
                         onIntent: onIntent,
@@ -338,6 +340,7 @@ struct FlightPlansFeatureView: View {
 
 private struct FlightPlanInspectionView: View {
     let record: LibraryFlightPlan
+    let navigationMaps: NavigationMapLibrary
     let loadedFlightPlan: FlightPlan?
     let isActionDisabled: Bool
     let onIntent: (FlightPlansFeatureIntent) -> Void
@@ -355,6 +358,7 @@ private struct FlightPlanInspectionView: View {
     var body: some View {
         FlightPlanReviewView(
             record: record,
+            navigationMaps: navigationMaps,
             loadedFlightPlan: loadedFlightPlan,
             isActionDisabled: isActionDisabled,
             primaryAction: presentation.primaryAction,

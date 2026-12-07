@@ -187,6 +187,8 @@ struct CockpitView: View {
     var isSectionSelected = true
     var chartCatalog: ChartCatalog?
     var chartResources: ChartResources = .bundled
+    var navigationMaps: NavigationMapLibrary?
+    var onOpenDownloads: (() -> Void)?
     var operationalContext: OperationalContext?
     var operationalCues: CockpitOperationalCueState? = nil
     var emphasizedCueEvents: Set<CockpitOperationalCueState.DueEvent> = []
@@ -503,6 +505,14 @@ struct CockpitView: View {
         .onChange(of: hasPilotPresentation, initial: true) { _, active in
             onPresentationActivityChanged(active)
         }
+        .sheet(isPresented: compactNavigationMapBinding) {
+            if let navigationMaps {
+                navigationMapChooser(navigationMaps, compact: true)
+                    .presentationDetents([.height(navigationMapSheetHeight(navigationMaps)), .large])
+                    .presentationDragIndicator(.visible)
+                    .presentationBackground(Color(.systemBackground))
+            }
+        }
         .sheet(isPresented: compactMapToolsBinding, onDismiss: {
             cockpitPresentationState.mapSheetDidDismiss()
         }) {
@@ -531,6 +541,7 @@ struct CockpitView: View {
         }
         .onChange(of: flight.id) { _, _ in
             cockpitPresentationState.closeCharts()
+            cockpitPresentationState.setNavigationMapPresented(false)
         }
         .sheet(isPresented: compactChecklistBinding, onDismiss: onChecklistDismissed) {
             if let legStartChecklist,
@@ -706,6 +717,7 @@ struct CockpitView: View {
         identificationPointReportError = nil
         positionCheckRestoration = nil
         cockpitPresentationState.setMapToolsPresented(false)
+        cockpitPresentationState.setNavigationMapPresented(false)
         cockpitPresentationState.setFrequencyPlanPresented(false)
         cockpitPresentationState.setChecklistPresented(false)
         cockpitPresentationState.setPreviousLegPresented(false)
@@ -884,6 +896,7 @@ struct CockpitView: View {
                 legState: flight.legState,
                 showsDriftReferenceArms: areDriftLinesVisible,
                 focusRequest: mapFocusRequest,
+                navigationRaster: cockpitRaster,
                 etaCalloutOffset: destinationCalloutOffset,
                 vorDMECalloutOffset: destinationVORDMECalloutOffset,
                 identificationPointCalloutOffsets: $identificationPointCalloutOffsets,
@@ -956,33 +969,13 @@ struct CockpitView: View {
                amendmentMapPresentation.draft.legPanel != .editor {
                 amendmentChartPanel(amendmentMapPresentation, landscape: isLandscape)
             }
-            if !isEditingRouteAmendment, cockpitPresentationState.areQuickFocusControlsVisible {
-                MapQuickFocusControls(
-                    onShowWholeActiveLeg: { focusMap(.leg) },
-                    onShowDestinationWaypoint: { focusMap(.waypoint) }
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                .padding(.top, horizontalSizeClass == .compact ? 72 : 100)
-                .padding(.trailing, horizontalSizeClass == .compact ? 12 : 20)
-                .accessibilitySortPriority(80)
-            }
+            navigationMapOverlays(mapWidth: mapWidth)
             if !isEditingRouteAmendment, let recovery = positionCheck?.recovery {
                 PositionCheckRecoveryGuidanceView(recovery: recovery)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .padding(.leading, horizontalSizeClass == .compact ? 12 : 20)
                     .padding(.top, horizontalSizeClass == .compact ? 58 : 80)
                     .accessibilitySortPriority(85)
-            }
-            if !isEditingRouteAmendment, let progressionNotice, !progressionNotice.supportsUndo {
-                ProgressionNoticeBanner(
-                    notice: progressionNotice,
-                    expiresAt: nil,
-                    now: .now,
-                    onUndo: {}
-                )
-                .padding(.horizontal, 18)
-                .padding(.bottom, 72)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             }
             if !isEditingRouteAmendment, horizontalSizeClass == .compact,
                checklistState?.presentationState == .expanded {
@@ -1034,6 +1027,112 @@ struct CockpitView: View {
         }
 #endif
         .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { amendmentMapWidth = $0 }
+    }
+
+    @ViewBuilder
+    private func navigationMapOverlays(mapWidth: CGFloat) -> some View {
+        if !isEditingRouteAmendment {
+            cockpitMapNotices
+            if horizontalSizeClass != .compact, cockpitPresentationState.isNavigationMapPresented,
+               let navigationMaps {
+                Button(action: { closeNavigationMapChooser() }) {
+                    Color.clear.contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Close navigation map chooser")
+                navigationMapChooser(navigationMaps, compact: false)
+                    .frame(width: min(348, max(0, mapWidth - 84)))
+                    .background {
+                        RoundedRectangle(cornerRadius: 20)
+                            .fill(Color(.systemBackground))
+                            .shadow(color: .black.opacity(0.18), radius: 6, y: 3)
+                    }
+                    .padding(.bottom, 12)
+                    .padding(.top, 195)
+                    .padding(.trailing, 72)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            }
+            if cockpitPresentationState.areQuickFocusControlsVisible || cockpitPresentationState.isNavigationMapPresented {
+                MapQuickFocusControls(
+                    onShowWholeActiveLeg: { focusMap(.leg) },
+                    onShowDestinationWaypoint: { focusMap(.waypoint) },
+                    isMapChooserPresented: cockpitPresentationState.isNavigationMapPresented,
+                    showsNavigationMapLayers: navigationMaps != nil,
+                    onShowMapChooser: { toggleNavigationMapChooser() }
+                )
+                .padding(.top, horizontalSizeClass == .compact ? 72 : 100)
+                .padding(.trailing, horizontalSizeClass == .compact ? 12 : 20)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                .accessibilitySortPriority(80)
+            }
+        }
+    }
+
+    private var cockpitMapNotices: some View {
+        let mapNotice = navigationMaps?.selectionNotice
+        return VStack(spacing: 8) {
+            if let progressionNotice, !progressionNotice.supportsUndo {
+                ProgressionNoticeBanner(notice: progressionNotice, expiresAt: nil, now: .now, onUndo: {})
+                    .padding(.horizontal, 18)
+            }
+            if let mapNotice {
+                CockpitNavigationMapNotice(
+                    notice: mapNotice, onDismiss: { navigationMaps?.dismissSelectionNotice() },
+                    canOpenDownloads: onOpenDownloads != nil, onOpenDownloads: { onOpenDownloads?() }
+                )
+                .padding(.horizontal, 12)
+            }
+        }
+        .padding(.bottom, mapNotice == nil ? 72 : (hasMapDisclosureStrip ? 60 : 12))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+    }
+
+    private var cockpitRaster: NavigationMapRasterInput? {
+        guard let navigationMaps else { return nil }
+        return NavigationMapRasterInput(library: navigationMaps, acceptsSelection: isSectionSelected)
+    }
+
+    private var hasMapDisclosureStrip: Bool {
+        checklistState?.presentationState == .collapsed || previousLegSummary != nil || nextLegPreparation != nil
+    }
+
+    private var compactNavigationMapBinding: Binding<Bool> {
+        Binding(
+            get: { horizontalSizeClass == .compact && cockpitPresentationState.isNavigationMapPresented },
+            set: { if !$0, horizontalSizeClass == .compact { closeNavigationMapChooser() } }
+        )
+    }
+
+    private func navigationMapSheetHeight(_ library: NavigationMapLibrary) -> CGFloat {
+        let installedCount = library.selectableMaps.count
+        // The grabber, heading and close stay above the scrollable rows.
+        return installedCount == 0 ? 244 : 104 + 48 * CGFloat(installedCount + 1)
+    }
+
+    private func navigationMapChooser(_ library: NavigationMapLibrary, compact: Bool) -> some View {
+        CockpitNavigationMapChooser(
+            library: library,
+            compact: compact,
+            onClose: { closeNavigationMapChooser() },
+            canOpenDownloads: onOpenDownloads != nil,
+            onOpenDownloads: {
+                closeNavigationMapChooser()
+                onOpenDownloads?()
+            }
+        )
+    }
+
+    private func closeNavigationMapChooser() {
+        cockpitPresentationState.setNavigationMapPresented(false)
+    }
+
+    private func toggleNavigationMapChooser() {
+        cockpitPresentationState.setNavigationMapPresented(!cockpitPresentationState.isNavigationMapPresented)
+#if DEBUG && targetEnvironment(simulator)
+        if cockpitPresentationState.isNavigationMapPresented, let navigationMaps {
+            NavigationMapSelectionFixture.invalidateCandidateIfRequested(in: navigationMaps)
+        }
+#endif
     }
 
     private func amendmentChartPanel(_ presentation: RouteAmendmentMapOverlay.Presentation, landscape: Bool) -> some View {
@@ -4438,7 +4537,7 @@ private struct CockpitTimeMetric: View {
     }
 }
 
-private extension View {
+extension View {
     @ViewBuilder
     func cameraObservationForUITests(_ camera: AviationMapCameraState?, isUserControlled: Bool) -> some View {
 #if DEBUG

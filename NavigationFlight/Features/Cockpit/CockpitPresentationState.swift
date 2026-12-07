@@ -89,6 +89,7 @@ enum CockpitMapTool: CaseIterable, Equatable, Sendable {
 
 enum CockpitDisclosure: Equatable, Sendable {
     case mapTools
+    case navigationMap
     case charts
     case frequencyPlan
     case checklist
@@ -117,6 +118,8 @@ struct CockpitPresentationState: Equatable, Sendable {
         activeDisclosure == .mapTools
     }
 
+    var isNavigationMapPresented: Bool { activeDisclosure == .navigationMap }
+
     var isChartsPresented: Bool { activeDisclosure == .charts }
 
     var viewerChartID: String? {
@@ -141,6 +144,11 @@ struct CockpitPresentationState: Equatable, Sendable {
         guard let quickFocusHideDeadline, date >= quickFocusHideDeadline else { return }
         areQuickFocusControlsVisible = false
         self.quickFocusHideDeadline = nil
+    }
+
+    mutating func setNavigationMapPresented(_ isPresented: Bool) {
+        guard !isPresented || chartTransition == nil else { return }
+        setDisclosure(.navigationMap, isPresented: isPresented)
     }
 
     mutating func setMapToolsPresented(_ isPresented: Bool) {

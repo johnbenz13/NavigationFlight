@@ -31,8 +31,12 @@ struct NavigationMapDownloadsCard: View {
                 }
             }
 
+            ForEach(library.catalog.offers.filter { library.redownloads.contains($0.id) }) { offer in
+                offerContent(offer, requiresRedownload: true)
+            }
+
             ForEach(NavigationMapArea.allCases, id: \.self) { area in
-                let offers = library.catalog.offers.filter { $0.id.area == area }
+                let offers = library.catalog.offers.filter { $0.id.area == area && !library.redownloads.contains($0.id) }
                 if !offers.isEmpty {
                     Divider()
                     VStack(alignment: .leading, spacing: 2) {
@@ -63,6 +67,27 @@ struct NavigationMapDownloadsCard: View {
         Binding(get: { confirmation != nil }, set: { if !$0 { confirmation = nil } })
     }
 
+    private func redownloadRow(_ offer: NavigationMapOffer, action: LocalizedStringKey = "Download") -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(offer.id.title).font(.headline)
+            Text("Download required · \(size(offer.byteCount))")
+                .font(.subheadline.weight(.semibold))
+            if library.activeSelection == .bundledNorth {
+                Text("Bundled North is active. After downloading, choose \(offer.id.area.title) again from the Cockpit map chooser.")
+                    .font(.subheadline)
+            } else {
+                Text("After downloading, choose \(offer.id.area.title) again from the Cockpit map chooser.")
+                    .font(.subheadline)
+            }
+            downloadButton(action, offer: offer)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(Color(.systemBackground), in: .rect(cornerRadius: 16))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("map-redownload-\(offer.id.artifactID)")
+    }
+
     private var title: some View {
         Text("Navigation maps")
             .font(.headline)
@@ -87,13 +112,19 @@ struct NavigationMapDownloadsCard: View {
     }
 
     @ViewBuilder
-    private func offerContent(_ offer: NavigationMapOffer) -> some View {
+    private func offerContent(_ offer: NavigationMapOffer, requiresRedownload: Bool = false) -> some View {
         if library.transfer.offer?.id == offer.id {
             if library.releaseUnavailable, case .failed(_, .releaseUnavailable) = library.transfer {
-                offerRow(offer, action: "Retry download")
+                if requiresRedownload {
+                    redownloadRow(offer, action: "Retry download")
+                } else {
+                    offerRow(offer, action: "Retry download")
+                }
             } else {
                 transfer(offer)
             }
+        } else if requiresRedownload {
+            redownloadRow(offer)
         } else {
             offerRow(offer)
         }

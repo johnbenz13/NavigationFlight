@@ -3850,7 +3850,8 @@ final class NavigationFlightUITests: ScopedUITestCase {
 
     @MainActor
     private func verifyEditorV10ImportReopens(screenshotOrientation: String) throws {
-        var projectFile = try XCTUnwrap(JSONSerialization.jsonObject(with: editorV10PlanData()) as? [String: Any])
+        let fixture = try fixtureData(named: "editor-v10", directory: "V10")
+        var projectFile = try XCTUnwrap(JSONSerialization.jsonObject(with: fixture) as? [String: Any])
         var workspace = try XCTUnwrap(projectFile["workspace"] as? [String: Any])
         workspace["selectedMapId"] = "issue-295-unknown-map"
         projectFile["workspace"] = workspace
@@ -3897,7 +3898,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
     @MainActor
     func testEditorV10ImportOutcomesKeepExistingFlightAndLibrary() throws {
         XCUIDevice.shared.orientation = .portrait
-        let source = try editorV10PlanData()
+        let source = try fixtureData(named: "editor-v10", directory: "V10")
         let title = try projectTitle(in: source)
         let app = launchFlightPlans(
             seedData: [source], importData: source, loadedPlanData: source,
@@ -3978,14 +3979,6 @@ final class NavigationFlightUITests: ScopedUITestCase {
         savedRow.tap()
         XCTAssertTrue(app.buttons["return-to-cockpit"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["load-updated-plan"].exists)
-    }
-
-    private func editorV10PlanData() throws -> Data {
-        let testSource = URL(fileURLWithPath: #filePath)
-        let repository = testSource.deletingLastPathComponent().deletingLastPathComponent()
-        return try Data(contentsOf: repository.appending(
-            path: "NavigationFlightTests/Fixtures/FPLNav/V10/editor-v10.fplnav"
-        ))
     }
 
     @MainActor

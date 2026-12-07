@@ -51,7 +51,7 @@ struct FPLNavV10DecoderTests {
         try changeMapID(in: &root, to: invalidValues[variant])
         await #expect(throws: FlightPlanLibraryError.invalidFlightPlan) {
             let library = FlightPlanLibrary(store: DiskFlightPlanStore(rootDirectory: URL.temporaryDirectory.appending(path: UUID().uuidString)))
-            try await library.prepareImport(JSONSerialization.data(withJSONObject: root), importedAt: Date())
+            _ = try await library.prepareImport(JSONSerialization.data(withJSONObject: root), importedAt: Date())
         }
     }
 
@@ -105,6 +105,7 @@ struct FPLNavV10DecoderTests {
         }
     }
 
+    @MainActor
     @Test func libraryReopensEditorExportWithOriginalBytes() async throws {
         let source = try await FlightPlanFileReader().data(from: fixtureURL("editor-v10"))
         let root = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)

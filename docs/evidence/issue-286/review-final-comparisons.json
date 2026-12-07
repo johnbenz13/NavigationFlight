@@ -78,25 +78,35 @@
       "variant": "ipad-portrait",
       "state": "disabled",
       "position": "initial",
-      "figmaNode": "179:2718",
-      "figma": "https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=179-2718",
-      "designImage": "figma-native-final/../figma-native-iteration/179-2718.png",
+      "figmaNode": "196:2191",
+      "figma": "https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=196-2191",
+      "designImage": "figma-d1-gray/196-2191.png",
       "runtimeImage": "review-final-ipad-portrait/4BB5A51B-3754-4CC5-B556-59C63F634134.png",
       "runtimeSHA256": "f94ff36d4e03f1619b21f75740ccfe963ed79c383c88784ae8db16bb57864eba",
-      "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "comparison": "inspected after owner D1 approval: native disabled gray consistent; initial/scrolled structure preserved",
+      "humanVisualAcceptance": "pending",
+      "originalDesign": {
+        "figmaNode": "179:2718",
+        "designImage": "figma-native-final/../figma-native-iteration/179-2718.png"
+      },
+      "designSHA256": "afea9d0ee617c47e23db2acbcccf13eff7026d70b52f2c390061c39e8da3f767"
     },
     {
       "variant": "ipad-portrait",
       "state": "disabled",
       "position": "scrolled",
-      "figmaNode": "179:2858",
-      "figma": "https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=179-2858",
-      "designImage": "figma-native-final/../figma-native-iteration/179-2858.png",
+      "figmaNode": "196:2329",
+      "figma": "https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=196-2329",
+      "designImage": "figma-d1-gray/196-2329.png",
       "runtimeImage": "review-final-ipad-portrait/69658271-006F-45F1-9762-0EE1963ADDEE.png",
       "runtimeSHA256": "6de5604cf5e2e6c7a57a2557bc6913255fc14e7d614a8c7f25c305e57fdd370a",
-      "comparison": "deviating: Figma removal remains red; runtime is correctly disabled gray",
-      "humanVisualAcceptance": "pending"
+      "comparison": "inspected after owner D1 approval: native disabled gray consistent; initial/scrolled structure preserved",
+      "humanVisualAcceptance": "pending",
+      "originalDesign": {
+        "figmaNode": "179:2858",
+        "designImage": "figma-native-final/../figma-native-iteration/179-2858.png"
+      },
+      "designSHA256": "54296e41740323ed173c2bee8c30a1d08196a2674cc3a13b5c5434b9cfecfe25"
     },
     {
       "variant": "ipad-landscape",
@@ -174,25 +184,35 @@
       "variant": "ipad-landscape",
       "state": "disabled",
       "position": "initial",
-      "figmaNode": "179:3034",
-      "figma": "https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=179-3034",
-      "designImage": "figma-native-final/179-3034.png",
+      "figmaNode": "196:2467",
+      "figma": "https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=196-2467",
+      "designImage": "figma-d1-gray/196-2467.png",
       "runtimeImage": "review-final-ipad-landscape/EAEB9375-0B56-460E-8178-925AC6649DB7.png",
       "runtimeSHA256": "9891018659cc65e6048edcc12b099e600199c5a995d1b03865b242c5bb2c979c",
-      "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "comparison": "inspected after owner D1 approval: native disabled gray consistent; initial/scrolled structure preserved",
+      "humanVisualAcceptance": "pending",
+      "originalDesign": {
+        "figmaNode": "179:3034",
+        "designImage": "figma-native-final/179-3034.png"
+      },
+      "designSHA256": "f5c5c1a3995e65b62fd6bb892af1dcb621e3774bc2b34fff8e14db4c966ed135"
     },
     {
       "variant": "ipad-landscape",
       "state": "disabled",
       "position": "scrolled",
-      "figmaNode": "179:3172",
-      "figma": "https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=179-3172",
-      "designImage": "figma-native-final/179-3172.png",
+      "figmaNode": "196:2596",
+      "figma": "https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=196-2596",
+      "designImage": "figma-d1-gray/196-2596.png",
       "runtimeImage": "review-final-ipad-landscape/D7934E44-3C1A-4272-9D41-D57EC29290A1.png",
       "runtimeSHA256": "4a88e3dfa680c9c86759071a9c6b98eb30478c64ced5dc6700d0685bb7d591bb",
-      "comparison": "deviating: Figma removal remains red; runtime is correctly disabled gray",
-      "humanVisualAcceptance": "pending"
+      "comparison": "inspected after owner D1 approval: native disabled gray consistent; initial/scrolled structure preserved",
+      "humanVisualAcceptance": "pending",
+      "originalDesign": {
+        "figmaNode": "179:3172",
+        "designImage": "figma-native-final/179-3172.png"
+      },
+      "designSHA256": "d31350300c020b82009a7c6b05e11f6b8cca4cb652025b506ba3f718f3dd946b"
     },
     {
       "variant": "phone-portrait",
@@ -270,31 +290,42 @@
       "variant": "phone-portrait",
       "state": "disabled",
       "position": "initial",
-      "figmaNode": "179:3346",
-      "figma": "https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=179-3346",
-      "designImage": "figma-native-final/../figma-native-iteration/179-3346.png",
+      "figmaNode": "196:2725",
+      "figma": "https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=196-2725",
+      "designImage": "figma-d1-gray/196-2725.png",
       "runtimeImage": "review-final-phone-portrait/3E01F77C-C013-4C09-AB84-3E02AE1018EF.png",
       "runtimeSHA256": "323589ad66ced6a9631d164beef1884e45044b1371671616d7556ab57c37abcf",
-      "comparison": "inspected: governed native/adaptive structure and state treatment consistent",
-      "humanVisualAcceptance": "pending"
+      "comparison": "inspected after owner D1 approval: native disabled gray consistent; initial/scrolled structure preserved",
+      "humanVisualAcceptance": "pending",
+      "originalDesign": {
+        "figmaNode": "179:3346",
+        "designImage": "figma-native-final/../figma-native-iteration/179-3346.png"
+      },
+      "designSHA256": "b12b1d8ff25ee2152ae458e51390d162fc2fedc74486866d0aeb7c86de880889"
     },
     {
       "variant": "phone-portrait",
       "state": "disabled",
       "position": "scrolled",
-      "figmaNode": "179:3475",
-      "figma": "https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=179-3475",
-      "designImage": "figma-native-final/../figma-native-iteration/179-3475.png",
+      "figmaNode": "196:2854",
+      "figma": "https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=196-2854",
+      "designImage": "figma-d1-gray/196-2854.png",
       "runtimeImage": "review-final-phone-portrait/E8780170-B9F8-4C64-84B2-28AA81F7AF0B.png",
       "runtimeSHA256": "293ae69b7d6f2a128894fb4601681ceb58fb926f01ae811ad338f18e74486634",
-      "comparison": "deviating: Figma removal remains red; runtime is correctly disabled gray",
-      "humanVisualAcceptance": "pending"
+      "comparison": "inspected after owner D1 approval: native disabled gray consistent; initial/scrolled structure preserved",
+      "humanVisualAcceptance": "pending",
+      "originalDesign": {
+        "figmaNode": "179:3475",
+        "designImage": "figma-native-final/../figma-native-iteration/179-3475.png"
+      },
+      "designSHA256": "7eb4ac479d7119129b07b893574a94945dd6ecd77b2dbf810aac08861ee0ea0e"
     }
   ],
-  "openDesignDecision": "Disabled-scrolled removal color differs in 179:2858,179:3172,179:3475. Owner asked whether to correct Figma to native disabled gray. No app behavior changed to resolve this conflict.",
+  "openDesignDecision": null,
   "exceptions": [
     "Native expanded iPad landscape sidebar uses native navigation placement and a narrower review column, under the approved sidebar/adaptation rule.",
     "Real llhz-llmz fixture, 19 legs, saved/import dates, distance, ETE and offline chart differ from illustrative Training route 7 / four-leg map.",
     "Permitted scroll-edge underlap can clip a previously visible primary at the top while final helpers are revealed; each action is separately verified fully reachable."
-  ]
+  ],
+  "resolvedDesignDecision": "D1: John approved native disabled gray on 2026-12-07; approved-d1-gray.json records corrected named iteration and renders. Runtime visual acceptance remains pending."
 }

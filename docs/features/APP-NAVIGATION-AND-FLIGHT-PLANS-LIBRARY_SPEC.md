@@ -55,15 +55,18 @@ Existing cockpit behavior remains governed by [Flying a Leg](FLYING-A-LEG_SPEC.m
 - Approved canonical-review information direction: [G02 v2 · iPad Pro 11-inch portrait · loaded Flight Plan](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=43-169) `43:169`, direction approved by the feature owner on 2026-11-15. It preserves the approved map-led hierarchy and actions while adding **Frequency Plan**, **Route** (Departure and Destination), and **Flight Plan** (Revision and Imported) information.
 - Complete G02 v2 coverage in review: [Route Details expanded](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-2) `46:2`, [Frequency Plan expanded](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-118) `46:118`, [saved plan not loaded](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-234) `46:234`, [map panned](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-329) `46:329`, [replacement confirmation](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-424) `46:424`, [geometry unavailable](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-527) `46:527`, [load failure](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-625) `46:625`, [loading](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-722) `46:722`, [iPad landscape](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-816) `46:816`, [iPhone portrait](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-885) `46:885`, and [flow/accessibility contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-948) `46:948`. The prior approved G02 v1 coverage remains historical approval evidence until this complete v2 set receives explicit renewed approval.
 
-### Post-approval comparison finding D1 — owner decision pending
+### Post-approval comparison finding D1 — gray disabled removal approved
 
-The runtime comparison found that disabled-scrolled frames `179:2858`,
-`179:3172` and `179:3475` show library removal in red, while the existing held-request
-contract disables it with native gray styling. The prior `2032f85` approval remains
-historical; this limited design discrepancy is **changes requested**, awaiting the
-owner's decision on correcting those illustrations. Do not enable/restyle the app
-operation or silently modify the approved frames to resolve it. See the
-[current comparison record](../evidence/issue-286/review-final-comparisons.json).
+John approved “I see, so let's get with the gray out” on 2026-12-07 after
+reviewing red Figma versus gray runtime snapshots. **Disabled Remove uses native
+gray; enabled Remove remains red.** The [D1 correction iteration](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=196-2079)
+supersedes only disabled review-body treatment: iPad portrait `196:2191`/`196:2329`,
+iPad landscape `196:2467`/`196:2596`, phone portrait `196:2725`/`196:2854`
+(initial/scrolled). Native button variants and editable components are retained.
+The original `2032f85` pair remains historical. See the [decision and inspected
+renders](../evidence/issue-286/approved-d1-gray.json) and [current comparison
+record](../evidence/issue-286/review-final-comparisons.json). Application behavior
+already complies; runtime visual acceptance remains separate and pending.
 
 ## Behavior
 

@@ -1,0 +1,68 @@
+{
+  "decision": "D1 resolved: disabled Remove gray; enabled Remove red",
+  "owner": "John",
+  "date": "2026-12-07",
+  "ownerInstruction": "I see, so let's get with the gray out",
+  "sourceRevision": "c8b2c7afb3e461ff28540a652e682451d40c1552",
+  "originalPair": "approved-native-review.json",
+  "iteration": "D1 · Gray disabled removal",
+  "figma": "https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=196-2079",
+  "implementation": "Native Button Is Enabled=False, Destructive=True; three cloned body components; six linked initial/scrolled frames. Original approved frames preserved. Nine enabled body components retain Is Enabled=True/Destructive=True.",
+  "renders": [
+    {
+      "source": "179:2718",
+      "node": "196:2191",
+      "image": "figma-d1-gray/196-2191.png",
+      "sha256": "afea9d0ee617c47e23db2acbcccf13eff7026d70b52f2c390061c39e8da3f767",
+      "variant": "ipad-portrait",
+      "position": "initial",
+      "inspected": true
+    },
+    {
+      "source": "179:2858",
+      "node": "196:2329",
+      "image": "figma-d1-gray/196-2329.png",
+      "sha256": "54296e41740323ed173c2bee8c30a1d08196a2674cc3a13b5c5434b9cfecfe25",
+      "variant": "ipad-portrait",
+      "position": "scrolled",
+      "inspected": true
+    },
+    {
+      "source": "179:3034",
+      "node": "196:2467",
+      "image": "figma-d1-gray/196-2467.png",
+      "sha256": "f5c5c1a3995e65b62fd6bb892af1dcb621e3774bc2b34fff8e14db4c966ed135",
+      "variant": "ipad-landscape",
+      "position": "initial",
+      "inspected": true
+    },
+    {
+      "source": "179:3172",
+      "node": "196:2596",
+      "image": "figma-d1-gray/196-2596.png",
+      "sha256": "d31350300c020b82009a7c6b05e11f6b8cca4cb652025b506ba3f718f3dd946b",
+      "variant": "ipad-landscape",
+      "position": "scrolled",
+      "inspected": true
+    },
+    {
+      "source": "179:3346",
+      "node": "196:2725",
+      "image": "figma-d1-gray/196-2725.png",
+      "sha256": "b12b1d8ff25ee2152ae458e51390d162fc2fedc74486866d0aeb7c86de880889",
+      "variant": "phone-portrait",
+      "position": "initial",
+      "inspected": true
+    },
+    {
+      "source": "179:3475",
+      "node": "196:2854",
+      "image": "figma-d1-gray/196-2854.png",
+      "sha256": "7eb4ac479d7119129b07b893574a94945dd6ecd77b2dbf810aac08861ee0ea0e",
+      "variant": "phone-portrait",
+      "position": "scrolled",
+      "inspected": true
+    }
+  ],
+  "runtimeAcceptance": "pending; this design decision does not approve runtime, PR, merge or closure"
+}

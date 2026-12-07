@@ -69,6 +69,25 @@ the existing native disabled state is gray. The owner was asked to resolve this
 paired-artifact conflict; those Figma edits and full visual acceptance wait on
 that decision. Independent verified source delivery remains authorized.
 
+### D1 disabled-removal correction — owner approval, 2026-12-07
+
+John approved gray disabled Remove after seeing the red Figma and gray runtime
+snapshots: “I see, so let's get with the gray out”. Scope is the disabled
+Figma treatment and its specifications/evidence only; enabled Remove remains red.
+Verify corrected renders for iPad portrait/landscape and iPhone portrait at default
+text size. Reuse unchanged passing application checks; no application build or test
+reruns are required. Runtime visual acceptance, merge and closure remain separate.
+
+Verification: [decision receipt and render hashes](approved-d1-gray.json); six
+corrected initial/scrolled renders inspected across all three baseline variants.
+Native disabled component variants confirmed; nine enabled body components retain
+red destructive styling. Original frames/renders preserved. Current 24-row
+comparison index updated; application source unchanged, prior passing checks reused.
+Documentation links, retained render hashes and `git diff --check` pass.
+Approximate effort: trace/approval 3min, Figma correction 5min, render/evidence
+verification 5min, documentation/delivery 5min. No application reruns or avoidable
+validation reruns in this correction.
+
 Task: #286; branch `feature/shared-actions-flight-plan-review`, base `67f1842`.
 Authority: issue #286, approved shared visual foundations spec and technical design,
 AGENTS.md, and owner implementation/delivery request on 2026-12-06.
@@ -102,10 +121,10 @@ Unresolved owner decisions: none identified at preflight.
 | Disabled / long mixed text / scrolling / touch | No disabled activation, readable helper and reachable destructive groups | Deterministic fixture; baseline captures and assertions | Objective checks passed on all three baseline variants; visual judgment pending |
 | Identifiers and native semantics | Same identifiers, enabled propagation and native feedback | Source and UI regressions | Passed |
 | Inventory | Mapping, remaining consumers and IMP-04/05 exclusions | Documentation review | Passed |
-| Visual baseline | Exact-node comparison for every affected state on baseline devices | 24 current comparisons and 32 original state/lifecycle captures | 21 governed-rule comparisons consistent; three disabled Remove-color deviations (D1); human approval unchecked |
+| Visual baseline | Exact-node comparison for every affected state on baseline devices | 24 current comparisons and 32 original state/lifecycle captures | 24 governed-rule comparisons consistent after approved D1 correction; human runtime approval unchecked |
 | R1 review remediation | Semantic primary heading; loaded/update/disabled rendered states on all three variants | New 2 iPad + 1 phone tests; nine retained captures; pixel sample | Fixed and objectively verified; human visual acceptance pending |
 | R2 navigation alignment | First push, Back/reopen, tab return and rotation; native sidebar exception | Current build, focused assertions, native hierarchy and direct pop probes | Fixed and objectively verified; human runtime visual acceptance pending |
-| Apple standards addendum | Native navigation, effective touch, unobscured scrolling, hierarchy/contrast and material boundaries; keep #292 deferred | Approved pair, seven passing focused device checks, direct probes and 24 exact-frame comparisons | Objective screen checks passed; D1 removal-color mismatch in three Figma frames awaits owner; no blanket certification |
+| Apple standards addendum | Native navigation, effective touch, unobscured scrolling, hierarchy/contrast and material boundaries; keep #292 deferred | Approved pair, seven passing focused device checks, direct probes and 24 exact-frame comparisons | Objective screen checks passed; D1 gray-disabled correction approved and rendered on all three variants; no blanket certification |
 
 ## Design trace and verification ledger
 
@@ -154,9 +173,9 @@ Unresolved owner decisions: none identified at preflight.
   lifecycle captures**, inspected against all 24 exact approved Figma frames.
   [Comparison index](COMPARISONS.md) records native sidebar and sample-fixture
   adaptations. D1: disabled-scrolled `179:2858`, `179:3172`, `179:3475` show red
-  Remove in Figma versus correctly disabled gray runtime. Owner decision is
-  pending; neither artifact was silently overridden and full visual acceptance
-  remains unchecked.
+  Remove in Figma versus correctly disabled gray runtime. John subsequently approved gray; the [D1 correction receipt](approved-d1-gray.json)
+  and six inspected renders supersede the six disabled design references. Runtime
+  visual acceptance remains unchecked.
 - Direct iPad touch probes: Fit (134.5×53.5), Route (232×44), Frequency
   (232.5×64.5), Remove (794×50) and Back (44×44) activate at recorded edge/corner
   points. Native Close controls activate outside their small glyph/AX bounds.

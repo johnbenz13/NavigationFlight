@@ -207,16 +207,18 @@ these standards do not authorize unrelated restyling.
 
 ## Figma
 
-### Post-approval comparison finding D1 — owner decision pending
+### Post-approval comparison finding D1 — gray disabled removal approved
 
-The runtime comparison found that disabled-scrolled frames `179:2858`,
-`179:3172` and `179:3475` show library removal in red, while the existing held-request
-contract disables it with native gray styling. The prior `2032f85` approval remains
-historical; this limited design discrepancy is **changes requested**, awaiting the
-owner's decision on correcting those illustrations. Do not enable/restyle the app
-operation or silently modify the approved frames to resolve it. See the
-[current comparison record](../evidence/issue-286/review-final-comparisons.json).
-
+John approved “I see, so let's get with the gray out” on 2026-12-07 after
+reviewing red Figma versus gray runtime snapshots. **Disabled Remove uses native
+gray; enabled Remove remains red.** The [D1 correction iteration](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=196-2079)
+supersedes only disabled review-body treatment: iPad portrait `196:2191`/`196:2329`,
+iPad landscape `196:2467`/`196:2596`, phone portrait `196:2725`/`196:2854`
+(initial/scrolled). Native button variants and editable components are retained.
+The original `2032f85` pair remains historical. See the [decision and inspected
+renders](../evidence/issue-286/approved-d1-gray.json) and [current comparison
+record](../evidence/issue-286/review-final-comparisons.json). Application behavior
+already complies; runtime visual acceptance remains separate and pending.
 
 - Historical gallery baseline: approved by John, 2026-12-06, including Pass 04.
   PR #290 native-review correction is `approved` by John on 2026-12-07; the completed [24-state iteration and review index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)

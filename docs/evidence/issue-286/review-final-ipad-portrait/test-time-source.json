@@ -1,0 +1,7 @@
+{
+  "baseRevision": "2032f85cee75729cd439637d10eef527eebe3764",
+  "uiTestSourceSHA256": "ae067c90f11c434dc5ac2f142ed6de1183c63080598204f7f08d5feb6252a5e7",
+  "testTimePatch": "test-time-ui-test.patch",
+  "exportTimePatch": "source.patch",
+  "difference": "Export follows correction of new sidebar-only test selectors. Application source unchanged. This result passed portrait state/action/occlusion/lifecycle checks; original landscape Charts lookup failed. Corrected sidebar assertions pass in landscape-v2 result."
+}

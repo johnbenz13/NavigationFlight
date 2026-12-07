@@ -1,0 +1,84 @@
+Device orientation: Portrait
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Portrait
+Application, pid: 24083, label: 'Navigation Flight'
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+   Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+    Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+     Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+      Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+       Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+        Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+         Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+          Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+           Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+            Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+             NavigationBar, {{0.0, 32.0}, {834.0, 108.0}}, identifier: 'LLHZ - LLMZ', hitPoint: {417.0, 86.0}
+              Button, {{10.0, 32.0}, {44.0, 44.0}}, identifier: 'BackButton', label: 'Flight Plans', hitPoint: {32.0, 54.0}
+              StaticText, {{365.0, 97.5}, {103.5, 21.0}}, label: 'LLHZ - LLMZ', hitPoint: {416.8, 108.0}
+             Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+              Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+               Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+                Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+                 Other, {{0.0, 140.0}, {834.0, 460.0}}, identifier: 'flight-plan-inspection', label: 'Route overview from ⁨שפיים⁩ to ⁨עין גדי⁩, 19 legs', value: Zoom 11x 1 annotat..., hitPoint: {417.0, 370.0}
+                  Button, {{786.0, 148.0}, {40.0, 40.0}}, label: 'Compass', value: north, hitPoint: {806.0, 168.0}
+                  Button, {{337.5, 179.0}, {76.0, 34.0}}, hitPoint: {375.5, 196.0}
+                  Button, {{800.0, 566.0}, {26.0, 26.0}}, label: 'About this map', hitPoint: {813.0, 579.0}
+                 Button, {{683.5, 156.0}, {134.5, 53.5}}, identifier: 'flight-plan-inspection', label: 'Fit route', hitPoint: {750.8, 182.8}
+                  StaticText, {{683.5, 156.0}, {134.5, 53.5}}, label: 'Fit route', hitPoint: {750.8, 182.8}
+                  Image, {{705.0, 172.5}, {20.5, 20.5}}, identifier: 'scope', label: 'Scope Reticle', hitPoint: {715.2, 182.8}
+                 StaticText, {{672.5, 231.5}, {103.5, 20.5}}, identifier: 'flight-plan-inspection', label: 'LLHZ - LLMZ', hitPoint: {724.2, 241.8}
+                 StaticText, {{672.5, 255.0}, {131.5, 14.5}}, identifier: 'flight-plan-inspection', label: '⁨שפיים⁩ → ⁨עין גדי⁩ · 19 legs', hitPoint: {738.2, 262.2}
+                 ScrollView, {{0.0, 600.0}, {834.0, 610.0}}, identifier: 'flight-plan-inspection', hitPoint: {417.0, 905.0}
+                  Other, {{0.0, 474.5}, {834.0, 710.5}}, hitPoint: {417.0, 829.8}
+                   StaticText, {{20.0, 494.5}, {120.0, 14.5}}, label: 'Current loaded Flight', hitPoint: {80.0, 501.8}
+                   StaticText, {{20.0, 513.0}, {131.0, 26.5}}, label: 'LLHZ - LLMZ', hitPoint: {85.5, 526.2}
+                   StaticText, {{20.0, 543.5}, {188.0, 14.5}}, label: 'Imported planning data · No wind', hitPoint: {114.0, 550.8}
+                   StaticText, {{38.0, 592.5}, {87.5, 45.0}}, identifier: 'flight-plan-review-summary', label: 'DISTANCE, 75.9 NM', hitPoint: {81.8, 615.0}
+                    StaticText, {{38.0, 592.5}, {56.5, 13.5}}, label: 'DISTANCE', hitPoint: {66.2, 599.2}
+                    StaticText, {{38.0, 611.0}, {87.5, 26.5}}, label: '75.9 NM', hitPoint: {81.8, 624.2}
+                   StaticText, {{392.8, 592.5}, {156.5, 45.0}}, identifier: 'flight-plan-review-summary', label: 'ESTIMATED EN-ROUTE TIME, 50m', hitPoint: {471.0, 615.0}
+                    StaticText, {{392.8, 592.5}, {156.5, 13.5}}, label: 'ESTIMATED EN-ROUTE TIME', hitPoint: {471.0, 599.2}
+                    StaticText, {{392.8, 611.0}, {47.0, 26.5}}, label: '50m', hitPoint: {416.2, 624.2}
+                   StaticText, {{742.5, 606.0}, {57.5, 18.0}}, identifier: 'flight-plan-review-summary', label: 'No wind', hitPoint: {771.2, 615.0}
+                   Button, {{36.0, 688.0}, {232.5, 64.5}}, identifier: 'flight-plan-frequency-disclosure', label: 'Frequency Plan, Complete imported sequence · planning data', hitPoint: {152.2, 720.2}
+                    StaticText, {{39.0, 688.0}, {141.0, 20.5}}, label: 'Frequency Plan', hitPoint: {109.5, 698.2}
+                    Image, {{39.0, 690.5}, {9.0, 15.0}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {43.5, 698.0}
+                    StaticText, {{36.0, 714.5}, {215.0, 38.0}}, label: 'Complete imported sequence · planning data', hitPoint: {143.5, 733.5}
+                   Button, {{301.0, 688.0}, {232.0, 44.0}}, identifier: 'flight-plan-route-disclosure', label: 'Route', hitPoint: {417.0, 710.0}
+                    StaticText, {{301.0, 688.0}, {232.0, 44.0}}, label: 'Route', hitPoint: {417.0, 710.0}
+                    Image, {{304.0, 702.5}, {9.0, 15.0}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {308.5, 710.0}
+                   StaticText, {{565.7, 688.0}, {83.5, 20.5}}, label: 'Flight Plan', hitPoint: {607.4, 698.2}
+                   StaticText, {{565.7, 714.5}, {232.3, 20.5}}, label: 'Revision, 17/11/2026, 9:17', hitPoint: {681.8, 724.8}
+                   StaticText, {{300.8, 738.0}, {232.3, 20.5}}, label: 'Departure, שפיים', hitPoint: {417.0, 748.2}
+                   StaticText, {{565.7, 741.0}, {232.3, 20.5}}, label: 'Imported, 07/12/2026, 14:12', hitPoint: {681.8, 751.2}
+                   StaticText, {{300.8, 764.5}, {232.3, 20.5}}, label: 'Destination, עין גדי', hitPoint: {417.0, 774.8}
+                   Button, {{20.0, 819.0}, {794.0, 50.5}}, identifier: 'return-to-cockpit', label: 'Continue to Cockpit', hitPoint: {417.0, 844.2}
+                   StaticText, {{20.0, 881.5}, {531.5, 16.0}}, label: 'Keeps the current Flight and returns to the cockpit without changing timing or progress.', hitPoint: {285.8, 889.5}
+                   StaticText, {{20.0, 934.0}, {103.5, 20.5}}, label: 'Flight Actions', hitPoint: {71.8, 944.2}
+                   Button, {{20.0, 966.5}, {794.0, 50.0}}, identifier: 'restart-flight', label: 'Restart Flight…', hitPoint: {417.0, 991.5}
+                   StaticText, {{20.0, 1028.5}, {576.5, 16.0}}, label: 'Creates a new ready Flight from this Flight Plan. Existing progress or edits require confirmation.', hitPoint: {308.2, 1036.5}
+                   Button, {{20.0, 1081.0}, {794.0, 50.0}}, identifier: 'remove-flight-plan', label: 'Remove from Flight Plans…', hitPoint: {417.0, 1106.0}
+                   StaticText, {{20.0, 1149.0}, {224.0, 16.0}}, label: 'Removes only the saved library copy.', hitPoint: {132.0, 1157.0}
+                  Other, {{801.0, 600.0}, {30.0, 580.0}}, label: 'Vertical scroll bar, 2 pages', value: 100%, hitPoint: {816.0, 890.0}
+                   Other, {{828.0, 701.0}, {3.0, 476.0}}, hitPoint: {829.5, 939.0}
+                  Other, {{801.0, 600.0}, {30.0, 580.0}}, label: 'Vertical scroll bar, 2 pages', value: 100%, hitPoint: {816.0, 890.0}
+                   Other, {{828.0, 701.0}, {3.0, 476.0}}, hitPoint: {829.5, 939.0}
+             Toolbar, {{0.0, 0.0}, {834.0, 1210.0}}, identifier: 'Toolbar', label: 'Toolbar', hitPoint: {417.0, 605.0}
+              Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+       Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+        Other, {{0.0, 32.0}, {834.0, 44.0}}, hitPoint: {417.0, 54.0}
+         Button, {{160.8, 36.0}, {56.0, 36.0}}, identifier: 'ToggleSideBar', label: 'Toggle sidebar', hitPoint: {188.8, 54.0}
+         Button, {{216.8, 36.0}, {92.5, 36.0}}, identifier: 'cockpit-tab', label: 'Cockpit, recording warning', hitPoint: {263.0, 54.0}
+          Button, {{216.8, 36.0}, {92.5, 36.0}}, identifier: 'cockpit-tab', label: 'Cockpit, recording warning', hitPoint: {263.0, 54.0}
+         Button, {{309.2, 36.0}, {122.5, 36.0}}, identifier: 'folder', label: 'Flight Plans', Selected, hitPoint: {370.5, 54.0}
+          Button, {{309.2, 36.0}, {122.5, 36.0}}, identifier: 'folder', label: 'Flight Plans', Selected, hitPoint: {370.5, 54.0}
+         Button, {{431.8, 36.0}, {84.5, 36.0}}, identifier: 'clock.arrow.circlepath', label: 'Flights', hitPoint: {474.0, 54.0}
+          Button, {{431.8, 36.0}, {84.5, 36.0}}, identifier: 'clock.arrow.circlepath', label: 'Flights', hitPoint: {474.0, 54.0}
+         Button, {{516.2, 36.0}, {84.5, 36.0}}, identifier: 'document', label: 'Charts', hitPoint: {558.5, 54.0}
+          Button, {{516.2, 36.0}, {84.5, 36.0}}, identifier: 'document', label: 'Charts', hitPoint: {558.5, 54.0}
+         Button, {{600.8, 36.0}, {72.5, 36.0}}, identifier: 'ellipsis', label: 'More', hitPoint: {637.0, 54.0}
+          Button, {{600.8, 36.0}, {72.5, 36.0}}, identifier: 'ellipsis', label: 'More', hitPoint: {637.0, 54.0}

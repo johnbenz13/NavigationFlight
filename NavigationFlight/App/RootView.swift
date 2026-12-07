@@ -1074,7 +1074,9 @@ struct RootView: View {
     private var tabBarTextSize: DynamicTypeSize {
         // When the iPad sidebar is collapsed, keep all primary tabs visible.
         // The content of each tab still uses the device's full text size.
-        if tabBarPlacement == .topBar && dynamicTypeSize.isAccessibilitySize {
+        // Read placement only when it affects typography. Observing its initial
+        // change at default size disrupts native iPad navigation-bar alignment.
+        if dynamicTypeSize.isAccessibilitySize && tabBarPlacement == .topBar {
             return .large
         }
         return dynamicTypeSize

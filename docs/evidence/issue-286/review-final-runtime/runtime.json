@@ -1,0 +1,702 @@
+{
+  "scope": "Default text size; iPad Pro 11 portrait/landscape and iPhone16Pro portrait; no larger-text/screen-reader/phone-landscape scope",
+  "device": "UIEvidence-iPad",
+  "deviceUUID": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+  "bundle": "com.bensaidj.NavigationFlight",
+  "installedAppPath": "/Users/john/Library/Developer/CoreSimulator/Devices/0F915431-D1D4-4A72-A07C-19BF5914ABD6/data/Containers/Bundle/Application/B2260CEA-B130-4D8B-974F-C08426F4DD45/NavigationFlight.app",
+  "dylibSHA256": "7c573c806678125b577718cd987f2bfe6f1ff96a7fc56682201b8c55703cead9",
+  "sourceHashes": {
+    "NavigationFlight/App/RootView.swift": "46337c93269e1ecbcd57356a047a7f38fa38482defe995317a3e08f358a2ebc6",
+    "NavigationFlight/App/AppTabEnvironment.swift": "e4929f53907da1a15ca3b3ad1bdc4e112314f8f4d38f633916b08551f1a7b858",
+    "NavigationFlight/Features/FlightPlans/FlightPlanReviewView.swift": "a99b82918e25c2bfc511cab3d3853a7ef8c927c98b1915055b38c578fc6d80d0",
+    "NavigationFlight/Features/Shared/Actions/FlightActionPalette.swift": "580a49b33fdf64266283281063f37ec958d44e20c1721e4f55523e14c3b61a49",
+    "NavigationFlightUITests/NavigationFlightUITests.swift": "f2be71c146ee797da741bf2c2592e51af48e902dda1841599a51d6feb829f19b"
+  },
+  "runs": [
+    {
+      "resultBundle": "/private/tmp/pr290-r2-final-ipad.xcresult",
+      "log": "/private/tmp/pr290-r2-final-ipad.log",
+      "command": "/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project /private/tmp/issue286-ui-workspace/NavigationFlight.xcodeproj -scheme NavigationFlight -testPlan Routine -destination \"platform=iOS Simulator,id=0F915431-D1D4-4A72-A07C-19BF5914ABD6\" -derivedDataPath /private/tmp/pr290-r2-derived -clonedSourcePackagesDirPath /Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/SourcePackages -disableAutomaticPackageResolution \"-only-testing:NavigationFlightUITests/NavigationFlightUITests/testSharedReviewActionsPortraitStatesAndTouchAreas\" \"-only-testing:NavigationFlightUITests/NavigationFlightUITests/testSharedReviewActionsInLandscape\" \"-only-testing:NavigationFlightUITests/NavigationFlightUITests/testReturnToCockpitAndBackRetainsInspection\" \"-only-testing:NavigationFlightUITests/NavigationFlightUITests/testListInspectionLoadCreatesReadyFlightInCockpit\" -resultBundlePath /private/tmp/pr290-r2-final-ipad.xcresult",
+      "result": "Failed",
+      "testCases": [
+        "Test Case '-[NavigationFlightUITests.NavigationFlightUITests testListInspectionLoadCreatesReadyFlightInCockpit]' passed (12.285 seconds).",
+        "Test Case '-[NavigationFlightUITests.NavigationFlightUITests testReturnToCockpitAndBackRetainsInspection]' passed (12.885 seconds).",
+        "Test Case '-[NavigationFlightUITests.NavigationFlightUITests testSharedReviewActionsInLandscape]' failed (40.371 seconds).",
+        "Test Case '-[NavigationFlightUITests.NavigationFlightUITests testSharedReviewActionsPortraitStatesAndTouchAreas]' passed (269.749 seconds)."
+      ]
+    },
+    {
+      "resultBundle": "/private/tmp/pr290-r2-final-ipad-landscape.xcresult",
+      "log": "/private/tmp/pr290-r2-final-ipad-landscape.log",
+      "command": "/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project /private/tmp/issue286-ui-workspace/NavigationFlight.xcodeproj -scheme NavigationFlight -testPlan Routine -destination \"platform=iOS Simulator,id=0F915431-D1D4-4A72-A07C-19BF5914ABD6\" -derivedDataPath /private/tmp/pr290-r2-derived -clonedSourcePackagesDirPath /Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/SourcePackages -disableAutomaticPackageResolution -parallel-testing-enabled NO \"-only-testing:NavigationFlightUITests/NavigationFlightUITests/testSharedReviewActionsInLandscape\" -resultBundlePath /private/tmp/pr290-r2-final-ipad-landscape.xcresult",
+      "result": "Failed",
+      "testCases": [
+        "Test Case '-[NavigationFlightUITests.NavigationFlightUITests testSharedReviewActionsInLandscape]' failed (8.855 seconds)."
+      ]
+    },
+    {
+      "resultBundle": "/private/tmp/pr290-r2-final-ipad-landscape-v2.xcresult",
+      "log": "/private/tmp/pr290-r2-final-ipad-landscape-v2.log",
+      "command": "/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project /private/tmp/issue286-ui-workspace/NavigationFlight.xcodeproj -scheme NavigationFlight -testPlan Routine -destination \"platform=iOS Simulator,id=0F915431-D1D4-4A72-A07C-19BF5914ABD6\" -derivedDataPath /private/tmp/pr290-r2-derived -clonedSourcePackagesDirPath /Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/SourcePackages -disableAutomaticPackageResolution -parallel-testing-enabled NO \"-only-testing:NavigationFlightUITests/NavigationFlightUITests/testSharedReviewActionsInLandscape\" -resultBundlePath /private/tmp/pr290-r2-final-ipad-landscape-v2.xcresult",
+      "result": "Passed",
+      "testCases": [
+        "Test Case '-[NavigationFlightUITests.NavigationFlightUITests testSharedReviewActionsInLandscape]' passed (83.258 seconds)."
+      ]
+    },
+    {
+      "resultBundle": "/private/tmp/pr290-r2-final-phone.xcresult",
+      "log": "/private/tmp/pr290-r2-final-phone.log",
+      "command": "/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project /private/tmp/issue286-ui-workspace/NavigationFlight.xcodeproj -scheme NavigationFlight -testPlan Routine -destination \"platform=iOS Simulator,id=9F90CD21-A508-4DE1-9A64-E719176F17D7\" -derivedDataPath /private/tmp/pr290-r2-derived -clonedSourcePackagesDirPath /Users/john/Library/Developer/Xcode/DerivedData/NavigationFlight-dfguishsfjjxnvfpjmqicxhohumt/SourcePackages -disableAutomaticPackageResolution -parallel-testing-enabled NO \"-only-testing:NavigationFlightUITests/NavigationFlightUITests/testSharedReviewActionsPortraitStatesAndTouchAreas\" \"-only-testing:NavigationFlightUITests/NavigationFlightUITests/testReturnToCockpitAndBackRetainsInspection\" \"-only-testing:NavigationFlightUITests/NavigationFlightUITests/testListInspectionLoadCreatesReadyFlightInCockpit\" -resultBundlePath /private/tmp/pr290-r2-final-phone.xcresult",
+      "result": "Passed",
+      "testCases": [
+        "Test Case '-[NavigationFlightUITests.NavigationFlightUITests testListInspectionLoadCreatesReadyFlightInCockpit]' passed (11.000 seconds).",
+        "Test Case '-[NavigationFlightUITests.NavigationFlightUITests testReturnToCockpitAndBackRetainsInspection]' passed (13.922 seconds).",
+        "Test Case '-[NavigationFlightUITests.NavigationFlightUITests testSharedReviewActionsPortraitStatesAndTouchAreas]' passed (92.741 seconds)."
+      ]
+    }
+  ],
+  "knownAvoidableReruns": [
+    "Initial landscape test used button-only Charts lookup although native sidebar exposes cells.",
+    "First helper rerun used first navigation bar (sidebar), rather than the content bar containing BackButton."
+  ],
+  "manualCaptures": [
+    {
+      "name": "manual-initial",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-initial.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_12_27_752-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-initial.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_12_27_752-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-initial.txt",
+      "retainedScreenshot": null
+    },
+    {
+      "name": "manual-map-drag",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-map-drag.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_12_32_875-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-map-drag.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_12_32_875-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-map-drag.txt",
+      "retainedScreenshot": "manual-map-drag.png",
+      "retainedScreenshotSHA256": "57ebf3cba0e74bdf21a1c55fcfc17569a90f888f0f628a6ee0e8b8b3703ad87d"
+    },
+    {
+      "name": "manual-fit-edge",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-fit-edge.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_12_42_475-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-fit-edge.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_12_42_475-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-fit-edge.txt",
+      "retainedScreenshot": "manual-fit-edge.png",
+      "retainedScreenshotSHA256": "0cb005449dea583961e991a712b3cc25436a8f9bd315b637e7dd56a76335b751"
+    },
+    {
+      "name": "manual-route-edge",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-route-edge.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_12_49_618-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-route-edge.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_12_49_618-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-route-edge.txt",
+      "retainedScreenshot": "manual-route-edge.png",
+      "retainedScreenshotSHA256": "f891959b2fe9a133cf6d73a04a6ba3eda35b29dd5e9f8e0c9b71b36c95a541da"
+    },
+    {
+      "name": "manual-route-close-edge",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-route-close-edge.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_13_05_614-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-route-close-edge.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_13_05_614-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-route-close-edge.txt",
+      "retainedScreenshot": null
+    },
+    {
+      "name": "manual-route-closed",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-route-closed.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_13_21_964-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-route-closed.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_13_21_964-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-route-closed.txt",
+      "retainedScreenshot": null
+    },
+    {
+      "name": "manual-frequency-edge",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-frequency-edge.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_13_35_376-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-frequency-edge.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_13_35_376-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-frequency-edge.txt",
+      "retainedScreenshot": "manual-frequency-edge.png",
+      "retainedScreenshotSHA256": "f7a967cfcd4fbec95788417f535e30f392d89ee9576772904bc8415a0572a047"
+    },
+    {
+      "name": "manual-frequency-close-edge",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-frequency-close-edge.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_13_49_410-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-frequency-close-edge.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_13_49_410-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-frequency-close-edge.txt",
+      "retainedScreenshot": null
+    },
+    {
+      "name": "manual-cockpit",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-cockpit.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_13_56_738-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-cockpit.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_13_56_738-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-cockpit.txt",
+      "retainedScreenshot": null
+    },
+    {
+      "name": "manual-start-leg",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-start-leg.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_14_09_441-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-start-leg.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_14_09_441-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-start-leg.txt",
+      "retainedScreenshot": null
+    },
+    {
+      "name": "manual-inflight-review",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-inflight-review.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_14_24_416-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-inflight-review.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_14_24_416-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-inflight-review.txt",
+      "retainedScreenshot": "manual-inflight-review.png",
+      "retainedScreenshotSHA256": "f5f156e54caa3231643aa19cc6d000dd86750f9d57cf20bc203e3fb3ee1a6b18"
+    },
+    {
+      "name": "manual-inflight-continue",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-inflight-continue.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_14_33_157-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-inflight-continue.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_14_33_157-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-inflight-continue.txt",
+      "retainedScreenshot": "manual-inflight-continue.png",
+      "retainedScreenshotSHA256": "53447eadac2b60f1dec72e17327c80f1279c7c7e976d5bc1656302dcf9f1602d"
+    },
+    {
+      "name": "manual-timed-review",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-timed-review.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_14_41_022-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-timed-review.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_14_41_022-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-timed-review.txt",
+      "retainedScreenshot": null
+    },
+    {
+      "name": "manual-edge-pop",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-edge-pop.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_14_48_378-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-edge-pop.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_14_48_378-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-edge-pop.txt",
+      "retainedScreenshot": null
+    },
+    {
+      "name": "manual-scroll-bottom",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-scroll-bottom.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_15_13_071-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-scroll-bottom.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_15_13_071-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-scroll-bottom.txt",
+      "retainedScreenshot": null
+    },
+    {
+      "name": "manual-remove-edge",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-remove-edge.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_15_20_704-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-remove-edge.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_15_20_704-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-remove-edge.txt",
+      "retainedScreenshot": null
+    },
+    {
+      "name": "manual-remove-confirm",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-remove-confirm.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_15_33_785-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-remove-confirm.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_15_33_785-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-remove-confirm.txt",
+      "retainedScreenshot": "manual-remove-confirm.png",
+      "retainedScreenshotSHA256": "32fbf73d2d5fc3db7e99852657ecd9d8879af51c4dfcaf313af464379576277d"
+    },
+    {
+      "name": "manual-back-edge",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-back-edge.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_15_39_454-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-back-edge.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_15_39_454-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-back-edge.txt",
+      "retainedScreenshot": "manual-back-edge.png",
+      "retainedScreenshotSHA256": "653a751fa2214679ccced38c16d7ba9ff9903e33964dac4e286739c59651c7c7"
+    },
+    {
+      "name": "manual-handoff",
+      "applicationState": "NotRun",
+      "hierarchyPath": "/private/tmp/pr290-r2-final-runtime/manual-handoff.txt",
+      "logsPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_17_48_022-logs.txt",
+      "screenshotPath": "/private/tmp/pr290-r2-final-runtime/manual-handoff.png",
+      "thumbnailScreenshotPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/DeviceInteractionSynthesize/PR 290 Final Runtime Checks-14_17_48_022-thumbnailScreenshot.png",
+      "retainedHierarchy": "manual-handoff.txt",
+      "retainedScreenshot": "manual-handoff.png",
+      "retainedScreenshotSHA256": "eae133d2e0dc618cf1b02543bb6b14ae195f74e042aef05fd62ed55f3f04ebc7"
+    }
+  ],
+  "touchChecks": [
+    {
+      "control": "Fit route",
+      "bounds": [
+        683.5,
+        156,
+        134.5,
+        53.5
+      ],
+      "tap": [
+        730.8,
+        162.8
+      ],
+      "result": "Corner probe activates native grey feedback and refits all 19 legs after map drag."
+    },
+    {
+      "control": "Route",
+      "bounds": [
+        301,
+        813.5,
+        232,
+        44
+      ],
+      "tap": [
+        397,
+        815.5
+      ],
+      "result": "Corner probe opens read-only Route details."
+    },
+    {
+      "control": "Frequency Plan",
+      "bounds": [
+        36,
+        813.5,
+        232.5,
+        64.5
+      ],
+      "tap": [
+        132.2,
+        825.8
+      ],
+      "result": "Corner probe opens imported Frequency plan."
+    },
+    {
+      "control": "Route Close",
+      "AXbounds": [
+        648.5,
+        299.5,
+        40.5,
+        18
+      ],
+      "tap": [
+        648.8,
+        288.5
+      ],
+      "result": "Effective edge probe outside glyph bounds dismisses modal."
+    },
+    {
+      "control": "Frequency Close",
+      "AXbounds": [
+        703.5,
+        307,
+        40.5,
+        18
+      ],
+      "tap": [
+        703.8,
+        296
+      ],
+      "result": "Effective edge probe outside glyph bounds dismisses modal."
+    },
+    {
+      "control": "Remove",
+      "bounds": [
+        20,
+        1081,
+        794,
+        50
+      ],
+      "tap": [
+        397,
+        1116.5
+      ],
+      "result": "Opens native confirmation; Cancel retains loaded review and saved library record."
+    },
+    {
+      "control": "Back",
+      "bounds": [
+        10,
+        32,
+        44,
+        44
+      ],
+      "tap": [
+        12,
+        34
+      ],
+      "result": "Corner probe returns library, loaded record retained."
+    },
+    {
+      "control": "Native edge pop",
+      "gesture": "x1,y605 to x500,y605 in window834x1210",
+      "result": "Returns library; loaded record retained."
+    },
+    {
+      "control": "Continue",
+      "result": "Start leg timer00:00, visit review, Continue returns to timer00:24 with Report destination identified; no reset."
+    }
+  ],
+  "pixels": [
+    {
+      "image": "6CDAB881-0924-4279-A15B-716C5E5ADBB7.png",
+      "region": [
+        40,
+        2020,
+        800,
+        2060
+      ],
+      "foreground": "#525259",
+      "background": "#FFFFFF",
+      "solidGlyphPixels": 1647,
+      "backgroundPixels": 24875,
+      "ratio": 7.749
+    },
+    {
+      "image": "2F5FB89F-19C3-4E9A-85F6-B4CE4A685558.png",
+      "region": [
+        40,
+        1868,
+        260,
+        1909
+      ],
+      "foreground": "#000000",
+      "background": "#FFFFFF",
+      "solidGlyphPixels": 900,
+      "backgroundPixels": 6927,
+      "ratio": 21
+    },
+    {
+      "image": "2F5FB89F-19C3-4E9A-85F6-B4CE4A685558.png",
+      "region": [
+        72,
+        1429,
+        505,
+        1505
+      ],
+      "foreground": "#525259",
+      "background": "#F2F2F7",
+      "solidGlyphPixels": 1903,
+      "backgroundPixels": 27613,
+      "ratio": 6.945
+    },
+    {
+      "image": "6CDAB881-0924-4279-A15B-716C5E5ADBB7.png",
+      "region": [
+        1345,
+        510,
+        1608,
+        539
+      ],
+      "foreground": "#525259",
+      "background": "#F4F2EB",
+      "solidGlyphPixels": 445,
+      "backgroundPixels": 591,
+      "ratio": 6.918,
+      "limitation": "Sampled material is spatially variable; this is an observed background sample, not all maps/appearances."
+    }
+  ],
+  "pixelTool": "/private/tmp/pr290-final-pixels.swift (adapted existing /private/tmp/review290-pixels.swift using native ImageIO/CoreGraphics sRGB)",
+  "comparisons": [
+    {
+      "frame": "179:1844",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-iteration/179-1844.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/ipad-portrait/E492909E-CF81-43F6-BB7E-349E1A8F41D1.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved."
+      ]
+    },
+    {
+      "frame": "179:1978",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-iteration/179-1978.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/ipad-portrait/D4BD9F1E-5F35-4C2B-8C80-30A35A544CD7.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved."
+      ]
+    },
+    {
+      "frame": "178:199",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-iteration/178-199.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/ipad-portrait/6CDAB881-0924-4279-A15B-716C5E5ADBB7.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved."
+      ]
+    },
+    {
+      "frame": "179:422",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-iteration/179-422.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/ipad-portrait/2F5FB89F-19C3-4E9A-85F6-B4CE4A685558.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved."
+      ]
+    },
+    {
+      "frame": "179:912",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-iteration/179-912.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/ipad-portrait/CE9BC8B9-E981-41B1-BF2C-47E735CFAB8E.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved."
+      ]
+    },
+    {
+      "frame": "179:1054",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-iteration/179-1054.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/ipad-portrait/49821C7C-7AEE-4301-89BD-8472E72277C8.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved."
+      ]
+    },
+    {
+      "frame": "179:2718",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-iteration/179-2718.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/ipad-portrait/4BB5A51B-3754-4CC5-B556-59C63F634134.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved."
+      ]
+    },
+    {
+      "frame": "179:2858",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-iteration/179-2858.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/ipad-portrait/69658271-006F-45F1-9762-0EE1963ADDEE.png",
+      "visuallyInspectedBoth": true,
+      "result": "DEVIATING: native disabled Remove is grey while approved Figma illustration remains red; owner design decision pending. Other governed layout/navigation/reachability rules consistent.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved.",
+        "Figma illustration shows red Remove despite held-request disabled contract; runtime correctly disables Remove with native grey appearance."
+      ]
+    },
+    {
+      "frame": "179:2142",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-final/179-2142.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/ipad-landscape/B76D2A96-B7AA-4D22-B51E-54DF9D61BDC9.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved.",
+        "Runtime uses approved native expanded-sidebar adaptation; Figma illustrates top tabs. Narrower review column wraps distance unit and helper text; no truncation."
+      ]
+    },
+    {
+      "frame": "179:2274",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-final/179-2274.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/ipad-landscape/F03B9801-2970-48E2-9AFB-B0F02C657900.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved.",
+        "Runtime uses approved native expanded-sidebar adaptation; Figma illustrates top tabs. Narrower review column wraps distance unit and helper text; no truncation."
+      ]
+    },
+    {
+      "frame": "178:418",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-final/178-418.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/ipad-landscape/B99AB3EC-A1D9-430B-9969-5B459887A6BA.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved.",
+        "Runtime uses approved native expanded-sidebar adaptation; Figma illustrates top tabs. Narrower review column wraps distance unit and helper text; no truncation."
+      ]
+    },
+    {
+      "frame": "179:604",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-final/179-604.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/ipad-landscape/9293CDE8-0AA0-4163-89D5-22B5BF94ACAC.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved.",
+        "Runtime uses approved native expanded-sidebar adaptation; Figma illustrates top tabs. Narrower review column wraps distance unit and helper text; no truncation."
+      ]
+    },
+    {
+      "frame": "179:1234",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-final/179-1234.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/ipad-landscape/FE0D152D-F5C0-415E-9CC4-659E6027CB31.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved.",
+        "Runtime uses approved native expanded-sidebar adaptation; Figma illustrates top tabs. Narrower review column wraps distance unit and helper text; no truncation."
+      ]
+    },
+    {
+      "frame": "179:1374",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-final/179-1374.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/ipad-landscape/C0B88329-AB2F-4152-A75E-B46505CFACB5.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved.",
+        "Runtime uses approved native expanded-sidebar adaptation; Figma illustrates top tabs. Narrower review column wraps distance unit and helper text; no truncation."
+      ]
+    },
+    {
+      "frame": "179:3034",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-final/179-3034.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/ipad-landscape/EAEB9375-0B56-460E-8178-925AC6649DB7.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved.",
+        "Runtime uses approved native expanded-sidebar adaptation; Figma illustrates top tabs. Narrower review column wraps distance unit and helper text; no truncation."
+      ]
+    },
+    {
+      "frame": "179:3172",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-final/179-3172.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/ipad-landscape/D7934E44-3C1A-4272-9D41-D57EC29290A1.png",
+      "visuallyInspectedBoth": true,
+      "result": "DEVIATING: native disabled Remove is grey while approved Figma illustration remains red; owner design decision pending. Other governed layout/navigation/reachability rules consistent.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved.",
+        "Runtime uses approved native expanded-sidebar adaptation; Figma illustrates top tabs. Narrower review column wraps distance unit and helper text; no truncation.",
+        "Figma illustration shows red Remove despite held-request disabled contract; runtime correctly disables Remove with native grey appearance."
+      ]
+    },
+    {
+      "frame": "179:2436",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-iteration/179-2436.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/phone-portrait/0510F9B8-A7DC-420D-8ED3-A6CB3DA6A262.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved."
+      ]
+    },
+    {
+      "frame": "179:2559",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-iteration/179-2559.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/phone-portrait/D1B30CFD-4C16-4316-98D0-CAE2912F6932.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved."
+      ]
+    },
+    {
+      "frame": "176:140",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-iteration/176-140.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/phone-portrait/A689B759-09D3-46C4-B35C-0BB64F971584.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved."
+      ]
+    },
+    {
+      "frame": "179:742",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-iteration/179-742.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/phone-portrait/CC207462-50D2-4C88-9909-06828BE98BEC.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved."
+      ]
+    },
+    {
+      "frame": "179:1552",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-iteration/179-1552.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/phone-portrait/F1DD9D60-A0AE-457B-8166-2B7A8CCFC8A8.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved."
+      ]
+    },
+    {
+      "frame": "179:1683",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-iteration/179-1683.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/phone-portrait/82545B8D-2522-4E32-9A42-67C632A954B5.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved."
+      ]
+    },
+    {
+      "frame": "179:3346",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-iteration/179-3346.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/phone-portrait/3E01F77C-C013-4C09-AB84-3E02AE1018EF.png",
+      "visuallyInspectedBoth": true,
+      "result": "Rule-level structure, navigation placement, action hierarchy, legibility and scrolling reachability verified; not an exact pixel match.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved."
+      ]
+    },
+    {
+      "frame": "179:3475",
+      "figmaPath": "/Users/john/Code/Aviation/NavigationFlight/docs/evidence/issue-286/figma-native-iteration/179-3475.png",
+      "runtimePath": "/private/tmp/pr290-r2-final-evidence/phone-portrait/E8780170-B9F8-4C64-84B2-28AA81F7AF0B.png",
+      "visuallyInspectedBoth": true,
+      "result": "DEVIATING: native disabled Remove is grey while approved Figma illustration remains red; owner design decision pending. Other governed layout/navigation/reachability rules consistent.",
+      "exceptions": [
+        "Runtime uses real LLHZ-LLMZ 19-leg fixture/map/metrics/dates; Figma uses illustrative Training route 7. Native text weights and metric formatting preserved.",
+        "Figma illustration shows red Remove despite held-request disabled contract; runtime correctly disables Remove with native grey appearance."
+      ]
+    }
+  ],
+  "limits": [
+    "Light appearance sampled; dark adaptive palette preserved, no blanket all-appearance contrast certification.",
+    "MapLibre Compass40x40 and hidden About26x26 remain AX nodes but were not visually visible as separate controls in north-up review; effective SDK hit regions unverified. No SDK control certification from AX bounds alone.",
+    "Corner probes plus source/AX geometry support changed control touch regions, not exhaustive every-pixel hit testing.",
+    "Existing update/restart/protected handlers unchanged; earlier passing workflow evidence reused, not newly rerun."
+  ],
+  "handoff": {
+    "pid": 29673,
+    "deviceHub": "/Applications/Xcode.app/Contents/Applications/DeviceHub.app opened",
+    "route": "Select UIEvidence-iPad in Device Hub, then View Screen. Loaded LLHZ-LLMZ review already running; Back returns library.",
+    "state": "Fresh unique fixture library, loaded ready Flight, no active timer; preview left running.",
+    "capture": "manual-handoff.png",
+    "session": "PR 290 Final Runtime Checks ended after capture; app remains running.",
+    "hostCanvas": "Opened Device Hub; host device selection/View Screen not verified through host UI."
+  },
+  "retainedPixelTool": "pr290-final-pixels.swift",
+  "retention": "Nine relevant full-resolution manual screenshots and all nineteen original hierarchies retained alongside this record; supplemental screenshot originals and logs remain at their recorded local paths. All 32 automated state/lifecycle originals retained in separate review-final device folders."
+}

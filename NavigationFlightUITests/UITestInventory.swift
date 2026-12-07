@@ -253,6 +253,8 @@ enum UITestInventory {
         "NavigationFlightUITests/testRouteAmendmentDraftCanPlotPauseResumeAndRecoverDeparture()",
         "NavigationFlightUITests/testScheduledAmendmentInIPadLandscape()",
         "NavigationFlightUITests/testScheduledAmendmentWaitsForManualStart()",
+        "NavigationFlightUITests/testSharedReviewActionsInLandscape()",
+        "NavigationFlightUITests/testSharedReviewActionsPortraitStatesAndTouchAreas()",
         "NavigationFlightUITests/testSingleDestinationActionModesApplyLiveAndSurviveRecovery()",
         "NavigationFlightUITests/testSingleRecoveryEndAsIncompleteRequiresConfirmation()",
         "NavigationFlightUITests/testSingleRecoveryRequiresChoiceAndContinueOpensRestoredCockpit()",

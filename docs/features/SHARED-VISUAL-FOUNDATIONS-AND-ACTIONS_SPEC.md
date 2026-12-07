@@ -126,6 +126,44 @@ do not invent unused component variants merely to fill a library.
 
 ## Behavior
 
+### PR #290 Apple HIG reconciliation — changes requested, 2026-12-07
+
+John requested remediation of the [review and standards addendum](https://github.com/johnbenz13/NavigationFlight/pull/290#issuecomment-7460679684).
+The [paired native-toolbar specimen and review contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492)
+received direction approval from John on 2026-12-07 (“I approve, complete the
+figma design”). The [complete review iteration](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=173-397)
+has final paired approval from John on 2026-12-07 (“approved”), against
+revision `2032f85cee75729cd439637d10eef527eebe3764`. Its
+[review index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
+links all 24 states, governing specifications and lifecycle rules. The transient
+tool-access blocker has cleared. Historical gallery/Pass 04 approvals remain intact.
+R1 restores the existing contrast requirement independently. The
+[ledger](../evidence/issue-286/README.md#figma-completion-ledger--2026-12-07)
+records final design evidence and remaining runtime verification work.
+
+- Measure heading and helper/consequence text against actual rendered backgrounds:
+  at least 4.5:1 for normal text and 3:1 for large text. Native semantic styling
+  alone is not proof. Disabled controls are exempt from these text thresholds;
+  their disabled state must remain recognizable. Preserve typography/scaling.
+- Retain one routine prominent primary action, a quieter update action when
+  available and a separate destructive region. Distinguish choices through native
+  styles/roles, labels and consequences rather than arbitrary sizes or color alone.
+- Use native Liquid Glass where appropriate for navigation/floating controls;
+  standard backgrounds/materials belong in the content layer. Do not turn all
+  inline actions or information cards into glass. Preserve system feedback.
+- Screen acceptance includes the full touch, safe-area/scroll and navigation
+  lifecycle checks in the [navigation correction](APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY_SPEC.md#pr-290-native-navigation-reconciliation--changes-requested-2026-12-07),
+  including controls outside the component migration. Record legacy gaps
+  explicitly rather than counting them as passing migrated-control evidence.
+- Primary actions keep their current scrolling placement; persistent reachability
+  is deferred to [#292](https://github.com/johnbenz13/NavigationFlight/issues/292).
+
+Sources: Apple's [buttons](https://developer.apple.com/design/human-interface-guidelines/buttons),
+[materials](https://developer.apple.com/design/human-interface-guidelines/materials#Liquid-Glass)
+and [UI design guidance](https://developer.apple.com/design/tips/).
+Retain the default-size device baseline and Larger Text/screen-reader deferrals;
+these standards do not authorize unrelated restyling.
+
 1. Equivalent action roles share approved geometry, typography, spacing and
    interaction treatment across the migrated consumers. Primary, secondary,
    destructive and completion meanings remain distinguishable. Completed status
@@ -169,7 +207,23 @@ do not invent unused component variants merely to fill a library.
 
 ## Figma
 
-- Current design status: approved by John, 2026-12-06, including Pass 04.
+### Post-approval comparison finding D1 — gray disabled removal approved
+
+John approved “I see, so let's get with the gray out” on 2026-12-07 after
+reviewing red Figma versus gray runtime snapshots. **Disabled Remove uses native
+gray; enabled Remove remains red.** The [D1 correction iteration](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=196-2079)
+supersedes only disabled review-body treatment: iPad portrait `196:2191`/`196:2329`,
+iPad landscape `196:2467`/`196:2596`, phone portrait `196:2725`/`196:2854`
+(initial/scrolled). Native button variants and editable components are retained.
+The original `2032f85` pair remains historical. See the [decision and inspected
+renders](../evidence/issue-286/approved-d1-gray.json) and [current comparison
+record](../evidence/issue-286/review-final-comparisons.json). Application behavior
+already complies. John subsequently approved the presented runtime evidence at
+`3c2690b` on 2026-12-07; subsequent main integration checks are recorded separately.
+
+- Historical gallery baseline: approved by John, 2026-12-06, including Pass 04.
+  PR #290 native-review correction is `approved` by John on 2026-12-07; the completed [24-state iteration and review index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
+  have final paired approval. Runtime acceptance remains separate.
   Technical design and ticket breakdown subsequently approved. Publication is
   recorded in the [baseline manifest](../evidence/imp-02-03/PUBLISHED-BASELINE.md).
   Earlier “in review” captions in retained renders are historical.
@@ -415,3 +469,18 @@ explicit; decide their completion boundaries when approving the ticket breakdown
 
 Technical interfaces, exact test selections, design-state coverage and ticket
 boundaries follow their approval stages. No implementation ticket is ready yet.
+
+## Component inventory — issue #286
+
+| Design | Code mapping | Consumer / disposition |
+| --- | --- | --- |
+| NF/Action 77:46 (gallery 77:47) | `FlightActionButton`, emphasis and width policies | Flight Plan review primary, update and Restart actions migrated together. Native roles/styles/availability; no published Figma code library claimed. |
+| NF/ActionFooter 79:98 | `FlightActionGroup`, `FlightDestructiveActionSection` | Review consequences and separate Flight Actions region. Existing native library removal retained outside this group. |
+| Summary Close / Open Debrief | Remaining consumer, #287 | Not migrated by #286. |
+| Empty Flight Plans center Add | Remaining consumer, #288 | Not migrated by #286. |
+| Heading and amendment editors | IMP-04 exception | Preserved; unify complete editors in their own scope. |
+| Other cards, fields, statuses and buttons | IMP-05 exclusion | No general visual migration. |
+
+[Issue #286 evidence](../evidence/issue-286/README.md) records current verification
+and separate pending human visual acceptance. Historical approvals above remain
+unchanged; they do not establish runtime parity.

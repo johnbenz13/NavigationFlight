@@ -110,6 +110,41 @@ A fresh scene initializes the selected app section to Flight Plans and construct
 empty `CockpitFeatureState`. It asynchronously loads only the saved Flight Plans
 library. No active-Flight value is read from disk.
 
+## PR #290 native navigation reconciliation — in review
+
+The product-spec [correction](../features/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY_SPEC.md#pr-290-native-navigation-reconciliation--changes-requested-2026-12-07)
+and [Figma contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492)
+received direction approval from John on 2026-12-07. The new
+[full-state draft](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=173-397)
+received final paired approval from John on 2026-12-07 at the
+[review index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079).
+The transient tool limit has cleared. Preserve native adaptive `TabView` and per-section
+`NavigationStack`. Do not use fixed header offsets, custom Back/tab chrome,
+artificial tab switches, forced rotations or view-identity resets to align a
+capture. Preserve pop gestures, navigation path and Flight state.
+
+At reviewed head on iPadOS Simulator 27.2, cold portrait push places Back 64
+points below the tabs; tab return or rotation aligns it in the same binary.
+This proves a lifecycle-dependent native layout discrepancy, not a framework
+root cause. Switching to `toolbarTitleDisplayMode(.inline)`, synchronizing root
+title mode with the path and explicit `toolbarRole(.navigationStack)` did not
+fix it; all three diagnostic changes were reverted.
+
+The approved implementation reads `dynamicTypeSize.isAccessibilitySize` before
+`tabBarPlacement` in `RootView.tabBarTextSize`. At default size, placement cannot
+change the result, so the shell avoids an unnecessary placement dependency.
+Controlled probes isolated the initial placement feedback: empty review content
+still failed; removing the observer write aligned first push; restoring the
+observer with this conditional read also aligned first push and Back/reopen.
+Keep the original observer and accessibility-size typography behavior. No path,
+view identity, navigation chrome or Flight command changes are needed. Current
+lifecycle/device results and remaining human acceptance are recorded in the
+[ledger](../evidence/issue-286/README.md#approved-design-implementation-ledger--2026-12-07).
+
+Use shared bootstrap/capture helpers. Verify effective hit regions through bounds
+and activation probes, not text geometry alone; verify scrolling against actual
+floating-bar occlusion. Keep existing text-size/screen-reader scope.
+
 ## Core values
 
 ### Terminology migration boundary

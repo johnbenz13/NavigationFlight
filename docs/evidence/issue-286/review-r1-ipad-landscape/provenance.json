@@ -1,0 +1,98 @@
+{
+  "exportedAt": "2026-12-07T07:56:54.201811+00:00",
+  "originalResultBundle": "/private/tmp/pr290-r1-ipad.xcresult",
+  "resultInfoSHA256": "7f6fea8756d131778bea2781fc0b7f0416c71622a7aad0028bfb65a544463e4a",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+          "deviceName": "iPad Pro 11-inch (M5)",
+          "modelName": "iPad Pro 11-inch (M5)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 2,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796630098.99,
+    "passedTests": 2,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796629960.334,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 2
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "158878cb611ac6e50e4f55dad03a59eea90f99f9",
+    "status": " M NavigationFlight/Features/Shared/Actions/FlightDestructiveActionSection.swift\n M docs/evidence/issue-286/README.md\n M docs/features/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY_SPEC.md\n M docs/features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md\n M docs/technical/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY-TECHNICAL-DESIGN.md\n M docs/technical/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS-TECHNICAL-DESIGN.md\n?? docs/evidence/issue-286/review-r1-ipad-portrait/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testSharedReviewActionsInLandscape()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName": "iPad Pro 11-inch (M5)",
+        "exportedFileName": "A80CFE81-1BB6-43D8-89E5-514128D64F80.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "286 loaded scrolled landscape_0_23F3D017-71A9-47A8-B0E5-2F4D7B51DD02.png",
+        "timestamp": 1796630009.049
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2420,
+      "pixelHeight": 1668,
+      "sha256": "62e975b6a1880fb43aa7cc1df7a09ffa951793fbf5e4f52f6a21639e7af7e74a"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testSharedReviewActionsInLandscape()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName": "iPad Pro 11-inch (M5)",
+        "exportedFileName": "045F044A-4EF0-4BDF-BF8E-8F3593A7AD7D.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "286 update scrolled landscape_0_2BFEB4E2-802D-442C-82AA-8222E6AA1BCF.png",
+        "timestamp": 1796630023.577
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2420,
+      "pixelHeight": 1668,
+      "sha256": "077930ce1e402bf5e19637f22fc2f47a8053b50b3da8307f1133c25dcba321c7"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testSharedReviewActionsInLandscape()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName": "iPad Pro 11-inch (M5)",
+        "exportedFileName": "F9DECFF5-DBFD-451D-ADDF-6B26282399BA.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "286 disabled scrolled landscape_0_81A73D2A-0CB5-46DB-BCEF-53B58EBF7AC5.png",
+        "timestamp": 1796630038.659
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2420,
+      "pixelHeight": 1668,
+      "sha256": "7413f56bca871796402b2e7eda88d4e8d8e908caa8343d8b124fa9340a05d234"
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+diff --git a/NavigationFlight/Features/Shared/Actions/FlightDestructiveActionSection.swift b/NavigationFlight/Features/Shared/Actions/FlightDestructiveActionSection.swift
+index b915531..c23d0b5 100644
+--- a/NavigationFlight/Features/Shared/Actions/FlightDestructiveActionSection.swift
++++ b/NavigationFlight/Features/Shared/Actions/FlightDestructiveActionSection.swift
+@@ -15,7 +15,7 @@ struct FlightDestructiveActionSection<Content: View>: View {
+                 .padding(.vertical, 6)
+             Text(title)
+                 .font(.body)
+-                .foregroundStyle(.secondary)
++                .foregroundStyle(.primary)
+             content
+         }
+     }
+diff --git a/docs/evidence/issue-286/README.md b/docs/evidence/issue-286/README.md
+index d21aac1..1c1e810 100644
+--- a/docs/evidence/issue-286/README.md
++++ b/docs/evidence/issue-286/README.md
+@@ -1,5 +1,32 @@
+ # Issue #286 — shared actions in Flight Plan review
+ 
++## PR #290 remediation scope — 2026-12-07
++
++Authority: John's request to address the [review and Apple HIG addendum](https://github.com/johnbenz13/NavigationFlight/pull/290#issuecomment-7460679684),
++his supplied Back-alignment references, and his decision to retain scrolling
++actions while deferring reachability redesign to [#292](https://github.com/johnbenz13/NavigationFlight/issues/292).
++Starting revision: `158878cb611ac6e50e4f55dad03a59eea90f99f9`; existing PR branch,
++clean and synchronized with its remote. Standing address-review authorization
++includes scoped fixes, verification, commit, push and mapped PR response.
++
++Required: R1 heading contrast correction; R2 native navigation diagnosis and
++paired contract reconciliation; explicit screen-level safe-area, touch,
++hierarchy/contrast and material standards. Verify changed UI at default system
++text size on iPad Pro 11-inch portrait/landscape and iPhone 16 Pro portrait.
++Reuse passing workflow evidence unless affected; rerun changed rendered states,
++relevant focused UI assertions, compiler diagnostics and app build. No new motion
++is planned. Use existing bootstrap, capture and evidence export helpers.
++Exclude Larger Text, new screen-reader audits, iPhone landscape, pinned actions
++(#292), Heading/amendment and #287/#288 consumers. Preserve navigation semantics,
++map gestures, action eligibility, confirmations and persistence.
++
++Skills: address-review, SwiftUI Pro, Figma translation/editing as required, and
++device-interaction (delegated runtime checks). Unresolved: R2 cause is not yet
++established; any revised visual contract needs the repository's paired-artifact
++review gate before dependent implementation. R1 restores existing contrast
++requirements and proceeds independently. Status/evidence will be recorded in
++the existing acceptance matrix and ledger below.
++
+ ## Validation scope record
+ 
+ Task: #286; branch `feature/shared-actions-flight-plan-review`, base `67f1842`.
+diff --git a/docs/features/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY_SPEC.md b/docs/features/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY_SPEC.md
+index d72cec2..96a0e5b 100644
+--- a/docs/features/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY_SPEC.md
++++ b/docs/features/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY_SPEC.md
+@@ -54,6 +54,39 @@ Existing cockpit behavior remains governed by [Flying a Leg](FLYING-A-LEG_SPEC.m
+ 
+ ## Behavior
+ 
++### PR #290 native navigation reconciliation — changes requested, 2026-12-07
++
++John requested the [Apple HIG review findings](https://github.com/johnbenz13/NavigationFlight/pull/290#issuecomment-7460679684)
++be addressed and supplied the desired Back alignment. This correction and its
++[paired editable native-toolbar specimen](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492)
++are **in review**; renewed paired approval is pending. Preserve historical approvals.
++
++- In regular-width iPad's top-tab presentation, native Back shares the tab bar's
++  horizontal band; the route title remains distinct below. On iPhone portrait,
++  Back shares the inline-title row. Sidebar presentation retains native placement.
++  Use adaptive system geometry, not fixed offsets or replacement navigation chrome.
++- Verify cold launch/first push, scrolled inspection, Back/reopen, tab return and
++  iPad rotation. Preserve navigation position, Flight state/timing and native pop
++  gestures. A passing capture after a layout refresh does not prove first push.
++- Respect system safe areas, margins and automatic scroll-edge treatment.
++  Content/background underlap is permitted; all essential actions and final
++  helpers must scroll into an unobscured region. Avoid duplicate safe-area padding.
++- Verify effective touch regions of at least 44×44 points for Back, Fit route,
++  disclosures, library removal and other accepted screen controls. Text/AX bounds
++  alone neither prove nor disprove effective hit areas. Keep destructive actions
++  clearly separated from routine controls.
++- Keep scrolling Load/Continue after the information cards. John's 2026-12-07
++  decision defers persistent action reachability to [#292](https://github.com/johnbenz13/NavigationFlight/issues/292);
++  no pinned footer or information-density redesign is approved here.
++
++Sources: Apple's [toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars#iPadOS),
++[layout](https://developer.apple.com/design/human-interface-guidelines/layout),
++[scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views#Scroll-edge-effects)
++and [UI design guidance](https://developer.apple.com/design/tips/).
++Apple permits combining toolbars and tabs; the exact alignment above is John's
++screen requirement, not a universal HIG mandate. Retain AGENTS.md text-size and
++screen-reader scope.
++
+ ### App navigation and launch
+ 
+ 1. The app exposes three top-level app sections in this order: **Cockpit**, **Flight Plans**, **Settings**. Every app section has a text label and icon, with the selected section clearly identifiable.
+diff --git a/docs/features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md b/docs/features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md
+index 68966f2..8ad8b68 100644
+--- a/docs/features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md
++++ b/docs/features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md
+@@ -126,6 +126,37 @@ do not invent unused component variants merely to fill a library.
+ 
+ ## Behavior
+ 
++### PR #290 Apple HIG reconciliation — changes requested, 2026-12-07
++
++John requested remediation of the [review and standards addendum](https://github.com/johnbenz13/NavigationFlight/pull/290#issuecomment-7460679684).
++The [paired native-toolbar specimen and review contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492)
++is in review; historical gallery/Pass 04 approvals remain intact. R1 restores
++the existing contrast requirement independently. New visual-contract changes
++await renewed paired approval.
++
++- Measure heading and helper/consequence text against actual rendered backgrounds:
++  at least 4.5:1 for normal text and 3:1 for large text. Native semantic styling
++  alone is not proof. Disabled controls are exempt from these text thresholds;
++  their disabled state must remain recognizable. Preserve typography/scaling.
++- Retain one routine prominent primary action, a quieter update action when
++  available and a separate destructive region. Distinguish choices through native
++  styles/roles, labels and consequences rather than arbitrary sizes or color alone.
++- Use native Liquid Glass where appropriate for navigation/floating controls;
++  standard backgrounds/materials belong in the content layer. Do not turn all
++  inline actions or information cards into glass. Preserve system feedback.
++- Screen acceptance includes the full touch, safe-area/scroll and navigation
++  lifecycle checks in the [navigation correction](APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY_SPEC.md#pr-290-native-navigation-reconciliation--changes-requested-2026-12-07),
++  including controls outside the component migration. Record legacy gaps
++  explicitly rather than counting them as passing migrated-control evidence.
++- Primary actions keep their current scrolling placement; persistent reachability
++  is deferred to [#292](https://github.com/johnbenz13/NavigationFlight/issues/292).
++
++Sources: Apple's [buttons](https://developer.apple.com/design/human-interface-guidelines/buttons),
++[materials](https://developer.apple.com/design/human-interface-guidelines/materials#Liquid-Glass)
++and [UI design guidance](https://developer.apple.com/design/tips/).
++Retain the default-size device baseline and Larger Text/screen-reader deferrals;
++these standards do not authorize unrelated restyling.
++
+ 1. Equivalent action roles share approved geometry, typography, spacing and
+    interaction treatment across the migrated consumers. Primary, secondary,
+    destructive and completion meanings remain distinguishable. Completed status
+diff --git a/docs/technical/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY-TECHNICAL-DESIGN.md b/docs/technical/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY-TECHNICAL-DESIGN.md
+index 5243a35..c3e6718 100644
+--- a/docs/technical/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY-TECHNICAL-DESIGN.md
++++ b/docs/technical/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY-TECHNICAL-DESIGN.md
+@@ -110,6 +110,28 @@ A fresh scene initializes the selected app section to Flight Plans and construct
+ empty `CockpitFeatureState`. It asynchronously loads only the saved Flight Plans
+ library. No active-Flight value is read from disk.
+ 
++## PR #290 native navigation reconciliation — in review
++
++The product-spec [correction](../features/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY_SPEC.md#pr-290-native-navigation-reconciliation--changes-requested-2026-12-07)
++and [Figma contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492)
++await renewed owner approval. Preserve native adaptive `TabView` and per-section
++`NavigationStack`. Do not use fixed header offsets, custom Back/tab chrome,
++artificial tab switches, forced rotations or view-identity resets to align a
++capture. Preserve pop gestures, navigation path and Flight state.
++
++At reviewed head on iPadOS Simulator 27.2, cold portrait push places Back 64
++points below the tabs; tab return or rotation aligns it in the same binary.
++This proves a lifecycle-dependent native layout discrepancy, not a framework
++root cause. Switching to `toolbarTitleDisplayMode(.inline)`, synchronizing root
++title mode with the path and explicit `toolbarRole(.navigationStack)` did not
++fix it; all three diagnostic changes were reverted. R2 remains open until an
++appropriate fix passes initial-push and return/rotation checks. Results and
++limits belong in the existing [ledger](../evidence/issue-286/README.md).
++
++Use shared bootstrap/capture helpers. Verify effective hit regions through bounds
++and activation probes, not text geometry alone; verify scrolling against actual
++floating-bar occlusion. Keep existing text-size/screen-reader scope.
++
+ ## Core values
+ 
+ ### Terminology migration boundary
+diff --git a/docs/technical/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS-TECHNICAL-DESIGN.md b/docs/technical/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS-TECHNICAL-DESIGN.md
+index 11f4412..a9832be 100644
+--- a/docs/technical/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS-TECHNICAL-DESIGN.md
++++ b/docs/technical/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS-TECHNICAL-DESIGN.md
+@@ -91,6 +91,18 @@ add state and appearance maintenance; use built-in styles instead.
+ 
+ ## Consumer integration
+ 
++### PR #290 standards reconciliation — in review
++
++Follow the product-spec [correction](../features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md#pr-290-apple-hig-reconciliation--changes-requested-2026-12-07)
++and paired Figma contract. Historical approvals remain intact; new presentation
++changes need renewed owner approval. R1 restores the existing contrast contract:
++the section heading uses semantic `.primary` with `.body`, preserving native
++role/state behavior and typography. Measure actual rendered contrast; semantic
++`.secondary` alone does not guarantee sufficient contrast on content backgrounds.
++Use existing geometry assertions plus effective-hit probes for the full accepted
++screen, including controls outside this family. Preserve scrolling actions under
++the owner's #292 disposition.
++
+ ### Flight Plan review
+ 
+ Change only the action region in

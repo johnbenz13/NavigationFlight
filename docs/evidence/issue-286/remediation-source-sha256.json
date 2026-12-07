@@ -1,0 +1,14 @@
+{
+  "NavigationFlight/Features/Shared/Actions/FlightActionEmphasis.swift": "83fa4e4b9a8d3d57e1cdf4bd181ba926fb7bb25c2e1a910b46c671246d3b8a8e",
+  "NavigationFlight/Features/Shared/Actions/FlightActionPreviews.swift": "f63652278d7f43a0a62d23194b1c12b044ee6dbe801d8823f2d0828ecc9020b4",
+  "NavigationFlight/Features/Shared/Actions/FlightActionWidth.swift": "f7e90e5b799d47f48e57d39dd4d6160ed013cd5bd9283bc0e692cadfb7ca188c",
+  "NavigationFlight/Features/Shared/Actions/FlightActionButton.swift": "3432bc2e0ad40e20b99f1225d2bf48f291b47ab874dacf86ebb409e52fbe821a",
+  "NavigationFlight/Features/Shared/Actions/FlightActionGroup.swift": "b5956360db3473e6d4a3f04ff35ccff88d2e3bb81a7879e5c8a9caa935c73e50",
+  "NavigationFlight/Features/Shared/Actions/FlightDestructiveActionSection.swift": "6a4e173a719f6169658224065100f7d6a60af15b9f2a7a339e3eb4810d7e80ac",
+  "NavigationFlight/Features/FlightPlans/FlightPlanReviewView.swift": "771cb69d9512cf9a5a43d23ed686cac29e9706123ed254489458a95a320e53c5",
+  "NavigationFlight/Features/FlightPlans/FlightPlansFeatureView.swift": "858a737813da83371464b2b9d18fa05deb272b807d028baef03f58ad77b7ad7a",
+  "NavigationFlightUITests/NavigationFlightUITests.swift": "2f276bbd5580cd0c07d3509c0f6473f5eaf354ff578936620516eefb8a415ede",
+  "NavigationFlightUITests/UITestInventory.swift": "26c7921ac4ddd20c647c42faddd5ffcaec47f55d51385ae35535e31131a17f10",
+  "Routine.xctestplan": "b58cfb61b7b995b5e834d11d046e6fde9cb4e10e9648c57780ba57c630f54f4f",
+  "scripts/ui-test-inventory.json": "caf42cd8e6c01cb991eb8b08c2173beb30df6e57a9c11162a3cf5c9dd272c1a1"
+}

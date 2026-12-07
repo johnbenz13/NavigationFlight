@@ -91,6 +91,33 @@ add state and appearance maintenance; use built-in styles instead.
 
 ## Consumer integration
 
+### PR #290 standards reconciliation — in review
+
+Follow the product-spec [correction](../features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md#pr-290-apple-hig-reconciliation--changes-requested-2026-12-07)
+and paired Figma contract. John approved the direction on 2026-12-07; the
+[24-frame draft](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=173-397)
+received final paired approval from John on 2026-12-07; its
+[index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
+records layout and lifecycle rules. The transient tool limit has cleared.
+Historical approvals remain intact. R1 restores the existing contrast contract:
+the section heading uses semantic `.primary` with `.body`, preserving native
+role/state behavior and typography. Measure actual rendered contrast; semantic
+`.secondary` alone does not guarantee sufficient contrast on content backgrounds.
+Use existing geometry assertions plus effective-hit probes for the full accepted
+screen, including controls outside this family. Preserve scrolling actions under
+the owner's #292 disposition.
+
+
+The approved full-screen correction also covers native Large Fit route, an
+expanded 44-point Route disclosure label and a separate 50-point borderless
+library-removal row. The latter retains leading alignment, destructive role,
+availability and confirmation handler. `FlightActionPalette.supportingText`
+uses approved opaque `#525259` on light surfaces and preserves native secondary
+label resolution in dark appearance. Review metadata values use semantic primary.
+This is a scoped review/action-family treatment, not an app-wide color system.
+Headings/helpers must still be measured against their rendered backgrounds;
+these source choices alone do not certify contrast or effective touch regions.
+
 ### Flight Plan review
 
 Change only the action region in
@@ -229,3 +256,25 @@ Technical approval: John, 2026-12-06, “approved”. The
 [enriched ticket breakdown](../evidence/imp-02-03/tickets/README.md) records
 its subsequent approval and publication. Implementation,
 commits, push, PR approval and issue closure remain separate steps.
+
+## Issue #286 implementation notes
+
+The first consumer uses `FlightActionButton`, `FlightActionEmphasis`,
+`FlightActionWidth`, `FlightActionGroup` and `FlightDestructiveActionSection`
+under `Features/Shared/Actions`. The button expands its label for fill width,
+uses native Large bordered-prominent/bordered/borderless styles and capsule
+shape, and retains native role/disabled/pressed behavior. Borderless labels have
+50-point minimum height because they have no native platter padding. Helpers
+use footnote text and 12-point spacing; groups retain natural wrapping.
+
+`FlightPlanInspectionPresentation` still owns labels, consequences, stable action
+identities and action selection. Review retains callbacks, availability,
+confirmations, identifiers, ScrollView, map split and separate library removal.
+No domain or persistence behavior changed. A DEBUG-only fixture begins an
+existing request after library bootstrap to hold the existing disabled input;
+it adds no production busy property or delayed task.
+
+Local previews group role/availability/width variations and footer compositions,
+including mixed Hebrew/English wrapping. Pressed feedback is native rather than
+an artificial preview state. Current evidence and limitations are maintained in
+[one acceptance matrix and ledger](../evidence/issue-286/README.md).

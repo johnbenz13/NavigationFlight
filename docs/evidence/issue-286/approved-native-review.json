@@ -1,0 +1,15 @@
+{
+  "approvedBy": "John",
+  "date": "2026-12-07",
+  "ownerInstruction": "approved",
+  "approvedRepositoryRevision": "2032f85cee75729cd439637d10eef527eebe3764",
+  "fileKey": "BjpTMuX6RmEE7Ifs59Al7M",
+  "page": "173:397",
+  "reviewIndex": "183:2079",
+  "frozenFrameManifest": "https://github.com/johnbenz13/NavigationFlight/blob/2032f85cee75729cd439637d10eef527eebe3764/docs/evidence/issue-286/figma-native-final/manifest.json",
+  "navigationSpec": "https://github.com/johnbenz13/NavigationFlight/blob/2032f85cee75729cd439637d10eef527eebe3764/docs/features/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY_SPEC.md",
+  "sharedActionsSpec": "https://github.com/johnbenz13/NavigationFlight/blob/2032f85cee75729cd439637d10eef527eebe3764/docs/features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md",
+  "scope": "Completed native-navigation and Apple UI standards spec/Figma pair, including all 24 baseline review frames",
+  "doesNotApprove": ["Unverified runtime behavior", "PR merge", "Issue closure"],
+  "figmaApprovalReadback": "APPROVED · John · 7 December 2026 · direction and completed 24-frame spec/Figma pair."
+}

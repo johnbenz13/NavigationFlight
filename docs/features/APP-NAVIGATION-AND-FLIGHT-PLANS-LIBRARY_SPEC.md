@@ -25,7 +25,10 @@ Existing cockpit behavior remains governed by [Flying a Leg](FLYING-A-LEG_SPEC.m
 
 ## Figma
 
-- Design status: `approved`.
+- Historical baseline status: `approved`. PR #290 native-review correction:
+  `approved` by John on 2026-12-07, including the completed state set and
+  [paired review index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
+  have final paired approval. Runtime acceptance remains separate.
 - Stable file: [**App Navigation and Flights Library**](https://www.figma.com/design/FDSRcz1yl7bkSoziKvGzQ1), file key `FDSRcz1yl7bkSoziKvGzQ1`, in the **Navigation Flight** Figma project. Rename the stable file to **App Navigation and Flight Plans Library** in the corrective iteration. The feature owner independently verified the project location on 2026-11-02.
 - Approved iteration **02 · Adaptive Navigation Direction**: [iPad Pro 11-inch portrait](https://www.figma.com/design/FDSRcz1yl7bkSoziKvGzQ1?node-id=8-38) `8:38`, [iPad Pro 11-inch landscape](https://www.figma.com/design/FDSRcz1yl7bkSoziKvGzQ1?node-id=8-90) `8:90`, [iPhone 16 Pro portrait](https://www.figma.com/design/FDSRcz1yl7bkSoziKvGzQ1?node-id=8-146) `8:146`, review index `8:209`, and local row component `8:197`. Iteration **01 · Populated Flights** remains as superseded historical evidence.
 - Required location: one stable feature file in the [Navigation Flight Figma project](https://www.figma.com/files/folder/676737789).
@@ -52,7 +55,63 @@ Existing cockpit behavior remains governed by [Flying a Leg](FLYING-A-LEG_SPEC.m
 - Approved canonical-review information direction: [G02 v2 · iPad Pro 11-inch portrait · loaded Flight Plan](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=43-169) `43:169`, direction approved by the feature owner on 2026-11-15. It preserves the approved map-led hierarchy and actions while adding **Frequency Plan**, **Route** (Departure and Destination), and **Flight Plan** (Revision and Imported) information.
 - Complete G02 v2 coverage in review: [Route Details expanded](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-2) `46:2`, [Frequency Plan expanded](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-118) `46:118`, [saved plan not loaded](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-234) `46:234`, [map panned](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-329) `46:329`, [replacement confirmation](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-424) `46:424`, [geometry unavailable](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-527) `46:527`, [load failure](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-625) `46:625`, [loading](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-722) `46:722`, [iPad landscape](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-816) `46:816`, [iPhone portrait](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-885) `46:885`, and [flow/accessibility contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=46-948) `46:948`. The prior approved G02 v1 coverage remains historical approval evidence until this complete v2 set receives explicit renewed approval.
 
+### Post-approval comparison finding D1 — gray disabled removal approved
+
+John approved “I see, so let's get with the gray out” on 2026-12-07 after
+reviewing red Figma versus gray runtime snapshots. **Disabled Remove uses native
+gray; enabled Remove remains red.** The [D1 correction iteration](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=196-2079)
+supersedes only disabled review-body treatment: iPad portrait `196:2191`/`196:2329`,
+iPad landscape `196:2467`/`196:2596`, phone portrait `196:2725`/`196:2854`
+(initial/scrolled). Native button variants and editable components are retained.
+The original `2032f85` pair remains historical. See the [decision and inspected
+renders](../evidence/issue-286/approved-d1-gray.json) and [current comparison
+record](../evidence/issue-286/review-final-comparisons.json). Application behavior
+already complies. John subsequently approved the presented runtime evidence at
+`3c2690b` on 2026-12-07; subsequent main integration checks are recorded separately.
+
 ## Behavior
+
+### PR #290 native navigation reconciliation — changes requested, 2026-12-07
+
+John requested the [Apple HIG review findings](https://github.com/johnbenz13/NavigationFlight/pull/290#issuecomment-7460679684)
+be addressed and supplied the desired Back alignment. This correction and its
+[paired editable native-toolbar specimen](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492)
+received **direction approval from John on 2026-12-07**: “I approve, complete the
+figma design”. The new [04 · Native review completion](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=173-397)
+contains 24 completed review frames (three device/orientation layouts × four
+action states × initial/scrolled views). The
+[review index and interaction contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
+link every frame and both governing specifications. John gave final paired
+approval on 2026-12-07 (“approved”) against revision `2032f85cee75729cd439637d10eef527eebe3764`.
+This approves design/spec scope; runtime acceptance and PR approval remain separate.
+See the [evidence ledger](../evidence/issue-286/README.md#figma-completion-ledger--2026-12-07)
+for exact render/audit evidence and remaining implementation work. Preserve historical approvals.
+
+- In regular-width iPad's top-tab presentation, native Back shares the tab bar's
+  horizontal band; the route title remains distinct below. On iPhone portrait,
+  Back shares the inline-title row. Sidebar presentation retains native placement.
+  Use adaptive system geometry, not fixed offsets or replacement navigation chrome.
+- Verify cold launch/first push, scrolled inspection, Back/reopen, tab return and
+  iPad rotation. Preserve navigation position, Flight state/timing and native pop
+  gestures. A passing capture after a layout refresh does not prove first push.
+- Respect system safe areas, margins and automatic scroll-edge treatment.
+  Content/background underlap is permitted; all essential actions and final
+  helpers must scroll into an unobscured region. Avoid duplicate safe-area padding.
+- Verify effective touch regions of at least 44×44 points for Back, Fit route,
+  disclosures, library removal and other accepted screen controls. Text/AX bounds
+  alone neither prove nor disprove effective hit areas. Keep destructive actions
+  clearly separated from routine controls.
+- Keep scrolling Load/Continue after the information cards. John's 2026-12-07
+  decision defers persistent action reachability to [#292](https://github.com/johnbenz13/NavigationFlight/issues/292);
+  no pinned footer or information-density redesign is approved here.
+
+Sources: Apple's [toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars#iPadOS),
+[layout](https://developer.apple.com/design/human-interface-guidelines/layout),
+[scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views#Scroll-edge-effects)
+and [UI design guidance](https://developer.apple.com/design/tips/).
+Apple permits combining toolbars and tabs; the exact alignment above is John's
+screen requirement, not a universal HIG mandate. Retain AGENTS.md text-size and
+screen-reader scope.
 
 ### App navigation and launch
 

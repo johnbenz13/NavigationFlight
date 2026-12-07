@@ -1,8 +1,7 @@
 import SwiftUI
 
-struct AIPDownloadsView: View {
+struct AIPChartDownloadsCard: View {
     let updates: AIPChartUpdates
-    let onBack: () -> Void
     let onOpenCharts: () -> Void
     @State private var confirmation: AIPChartUpdates.Offer?
     @State private var returnFocusRequest: UUID?
@@ -13,35 +12,7 @@ struct AIPDownloadsView: View {
     private var compact: Bool { horizontalSizeClass == .compact || typeSize.isAccessibilitySize }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    card
-                    if status.note == nil, updates.offer != nil, updates.transfer == .idle,
-                       updates.discovery == .current {
-                        Text(offlineAvailability)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .frame(maxWidth: 690, alignment: .leading)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
-                .frame(maxWidth: .infinity)
-            }
-            .navigationTitle("Downloads")
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(action: onBack) {
-                        HStack(spacing: 4) {
-                            Image(systemName: "chevron.backward").accessibilityHidden(true)
-                            Text("More")
-                        }
-                    }
-                    .accessibilityIdentifier("downloads-back")
-                }
-            }
-        }
+        card
         .task { updates.refresh(force: true) }
         .onChange(of: status.label) { _, label in
             if UIAccessibility.isVoiceOverRunning {
@@ -88,7 +59,7 @@ struct AIPDownloadsView: View {
                     action
                 }
             }
-            if let note = status.note {
+            if let note = status.note ?? currentOfferOfflineNote {
                 Text(note)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -228,6 +199,11 @@ struct AIPDownloadsView: View {
                 return updates.offer == nil ? ("Up to date", .green, nil) : ("Update available", .blue, nil)
             }
         }
+    }
+
+    private var currentOfferOfflineNote: String? {
+        updates.offer != nil && updates.transfer == .idle && updates.discovery == .current
+            ? offlineAvailability : nil
     }
 
     private var offlineAvailability: String {

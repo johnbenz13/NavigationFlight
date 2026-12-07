@@ -298,7 +298,10 @@
         "NavigationFlightUITests/testUnreplayableAmendmentUsesTheIncompleteRecoveryGate()",
         "NavigationFlightUITests/testUnsupportedAndCorruptRecoveriesRemainExplicitLaunchStates()",
         "NavigationFlightUITests/testUseMapCenterPlotsBesideAnExistingAmendmentPoint()",
-        "NavigationFlightUITests/testWaypointReachUndoRestoresActiveLeg()"
+        "NavigationFlightUITests/testWaypointReachUndoRestoresActiveLeg()",
+        "NavigationMapDownloadsUITests/testCatalogAndReturnOnIPadInLandscape()",
+        "NavigationMapDownloadsUITests/testCatalogAndTransferLifecycleInPortrait()",
+        "NavigationMapDownloadsUITests/testSidebarOverlayOnIPadInPortrait()"
       ],
       "target": {
         "containerPath": "container:NavigationFlight.xcodeproj",

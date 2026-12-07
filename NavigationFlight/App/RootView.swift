@@ -9,6 +9,7 @@ struct RootView: View {
     @State private var tabBarPlacement: TabBarPlacement?
     @State private var moreDestination = MoreDestination.root
     private let chartUpdates: AIPChartUpdates
+    private let navigationMaps: NavigationMapLibrary
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
     private let chartSnapshotStore: ChartSnapshotStore
@@ -45,10 +46,14 @@ struct RootView: View {
     private let debugDebriefStore: (any FlightRecordingStore)?
 #endif
 
-    init(settingsController: SettingsController, chartSnapshotStore: ChartSnapshotStore, chartUpdates: AIPChartUpdates) {
+    init(
+        settingsController: SettingsController, chartSnapshotStore: ChartSnapshotStore, chartUpdates: AIPChartUpdates,
+        navigationMaps: NavigationMapLibrary
+    ) {
         self.settingsController = settingsController
         self.chartSnapshotStore = chartSnapshotStore
         self.chartUpdates = chartUpdates
+        self.navigationMaps = navigationMaps
         let defaultLibraryDirectory = FileManager.default.urls(
             for: .applicationSupportDirectory,
             in: .userDomainMask
@@ -448,7 +453,10 @@ struct RootView: View {
             chartUpdates.refresh()
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active && hasLoadedChartSnapshot { chartUpdates.refresh() }
+            if phase == .active {
+                navigationMaps.activate()
+                if hasLoadedChartSnapshot { chartUpdates.refresh() }
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
             chartUpdates.cancel()
@@ -576,21 +584,23 @@ struct RootView: View {
 
             Tab("More", systemImage: "ellipsis", value: AppFeatureState.AppSection.settings) {
                 Group {
-                    switch moreDestination {
-                    case .root:
-                        MoreSectionsView(hasUpdate: chartUpdates.offer != nil) {
-                            moreDestination = .downloads
-                        } onSettings: {
-                            moreDestination = .settings
-                        }
-                    case .downloads:
-                        AIPDownloadsView(updates: chartUpdates) {
-                            moreDestination = .root
-                        } onOpenCharts: {
-                            appState.selectAppSection(.charts)
-                        }
-                    case .settings:
+                    if moreDestination == .settings {
                         SettingsFeatureView(controller: settingsController, arrivalShadow: flightRecordingCoordinator.arrivalShadow, onBackToMore: { moreDestination = .root })
+                    } else {
+                        NavigationStack {
+                            MoreSectionsView(hasUpdate: chartUpdates.offer != nil) {
+                                moreDestination = .downloads
+                            } onSettings: {
+                                moreDestination = .settings
+                            }
+                            .navigationDestination(isPresented: showsDownloads) {
+                                DownloadsView(updates: chartUpdates, navigationMaps: navigationMaps) {
+                                    moreDestination = .root
+                                } onOpenCharts: {
+                                    appState.selectAppSection(.charts)
+                                }
+                            }
+                        }
                     }
                 }
                 .modifier(AppTabEnvironment(placement: $tabBarPlacement, contentTextSize: dynamicTypeSize))
@@ -600,6 +610,16 @@ struct RootView: View {
         .tabViewStyle(.sidebarAdaptable)
         .defaultAdaptableTabBarPlacement(dynamicTypeSize.isAccessibilitySize ? .sidebar : .automatic)
         .dynamicTypeSize(tabBarTextSize)
+        .overlay(alignment: .topLeading) {
+            if appState.selectedAppSection == .settings, moreDestination == .downloads, tabBarPlacement == .topBar {
+                // The floating tabs occupy the window's top row above the selected tab's navigation bar.
+                DownloadsBackButton { moreDestination = .root }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
+                    .padding(.leading, 10)
+                    .padding(.top, -3)
+            }
+        }
         .fullScreenCover(item: chartSelection, onDismiss: {
             appState.chartLibrary.didDismissChart()
         }) { presentation in
@@ -1049,6 +1069,13 @@ struct RootView: View {
             return .large
         }
         return dynamicTypeSize
+    }
+
+    private var showsDownloads: Binding<Bool> {
+        Binding(
+            get: { moreDestination == .downloads },
+            set: { if !$0, moreDestination == .downloads { moreDestination = .root } }
+        )
     }
 
     private enum MoreDestination { case root, downloads, settings }

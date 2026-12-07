@@ -14,6 +14,7 @@ final class NavigationFlightAppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+        NavigationFlightApp.navigationMaps.activate()
 #if DEBUG && targetEnvironment(simulator)
         if ChartSnapshotUITestFixture.blocksNetwork {
             precondition(URLProtocol.registerClass(ChartUITestOfflineProtocol.self))
@@ -27,11 +28,41 @@ final class NavigationFlightAppDelegate: NSObject, UIApplicationDelegate {
         CoreLocationAircraftLocationSource.shared.resumeBackgroundActivityIfNeeded()
         return true
     }
+
+    func application(
+        _ application: UIApplication, handleEventsForBackgroundURLSession identifier: String,
+        completionHandler: @escaping () -> Void
+    ) {
+        guard identifier == BackgroundNavigationMapTransfer.identifier else {
+            completionHandler()
+            return
+        }
+        NavigationFlightApp.navigationMaps.onBackgroundEvents(completionHandler)
+    }
+
+    func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication) {
+        NavigationFlightApp.navigationMaps.activate()
+    }
 }
 
 @main
 struct NavigationFlightApp: App {
     @UIApplicationDelegateAdaptor(NavigationFlightAppDelegate.self) private var appDelegate
+
+    static let navigationMaps: NavigationMapLibrary = {
+        let catalog = (try? NavigationMapCatalog.bundled()) ?? NavigationMapCatalog(offers: [])
+#if DEBUG && targetEnvironment(simulator)
+        if let testID = ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] {
+            return NavigationMapDownloadFixture.library(catalog: catalog, testID: testID)
+        }
+#endif
+        let directory = URL.applicationSupportDirectory.appending(path: "NavigationMaps", directoryHint: .isDirectory)
+        let paths = NavigationMapPaths(root: directory)
+        return NavigationMapLibrary(
+            catalog: catalog, store: NavigationMapArchiveStore(paths: paths),
+            transport: BackgroundNavigationMapTransfer(paths: paths, catalog: catalog)
+        )
+    }()
 
     @State private var settingsController = SettingsController(store: Self.settingsStore())
     @State private var chartSnapshotStore: ChartSnapshotStore
@@ -115,7 +146,10 @@ struct NavigationFlightApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(settingsController: settingsController, chartSnapshotStore: chartSnapshotStore, chartUpdates: chartUpdates)
+            RootView(
+                settingsController: settingsController, chartSnapshotStore: chartSnapshotStore,
+                chartUpdates: chartUpdates, navigationMaps: Self.navigationMaps
+            )
         }
     }
 }

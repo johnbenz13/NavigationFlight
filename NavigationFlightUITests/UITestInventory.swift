@@ -172,6 +172,7 @@ enum UITestInventory {
         "NavigationFlightUITests/testLegacyAcceptedLegTimeRemainsUntilWheelEdit()",
         "NavigationFlightUITests/testListInspectionLoadCreatesReadyFlightInCockpit()",
         "NavigationFlightUITests/testLoadedPlanRemovalPreservesCockpitInspectionAndRestart()",
+        "NavigationFlightUITests/testLocalRasterSwitchingPreservesFlight()",
         "NavigationFlightUITests/testLowStorageStatusRemainsVisibleAndOpensAccessibleDetails()",
         "NavigationFlightUITests/testManualAmendmentChartSelectsLegsAndDisambiguatesTheirRoles()",
         "NavigationFlightUITests/testManualAmendmentChooserIdentifiesRepeatedOriginalOccurrences()",

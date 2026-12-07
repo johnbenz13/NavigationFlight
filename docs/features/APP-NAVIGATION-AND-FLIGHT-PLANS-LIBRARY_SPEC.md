@@ -25,7 +25,10 @@ Existing cockpit behavior remains governed by [Flying a Leg](FLYING-A-LEG_SPEC.m
 
 ## Figma
 
-- Design status: `approved`.
+- Historical baseline status: `approved`. PR #290 native-review correction:
+  `in review`, direction approved by John on 2026-12-07; completed state set and
+  [paired review index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
+  await final owner approval.
 - Stable file: [**App Navigation and Flights Library**](https://www.figma.com/design/FDSRcz1yl7bkSoziKvGzQ1), file key `FDSRcz1yl7bkSoziKvGzQ1`, in the **Navigation Flight** Figma project. Rename the stable file to **App Navigation and Flight Plans Library** in the corrective iteration. The feature owner independently verified the project location on 2026-11-02.
 - Approved iteration **02 · Adaptive Navigation Direction**: [iPad Pro 11-inch portrait](https://www.figma.com/design/FDSRcz1yl7bkSoziKvGzQ1?node-id=8-38) `8:38`, [iPad Pro 11-inch landscape](https://www.figma.com/design/FDSRcz1yl7bkSoziKvGzQ1?node-id=8-90) `8:90`, [iPhone 16 Pro portrait](https://www.figma.com/design/FDSRcz1yl7bkSoziKvGzQ1?node-id=8-146) `8:146`, review index `8:209`, and local row component `8:197`. Iteration **01 · Populated Flights** remains as superseded historical evidence.
 - Required location: one stable feature file in the [Navigation Flight Figma project](https://www.figma.com/files/folder/676737789).
@@ -61,11 +64,13 @@ be addressed and supplied the desired Back alignment. This correction and its
 [paired editable native-toolbar specimen](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492)
 received **direction approval from John on 2026-12-07**: “I approve, complete the
 figma design”. The new [04 · Native review completion](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=173-397)
-contains 24 draft frames (three device/orientation layouts × four action states ×
-initial/scrolled views). Completion is blocked by the Figma MCP account limit
-during rendered QA; the complete state set has not received final paired approval.
+contains 24 completed review frames (three device/orientation layouts × four
+action states × initial/scrolled views). The
+[review index and interaction contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
+link every frame and both governing specifications. Design QA is complete; the
+complete state set is **in review** and has not received final paired approval.
 See the [evidence ledger](../evidence/issue-286/README.md#figma-completion-ledger--2026-12-07)
-for defects and remaining work. Preserve historical approvals.
+for exact render/audit evidence and remaining implementation work. Preserve historical approvals.
 
 - In regular-width iPad's top-tab presentation, native Back shares the tab bar's
   horizontal band; the route title remains distinct below. On iPhone portrait,

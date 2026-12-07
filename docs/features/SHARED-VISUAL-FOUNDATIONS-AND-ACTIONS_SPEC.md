@@ -132,11 +132,13 @@ John requested remediation of the [review and standards addendum](https://github
 The [paired native-toolbar specimen and review contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492)
 received direction approval from John on 2026-12-07 (“I approve, complete the
 figma design”). The [complete review iteration](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=173-397)
-is a draft: final rendered QA is blocked by the Figma MCP account limit and final
-paired approval is pending. Historical gallery/Pass 04 approvals remain intact.
+has completed design QA and is **in review** for final paired approval. Its
+[review index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
+links all 24 states, governing specifications and lifecycle rules. The transient
+tool-access blocker has cleared. Historical gallery/Pass 04 approvals remain intact.
 R1 restores the existing contrast requirement independently. The
 [ledger](../evidence/issue-286/README.md#figma-completion-ledger--2026-12-07)
-records the remaining design defects and verification work.
+records final design evidence and remaining runtime verification work.
 
 - Measure heading and helper/consequence text against actual rendered backgrounds:
   at least 4.5:1 for normal text and 3:1 for large text. Native semantic styling
@@ -204,7 +206,10 @@ these standards do not authorize unrelated restyling.
 
 ## Figma
 
-- Current design status: approved by John, 2026-12-06, including Pass 04.
+- Historical gallery baseline: approved by John, 2026-12-06, including Pass 04.
+  PR #290 native-review correction is `in review`: John approved its direction
+  on 2026-12-07; the completed [24-state iteration and review index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
+  await final paired approval.
   Technical design and ticket breakdown subsequently approved. Publication is
   recorded in the [baseline manifest](../evidence/imp-02-03/PUBLISHED-BASELINE.md).
   Earlier “in review” captions in retained renders are historical.

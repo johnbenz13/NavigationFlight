@@ -78,12 +78,66 @@ Unresolved owner decisions: none identified at preflight.
 | Inventory | Mapping, remaining consumers and IMP-04/05 exclusions | Documentation review | Passed |
 | Visual baseline | Exact-node comparison for every affected state on baseline devices | Figma + simulator evidence; separate owner approval | Scoped objective comparisons recorded; human approval unchecked |
 | R1 review remediation | Semantic primary heading; loaded/update/disabled rendered states on all three variants | New 2 iPad + 1 phone tests; nine retained captures; pixel sample | Fixed and objectively verified; human visual acceptance pending |
-| R2 navigation alignment | First push must agree with tab-return/rotation alignment | Same-binary native hierarchy and captures | Reproduced, not fixed; direction approved; full-state design QA blocked |
-| Apple standards addendum | Navigation, touch, safe-area, hierarchy/contrast and material contract; keep #292 deferred | Four paired spec/technical updates, specimen 169:492 and draft page 173:397 | Direction approved; draft corrections/final paired approval pending; runtime certification unverified |
+| R2 navigation alignment | First push must agree with tab-return/rotation alignment | Same-binary native hierarchy and captures; final design geometry | App defect reproduced, not fixed; direction approved; completed design awaits final owner approval |
+| Apple standards addendum | Navigation, touch, safe-area, hierarchy/contrast and material contract; keep #292 deferred | Four paired spec/technical updates, 24-frame set and index 183:2079 | Design QA complete; final paired approval unchecked; runtime certification unverified |
 
 ## Design trace and verification ledger
 
 ### Figma completion ledger — 2026-12-07
+
+- Current status: **design complete / in review for final paired owner approval**.
+  John's “ok so proceed” authorized finishing the already approved direction.
+  [Review index and contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
+  link all 24 editable frames and both specifications. The index records source
+  revision, review status, device/text-size scope, exclusions, native navigation,
+  touch/contrast/material rules, lifecycle transitions and unchanged flow authorities.
+- Corrected all eight landscape frames by removing only the copied obsolete
+  four-section tab illustration (56 owned draft nodes). Native five-tab chrome
+  remains intact. Historical source frames were not changed. Added the index
+  outside all screen bounds, inspected it and fixed its paragraph wrapping.
+- [Final manifest](figma-native-final/manifest.json) maps all 24 exact frames to
+  SHA-256-addressed original PNGs: eight fresh sequential landscape exports and
+  16 reused unchanged portrait renders. The original draft manifest remains
+  historical evidence. All changed renders and the final index were opened and
+  inspected; prior unaffected state inspections remain valid.
+- [Geometry and typography audit](figma-native-final/geometry-and-typography.json):
+  24 screens, no obsolete tab illustrations or flattened image fills. Native
+  Back targets 44×44; Fit 112×50; Route rows 44 high; Frequency regions 48–68
+  high; removal controls 50 high. Native Back/reference centers differ by 0–2
+  points (system optical placement), sharing the specified horizontal band.
+  Final helpers clear the floating bar by 33 points on phone and content bottom
+  by at least 20 points on iPad. Saved iPad views fit without scrolling; their
+  initial/end positions intentionally coincide.
+- Heading remains SF Pro regular 17 with native primary; consequences SF Pro
+  regular 13, existing source RGB approximately #525259 on white (7.75:1).
+  Routine/update/destructive/disabled native roles remain distinct. This is
+  design evidence, not runtime hit testing or full-app contrast certification.
+  Existing native palettes and schematic map context remain preserved.
+- **Correction to earlier diagnosis:** the alleged missing header/map export
+  defect was not present in the downloaded PNGs. A Swift ImageIO pixel probe
+  confirms expected navigation/map pixels; old/new phone scrolled and iPad
+  scrolled files are byte-identical. The prior visual inspection was misread.
+  Six unnecessary repeat exports were discarded after byte comparison; reuse
+  the 16 unaffected original renders. No canvas workaround was added for this.
+- The tool-access rejection cleared on retry. It did not identify daily versus
+  minute quota; daily exhaustion was never established. Sequential requests
+  paced at about six/minute completed without another rejection. There is no
+  current tool blocker. Prior “upgrade/restored access required” wording is
+  superseded by this record.
+- Validation: all manifest paths, hashes, device/state counts and local document
+  links reviewed; `git diff --check` passed. No application source, configuration
+  or resources changed, so no app build/tests/simulator reruns. R1's passing
+  runtime evidence remains valid; R2 implementation and full-screen runtime
+  standards checks stay open until the final paired design review and fix.
+- Approximate additional effort: 5 min correction/index, 8 min paced rendered
+  verification/diagnosis, 5 min specification/evidence synchronization, 5 min
+  delivery. About 3 min avoidable: six duplicate exports from the incorrect
+  diagnosis and one index wrapping correction. No passing app suite reruns.
+
+### Figma initial checkpoint — superseded, 2026-12-07
+
+Historical checkpoint at `9ec4804`. Current status is the completion ledger
+above; its export-defect diagnosis and ongoing access blocker below are withdrawn.
 
 - Authorization: John, “I approve, complete the figma design”. This approves the
   proposed direction/contract, not the previously unseen full state set. Existing

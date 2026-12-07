@@ -116,8 +116,9 @@ The product-spec [correction](../features/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRAR
 and [Figma contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492)
 received direction approval from John on 2026-12-07. The new
 [full-state draft](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=173-397)
-still requires rendered corrections/QA and final paired approval; the account's
-Figma MCP limit blocked that work. Preserve native adaptive `TabView` and per-section
+has completed design QA and awaits final paired approval at the
+[review index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079).
+The transient tool limit has cleared. Preserve native adaptive `TabView` and per-section
 `NavigationStack`. Do not use fixed header offsets, custom Back/tab chrome,
 artificial tab switches, forced rotations or view-identity resets to align a
 capture. Preserve pop gestures, navigation path and Flight state.

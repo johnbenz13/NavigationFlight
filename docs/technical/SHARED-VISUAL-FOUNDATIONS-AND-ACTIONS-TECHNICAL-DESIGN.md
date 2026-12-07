@@ -96,8 +96,10 @@ add state and appearance maintenance; use built-in styles instead.
 Follow the product-spec [correction](../features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md#pr-290-apple-hig-reconciliation--changes-requested-2026-12-07)
 and paired Figma contract. John approved the direction on 2026-12-07; the
 [24-frame draft](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=173-397)
-remains blocked in rendered QA by the Figma MCP account limit and awaits final
-paired approval. Historical approvals remain intact. R1 restores the existing contrast contract:
+has completed design QA and awaits final paired approval; its
+[index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
+records layout and lifecycle rules. The transient tool limit has cleared.
+Historical approvals remain intact. R1 restores the existing contrast contract:
 the section heading uses semantic `.primary` with `.body`, preserving native
 role/state behavior and typography. Measure actual rendered contrast; semantic
 `.secondary` alone does not guarantee sufficient contrast on content backgrounds.

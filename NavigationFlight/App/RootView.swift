@@ -585,23 +585,25 @@ struct RootView: View {
 
             Tab("More", systemImage: "ellipsis", value: AppFeatureState.AppSection.settings) {
                 Group {
-                    if moreDestination == .settings {
-                        SettingsFeatureView(controller: settingsController, arrivalShadow: flightRecordingCoordinator.arrivalShadow, onBackToMore: { moreDestination = .root })
-                    } else {
+                    switch moreDestination {
+                    case .root:
                         NavigationStack {
                             MoreSectionsView(hasUpdate: chartUpdates.offer != nil) {
                                 moreDestination = .downloads
                             } onSettings: {
                                 moreDestination = .settings
                             }
-                            .navigationDestination(isPresented: showsDownloads) {
-                                DownloadsView(updates: chartUpdates, navigationMaps: navigationMaps) {
-                                    moreDestination = .root
-                                } onOpenCharts: {
-                                    appState.selectAppSection(.charts)
-                                }
+                        }
+                    case .downloads:
+                        NavigationStack {
+                            DownloadsView(updates: chartUpdates, navigationMaps: navigationMaps) {
+                                moreDestination = .root
+                            } onOpenCharts: {
+                                appState.selectAppSection(.charts)
                             }
                         }
+                    case .settings:
+                        SettingsFeatureView(controller: settingsController, arrivalShadow: flightRecordingCoordinator.arrivalShadow, onBackToMore: { moreDestination = .root })
                     }
                 }
                 .modifier(AppTabEnvironment(placement: $tabBarPlacement, contentTextSize: dynamicTypeSize))
@@ -1076,13 +1078,6 @@ struct RootView: View {
             return .large
         }
         return dynamicTypeSize
-    }
-
-    private var showsDownloads: Binding<Bool> {
-        Binding(
-            get: { moreDestination == .downloads },
-            set: { if !$0, moreDestination == .downloads { moreDestination = .root } }
-        )
     }
 
     private enum MoreDestination { case root, downloads, settings }

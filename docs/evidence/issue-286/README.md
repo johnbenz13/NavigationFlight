@@ -27,6 +27,20 @@ review gate before dependent implementation. R1 restores existing contrast
 requirements and proceeds independently. Status/evidence will be recorded in
 the existing acceptance matrix and ledger below.
 
+## Figma completion scope — 2026-12-07
+
+John approved the proposed native-navigation/Apple UI contract and requested
+“complete the figma design”. This authorizes completing the design direction
+across iPad portrait/landscape and iPhone portrait at default text size, preserving
+scrolling primary actions and #292 deferral. Required: editable native controls,
+initial/scrolled saved/loaded/update/disabled review states, navigation lifecycle
+trace, contrast/touch/safe-area rules, rendered inspection and paired spec links.
+Preserve prior approved frames. No app/source changes, builds or simulator runs
+in this design-only phase; Larger Text, new screen-reader audits, iPhone landscape,
+Heading/amendment and #287/#288 consumers remain excluded. The direction/contract
+is approved; the completed, previously unseen state set will be presented for
+final paired review. Use Figma use/generate-design and SwiftUI code-to-design.
+
 ## Validation scope record
 
 Task: #286; branch `feature/shared-actions-flight-plan-review`, base `67f1842`.
@@ -64,10 +78,58 @@ Unresolved owner decisions: none identified at preflight.
 | Inventory | Mapping, remaining consumers and IMP-04/05 exclusions | Documentation review | Passed |
 | Visual baseline | Exact-node comparison for every affected state on baseline devices | Figma + simulator evidence; separate owner approval | Scoped objective comparisons recorded; human approval unchecked |
 | R1 review remediation | Semantic primary heading; loaded/update/disabled rendered states on all three variants | New 2 iPad + 1 phone tests; nine retained captures; pixel sample | Fixed and objectively verified; human visual acceptance pending |
-| R2 navigation alignment | First push must agree with tab-return/rotation alignment | Same-binary native hierarchy and captures | Reproduced, not fixed; proposed paired contract awaits approval |
-| Apple standards addendum | Navigation, touch, safe-area, hierarchy/contrast and material contract; keep #292 deferred | Four spec/technical updates and Figma 169:492 | Proposed/in review; full-screen legacy hit/contrast certification remains unverified |
+| R2 navigation alignment | First push must agree with tab-return/rotation alignment | Same-binary native hierarchy and captures | Reproduced, not fixed; direction approved; full-state design QA blocked |
+| Apple standards addendum | Navigation, touch, safe-area, hierarchy/contrast and material contract; keep #292 deferred | Four paired spec/technical updates, specimen 169:492 and draft page 173:397 | Direction approved; draft corrections/final paired approval pending; runtime certification unverified |
 
 ## Design trace and verification ledger
+
+### Figma completion ledger — 2026-12-07
+
+- Authorization: John, “I approve, complete the figma design”. This approves the
+  proposed direction/contract, not the previously unseen full state set. Existing
+  source revision remains `e588ae278516f123e0df86a43cf96ff0f5d6638e`; no app changes.
+- New editable page: [04 · Native review completion](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=173-397).
+  Created 12 reusable review-body components and 24 screen frames: loaded,
+  update available, saved/not loaded and disabled; initial/scrolled; iPad Pro
+  11-inch portrait (834×1210), landscape (1210×834), iPhone 16 Pro portrait
+  (402×874), all at default text size. Native Apple toolbar/tab/action instances
+  remain editable. Historical frames were preserved. Map vectors are schematic
+  context, not a geographic rendering acceptance target.
+- [Manifest](figma-native-iteration/manifest.json) records every exact frame,
+  local PNG, dimensions, component ID, source revision and status. All 24 exports
+  were opened and inspected. They are **draft Figma renders, not simulator
+  evidence**. Initial phone actions remain below the cards; scrolled frames
+  model the last helper above the floating bar. These are design intentions,
+  not verified app behavior.
+- **Failed QA / work remaining:** landscape map clones retain the obsolete
+  four-section tab illustration beneath the new five-tab toolbar. Remove that
+  cloned chrome without touching historical frames. Some initial/scrolled
+  exports omit expected header/map regions; inspect exact canvas geometry and
+  recapture sequentially to distinguish authoring defects from renderer state.
+  Screenshot requests were batched three at a time; shared renderer state is a
+  hypothesis, not an established cause. Final typography, contrast, touch and
+  safe-area certification remains incomplete. Complete the on-canvas index,
+  portable spec backlinks and lifecycle annotations after corrections; preserve
+  existing expanded-detail, confirmation and failure flow authorities.
+- **External blocker:** Figma rejected the read-only diagnosis with “You've
+  reached the Figma MCP tool call limit for your Full seat on the Professional
+  plan.” Feedback was submitted successfully. Further canvas inspection,
+  correction, index/status updates and screenshots require restored MCP access.
+  The new page itself could not be marked blocked after this rejection; this
+  ledger is the current status authority. Do not implement from the draft or
+  request final visual acceptance before its QA defects are resolved.
+- Verification in this phase: documentation/path review and `git diff --check`;
+  no app tests, build or simulator runs because this is design/documentation only.
+  Prior R1/runtime checks remain historical valid evidence for unchanged source;
+  R2 remains open. No human acceptance, PR approval, merge or closure occurred.
+- Approximate effort for this design phase: discovery/native asset setup 15 min,
+  editable components/screens 20 min, rendered QA/diagnosis 10 min, documentation
+  and delivery 10 min. About 8 min of avoidable recovery: remote style/variable
+  IDs did not resolve across tool calls, SF Pro's imported `wdth` descriptor was
+  rejected, and chart cloning initially scaled labels/retained legacy chrome.
+  Recovery used reimported keys, supported font descriptors and inspected
+  source vectors. One optional offline pixel probe could not run because Pillow
+  is absent; original PNGs were inspected directly. No passing app suite reruns.
 
 ### PR #290 remediation ledger — 2026-12-07
 

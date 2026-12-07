@@ -130,9 +130,13 @@ do not invent unused component variants merely to fill a library.
 
 John requested remediation of the [review and standards addendum](https://github.com/johnbenz13/NavigationFlight/pull/290#issuecomment-7460679684).
 The [paired native-toolbar specimen and review contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492)
-is in review; historical gallery/Pass 04 approvals remain intact. R1 restores
-the existing contrast requirement independently. New visual-contract changes
-await renewed paired approval.
+received direction approval from John on 2026-12-07 (“I approve, complete the
+figma design”). The [complete review iteration](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=173-397)
+is a draft: final rendered QA is blocked by the Figma MCP account limit and final
+paired approval is pending. Historical gallery/Pass 04 approvals remain intact.
+R1 restores the existing contrast requirement independently. The
+[ledger](../evidence/issue-286/README.md#figma-completion-ledger--2026-12-07)
+records the remaining design defects and verification work.
 
 - Measure heading and helper/consequence text against actual rendered backgrounds:
   at least 4.5:1 for normal text and 3:1 for large text. Native semantic styling

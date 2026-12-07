@@ -59,7 +59,13 @@ Existing cockpit behavior remains governed by [Flying a Leg](FLYING-A-LEG_SPEC.m
 John requested the [Apple HIG review findings](https://github.com/johnbenz13/NavigationFlight/pull/290#issuecomment-7460679684)
 be addressed and supplied the desired Back alignment. This correction and its
 [paired editable native-toolbar specimen](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492)
-are **in review**; renewed paired approval is pending. Preserve historical approvals.
+received **direction approval from John on 2026-12-07**: “I approve, complete the
+figma design”. The new [04 · Native review completion](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=173-397)
+contains 24 draft frames (three device/orientation layouts × four action states ×
+initial/scrolled views). Completion is blocked by the Figma MCP account limit
+during rendered QA; the complete state set has not received final paired approval.
+See the [evidence ledger](../evidence/issue-286/README.md#figma-completion-ledger--2026-12-07)
+for defects and remaining work. Preserve historical approvals.
 
 - In regular-width iPad's top-tab presentation, native Back shares the tab bar's
   horizontal band; the route title remains distinct below. On iPhone portrait,

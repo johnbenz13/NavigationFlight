@@ -1,0 +1,55 @@
+Center Add: (368.5, 753.0, 97.0, 50.5); toolbar: (749.0, 100.0, 71.0, 36.0); app: (0.0, 0.0, 834.0, 1210.0)
+Attributes: Application, 0x10b6748c0, pid: 8786, label: 'Navigation Flight'
+Element subtree:
+ →Application, 0x10b6748c0, pid: 8786, label: 'Navigation Flight'
+    Window (Main), 0x10b676d00, {{0.0, 0.0}, {834.0, 1210.0}}
+      Other, 0x10b6770c0, {{0.0, 0.0}, {834.0, 1210.0}}
+      Other, 0x10b677200, {{0.0, 0.0}, {834.0, 1210.0}}
+        Other, 0x10b677340, {{0.0, 0.0}, {834.0, 1210.0}}
+          Other, 0x10b677480, {{0.0, 0.0}, {834.0, 1210.0}}
+            Other, 0x10b6775c0, {{0.0, 0.0}, {834.0, 1210.0}}
+              Other, 0x10b677700, {{0.0, 0.0}, {834.0, 1210.0}}
+                Other, 0x10b677840, {{0.0, 0.0}, {834.0, 1210.0}}
+                  Other, 0x10b677980, {{0.0, 0.0}, {834.0, 1210.0}}
+                    Other, 0x10b677ac0, {{0.0, 0.0}, {834.0, 1210.0}}
+                      Other, 0x10b677c00, {{0.0, 0.0}, {834.0, 1210.0}}
+                        Other, 0x10b677d40, {{0.0, 0.0}, {834.0, 1210.0}}
+                          Other, 0x10b677e80, {{0.0, 0.0}, {834.0, 1210.0}}
+                            NavigationBar, 0x106e83340, {{0.0, 96.0}, {834.0, 106.0}}, identifier: 'Flight Plans'
+                              Other, 0x106e835c0, {{749.0, 100.0}, {71.0, 36.0}}
+                                Other, 0x106e83700, {{749.0, 100.0}, {71.0, 36.0}}
+                                  Button, 0x106e83840, {{749.0, 100.0}, {71.0, 36.0}}, identifier: 'add-flight-plan', label: 'Add Flight Plan'
+                              StaticText, 0x106e83ac0, {{20.0, 153.5}, {183.5, 41.0}}, label: 'Flight Plans'
+                            Other, 0x106e83c00, {{0.0, 0.0}, {834.0, 1210.0}}
+                              Other, 0x106e83980, {{0.0, 0.0}, {834.0, 1210.0}}
+                                Other, 0x106e812c0, {{0.0, 0.0}, {834.0, 1210.0}}
+                                  Other, 0x106e81180, {{0.0, 0.0}, {834.0, 1210.0}}
+                                    Other, 0x109c57e80, {{78.5, 587.5}, {677.0, 216.0}}, identifier: 'empty-flight-plans'
+                                      StaticText, 0x109c56bc0, {{332.0, 587.5}, {170.0, 83.2}}, label: 'No flight plans yet'
+                                      Image, 0x109c56a80, {{395.0, 587.5}, {44.5, 36.0}}, identifier: 'folder', label: 'Move'
+                                      StaticText, 0x109c56d00, {{78.5, 673.8}, {677.0, 49.0}}, label: 'Add a prepared .fplnav plan from Navigation Editor. Saved Flight Plans remain available offline.'
+                                      Button, 0x109c56e40, {{368.5, 753.0}, {97.0, 50.5}}, identifier: 'empty-add-flight-plan', label: 'Add'
+                                        StaticText, 0x109c570c0, {{368.5, 753.0}, {97.0, 50.5}}, label: 'Add'
+                                        Image, 0x109c56f80, {{390.5, 771.0}, {14.0, 14.0}}, identifier: 'plus', label: 'Add'
+                            Toolbar, 0x109c57200, {{0.0, 0.0}, {834.0, 1210.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                              Other, 0x109c57340, {{0.0, 0.0}, {834.0, 1210.0}}
+                Other, 0x109c575c0, {{0.0, 0.0}, {834.0, 1210.0}}
+                  Other, 0x109c57480, {{0.0, 32.0}, {834.0, 44.0}}
+                    Button, 0x109c57700, {{160.8, 36.0}, {56.0, 36.0}}, identifier: 'ToggleSideBar', label: 'Toggle sidebar'
+                    Button, 0x109c57840, {{216.8, 36.0}, {92.5, 36.0}}, identifier: 'cockpit-tab', label: 'Cockpit'
+                      Button, 0x109c57ac0, {{216.8, 36.0}, {92.5, 36.0}}, identifier: 'cockpit-tab', label: 'Cockpit'
+                    Button, 0x109c57980, {{309.2, 36.0}, {122.5, 36.0}}, identifier: 'folder', label: 'Flight Plans', Selected
+                      Button, 0x109c57c00, {{309.2, 36.0}, {122.5, 36.0}}, identifier: 'folder', label: 'Flight Plans', Selected
+                    Button, 0x109c57d40, {{431.8, 36.0}, {84.5, 36.0}}, identifier: 'clock.arrow.circlepath', label: 'Flights'
+                      Button, 0x109c54c80, {{431.8, 36.0}, {84.5, 36.0}}, identifier: 'clock.arrow.circlepath', label: 'Flights'
+                    Button, 0x109c54780, {{516.2, 36.0}, {84.5, 36.0}}, identifier: 'document', label: 'Charts'
+                      Button, 0x109c56940, {{516.2, 36.0}, {84.5, 36.0}}, identifier: 'document', label: 'Charts'
+                    Button, 0x109c54dc0, {{600.8, 36.0}, {72.5, 36.0}}, identifier: 'ellipsis', label: 'More'
+                      Button, 0x109c56300, {{600.8, 36.0}, {72.5, 36.0}}, identifier: 'ellipsis', label: 'More'
+Path to element:
+ →Application, 0x10b6748c0, pid: 8786, label: 'Navigation Flight'
+Query chain:
+ →Find: Target Application 'com.bensaidj.NavigationFlight'
+  Output: {
+    Application, 0x109c54f00, pid: 8786, label: 'Navigation Flight'
+  }

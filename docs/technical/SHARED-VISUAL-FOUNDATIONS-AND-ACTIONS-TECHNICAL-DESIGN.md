@@ -278,3 +278,18 @@ Local previews group role/availability/width variations and footer compositions,
 including mixed Hebrew/English wrapping. Pressed feedback is native rather than
 an artificial preview state. Current evidence and limitations are maintained in
 [one acceptance matrix and ledger](../evidence/issue-286/README.md).
+
+## Issue #288 implementation notes
+
+The empty library's center Add reuses `FlightActionButton(width: .intrinsic)`
+with a system `Label("Add", systemImage: "plus")` and explicit native
+`.titleAndIcon` style. The shared family owns Large sizing and primary capsule
+appearance. The consumer identifier is `empty-add-flight-plan`; the existing
+toolbar identifier and importer callback remain unchanged. No fixed specimen
+width, custom spacing, loading state, navigation or persistence change is added.
+
+The existing loading conditional still substitutes ProgressView. Focused Routine
+coverage reuses UUID-isolated library launch, both real importer/cancel entry
+points, the existing held-request fixture and invalid-input/storage-failure
+paths. See [one acceptance matrix and verification ledger](../evidence/issue-288/README.md)
+for runtime evidence and separate pending human spacing acceptance.

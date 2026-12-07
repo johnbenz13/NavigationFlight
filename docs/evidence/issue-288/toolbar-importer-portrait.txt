@@ -1,0 +1,185 @@
+Device orientation: Unknown
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Portrait
+Application, pid: 10513, label: 'Navigation Flight'
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+   Other, {{-834.0, -1210.0}, {2502.0, 3630.0}}, hitPoint: {417.0, 605.0}
+   Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+    Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+     Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+      Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+       Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+        Other, {{734.0, 42.0}, {1.0, 54.0}}, label: 'Cancel', hitPoint: {734.5, 69.0}
+       Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+        Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+         Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+          Other, {{0.0, 0.0}, {1668.0, 2420.0}}, hitPoint: {417.0, 605.0}
+           Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+            Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+             Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+              Image, {{-150.0, -118.0}, {1134.0, 1478.0}}, hitPoint: {417.0, 605.0}
+              Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+               Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                 Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                  Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                  Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                   Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                    Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                     Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                      Other, {{0.0, 32.0}, {834.0, 1178.0}}, identifier: 'Browse View (Picker)', hitPoint: {417.0, 621.0}
+                       Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                        Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                         Other, {{0.0, 32.0}, {320.0, 1178.0}}, hitPoint: {160.0, 621.0}
+                          Other, {{0.0, 32.0}, {320.0, 1178.0}}, hitPoint: {160.0, 621.0}
+                           Other, {{0.0, 32.0}, {320.0, 1178.0}}, hitPoint: {160.0, 621.0}
+                            Other, {{0.0, 32.0}, {320.0, 1178.0}}, hitPoint: {160.0, 621.0}
+                             Other, {{0.0, 32.0}, {320.0, 1178.0}}, identifier: 'Browse View', hitPoint: {160.0, 621.0}
+                              CollectionView, {{0.0, 32.0}, {320.0, 1178.0}}, identifier: 'Browse View', hitPoint: {160.0, 621.0}
+                               Other, {{-16.0, -2324.0}, {352.0, 2518.0}}, hitPoint: {168.0, 97.0}
+                               Other, {{0.0, 32.0}, {320.0, 1178.0}}, hitPoint: {160.0, 621.0}
+                                Other, {{0.0, 32.0}, {320.0, 104.0}}, hitPoint: {160.0, 84.0}
+                               Other, {{0.0, 32.0}, {320.0, 1178.0}}, hitPoint: {160.0, 621.0}
+                               Cell, {{16.0, 96.0}, {288.0, 44.0}}, identifier: 'DOC.sidebar.item.Recents', label: 'Recents', Selected, hitPoint: {160.0, 118.0}
+                                Other, {{16.0, 96.0}, {288.0, 44.0}}, hitPoint: {160.0, 118.0}
+                                 Other, {{16.0, 96.0}, {288.0, 44.0}}, hitPoint: {160.0, 118.0}
+                                  Other, {{16.0, 96.0}, {288.0, 44.0}}, hitPoint: {160.0, 118.0}
+                                Other, {{16.0, 96.0}, {288.0, 44.0}}, hitPoint: {160.0, 118.0}
+                                 Image, {{33.0, 105.0}, {26.0, 26.0}}, identifier: 'clock', label: 'clock', hitPoint: {46.0, 118.0}
+                                 StaticText, {{70.0, 108.0}, {63.5, 20.5}}, label: 'Recents', hitPoint: {101.8, 118.2}
+                               Cell, {{16.0, 140.0}, {288.0, 44.0}}, identifier: 'DOC.sidebar.item.Shared', label: 'Shared', hitPoint: {160.0, 162.0}
+                                Other, {{16.0, 140.0}, {288.0, 44.0}}, hitPoint: {160.0, 162.0}
+                                Other, {{16.0, 140.0}, {288.0, 44.0}}, hitPoint: {160.0, 162.0}
+                                 Image, {{28.5, 149.5}, {35.0, 25.0}}, identifier: 'person.2', label: 'Two people', hitPoint: {46.0, 162.0}
+                                 StaticText, {{70.0, 152.0}, {54.5, 20.5}}, label: 'Shared', hitPoint: {97.2, 162.2}
+                               Other, {{-16.0, 194.0}, {352.0, 142.0}}, hitPoint: {168.0, 265.0}
+                               Cell, {{16.0, 194.0}, {288.0, 44.0}}, identifier: 'DOC.sidebar.header.Locations', label: 'Locations', hitPoint: {160.0, 216.0}
+                                Other, {{16.0, 194.0}, {288.0, 44.0}}, hitPoint: {160.0, 216.0}
+                                Other, {{16.0, 194.0}, {258.0, 44.0}}, hitPoint: {145.0, 216.0}
+                                 StaticText, {{32.0, 206.0}, {76.0, 20.5}}, label: 'Locations', hitPoint: {70.0, 216.2}
+                                Other, {{259.0, 194.0}, {44.0, 44.0}}, identifier: 'DOC.sidebar.header.Locations', label: 'Locations', hitPoint: {281.0, 216.0}
+                                 Image, {{274.2, 210.8}, {14.0, 10.5}}, identifier: 'chevron.forward', label: 'Forward', hitPoint: {281.2, 216.0}
+                                Other, {{259.0, 194.0}, {44.0, 44.0}}, identifier: 'DOC.sidebar.header.Locations', label: 'Locations', hitPoint: {281.0, 216.0}
+                                 Image, {{274.2, 210.8}, {14.0, 10.5}}, identifier: 'chevron.forward', label: 'Forward', hitPoint: {281.2, 216.0}
+                               Cell, {{16.0, 238.0}, {288.0, 44.0}}, identifier: 'DOC.sidebar.item.iCloud Drive', label: 'iCloud Drive', hitPoint: {160.0, 260.0}
+                                Other, {{16.0, 238.0}, {288.0, 44.0}}, hitPoint: {160.0, 260.0}
+                                Other, {{16.0, 238.0}, {288.0, 44.0}}, hitPoint: {160.0, 260.0}
+                                 Image, {{30.5, 249.0}, {31.0, 22.5}}, identifier: 'icloud', label: 'iCloud', hitPoint: {46.0, 260.2}
+                                 StaticText, {{70.0, 250.0}, {92.5, 20.5}}, label: 'iCloud Drive', hitPoint: {116.2, 260.2}
+                               Cell, {{16.0, 282.0}, {288.0, 44.0}}, identifier: 'DOC.sidebar.item.On My iPad', label: 'On My iPad', hitPoint: {160.0, 304.0}
+                                Other, {{16.0, 282.0}, {288.0, 44.0}}, hitPoint: {160.0, 304.0}
+                                Other, {{16.0, 282.0}, {288.0, 44.0}}, hitPoint: {160.0, 304.0}
+                                 Image, {{34.5, 290.0}, {23.0, 28.0}}, identifier: 'ipad', label: 'iPad', hitPoint: {46.0, 304.0}
+                                 StaticText, {{70.0, 294.0}, {87.0, 20.5}}, label: 'On My iPad', hitPoint: {113.5, 304.2}
+                               Other, {{-16.0, 336.0}, {352.0, 2914.0}}, hitPoint: {168.0, 773.0}
+                               Cell, {{16.0, 336.0}, {288.0, 44.0}}, identifier: 'DOC.sidebar.header.Tags', label: 'Tags', hitPoint: {160.0, 358.0}
+                                Other, {{16.0, 336.0}, {288.0, 44.0}}, hitPoint: {160.0, 358.0}
+                                Other, {{16.0, 336.0}, {258.0, 44.0}}, hitPoint: {145.0, 358.0}
+                                 StaticText, {{32.0, 348.0}, {37.0, 20.5}}, label: 'Tags', hitPoint: {50.5, 358.2}
+                                Other, {{259.0, 336.0}, {44.0, 44.0}}, identifier: 'DOC.sidebar.header.Tags', label: 'Tags', hitPoint: {281.0, 358.0}
+                                 Image, {{274.2, 352.8}, {14.0, 10.5}}, identifier: 'chevron.forward', label: 'Forward', hitPoint: {281.2, 358.0}
+                                Other, {{259.0, 336.0}, {44.0, 44.0}}, identifier: 'DOC.sidebar.header.Tags', label: 'Tags', hitPoint: {281.0, 358.0}
+                                 Image, {{274.2, 352.8}, {14.0, 10.5}}, identifier: 'chevron.forward', label: 'Forward', hitPoint: {281.2, 358.0}
+                               Cell, {{16.0, 380.0}, {288.0, 44.0}}, identifier: 'DOC.sidebar.item.Red', label: 'Red', hitPoint: {160.0, 402.0}
+                                Other, {{16.0, 380.0}, {288.0, 44.0}}, hitPoint: {160.0, 402.0}
+                                Other, {{16.0, 380.0}, {288.0, 44.0}}, hitPoint: {160.0, 402.0}
+                                 Image, {{37.0, 393.0}, {18.0, 18.0}}, hitPoint: {46.0, 402.0}
+                                 StaticText, {{70.0, 392.0}, {30.0, 20.5}}, label: 'Red', hitPoint: {85.0, 402.2}
+                               Cell, {{16.0, 424.0}, {288.0, 44.0}}, identifier: 'DOC.sidebar.item.Orange', label: 'Orange', hitPoint: {160.0, 446.0}
+                                Other, {{16.0, 424.0}, {288.0, 44.0}}, hitPoint: {160.0, 446.0}
+                                Other, {{16.0, 424.0}, {288.0, 44.0}}, hitPoint: {160.0, 446.0}
+                                 Image, {{37.0, 437.0}, {18.0, 18.0}}, hitPoint: {46.0, 446.0}
+                                 StaticText, {{70.0, 436.0}, {56.5, 20.5}}, label: 'Orange', hitPoint: {98.2, 446.2}
+                               Cell, {{16.0, 468.0}, {288.0, 44.0}}, identifier: 'DOC.sidebar.item.Yellow', label: 'Yellow', hitPoint: {160.0, 490.0}
+                                Other, {{16.0, 468.0}, {288.0, 44.0}}, hitPoint: {160.0, 490.0}
+                                Other, {{16.0, 468.0}, {288.0, 44.0}}, hitPoint: {160.0, 490.0}
+                                 Image, {{37.0, 481.0}, {18.0, 18.0}}, hitPoint: {46.0, 490.0}
+                                 StaticText, {{70.0, 480.0}, {48.5, 20.5}}, label: 'Yellow', hitPoint: {94.2, 490.2}
+                               Cell, {{16.0, 512.0}, {288.0, 44.0}}, identifier: 'DOC.sidebar.item.Green', label: 'Green', hitPoint: {160.0, 534.0}
+                                Other, {{16.0, 512.0}, {288.0, 44.0}}, hitPoint: {160.0, 534.0}
+                                Other, {{16.0, 512.0}, {288.0, 44.0}}, hitPoint: {160.0, 534.0}
+                                 Image, {{37.0, 525.0}, {18.0, 18.0}}, hitPoint: {46.0, 534.0}
+                                 StaticText, {{70.0, 524.0}, {46.5, 20.5}}, label: 'Green', hitPoint: {93.2, 534.2}
+                               Cell, {{16.0, 556.0}, {288.0, 44.0}}, identifier: 'DOC.sidebar.item.Blue', label: 'Blue', hitPoint: {160.0, 578.0}
+                                Other, {{16.0, 556.0}, {288.0, 44.0}}, hitPoint: {160.0, 578.0}
+                                Other, {{16.0, 556.0}, {288.0, 44.0}}, hitPoint: {160.0, 578.0}
+                                 Image, {{37.0, 569.0}, {18.0, 18.0}}, hitPoint: {46.0, 578.0}
+                                 StaticText, {{70.0, 568.0}, {33.5, 20.5}}, label: 'Blue', hitPoint: {86.8, 578.2}
+                               Cell, {{16.0, 600.0}, {288.0, 44.0}}, identifier: 'DOC.sidebar.item.Purple', label: 'Purple', hitPoint: {160.0, 622.0}
+                                Other, {{16.0, 600.0}, {288.0, 44.0}}, hitPoint: {160.0, 622.0}
+                                Other, {{16.0, 600.0}, {288.0, 44.0}}, hitPoint: {160.0, 622.0}
+                                 Image, {{37.0, 613.0}, {18.0, 18.0}}, hitPoint: {46.0, 622.0}
+                                 StaticText, {{70.0, 612.0}, {49.5, 20.5}}, label: 'Purple', hitPoint: {94.8, 622.2}
+                               Cell, {{16.0, 644.0}, {288.0, 44.0}}, identifier: 'DOC.sidebar.item.Gray', label: 'Gray', hitPoint: {160.0, 666.0}
+                                Other, {{16.0, 644.0}, {288.0, 44.0}}, hitPoint: {160.0, 666.0}
+                                Other, {{16.0, 644.0}, {288.0, 44.0}}, hitPoint: {160.0, 666.0}
+                                 Image, {{37.0, 657.0}, {18.0, 18.0}}, hitPoint: {46.0, 666.0}
+                                 StaticText, {{70.0, 656.0}, {36.0, 20.5}}, label: 'Gray', hitPoint: {88.0, 666.2}
+                               Cell, {{16.0, 688.0}, {288.0, 44.0}}, identifier: 'DOC.sidebar.item.Work', label: 'Work', hitPoint: {160.0, 710.0}
+                                Other, {{16.0, 688.0}, {288.0, 44.0}}, hitPoint: {160.0, 710.0}
+                                Other, {{16.0, 688.0}, {288.0, 44.0}}, hitPoint: {160.0, 710.0}
+                                 Image, {{37.5, 701.5}, {17.0, 17.0}}, hitPoint: {46.0, 710.0}
+                                 StaticText, {{70.0, 700.0}, {40.0, 20.5}}, label: 'Work', hitPoint: {90.0, 710.2}
+                               Cell, {{16.0, 732.0}, {288.0, 44.0}}, identifier: 'DOC.sidebar.item.Home', label: 'Home', hitPoint: {160.0, 754.0}
+                                Other, {{16.0, 732.0}, {288.0, 44.0}}, hitPoint: {160.0, 754.0}
+                                Other, {{16.0, 732.0}, {288.0, 44.0}}, hitPoint: {160.0, 754.0}
+                                 Image, {{37.5, 745.5}, {17.0, 17.0}}, hitPoint: {46.0, 754.0}
+                                 StaticText, {{70.0, 744.0}, {45.5, 20.5}}, label: 'Home', hitPoint: {92.8, 754.2}
+                               Cell, {{16.0, 776.0}, {288.0, 44.0}}, identifier: 'DOC.sidebar.item.Important', label: 'Important', hitPoint: {160.0, 798.0}
+                                Other, {{16.0, 776.0}, {288.0, 44.0}}, hitPoint: {160.0, 798.0}
+                                Other, {{16.0, 776.0}, {288.0, 44.0}}, hitPoint: {160.0, 798.0}
+                                 Image, {{37.5, 789.5}, {17.0, 17.0}}, hitPoint: {46.0, 798.0}
+                                 StaticText, {{70.0, 788.0}, {74.5, 20.5}}, label: 'Important', hitPoint: {107.2, 798.2}
+                               Other, {{287.0, 96.0}, {30.0, 1114.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {302.0, 653.0}
+                                Other, {{314.0, 454.0}, {3.0, 753.0}}, hitPoint: {315.5, 830.5}
+                               Other, {{30.0, 1177.0}, {290.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%, hitPoint: {175.0, 1192.0}
+                                Other, {{28.5, 1204.0}, {288.5, 3.0}}, hitPoint: {172.8, 1205.5}
+                               Other, {{287.0, 96.0}, {30.0, 1114.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {302.0, 653.0}
+                                Other, {{314.0, 454.0}, {3.0, 753.0}}, hitPoint: {315.5, 830.5}
+                               Other, {{30.0, 1177.0}, {290.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%, hitPoint: {175.0, 1192.0}
+                                Other, {{28.5, 1204.0}, {288.5, 3.0}}, hitPoint: {172.8, 1205.5}
+                           NavigationBar, {{0.0, 42.0}, {320.0, 54.0}}, identifier: 'DOCSidebarView', hitPoint: {160.0, 69.0}
+                            Button, {{14.0, 46.0}, {36.0, 36.0}}, label: 'Cancel', hitPoint: {32.0, 64.0}
+                            Button, {{270.0, 46.0}, {36.0, 36.0}}, label: 'More', hitPoint: {288.0, 64.0}
+                           Toolbar, {{0.0, 32.0}, {320.0, 1178.0}}, identifier: 'Toolbar', label: 'Toolbar', hitPoint: {160.0, 621.0}
+                            Other, {{0.0, 32.0}, {320.0, 1178.0}}, hitPoint: {160.0, 621.0}
+                          Other, {{0.0, 32.0}, {320.0, 1178.0}}, hitPoint: {160.0, 621.0}
+                           Other, {{0.0, 32.0}, {320.0, 1178.0}}, hitPoint: {160.0, 621.0}
+                            Other, {{0.0, 32.0}, {320.0, 1178.0}}, hitPoint: {160.0, 621.0}
+                             Other, {{0.0, 32.0}, {320.0, 1178.0}}, hitPoint: {160.0, 621.0}
+                              Other, {{0.0, 32.0}, {320.0, 1178.0}}, hitPoint: {160.0, 621.0}
+                               Other, {{0.0, 32.0}, {320.0, 1210.0}}, hitPoint: {160.0, 621.0}
+                             Other, {{0.0, 32.0}, {320.0, 1178.0}}, hitPoint: {160.0, 621.0}
+                              Other, {{0.0, 32.0}, {320.0, 1210.0}}, hitPoint: {160.0, 621.0}
+                         Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                          Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                           Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                           Other, {{0.0, 32.0}, {834.0, 1178.0}}, identifier: 'DOC.browsingRoot Source: com.apple.DocumentManager.RecentDocuments, Title: Recents', hitPoint: {417.0, 621.0}
+                            NavigationBar, {{0.0, 42.0}, {834.0, 54.0}}, identifier: 'FullDocumentManagerViewControllerNavigationBar', hitPoint: {417.0, 69.0}
+                             Button, {{334.0, 46.0}, {36.0, 36.0}}, identifier: 'DOC.navBarButton.backInHistory', label: 'Back', Disabled, hitPoint: {352.0, 64.0}
+                             Button, {{386.0, 46.0}, {36.0, 36.0}}, identifier: 'DOC.navBarButton.forwardInHistory', label: 'Forward', Disabled, hitPoint: {404.0, 64.0}
+                             StaticText, {{438.0, 53.5}, {64.5, 21.0}}, label: 'Recents', hitPoint: {470.2, 64.0}
+                             Button, {{728.0, 46.0}, {36.0, 36.0}}, identifier: 'DOC.itemCollectionMenuButton.Icons', label: 'Icons', hitPoint: {746.0, 64.0}
+                             Button, {{784.0, 46.0}, {36.0, 36.0}}, label: 'Search', hitPoint: {802.0, 64.0}
+                            Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                             Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                              Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                               Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                                Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                                 Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                                  Image, {{549.0, 581.0}, {56.0, 56.5}}, identifier: 'clock.fill', label: 'clock', hitPoint: {577.0, 609.2}
+                                  StaticText, {{518.0, 652.0}, {118.0, 27.0}}, label: 'No Recents', hitPoint: {577.0, 665.5}
+                                  StaticText, {{420.5, 681.5}, {313.0, 18.5}}, label: 'Recently opened documents will appear here.', hitPoint: {577.0, 690.8}
+                            Toolbar, {{0.0, 32.0}, {834.0, 1178.0}}, identifier: 'Toolbar', label: 'Toolbar', hitPoint: {417.0, 621.0}
+                             Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                         Toolbar, {{0.0, 32.0}, {834.0, 1178.0}}, identifier: 'Toolbar', label: 'Toolbar', hitPoint: {417.0, 621.0}
+                          Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                       Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                        Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+                   Other, {{0.0, 32.0}, {834.0, 1178.0}}, hitPoint: {417.0, 621.0}
+            Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+   Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}

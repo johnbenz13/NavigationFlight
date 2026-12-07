@@ -441,10 +441,14 @@ private struct FlightPlansEmptyView: View {
             if isLoading {
                 ProgressView()
             } else {
-                Button("Add", systemImage: "plus", action: onAdd)
-                    .buttonStyle(.borderedProminent)
+                FlightActionButton(width: .intrinsic, action: onAdd) {
+                    Label("Add", systemImage: "plus")
+                        .labelStyle(.titleAndIcon)
+                }
+                .accessibilityIdentifier("empty-add-flight-plan")
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("empty-flight-plans")
     }
 }

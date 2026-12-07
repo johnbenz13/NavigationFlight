@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "C0E0335A-DF91-4967-86C4-D0857E537564.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 loading portrait_0_C89601E3-801B-4FE9-8F99-2C73A3DC8AAF.png",
+        "timestamp" : 1796656940.285
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testEmptyFlightPlansLoadingPreservesActionsAfterRefresh()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testEmptyFlightPlansLoadingPreservesActionsAfterRefresh"
+  }
+]

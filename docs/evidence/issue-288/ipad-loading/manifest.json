@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "6624796A-6595-4DC9-8DAF-896B4D7C5858.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 loading portrait_0_B1A08C6B-6B3E-412C-8DAF-785FF9E4CE39.png",
+        "timestamp" : 1796658915.946
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testEmptyFlightPlansLoadingPreservesActionsAfterRefresh()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testEmptyFlightPlansLoadingPreservesActionsAfterRefresh"
+  }
+]

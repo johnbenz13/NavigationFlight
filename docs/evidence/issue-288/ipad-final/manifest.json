@@ -1,0 +1,98 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "3EFCC790-C8AC-4C1C-B91D-535B7FD87627.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 after cancel landscape_0_E01F9B65-2BF7-4987-AB66-B3FE6416DA22.png",
+        "timestamp" : 1796660226.362
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "5F134E14-937E-4451-B35E-8DB36166F24A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 importer add-flight-plan landscape_0_F15EDB8C-8DDB-4F12-8272-9DE8DBA471B8.png",
+        "timestamp" : 1796660223.534
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "36D1208B-2B78-4A26-BC34-CE5895E5D416.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 importer empty-add-flight-plan landscape_0_3C363F2B-7D6C-4AB1-B9BE-8AFECE479527.png",
+        "timestamp" : 1796660218.346
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "35B28E3E-50CD-414E-AB97-E261A9411754.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 geometry landscape_0_3E2AA7F8-5284-4DC5-80DD-3CC0A61B7F9F.txt",
+        "timestamp" : 1796660214.432
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "B0E2AE2E-672E-4D61-8954-91AC0F7C304E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 empty Add landscape_0_E22369B5-ECD1-4200-8767-A51262FEE94B.png",
+        "timestamp" : 1796660214.17
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "89AE3D96-7040-44B8-A00D-2B852B306E53.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 after cancel portrait_0_88C8E622-55CB-4C17-87EC-E739BDC87937.png",
+        "timestamp" : 1796660211.015
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "9E94288E-99B2-4653-9B5B-BE2057607D90.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 importer add-flight-plan portrait_0_FB59D03B-94B6-455B-9095-4E7AF368C49D.png",
+        "timestamp" : 1796660208.199
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "41798132-2CFC-4C59-99C5-B2F57CA5E469.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 importer empty-add-flight-plan portrait_0_F3D7D2EB-9361-414E-8468-0C77C3E0B06B.png",
+        "timestamp" : 1796660202.986
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "8D4AEDE6-78EC-48FD-9488-F1D23B34AA4E.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 geometry portrait_0_BF3F7D74-59D6-4920-98D9-751D5BCB64F9.txt",
+        "timestamp" : 1796660196.657
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+        "deviceName" : "UIEvidence-iPad",
+        "exportedFileName" : "F2637BA0-50B1-4EF5-9D25-BBA8B35B4701.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "288 empty Add portrait_0_F3FC26E4-E5F0-44EB-8CBA-74E5DC4A3B7B.png",
+        "timestamp" : 1796660196.526
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testFreshLaunchShowsEmptyFlightPlans()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testFreshLaunchShowsEmptyFlightPlans"
+  }
+]

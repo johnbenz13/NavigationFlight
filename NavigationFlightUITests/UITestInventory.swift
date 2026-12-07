@@ -148,6 +148,7 @@ enum UITestInventory {
         "NavigationFlightUITests/testEditorV10ImportOutcomesKeepExistingFlightAndLibrary()",
         "NavigationFlightUITests/testEditorV10ImportReopensForSeparateInspectionAndLoad()",
         "NavigationFlightUITests/testEditorV10ImportReopensInIPadLandscape()",
+        "NavigationFlightUITests/testEmptyFlightPlansLoadingPreservesActionsAfterRefresh()",
         "NavigationFlightUITests/testExportFailureExplainsNoFileWasSharedAndOffersRetry()",
         "NavigationFlightUITests/testFailedDeletionPreservesDetailAndOffersRetry()",
         "NavigationFlightUITests/testFailedLoadPreservesOriginalFlightAndInspection()",

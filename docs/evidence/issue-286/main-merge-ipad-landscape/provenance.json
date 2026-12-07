@@ -62,5 +62,10 @@
       "pixelHeight": 1668,
       "sha256": "44a4a7e7e53c3eca0929fbb0f3371ecdb779209a7ff71094f102781627e4a731"
     }
-  ]
+  ],
+  "sourcePatchArchive": {
+    "path": "source.patch.gz",
+    "uncompressedSHA256": "a6685500ee34962e6a7ebf2c03ce845041a0bddf2c9464ff632b6251576f42bb",
+    "note": "Lossless original exporter patch; compressed to preserve context whitespace without repository whitespace-check errors."
+  }
 }

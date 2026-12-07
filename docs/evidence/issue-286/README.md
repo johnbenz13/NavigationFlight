@@ -114,7 +114,10 @@ Approximate effort: merge/conflict diagnosis 5min; resolution/inventory 4min;
 build/test/evidence 14min; documentation/delivery 3min (some phases overlap).
 No failed UI-test reruns. Overhead: inventory correction required one repeated
 policy check; sandboxed simulator query and evidence export needed elevated access;
-exports reused the same original result. Phone used a separate derived-data path
+exports reused the same original result. Raw source-patch exports triggered whitespace errors at the merge checkpoint;
+lossless gzip archives preserve original bytes and record their hashes. A follow-up
+evidence packaging commit corrects the check; no application tests were rerun.
+Phone used a separate derived-data path
 for concurrent verification, adding compilation time. Existing unit-target and
 removal-error baseline limitations remain; no full-domain-suite pass is claimed.
 

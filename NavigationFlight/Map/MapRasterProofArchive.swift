@@ -117,9 +117,9 @@ enum MapRasterProofArchive {
     private static func make(_ fixture: Fixture) -> Data {
         var ids: [UInt64] = []
         for zoom in minimumZoom...fixture.maximumZoom {
-            let scale = 1 << (zoom - minimumZoom)
-            for x in ((anchorX - 1) * scale)..<((anchorX + 1) * scale) {
-                for y in ((anchorY - 1) * scale)..<((anchorY + 2) * scale) {
+            let bounds = tileBounds(at: zoom)
+            for x in bounds.x {
+                for y in bounds.y {
                     ids.append(tileID(z: zoom, x: x, y: y))
                 }
             }
@@ -182,9 +182,14 @@ enum MapRasterProofArchive {
 
     static func containsTile(z: Int, x: Int, y: Int, maximumZoom: Int) -> Bool {
         guard (minimumZoom...maximumZoom).contains(z) else { return false }
-        let scale = 1 << (z - minimumZoom)
-        return ((anchorX - 1) * scale..<((anchorX + 1) * scale)).contains(x)
-            && ((anchorY - 1) * scale..<((anchorY + 2) * scale)).contains(y)
+        let bounds = tileBounds(at: z)
+        return bounds.x.contains(x) && bounds.y.contains(y)
+    }
+
+    private static func tileBounds(at zoom: Int) -> (x: Range<Int>, y: Range<Int>) {
+        let scale = 1 << (zoom - minimumZoom)
+        return (((anchorX - 1) * scale)..<((anchorX + 1) * scale),
+                ((anchorY - 1) * scale)..<((anchorY + 2) * scale))
     }
 
     private static func longitude(at x: Int) -> Double {

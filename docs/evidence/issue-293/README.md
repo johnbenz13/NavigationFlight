@@ -34,9 +34,11 @@ Full detail enables z14. **Frame covered area** moves to the known covered
 viewpoint. Selecting Compact from z14 exercises the clamp. Use **Pan to coverage
 edge** to see the raster end while the route continues. **Pan beyond coverage**
 uses a blank viewport where the three candidate faults can be compared without
-moving the camera. Reload the style and use **Deliver old tile error** to replay
-a synthetic error carrying the original MapLibre source ID through the same
-handler as real tile events.
+moving the camera. After selecting a new raster, use **Deliver old tile error**
+to replay a superseded request in the same style. Select Full detail and frame
+the covered area at z14, then reload the style to verify the selected fixture and
+request survive. Use **Deliver old tile error** again to replay the prior style's
+callback through the same handler as real tile events.
 
 ## Renderer contract for MAP-04
 

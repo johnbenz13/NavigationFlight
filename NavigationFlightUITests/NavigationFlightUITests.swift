@@ -7063,8 +7063,17 @@ final class NavigationFlightUITests: ScopedUITestCase {
         XCTAssertEqual(unmapped.outcome, "ready")
         XCTAssertNotEqual(unmapped.source, uncovered.source)
         assertRasterContext(unmapped, matches: uncovered, zoom: 13)
+        let uncoveredSource = try XCTUnwrap(unmapped.source)
+        _ = try rasterState(of: proof, action: "compact", changedSource: uncoveredSource)
         XCTAssertLessThan(try rasterPixels(fullDetail: false, matching: { $0 < 0.015 }), 0.015)
         captureEvidence("293-valid-uncovered")
+
+        let superseded = try rasterCommand("stale", using: proof, in: app)
+        XCTAssertEqual(superseded.ignoredError, compact.source)
+        XCTAssertEqual(superseded.source, uncoveredSource)
+        XCTAssertEqual(superseded.generation, unmapped.generation)
+        XCTAssertEqual(superseded.layers, unmapped.layers)
+        assertRasterContext(superseded, matches: unmapped, zoom: 13)
 
         for failure in ["missing", "truncated", "unusable"] {
             let rejected = try rasterCommand(failure, using: proof, in: app)
@@ -7076,20 +7085,32 @@ final class NavigationFlightUITests: ScopedUITestCase {
             assertRasterContext(rejected, matches: unmapped, zoom: 13)
         }
 
+        _ = try rasterCommand("full", using: proof, in: app)
+        let fullBeforeReload = try rasterCommand("frame", using: proof, in: app)
+        let fullSource = try XCTUnwrap(fullBeforeReload.source)
+        XCTAssertTrue(fullSource.hasPrefix("proof-full-"))
+        XCTAssertEqual(fullBeforeReload.camera[2], 14, accuracy: 0.001)
+        XCTAssertEqual(fullBeforeReload.flight, unmapped.flight)
+        XCTAssertGreaterThan(try rasterPixels(fullDetail: true, matching: { $0 > 0.12 }), 0.12)
+        captureEvidence("293-full-before-reload")
+
         let reloaded = try rasterCommand("reload", using: proof, in: app)
-        XCTAssertEqual(reloaded.generation, unmapped.generation + 1)
-        XCTAssertTrue(reloaded.source?.hasPrefix("proof-compact-") == true)
-        XCTAssertNotEqual(reloaded.source, unmapped.source)
+        XCTAssertEqual(reloaded.generation, fullBeforeReload.generation + 1)
+        let reloadedSource = fullSource.replacingOccurrences(of: "-s\(fullBeforeReload.generation)-",
+                                                             with: "-s\(reloaded.generation)-")
+        XCTAssertEqual(reloaded.source, reloadedSource, "Reload preserves the committed request and fixture")
         XCTAssertEqual(reloaded.layers.filter { !$0.hasPrefix("proof-") },
-                       compact.layers.filter { !$0.hasPrefix("proof-") })
-        assertRasterContext(reloaded, matches: unmapped, zoom: 13)
+                       fullBeforeReload.layers.filter { !$0.hasPrefix("proof-") })
+        assertRasterContext(reloaded, matches: fullBeforeReload, zoom: 14)
+        _ = try rasterState(of: proof, action: "reload", parsedZoom: 14, changedSource: reloadedSource)
+
         let stale = try rasterCommand("stale", using: proof, in: app)
-        XCTAssertEqual(stale.ignoredError, unmapped.source)
-        XCTAssertEqual(stale.source, reloaded.source)
+        XCTAssertEqual(stale.ignoredError, fullSource)
+        XCTAssertEqual(stale.source, reloadedSource)
+        XCTAssertEqual(stale.generation, reloaded.generation)
         XCTAssertEqual(stale.layers, reloaded.layers)
-        assertRasterContext(stale, matches: reloaded, zoom: 13)
-        _ = try rasterCommand("edge", using: proof, in: app)
-        XCTAssertGreaterThan(try rasterPixels(fullDetail: false, matching: { $0 > 0.03 }), 0.03)
+        assertRasterContext(stale, matches: reloaded, zoom: 14)
+        XCTAssertGreaterThan(try rasterPixels(fullDetail: true, matching: { $0 > 0.12 }), 0.12)
         captureEvidence("293-style-reloaded")
         XCTAssertTrue(app.buttons["waypoint-identified"].exists)
         XCTAssertFalse(app.descendants(matching: .any)["cockpit-time"].firstMatch.label.contains("Not started"))
@@ -7108,6 +7129,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
         let outcome: String
         let source: String?
         let maximumParsedZoom: Int?
+        let sourceChanged: Bool
         let candidate: String?
         let generation: Int
         let map: String
@@ -7127,15 +7149,19 @@ final class NavigationFlightUITests: ScopedUITestCase {
     }
 
     @MainActor
-    private func rasterState(of proof: XCUIElement, action: String, parsedZoom: Int? = nil) throws -> RasterProofState {
+    private func rasterState(
+        of proof: XCUIElement, action: String, parsedZoom: Int? = nil, changedSource: String? = nil
+    ) throws -> RasterProofState {
         func decode() -> RasterProofState? {
             guard let value = proof.value as? String else { return nil }
             return try? JSONDecoder().decode(RasterProofState.self, from: Data(value.utf8))
         }
         let matches = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
             MainActor.assumeIsolated {
-                guard let state = decode(), state.action == action else { return false }
-                return parsedZoom == nil || state.maximumParsedZoom == parsedZoom
+                guard let state = decode(), state.action == action,
+                      parsedZoom == nil || state.maximumParsedZoom == parsedZoom else { return false }
+                guard let changedSource else { return true }
+                return state.source == changedSource && state.sourceChanged
             }
         }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [matches], timeout: 10), .completed, String(describing: proof.value))

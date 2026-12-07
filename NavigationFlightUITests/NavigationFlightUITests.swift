@@ -3835,6 +3835,160 @@ final class NavigationFlightUITests: ScopedUITestCase {
     }
 
     @MainActor
+    func testEditorV10ImportReopensForSeparateInspectionAndLoad() throws {
+        XCUIDevice.shared.orientation = .portrait
+        try verifyEditorV10ImportReopens(screenshotOrientation: "portrait")
+    }
+
+    @MainActor
+    func testEditorV10ImportReopensInIPadLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Requires iPad landscape")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        try verifyEditorV10ImportReopens(screenshotOrientation: "landscape")
+    }
+
+    @MainActor
+    private func verifyEditorV10ImportReopens(screenshotOrientation: String) throws {
+        var projectFile = try XCTUnwrap(JSONSerialization.jsonObject(with: editorV10PlanData()) as? [String: Any])
+        var workspace = try XCTUnwrap(projectFile["workspace"] as? [String: Any])
+        workspace["selectedMapId"] = "issue-295-unknown-map"
+        projectFile["workspace"] = workspace
+        let data = try JSONSerialization.data(withJSONObject: projectFile)
+        let title = try projectTitle(in: data)
+        let previous = try changingIdentity(in: oneLegPlanData())
+        let app = launchFlightPlans(
+            seedData: [previous], importData: data, loadedPlanData: previous,
+            offline: true, positionCheckFixture: "unavailable"
+        )
+
+        let added = app.alerts["Flight Plan added"]
+        XCTAssertTrue(added.waitForExistence(timeout: 5))
+        captureEvidence("295 saved \(screenshotOrientation)")
+        added.buttons["Done"].tap()
+
+        let previousRow = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Alternate Flight Plan")).firstMatch
+        let importedRow = app.buttons["flight-plan-row-00000000-0000-4000-8000-000000000295"]
+        XCTAssertTrue(importedRow.waitForExistence(timeout: 5))
+        XCTAssertTrue(importedRow.label.contains(title))
+        XCTAssertFalse(importedRow.label.contains("Loaded in Cockpit"))
+        XCTAssertTrue(previousRow.label.contains("Loaded in Cockpit"))
+
+        app.terminate()
+        // Reuse the on-disk library without supplying the original source or any seeds.
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_LIBRARY_PLANS")
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_IMPORT_PLAN")
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_LOADED_PLAN")
+        app.launchForTesting()
+
+        XCTAssertTrue(importedRow.waitForExistence(timeout: 5))
+        captureEvidence("295 reopened library \(screenshotOrientation)")
+        importedRow.tap()
+        let load = app.buttons["load-in-cockpit"]
+        XCTAssertTrue(load.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["start-leg"].exists)
+        captureEvidence("295 inspection \(screenshotOrientation)")
+        load.tap()
+        XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.descendants(matching: .any)["cockpit-time"].label.contains("Running"))
+        captureEvidence("295 explicit load \(screenshotOrientation)")
+    }
+
+    @MainActor
+    func testEditorV10ImportOutcomesKeepExistingFlightAndLibrary() throws {
+        XCUIDevice.shared.orientation = .portrait
+        let source = try editorV10PlanData()
+        let title = try projectTitle(in: source)
+        let app = launchFlightPlans(
+            seedData: [source], importData: source, loadedPlanData: source,
+            positionCheckFixture: "unavailable"
+        )
+        let alreadyImported = app.alerts["Already imported"]
+        XCTAssertTrue(alreadyImported.waitForExistence(timeout: 5))
+        captureEvidence("295 same revision portrait")
+        alreadyImported.buttons["Done"].tap()
+
+        let savedRow = app.buttons["flight-plan-row-00000000-0000-4000-8000-000000000295"]
+        XCTAssertTrue(savedRow.label.contains("Loaded in Cockpit"))
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            app.buttons["add-flight-plan"].tap()
+            let pickerCancel = app.buttons["Cancel"]
+            XCTAssertTrue(pickerCancel.waitForExistence(timeout: 5))
+            captureEvidence("295 picker portrait")
+            pickerCancel.tap()
+            XCTAssertTrue(savedRow.label.contains("Loaded in Cockpit"))
+            XCTAssertFalse(app.alerts.firstMatch.exists)
+        }
+
+        // All subsequent launches use the saved revision already in the library.
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_LIBRARY_PLANS")
+        let older = try changingRevision(in: source, by: -60)
+        app.terminate()
+        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_IMPORT_PLAN"] = older.base64EncodedString()
+        app.launchForTesting()
+        let olderConfirmation = app.alerts["Replace with older revision?"]
+        XCTAssertTrue(olderConfirmation.waitForExistence(timeout: 5))
+        captureEvidence("295 older revision portrait")
+        olderConfirmation.buttons["Cancel"].tap()
+        XCTAssertTrue(savedRow.label.contains("Loaded in Cockpit"))
+
+        let newer = try changingRevision(in: source, by: 60)
+        app.terminate()
+        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_IMPORT_PLAN"] = newer.base64EncodedString()
+        app.launchForTesting()
+        let newerConfirmation = app.alerts["Replace saved plan?"]
+        XCTAssertTrue(newerConfirmation.waitForExistence(timeout: 5))
+        captureEvidence("295 newer revision portrait")
+        newerConfirmation.buttons["Replace"].tap()
+        let added = app.alerts["Flight Plan added"]
+        XCTAssertTrue(added.waitForExistence(timeout: 5))
+        added.buttons["Done"].tap()
+        XCTAssertTrue(savedRow.label.contains(title))
+        XCTAssertFalse(savedRow.label.contains("Loaded in Cockpit"))
+
+        // The library now holds the newer revision, while the Flight retains its original revision.
+        savedRow.tap()
+        XCTAssertTrue(app.buttons["return-to-cockpit"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["load-updated-plan"].exists)
+
+        var invalid = try XCTUnwrap(JSONSerialization.jsonObject(with: source) as? [String: Any])
+        var workspace = try XCTUnwrap(invalid["workspace"] as? [String: Any])
+        workspace["selectedMapId"] = ""
+        invalid["workspace"] = workspace
+        app.terminate()
+        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_IMPORT_PLAN"] =
+            try JSONSerialization.data(withJSONObject: invalid).base64EncodedString()
+        app.launchForTesting()
+        let rejected = app.alerts["Couldn’t add this plan"]
+        XCTAssertTrue(rejected.waitForExistence(timeout: 5))
+        captureEvidence("295 invalid file portrait")
+        rejected.buttons["Done"].tap()
+        XCTAssertTrue(savedRow.exists)
+
+        app.terminate()
+        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_IMPORT_PLAN"] = older.base64EncodedString()
+        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_STORAGE_FAILURE"] = "1"
+        app.launchForTesting()
+        XCTAssertTrue(olderConfirmation.waitForExistence(timeout: 5))
+        olderConfirmation.buttons["Replace"].tap()
+        let saveFailed = app.alerts["Plan wasn’t saved"]
+        XCTAssertTrue(saveFailed.waitForExistence(timeout: 5))
+        captureEvidence("295 save failed portrait")
+        saveFailed.buttons["Done"].tap()
+        savedRow.tap()
+        XCTAssertTrue(app.buttons["return-to-cockpit"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["load-updated-plan"].exists)
+    }
+
+    private func editorV10PlanData() throws -> Data {
+        let testSource = URL(fileURLWithPath: #filePath)
+        let repository = testSource.deletingLastPathComponent().deletingLastPathComponent()
+        return try Data(contentsOf: repository.appending(
+            path: "NavigationFlightTests/Fixtures/FPLNav/V10/editor-v10.fplnav"
+        ))
+    }
+
+    @MainActor
     func testActionOnlyRecordingStatusAndEndConfirmation() throws {
         let app = launchCockpit(planData: try oneLegPlanData())
 
@@ -8785,7 +8939,9 @@ final class NavigationFlightUITests: ScopedUITestCase {
         protectLoadedFlight: Bool = false,
         failFlightChange: Bool = false,
         removalFailure: Bool = false,
-        preferredContentSizeCategory: String? = nil
+        preferredContentSizeCategory: String? = nil,
+        offline: Bool = false,
+        positionCheckFixture: String? = nil
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = UUID().uuidString
@@ -8811,6 +8967,12 @@ final class NavigationFlightUITests: ScopedUITestCase {
         }
         if removalFailure {
             app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_REMOVAL_FAILURE"] = "1"
+        }
+        if offline {
+            app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_CHART_OFFLINE"] = "1"
+        }
+        if let positionCheckFixture {
+            app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_POSITION_CHECK_STATE"] = positionCheckFixture
         }
         if let preferredContentSizeCategory {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", preferredContentSizeCategory]

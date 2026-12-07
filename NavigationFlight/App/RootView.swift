@@ -618,7 +618,7 @@ struct RootView: View {
                     .buttonStyle(.glass)
                     .controlSize(.large)
                     .onGeometryChange(for: CGFloat.self) { geometry in
-                        geometry.frame(in: .named(DownloadsView.tabChromeCoordinateSpace)).maxY
+                        geometry.frame(in: .global).maxY
                     } action: { bottom in
                         downloadsToolbarBottom = bottom
                     }
@@ -626,7 +626,6 @@ struct RootView: View {
                     .padding(.top, -3)
             }
         }
-        .coordinateSpace(.named(DownloadsView.tabChromeCoordinateSpace))
         .environment(\.downloadsToolbarBottom, downloadsToolbarBottom)
         .fullScreenCover(item: chartSelection, onDismiss: {
             appState.chartLibrary.didDismissChart()

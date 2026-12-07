@@ -1,8 +1,6 @@
 import SwiftUI
 
 struct DownloadsView: View {
-    static let tabChromeCoordinateSpace = "downloads-tab-chrome"
-
     let updates: AIPChartUpdates
     let navigationMaps: NavigationMapLibrary
     let onBack: () -> Void
@@ -33,11 +31,11 @@ struct DownloadsView: View {
             .frame(maxWidth: .infinity)
         }
         .contentMargins(
-            .top, hasFloatingTabs ? max(0, toolbarBottom + 12 - scrollTop) : 0,
+            .top, hasFloatingTabs ? max(0, max(92, toolbarBottom + 12) - scrollTop) : 0,
             for: .scrollContent
         )
         .onGeometryChange(for: CGFloat.self) { geometry in
-            geometry.frame(in: .named(Self.tabChromeCoordinateSpace)).minY
+            geometry.frame(in: .global).minY
         } action: { top in
             scrollTop = top
         }

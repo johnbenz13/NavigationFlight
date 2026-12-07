@@ -155,12 +155,14 @@ struct NavigationMapLibraryTests {
         let handle = try FileHandle(forUpdating: map.archiveURL)
         defer { try? handle.close() }
         try handle.seek(toOffset: 24)
-        let location = try #require(handle.read(upToCount: 8))
+        let directoryBytes = try handle.read(upToCount: 8)
+        let location = try #require(directoryBytes)
         let offset = location.withUnsafeBytes {
             UInt64(littleEndian: $0.loadUnaligned(as: UInt64.self))
         }
         try handle.seek(toOffset: offset)
-        let byte = try #require(handle.read(upToCount: 1)?.first)
+        let metadataBytes = try handle.read(upToCount: 1)
+        let byte = try #require(metadataBytes?.first)
         try handle.seek(toOffset: offset)
         try handle.write(contentsOf: Data([byte ^ 1]))
         try FileManager.default.setAttributes([.modificationDate: stamp], ofItemAtPath: map.archiveURL.path)

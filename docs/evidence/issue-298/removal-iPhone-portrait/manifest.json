@@ -1,0 +1,89 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "AF327B8C-19CD-4042-AE13-639185346B20",
+        "deviceName" : "NF-Issue-298-iPhone16Pro",
+        "exportedFileName" : "CD59C822-4C5A-417B-8B61-1A41C0EF9770.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-removal-retried_0_B7FA115E-BE8A-474F-8D90-2FF6624A0970.png",
+        "timestamp" : 1796660267.475
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "AF327B8C-19CD-4042-AE13-639185346B20",
+        "deviceName" : "NF-Issue-298-iPhone16Pro",
+        "exportedFileName" : "5F35FF79-46C1-4540-ADB4-9BCFC4BF36D5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-removal-failure_0_918CDEFD-92A8-4C13-8C27-8EDE12D87E78.png",
+        "timestamp" : 1796660263.86
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "AF327B8C-19CD-4042-AE13-639185346B20",
+        "deviceName" : "NF-Issue-298-iPhone16Pro",
+        "exportedFileName" : "2DE441DB-6146-4D42-BDB8-8D2871866486.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-active-success_0_EF15FBF3-D29F-49B3-965B-AFBF9D1FDDA6.png",
+        "timestamp" : 1796660249.75
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "AF327B8C-19CD-4042-AE13-639185346B20",
+        "deviceName" : "NF-Issue-298-iPhone16Pro",
+        "exportedFileName" : "59AF82B5-F36A-4463-9939-1DC9D85F005A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-active-cancel_0_4EB7507F-798E-4B98-B902-D9C5A001D742.png",
+        "timestamp" : 1796660246.119
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "AF327B8C-19CD-4042-AE13-639185346B20",
+        "deviceName" : "NF-Issue-298-iPhone16Pro",
+        "exportedFileName" : "C02804AA-9739-4013-9B1B-2C54A55B34C9.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-active-prompt_0_00C862DF-8201-4233-BD4D-9E7803E82523.png",
+        "timestamp" : 1796660244.217
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "AF327B8C-19CD-4042-AE13-639185346B20",
+        "deviceName" : "NF-Issue-298-iPhone16Pro",
+        "exportedFileName" : "AE098AF2-4ABC-4126-9B4C-0D5B77FEE8FB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-inactive-success_0_13D8F776-BC16-4668-A530-9CF14E5C4A79.png",
+        "timestamp" : 1796660239.961
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "AF327B8C-19CD-4042-AE13-639185346B20",
+        "deviceName" : "NF-Issue-298-iPhone16Pro",
+        "exportedFileName" : "222BF4E2-E1DD-45D1-900F-071D4F192D3D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-inactive-cancel_0_7DC35D1A-038B-46C6-A21E-6991F79F64B4.png",
+        "timestamp" : 1796660236.293
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "AF327B8C-19CD-4042-AE13-639185346B20",
+        "deviceName" : "NF-Issue-298-iPhone16Pro",
+        "exportedFileName" : "6A6D45E4-27D7-4247-B18E-BFB44D71A9F7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-inactive-prompt_0_2599D35C-1C0B-4E21-BB16-1984BAA4ADF0.png",
+        "timestamp" : 1796660234.439
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "AF327B8C-19CD-4042-AE13-639185346B20",
+        "deviceName" : "NF-Issue-298-iPhone16Pro",
+        "exportedFileName" : "042E2DA8-544F-4F5E-897A-2F6DF38DED7C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-installed-actions_0_6D572B0A-207C-49FA-8012-2C4865B3D55F.png",
+        "timestamp" : 1796660231.463
+      }
+    ],
+    "testIdentifier" : "NavigationMapDownloadsUITests/testRemovingInstalledMapsInPortrait()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationMapDownloadsUITests/testRemovingInstalledMapsInPortrait"
+  }
+]

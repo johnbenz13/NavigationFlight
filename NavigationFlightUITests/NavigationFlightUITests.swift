@@ -7299,6 +7299,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
             return value.split(separator: "|").compactMap { Double($0) }.count == 6
         }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [cameraReady], timeout: 8), .completed)
+        fit.tap()
         let fitted = try settledCameraValues(of: review)
         let panStart = review.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.30))
         panStart.press(forDuration: 0.1,

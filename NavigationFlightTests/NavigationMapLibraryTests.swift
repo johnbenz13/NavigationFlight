@@ -604,6 +604,47 @@ struct NavigationMapLibraryTests {
         #expect(try await harness.store.lastFailure() == nil)
     }
 
+    @Test func lateUIKitRegistrationTakesOverTheForegroundAbsenceDecision() async throws {
+        let checkingAfterRegistration = Mutex(false)
+        let reopenedReceipt = Mutex(false)
+        let harness = try Harness(beforeRead: {
+            if checkingAfterRegistration.withLock({ $0 }) {
+                reopenedReceipt.withLock { $0 = true }
+            }
+        })
+        let operation = NavigationMapOperation(offer: harness.full)
+        try await harness.store.prepare()
+        #expect(try await harness.store.reserve(operation))
+
+        let secondSnapshot = TestGate()
+        var snapshots = 0
+        harness.transport.afterTasksSnapshot = {
+            snapshots += 1
+            if snapshots == 2 {
+                await secondSnapshot.wait()
+                checkingAfterRegistration.withLock { $0 = true }
+            }
+        }
+        let library = harness.library()
+        library.activate()
+        try await eventually { snapshots == 2 }
+
+        var completions = 0
+        library.onBackgroundEvents { completions += 1 }
+        await secondSnapshot.open()
+        try await eventually { reopenedReceipt.withLock { $0 } }
+        // Leave the recheck empty before delivering UIKit’s staged-file event.
+        try await Task.sleep(for: .milliseconds(75))
+        #expect(try await harness.store.pending() == operation)
+        #expect(completions == 0)
+
+        try harness.stage(operation, data: NavigationMapTestArchive.payload(detail: .full))
+        harness.transport.emit(.finishedEvents)
+        try await eventually { completions == 1 && library.installed.first?.generation == operation.id }
+        #expect(try await harness.store.lastFailure() == nil)
+        #expect(harness.transport.starts.isEmpty)
+    }
+
     @Test func restoresTheNewestMatchingProgressBeyondTheTaskSnapshot() async throws {
         let harness = try Harness()
         let offer = harness.full

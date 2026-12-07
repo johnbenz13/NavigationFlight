@@ -346,6 +346,8 @@ final class NavigationMapLibrary {
                     transfer = .downloading(offer, bytes)
                 }
             } else {
+                // UIKit may have registered while the foreground resolver awaited the task or store.
+                guard backgroundCompletions.isEmpty || backgroundEventsDrained else { return }
                 await fail(.interrupted, operation: operation, offer: offer)
             }
         } catch let error as CocoaError where [.fileReadNoPermission, .fileWriteNoPermission].contains(error.code)
@@ -353,7 +355,8 @@ final class NavigationMapLibrary {
             // Keep the reservation until the device can reopen its archive.
         } catch {
             await cancellation?.value
-            guard operation.id == awaitingBackgroundDelivery else { return }
+            guard operation.id == awaitingBackgroundDelivery,
+                  backgroundCompletions.isEmpty || backgroundEventsDrained else { return }
             await fail(NavigationMapFailure.writing(error), operation: operation, offer: offer)
         }
     }

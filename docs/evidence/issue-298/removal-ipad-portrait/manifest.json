@@ -1,0 +1,89 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName" : "NF-Issue-298-iPad11",
+        "exportedFileName" : "8E1D12A4-ADE1-48FB-9C9B-58410FF5E226.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-removal-retried_0_46756F03-BAD0-4815-B185-AC3D4C5DC19F.png",
+        "timestamp" : 1796660128.482
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName" : "NF-Issue-298-iPad11",
+        "exportedFileName" : "7C426E13-F845-4598-A9ED-D80E9D2378E7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-removal-failure_0_5A61E3A7-0AB7-47D4-BAD7-C17907A678B3.png",
+        "timestamp" : 1796660124.766
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName" : "NF-Issue-298-iPad11",
+        "exportedFileName" : "3FDE8C94-7A76-4067-AD6C-97F53348D126.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-active-success_0_00C974DE-EB0A-4569-AC9B-1DAA416AC859.png",
+        "timestamp" : 1796660106.241
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName" : "NF-Issue-298-iPad11",
+        "exportedFileName" : "1F68766C-D783-4C83-8734-AFDE91529BE2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-active-cancel_0_794AA7A4-EBC3-4F08-88FC-7B01388FE6FC.png",
+        "timestamp" : 1796660102.962
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName" : "NF-Issue-298-iPad11",
+        "exportedFileName" : "FDBC80BC-EC79-4271-B348-D63AA0462FFD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-active-prompt_0_21FC24FB-A16C-4311-B50C-C212512694D9.png",
+        "timestamp" : 1796660100.712
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName" : "NF-Issue-298-iPad11",
+        "exportedFileName" : "E06EADCB-CE83-41BD-B784-52D3247D84F3.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-inactive-success_0_FA7C8B5C-DABA-4EBE-9D79-BA1972894DFA.png",
+        "timestamp" : 1796660097.191
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName" : "NF-Issue-298-iPad11",
+        "exportedFileName" : "87D8343B-B936-4F1C-B366-95AA7191C21D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-inactive-cancel_0_1FDAC234-B64D-4953-A5F2-F346B63B3631.png",
+        "timestamp" : 1796660093.939
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName" : "NF-Issue-298-iPad11",
+        "exportedFileName" : "B0D29BA1-2754-44BB-9966-AC30FA50F8D7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-inactive-prompt_0_7B592ABA-1FCB-410D-9A84-A350486C6006.png",
+        "timestamp" : 1796660091.529
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName" : "NF-Issue-298-iPad11",
+        "exportedFileName" : "AC220659-753E-4052-A53E-E4468FCF62A4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-installed-actions_0_5C655956-49CD-45A3-9878-16BC20526B49.png",
+        "timestamp" : 1796660087.413
+      }
+    ],
+    "testIdentifier" : "NavigationMapDownloadsUITests/testRemovingInstalledMapsInPortrait()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationMapDownloadsUITests/testRemovingInstalledMapsInPortrait"
+  }
+]

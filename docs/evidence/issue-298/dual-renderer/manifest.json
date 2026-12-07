@@ -1,0 +1,80 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName" : "NF-Issue-298-iPad11",
+        "exportedFileName" : "FBA9D076-393A-4225-A12A-DE209596B9CA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-review-after-relaunch_0_7052368D-8DBE-4B6D-8CB5-280B330CF263.png",
+        "timestamp" : 1796660378.102
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName" : "NF-Issue-298-iPad11",
+        "exportedFileName" : "C6F28D1B-D62F-489F-8F93-1F0FEBFDDCC0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-cockpit-after-relaunch_0_C25FA358-3653-4B84-B629-1C9A98AE53DF.png",
+        "timestamp" : 1796660370.847
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName" : "NF-Issue-298-iPad11",
+        "exportedFileName" : "EE214335-0680-4ED1-AC5C-E0361F759FC3.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-retired-map-absent-from-chooser_0_48D206A4-FF4A-4890-BE59-E0491C9BAFA1.png",
+        "timestamp" : 1796660357.365
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName" : "NF-Issue-298-iPad11",
+        "exportedFileName" : "EBD27F57-8716-48E4-8B1E-525F9D9EADDE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-cockpit-bundled-fallback_0_31B27353-3467-4EC4-BA51-DAFF4DF18473.png",
+        "timestamp" : 1796660352.958
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName" : "NF-Issue-298-iPad11",
+        "exportedFileName" : "C082CB4C-71ED-4BF2-BFA3-CD8776BF2A66.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_A8919830-1345-49F8-A83D-C042EC8992C3.txt",
+        "timestamp" : 1796660350.387
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName" : "NF-Issue-298-iPad11",
+        "exportedFileName" : "0497A584-4D7D-4A60-ABA5-ABC5149F4847.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-review-bundled-fallback_0_D1553841-2B55-45D1-AB67-142230E0057A.png",
+        "timestamp" : 1796660347.427
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName" : "NF-Issue-298-iPad11",
+        "exportedFileName" : "AAE8BE3C-47BE-41B6-8ADE-9B1E9101A886.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-review-before-fallback_0_9F61D346-C423-4FEE-894D-D9264CEFF865.png",
+        "timestamp" : 1796660336.295
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName" : "NF-Issue-298-iPad11",
+        "exportedFileName" : "F714718E-4C45-4944-85FD-D8D41DA7FE35.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "298-cockpit-before-fallback_0_6E0DA25B-1E69-4016-85D8-671F514ED8B0.png",
+        "timestamp" : 1796660329.154
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testActiveMapRemovalAcrossCockpitAndFlightPlanReview()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testActiveMapRemovalAcrossCockpitAndFlightPlanReview"
+  }
+]

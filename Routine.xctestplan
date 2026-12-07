@@ -62,6 +62,7 @@
         "NavigationFlightUITests/testActionOnlyRecordingStatusAndEndConfirmation()",
         "NavigationFlightUITests/testActiveFlightContinueRoutesToCockpit()",
         "NavigationFlightUITests/testActiveFlightDetailIsReadOnlyAndContinuable()",
+        "NavigationFlightUITests/testActiveMapRemovalAcrossCockpitAndFlightPlanReview()",
         "NavigationFlightUITests/testActivePreparationFailureRetryReturnsThroughSnapshotDisclosure()",
         "NavigationFlightUITests/testActiveSnapshotDisclosurePreservesActiveFlightStatus()",
         "NavigationFlightUITests/testAdaptiveCockpitKeepsOperationalActionsAvailableAcrossOrientations()",
@@ -318,6 +319,8 @@
         "NavigationMapDownloadsUITests/testFailureStatesAndRetryStayReachableWhenScrolled()",
         "NavigationMapDownloadsUITests/testInterruptedAndLiveTransfersRecoverAfterRelaunch()",
         "NavigationMapDownloadsUITests/testReleaseHostRetryPreservesDownloadedMapInPortrait()",
+        "NavigationMapDownloadsUITests/testRemovingInstalledMapsInPortrait()",
+        "NavigationMapDownloadsUITests/testRemovingInstalledMapsOnIPadInLandscape()",
         "NavigationMapDownloadsUITests/testSidebarOverlayOnIPadInPortrait()"
       ],
       "target": {

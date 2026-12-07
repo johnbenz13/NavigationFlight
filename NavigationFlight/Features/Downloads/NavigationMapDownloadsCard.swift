@@ -3,6 +3,7 @@ import SwiftUI
 struct NavigationMapDownloadsCard: View {
     let library: NavigationMapLibrary
     @State private var confirmation: NavigationMapOffer?
+    @State private var removalConfirmation: NavigationMapLibrary.RemovalRequest?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -61,6 +62,26 @@ struct NavigationMapDownloadsCard: View {
         } message: { offer in
             Text("\(offer.id.title) (\(size(offer.byteCount))) will be downloaded for offline use.")
         }
+        .alert(removalTitle, isPresented: removalConfirmationShown, presenting: removalConfirmation) { request in
+            Button("Cancel", role: .cancel) {}
+            Button("Remove", role: .destructive) { Task { await library.remove(request) } }
+        } message: { request in
+            let bytes = size(request.map.offer.byteCount)
+            if request.isActive {
+                Text("Remove the \(bytes) download? Cockpit and Flight Plan review will use Bundled North.")
+            } else {
+                Text("Remove the \(bytes) download from this device?")
+            }
+        }
+    }
+
+    private var removalTitle: Text {
+        guard let id = removalConfirmation?.map.offer.id else { return Text("Remove navigation map?") }
+        return Text("Remove \(id.area.title) \(id.detail.title)?")
+    }
+
+    private var removalConfirmationShown: Binding<Bool> {
+        Binding(get: { removalConfirmation != nil }, set: { if !$0 { removalConfirmation = nil } })
     }
 
     private var confirmationShown: Binding<Bool> {
@@ -131,22 +152,59 @@ struct NavigationMapDownloadsCard: View {
     }
 
     private func offerRow(_ offer: NavigationMapOffer, action: LocalizedStringKey = "Download") -> some View {
-        let installed = library.installed.contains { $0.offer.id == offer.id }
-        return HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(offer.id.detail.title)
-                    .font(.body)
-                Text(installed ? "\(size(offer.byteCount)) · Installed" : size(offer.byteCount))
-                    .font(.footnote)
-                    .accessibilityIdentifier("map-size-\(offer.id.artifactID)")
-            }
+        let installed = library.installed.first { $0.offer.id == offer.id }
+        let notice = library.removalNotices[offer.id]
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(offer.id.detail.title)
+                        .font(.body)
+                    Text(installed == nil ? size(offer.byteCount) : "\(size(offer.byteCount)) · Installed")
+                        .font(.footnote)
+                        .accessibilityIdentifier("map-size-\(offer.id.artifactID)")
+                }
 
-            Spacer(minLength: 0)
-            if !installed {
-                downloadButton(action, offer: offer)
+                Spacer(minLength: 0)
+                if let installed {
+                    removeButton(installed, retry: notice == .failed)
+                } else {
+                    downloadButton(action, offer: offer)
+                }
+            }
+            .frame(minHeight: 50)
+
+            if let notice {
+                removalStatus(notice, for: offer.id)
+                    .font(.footnote)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 6)
+                    .accessibilityIdentifier("map-removal-status-\(offer.id.artifactID)")
             }
         }
-        .frame(minHeight: 50)
+    }
+
+    private func removeButton(_ map: InstalledNavigationMap, retry: Bool) -> some View {
+        FlightActionButton(emphasis: .plain, width: .intrinsic, role: .destructive) {
+            removalConfirmation = library.removalRequest(for: map)
+        } label: {
+            Text(retry ? "Retry removal" : "Remove")
+                .padding(.horizontal, 16)
+        }
+        .disabled(!library.canRemove(map))
+        .accessibilityIdentifier("map-remove-\(map.offer.id.artifactID)")
+    }
+
+    private func removalStatus(_ notice: NavigationMapLibrary.RemovalNotice, for id: NavigationMapID) -> Text {
+        let area = id.area.title
+        let detail = id.detail.title
+        switch notice {
+        case .removed(switchedToBundledNorth: true):
+            return Text("\(area) \(detail) removed. Bundled North is now active.")
+        case .removed(switchedToBundledNorth: false):
+            return Text("\(area) \(detail) is no longer installed. The active map stays selected.")
+        case .failed:
+            return Text("Couldn’t remove \(area) \(detail). It is still installed. Retry removal.")
+        }
     }
 
     private func transfer(_ offer: NavigationMapOffer) -> some View {

@@ -29,6 +29,7 @@ enum UITestInventory {
         "NavigationFlightUITests/testActionOnlyRecordingStatusAndEndConfirmation()",
         "NavigationFlightUITests/testActiveFlightContinueRoutesToCockpit()",
         "NavigationFlightUITests/testActiveFlightDetailIsReadOnlyAndContinuable()",
+        "NavigationFlightUITests/testActiveMapRemovalAcrossCockpitAndFlightPlanReview()",
         "NavigationFlightUITests/testActivePreparationFailureRetryReturnsThroughSnapshotDisclosure()",
         "NavigationFlightUITests/testActiveSnapshotDisclosurePreservesActiveFlightStatus()",
         "NavigationFlightUITests/testAdaptiveCockpitKeepsOperationalActionsAvailableAcrossOrientations()",
@@ -285,6 +286,8 @@ enum UITestInventory {
         "NavigationMapDownloadsUITests/testFailureStatesAndRetryStayReachableWhenScrolled()",
         "NavigationMapDownloadsUITests/testInterruptedAndLiveTransfersRecoverAfterRelaunch()",
         "NavigationMapDownloadsUITests/testReleaseHostRetryPreservesDownloadedMapInPortrait()",
+        "NavigationMapDownloadsUITests/testRemovingInstalledMapsInPortrait()",
+        "NavigationMapDownloadsUITests/testRemovingInstalledMapsOnIPadInLandscape()",
         "NavigationMapDownloadsUITests/testSidebarOverlayOnIPadInPortrait()",
     ]
     static let deferred: Set<String> = [

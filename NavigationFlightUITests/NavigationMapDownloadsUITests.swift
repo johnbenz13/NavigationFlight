@@ -282,6 +282,115 @@ final class NavigationMapDownloadsUITests: ScopedUITestCase {
         XCTAssertTrue(app.buttons["more-downloads"].waitForExistence(timeout: 5))
     }
 
+    func testRemovingInstalledMapsInPortrait() {
+        XCUIDevice.shared.orientation = .portrait
+        verifyRemovingInstalledMaps()
+    }
+
+    func testRemovingInstalledMapsOnIPadInLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        verifyRemovingInstalledMaps()
+    }
+
+    private func verifyRemovingInstalledMaps() {
+        let app = makeApp()
+        let southFull = "flight-south-z8-14"
+        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_MAP_SELECTION"] = "removal-sized"
+        app.launchForTesting()
+        closeOverlaySidebar(in: app)
+        openDownloads(app)
+        let checkAgain = app.buttons["downloads-check"]
+        XCTAssertTrue(checkAgain.isHittable)
+        checkAgain.tap()
+        let chartsCurrent = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@", "Up to date"),
+            object: app.staticTexts["downloads-status"]
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [chartsCurrent], timeout: 8), .completed)
+
+        let inactive = app.buttons["map-remove-\(southFull)"]
+        reveal(inactive, in: app, timeout: 40)
+        XCTAssertGreaterThanOrEqual(inactive.frame.height, 44)
+        XCTAssertEqual(app.staticTexts["map-size-\(southFull)"].label, "263 MB · Installed")
+        captureEvidence("298-installed-actions")
+
+        inactive.tap()
+        let inactiveAlert = app.alerts["Remove South Full detail?"]
+        XCTAssertTrue(inactiveAlert.waitForExistence(timeout: 5))
+        XCTAssertTrue(inactiveAlert.staticTexts["Remove the 263 MB download from this device?"].exists)
+        captureEvidence("298-inactive-prompt")
+        inactiveAlert.buttons["Cancel"].tap()
+        XCTAssertTrue(inactive.isHittable)
+        XCTAssertFalse(app.staticTexts["map-removal-status-\(southFull)"].exists)
+        captureEvidence("298-inactive-cancel")
+
+        inactive.tap()
+        inactiveAlert.buttons["Remove"].tap()
+        let inactiveStatus = app.staticTexts["map-removal-status-\(southFull)"]
+        reveal(inactiveStatus, in: app)
+        XCTAssertEqual(inactiveStatus.label, "South Full detail is no longer installed. The active map stays selected.")
+        XCTAssertTrue(app.buttons["map-download-\(southFull)"].exists)
+        XCTAssertEqual(app.staticTexts["map-size-\(south)"].label, "108 MB · Installed")
+        captureEvidence("298-inactive-success")
+
+        let active = app.buttons["map-remove-\(largest)"]
+        reveal(active, in: app)
+        active.tap()
+        let activeAlert = app.alerts["Remove All Israel Full detail?"]
+        XCTAssertTrue(activeAlert.waitForExistence(timeout: 5))
+        XCTAssertTrue(activeAlert.staticTexts["Remove the 543 MB download? Cockpit and Flight Plan review will use Bundled North."].exists)
+        captureEvidence("298-active-prompt")
+        activeAlert.buttons["Cancel"].tap()
+        XCTAssertTrue(active.isHittable)
+        XCTAssertFalse(app.staticTexts["map-removal-status-\(largest)"].exists)
+        captureEvidence("298-active-cancel")
+
+        active.tap()
+        activeAlert.buttons["Remove"].tap()
+        let activeStatus = app.staticTexts["map-removal-status-\(largest)"]
+        reveal(activeStatus, in: app)
+        XCTAssertEqual(activeStatus.label, "All Israel Full detail removed. Bundled North is now active.")
+        XCTAssertTrue(app.buttons["map-download-\(largest)"].exists)
+        captureEvidence("298-active-success")
+        app.terminate()
+
+        let retryApp = makeApp()
+        retryApp.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_MAP_SELECTION"] = "removal-failure"
+        retryApp.launchForTesting()
+        closeOverlaySidebar(in: retryApp)
+        openDownloads(retryApp)
+        let remove = retryApp.buttons["map-remove-\(south)"]
+        let alert = retryApp.alerts["Remove South Compact?"]
+        reveal(remove, in: retryApp, timeout: 40)
+        remove.tap()
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.staticTexts["Remove the 108 MB download from this device?"].exists)
+        alert.buttons["Remove"].tap()
+
+        let failure = retryApp.staticTexts["map-removal-status-\(south)"]
+        reveal(failure, in: retryApp)
+        XCTAssertEqual(failure.label, "Couldn’t remove South Compact. It is still installed. Retry removal.")
+        XCTAssertEqual(retryApp.staticTexts["map-size-\(south)"].label, "108 MB · Installed")
+        XCTAssertEqual(remove.label, "Retry removal")
+        XCTAssertTrue(remove.isHittable)
+        XCTAssertGreaterThanOrEqual(remove.frame.height, 44)
+        captureEvidence("298-removal-failure")
+        remove.tap()
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.buttons["Remove"].tap()
+        reveal(retryApp.buttons["map-download-\(south)"], in: retryApp)
+        XCTAssertFalse(remove.exists)
+        captureEvidence("298-removal-retried")
+    }
+
+    private func closeOverlaySidebar(in app: XCUIApplication) {
+        guard UIDevice.current.userInterfaceIdiom == .pad, XCUIDevice.shared.orientation.isPortrait else { return }
+        let hideSidebar = app.buttons.matching(NSPredicate(format: "label == %@", "Hide Sidebar")).firstMatch
+        if hideSidebar.exists { hideSidebar.tap() }
+    }
+
     private func makeApp(mode: String = "held") -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = "NavigationMaps-\(UUID())"
@@ -300,7 +409,8 @@ final class NavigationMapDownloadsUITests: ScopedUITestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [status], timeout: 8), .completed)
     }
 
-    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication, timeout: TimeInterval? = nil) {
+        if let timeout { XCTAssertTrue(element.waitForExistence(timeout: timeout)) }
         for _ in 0..<4 where !element.isHittable { app.scrollViews.firstMatch.swipeUp() }
         XCTAssertTrue(element.isHittable)
     }

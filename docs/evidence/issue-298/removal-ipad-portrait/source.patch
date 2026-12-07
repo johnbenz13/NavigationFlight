@@ -1,0 +1,1524 @@
+diff --git a/NavigationFlight/App/NavigationMapDownloadFixture.swift b/NavigationFlight/App/NavigationMapDownloadFixture.swift
+index 89d5b97..c89c19e 100644
+--- a/NavigationFlight/App/NavigationMapDownloadFixture.swift
++++ b/NavigationFlight/App/NavigationMapDownloadFixture.swift
+@@ -9,12 +9,18 @@ nonisolated enum NavigationMapTestArchive {
+
+     static func offer(_ source: NavigationMapOffer, padded: Bool = false) -> NavigationMapOffer {
+         let detail = source.id.detail
++        let digest: String
++        if !padded {
++            digest = detail == .compact ? compactDigest : fullDigest
++        } else if source.id == .init(area: .south, detail: .full) {
++            digest = paddedSouthFullDigest
++        } else {
++            digest = detail == .compact ? paddedCompactDigest : paddedFullDigest
++        }
+         return NavigationMapOffer(
+             id: source.id, release: source.release,
+             byteCount: padded ? source.byteCount : Int64(payload(detail: detail).count),
+-            sha256: detail == .compact
+-                ? (padded ? paddedCompactDigest : compactDigest)
+-                : (padded ? paddedFullDigest : fullDigest),
++            sha256: digest,
+             bounds: source.bounds, minZoom: source.minZoom, maxZoom: source.maxZoom, url: source.url
+         )
+     }
+@@ -32,6 +38,7 @@ nonisolated enum NavigationMapTestArchive {
+     // The UI fixture keeps the approved displayed byte count. Its archive is sparse on disk.
+     private static let paddedCompactDigest = "40de39c92d3df588b266a64f6767a5b2110001eac44e45f489ceeb0d904d2e1c"
+     private static let paddedFullDigest = "0ed831e989e092713b3b7e710b1f86852b44922b6202a5ebce1324d142c03782"
++    private static let paddedSouthFullDigest = "bdb7dd6aa0160786291f3f75ae076cc42ad550a05730dfdc6151dbe61df5c195"
+     private static let compactDigest = "d139cce52b026884627be6ef7e5faf47f53fc6650c155d5202c9c8757b91505c"
+     private static let fullDigest = "0e2223f893c732c09585ee489097b6fb9705e0f34fd8b8cbc7500739888b6f8e"
+
+diff --git a/NavigationFlight/App/NavigationMapSelectionFixture.swift b/NavigationFlight/App/NavigationMapSelectionFixture.swift
+index d2b27db..8ad36b2 100644
+--- a/NavigationFlight/App/NavigationMapSelectionFixture.swift
++++ b/NavigationFlight/App/NavigationMapSelectionFixture.swift
+@@ -1,6 +1,7 @@
+ #if DEBUG && targetEnvironment(simulator)
+ import CryptoKit
+ import Foundation
++import Synchronization
+
+ /// Seeds the MAP-01 archives through the real install receipt and uses an offline transfer for redownload.
+ @MainActor
+@@ -13,6 +14,12 @@ final class NavigationMapSelectionFixture: NavigationMapTransport {
+     private let scenario: String
+     private let inputs: URL
+     private var prepared = false
++    private let usesCatalogSizes: Bool
++    private static let sizedRemovalIDs: Set<NavigationMapID> = [
++        .init(area: .south, detail: .compact),
++        .init(area: .south, detail: .full),
++        .init(area: .allIsrael, detail: .full),
++    ]
+
+     var library: NavigationMapLibrary {
+         NavigationMapLibrary(catalog: catalog, store: store, transport: self)
+@@ -20,14 +27,24 @@ final class NavigationMapSelectionFixture: NavigationMapTransport {
+
+     init(catalog: NavigationMapCatalog, testID: String, scenario: String) throws {
+         self.scenario = scenario
++        usesCatalogSizes = ["removal-sized", "removal-failure"].contains(scenario)
+         let directory = URL.temporaryDirectory.appending(path: "\(testID)-map-selection")
+         paths = NavigationMapPaths(root: directory)
+-        store = NavigationMapArchiveStore(paths: paths)
++        let failRemoval = Mutex(scenario == "removal-failure")
++        store = NavigationMapArchiveStore(paths: paths, beforeArchiveUnlink: { _ in
++            if failRemoval.withLock({ fail in defer { fail = false }; return fail }) {
++                throw CocoaError(.fileWriteNoPermission)
++            }
++        })
+         inputs = directory.appending(path: "Fixtures")
+         try MapRasterProofArchive.prepare(in: inputs)
+         let compact = try Data(contentsOf: MapRasterProofArchive.url(for: .compact, in: inputs))
+         let full = try Data(contentsOf: MapRasterProofArchive.url(for: .full, in: inputs))
++        let usesCatalogSizes = self.usesCatalogSizes
+         self.catalog = NavigationMapCatalog(offers: catalog.offers.map { offer in
++            if usesCatalogSizes {
++                return Self.sizedRemovalIDs.contains(offer.id) ? NavigationMapTestArchive.offer(offer, padded: true) : offer
++            }
+             let bytes = offer.id.detail == .compact ? compact : full
+             return NavigationMapOffer(
+                 id: offer.id, release: offer.release,
+@@ -46,12 +63,13 @@ final class NavigationMapSelectionFixture: NavigationMapTransport {
+         do {
+             try await store.prepare()
+             switch scenario {
+-            case "seeded", "seeded-full", "reject-candidate":
+-                let selected = scenario == "seeded-full" ? NavigationMapID(area: .allIsrael, detail: .full)
++            case "seeded", "seeded-full", "reject-candidate", "removal-sized", "removal-failure":
++                let selected = (scenario == "seeded-full" || usesCatalogSizes)
++                    ? NavigationMapID(area: .allIsrael, detail: .full)
+                     : NavigationMapID(area: .north, detail: .compact)
+                 let marker = paths.root.appending(path: "seeded")
+                 guard !FileManager.default.fileExists(atPath: marker.path) else { break }
+-                for offer in catalog.offers {
++                for offer in catalog.offers where !usesCatalogSizes || Self.sizedRemovalIDs.contains(offer.id) {
+                     let operation = NavigationMapOperation(offer: offer)
+                     let map = try await install(operation, offer: offer)
+                     if offer.id == selected {
+@@ -85,8 +103,12 @@ final class NavigationMapSelectionFixture: NavigationMapTransport {
+
+     private func stage(_ operation: NavigationMapOperation, offer: NavigationMapOffer) throws -> URL {
+         let url = paths.staged(operation)
+-        let source = MapRasterProofArchive.url(for: offer.id.detail == .compact ? .compact : .full, in: inputs)
+-        try FileManager.default.copyItem(at: source, to: url)
++        if usesCatalogSizes {
++            try NavigationMapTestArchive.write(offer, to: url)
++        } else {
++            let source = MapRasterProofArchive.url(for: offer.id.detail == .compact ? .compact : .full, in: inputs)
++            try FileManager.default.copyItem(at: source, to: url)
++        }
+         return url
+     }
+
+diff --git a/NavigationFlight/Data/NavigationMaps/NavigationMapArchiveStore.swift b/NavigationFlight/Data/NavigationMaps/NavigationMapArchiveStore.swift
+index d3e9377..f551d36 100644
+--- a/NavigationFlight/Data/NavigationMaps/NavigationMapArchiveStore.swift
++++ b/NavigationFlight/Data/NavigationMaps/NavigationMapArchiveStore.swift
+@@ -82,6 +82,21 @@ nonisolated struct NavigationMapPaths: Sendable {
+ actor NavigationMapArchiveStore {
+     nonisolated enum ReadError: Error { case unreadableReceipt }
+
++    nonisolated struct RemovalIntent: Codable, Equatable, Sendable {
++        let generation: UUID
++        let artifact: NavigationMapArtifactPin
++        let wasActive: Bool
++        let wasMissing: Bool
++    }
++
++    nonisolated struct RemovalResult: Sendable {
++        enum Outcome: Equatable, Sendable { case removed, missing, retained }
++
++        let intent: RemovalIntent
++        let outcome: Outcome
++        let receiptFinalized: Bool
++    }
++
+     private struct Record: Codable, Sendable {
+         let artifact: NavigationMapArtifactPin
+         let generation: UUID
+@@ -96,6 +111,7 @@ actor NavigationMapArchiveStore {
+         var unavailableReleaseOperationID: UUID?
+         var installed: [Record] = []
+         var redownloads: Set<NavigationMapID>?
++        var removal: RemovalIntent?
+     }
+
+     private let paths: NavigationMapPaths
+@@ -103,6 +119,7 @@ actor NavigationMapArchiveStore {
+     private let beforeReceiptRead: @Sendable () throws -> Void
+     private var lastDigestCheck: (generation: UUID, stamp: NavigationMapArchive.FileStamp)?
+     private let beforeReceiptWrite: @Sendable (URL) throws -> Void
++    private let beforeArchiveUnlink: @Sendable (URL) throws -> Void
+     private var receiptURL: URL { paths.root.appending(path: "receipt.json") }
+
+     init(
+@@ -111,12 +128,14 @@ actor NavigationMapArchiveStore {
+             (try? $0.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage
+         },
+         beforeReceiptRead: @escaping @Sendable () throws -> Void = {},
++        beforeArchiveUnlink: @escaping @Sendable (URL) throws -> Void = { _ in },
+         beforeReceiptWrite: @escaping @Sendable (URL) throws -> Void = { _ in }
+     ) {
+         self.paths = paths
+         self.availableCapacity = availableCapacity
+         self.beforeReceiptRead = beforeReceiptRead
+         self.beforeReceiptWrite = beforeReceiptWrite
++        self.beforeArchiveUnlink = beforeArchiveUnlink
+     }
+
+     func prepare() throws {
+@@ -141,7 +160,7 @@ actor NavigationMapArchiveStore {
+         try save(receipt)
+     }
+
+-    func activeSelection() throws -> NavigationMapSelection { try readReceipt().active }
++    func activeSelection() throws -> NavigationMapSelection { try savedSelection().selection }
+
+     struct SavedSelection: Sendable {
+         let selection: NavigationMapSelection
+@@ -150,7 +169,7 @@ actor NavigationMapArchiveStore {
+     }
+
+     func savedSelection() throws -> SavedSelection {
+-        let receipt = try readReceipt()
++        let receipt = try readReceiptResolvingCompletedRemoval()
+         let savedMapID = receipt.installed.first { receipt.active == .installed(generation: $0.generation) }?.artifact.id
+         return SavedSelection(selection: receipt.active, savedMapID: savedMapID, redownloads: receipt.redownloads ?? [])
+     }
+@@ -159,13 +178,14 @@ actor NavigationMapArchiveStore {
+         let receipt = try readReceipt()
+         var maps: [InstalledNavigationMap] = []
+         for record in receipt.installed {
+-            guard receipt.redownloads?.contains(record.artifact.id) != true,
++            guard receipt.removal?.generation != record.generation,
++                  receipt.redownloads?.contains(record.artifact.id) != true,
+                   let offer = catalog[record.artifact.id], NavigationMapArtifactPin(offer) == record.artifact else {
+                 continue
+             }
+             let map = InstalledNavigationMap(offer: offer, generation: record.generation, archiveURL: paths.archive(record.generation))
+             do {
+-                try await checkReadable(map, record: record)
++                try await checkReadable(map)
+                 maps.append(map)
+             } catch CocoaError.fileReadNoPermission where defersProtectedDataErrors {
+                 throw CocoaError(.fileReadNoPermission)
+@@ -179,14 +199,23 @@ actor NavigationMapArchiveStore {
+
+     @discardableResult
+     func checkReadable(_ map: InstalledNavigationMap, verifyDigest: Bool = false) async throws -> NavigationMapArchive.FileStamp {
++        let record = try readableRecord(for: map)
++        let stamp = try await checkReadable(map, record: record, verifyDigest: verifyDigest)
++        // A concurrent verifier may suspend while removal takes ownership.
++        _ = try readableRecord(for: map)
++        return stamp
++    }
++
++    private func readableRecord(for map: InstalledNavigationMap) throws -> Record {
+         let receipt = try readReceipt()
+-        guard receipt.redownloads?.contains(map.offer.id) != true,
++        guard receipt.removal?.generation != map.generation,
++              receipt.redownloads?.contains(map.offer.id) != true,
+               let record = receipt.installed.first(where: { $0.generation == map.generation }),
+               record.artifact == NavigationMapArtifactPin(map.offer),
+               paths.archive(map.generation) == map.archiveURL else {
+             throw NavigationMapFailure.integrity
+         }
+-        return try await checkReadable(map, record: record, verifyDigest: verifyDigest)
++        return record
+     }
+
+     @discardableResult
+@@ -228,7 +257,8 @@ actor NavigationMapArchiveStore {
+         var receipt = try readReceipt()
+         guard receipt.active == previous else { throw NavigationMapFailure.installation }
+         if let map {
+-            guard receipt.installed.contains(where: { $0.generation == map.generation }),
++            guard receipt.removal?.generation != map.generation,
++                  receipt.installed.contains(where: { $0.generation == map.generation }),
+                   receipt.redownloads?.contains(map.offer.id) != true,
+                   (try? NavigationMapArchive.fileStamp(map.archiveURL)) == preparedStamp else {
+                 throw SelectionFailure.archiveUnavailable
+@@ -242,7 +272,8 @@ actor NavigationMapArchiveStore {
+
+     func fallBack(from selection: NavigationMapSelection, unavailable id: NavigationMapID?) throws {
+         var receipt = try readReceipt()
+-        guard receipt.active == selection else { return }
++        guard receipt.active == selection,
++              receipt.removal.map({ selection != .installed(generation: $0.generation) }) ?? true else { return }
+         receipt.active = .bundledNorth
+         if let id { receipt.redownloads = (receipt.redownloads ?? []).union([id]) }
+         try save(receipt)
+@@ -250,7 +281,8 @@ actor NavigationMapArchiveStore {
+
+     func reserve(_ operation: NavigationMapOperation) throws -> Bool {
+         var receipt = try readReceipt()
+-        guard receipt.pending == nil, !receipt.installed.contains(where: { $0.generation == operation.id }) else {
++        guard receipt.pending == nil, receipt.removal?.artifact.id != operation.artifact.id,
++              !receipt.installed.contains(where: { $0.generation == operation.id }) else {
+             return false
+         }
+         let metadataReserve: Int64 = 2 * 1024 * 1024
+@@ -334,6 +366,107 @@ actor NavigationMapArchiveStore {
+         return true
+     }
+
++    func beginRemoval(_ map: InstalledNavigationMap) throws -> RemovalIntent? {
++        var receipt = try readReceipt()
++        let artifact = NavigationMapArtifactPin(map.offer)
++        guard receipt.removal == nil, receipt.pending?.artifact.id != map.offer.id,
++              receipt.installed.contains(where: { $0.generation == map.generation && $0.artifact == artifact }),
++              paths.archive(map.generation) == map.archiveURL else { return nil }
++
++        let intent = RemovalIntent(
++            generation: map.generation, artifact: artifact,
++            wasActive: receipt.active == .installed(generation: map.generation),
++            wasMissing: try !archiveExists(map.archiveURL)
++        )
++        receipt.removal = intent
++        try save(receipt)
++        return intent
++    }
++
++    // The caller must finish detaching the generation before entering this method.
++    func finishRemoval(_ intent: RemovalIntent) throws -> RemovalResult? {
++        let receipt = try readReceipt()
++        guard receipt.removal == intent,
++              receipt.installed.contains(where: { $0.generation == intent.generation && $0.artifact == intent.artifact })
++        else { return nil }
++
++        let archive = paths.archive(intent.generation)
++        do {
++            if try archiveExists(archive) {
++                try beforeArchiveUnlink(archive)
++                try unlinkArchive(archive)
++            }
++        } catch {
++            if try archiveExists(archive) {
++                return finalizeRemoval(intent, outcome: .retained, in: receipt)
++            }
++        }
++        return finalizeRemoval(intent, outcome: intent.wasMissing ? .missing : .removed, in: receipt)
++    }
++
++    // Process death with a file still present means unlink did not happen.
++    // Replaying the receipt never unlinks an archive.
++    func reconcileRemoval() throws -> RemovalResult? {
++        let receipt = try readReceipt()
++        guard let intent = receipt.removal else { return nil }
++        let exists = try archiveExists(paths.archive(intent.generation))
++        let outcome: RemovalResult.Outcome = exists ? .retained : (intent.wasMissing ? .missing : .removed)
++        return finalizeRemoval(intent, outcome: outcome, in: receipt)
++    }
++
++    private func finalizeRemoval(
++        _ intent: RemovalIntent, outcome: RemovalResult.Outcome, in original: Receipt
++    ) -> RemovalResult {
++        var receipt = original
++        applyRemoval(intent, outcome: outcome, to: &receipt)
++        do {
++            try save(receipt)
++            return RemovalResult(intent: intent, outcome: outcome, receiptFinalized: true)
++        } catch {
++            // The durable intent makes a completed unlink recoverable even if this write fails.
++            return RemovalResult(intent: intent, outcome: outcome, receiptFinalized: false)
++        }
++    }
++
++    private func applyRemoval(_ intent: RemovalIntent, outcome: RemovalResult.Outcome, to receipt: inout Receipt) {
++        receipt.removal = nil
++        guard outcome != .retained else { return }
++        receipt.installed.removeAll { $0.generation == intent.generation && $0.artifact == intent.artifact }
++        if receipt.active == .installed(generation: intent.generation) {
++            receipt.active = .bundledNorth
++            if outcome == .missing {
++                receipt.redownloads = (receipt.redownloads ?? []).union([intent.artifact.id])
++            }
++        }
++    }
++
++    private func readReceiptResolvingCompletedRemoval() throws -> Receipt {
++        var receipt = try readReceipt()
++        if let intent = receipt.removal, try !archiveExists(paths.archive(intent.generation)) {
++            applyRemoval(intent, outcome: intent.wasMissing ? .missing : .removed, to: &receipt)
++        }
++        return receipt
++    }
++
++    private func unlinkArchive(_ archive: URL) throws {
++        try archive.withUnsafeFileSystemRepresentation { path in
++            guard let path else { throw CocoaError(.fileWriteInvalidFileName) }
++            guard unlink(path) == 0 || errno == ENOENT else {
++                throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
++            }
++        }
++    }
++
++    private func archiveExists(_ archive: URL) throws -> Bool {
++        try archive.withUnsafeFileSystemRepresentation { path in
++            guard let path else { throw CocoaError(.fileReadInvalidFileName) }
++            var info = stat()
++            if lstat(path, &info) == 0 { return true }
++            if errno == ENOENT { return false }
++            throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
++        }
++    }
++
+     func discardStaged(_ operation: NavigationMapOperation) {
+         try? FileManager.default.removeItem(at: paths.staged(operation))
+     }
+diff --git a/NavigationFlight/Features/Downloads/NavigationMapDownloadsCard.swift b/NavigationFlight/Features/Downloads/NavigationMapDownloadsCard.swift
+index 04b04b9..faad2c3 100644
+--- a/NavigationFlight/Features/Downloads/NavigationMapDownloadsCard.swift
++++ b/NavigationFlight/Features/Downloads/NavigationMapDownloadsCard.swift
+@@ -3,6 +3,7 @@ import SwiftUI
+ struct NavigationMapDownloadsCard: View {
+     let library: NavigationMapLibrary
+     @State private var confirmation: NavigationMapOffer?
++    @State private var removalConfirmation: NavigationMapLibrary.RemovalRequest?
+
+     var body: some View {
+         VStack(alignment: .leading, spacing: 12) {
+@@ -61,6 +62,26 @@ struct NavigationMapDownloadsCard: View {
+         } message: { offer in
+             Text("\(offer.id.title) (\(size(offer.byteCount))) will be downloaded for offline use.")
+         }
++        .alert(removalTitle, isPresented: removalConfirmationShown, presenting: removalConfirmation) { request in
++            Button("Cancel", role: .cancel) {}
++            Button("Remove", role: .destructive) { Task { await library.remove(request) } }
++        } message: { request in
++            let bytes = size(request.map.offer.byteCount)
++            if request.isActive {
++                Text("Remove the \(bytes) download? Cockpit and Flight Plan review will use Bundled North.")
++            } else {
++                Text("Remove the \(bytes) download from this device?")
++            }
++        }
++    }
++
++    private var removalTitle: Text {
++        guard let id = removalConfirmation?.map.offer.id else { return Text("Remove navigation map?") }
++        return Text("Remove \(id.area.title) \(id.detail.title)?")
++    }
++
++    private var removalConfirmationShown: Binding<Bool> {
++        Binding(get: { removalConfirmation != nil }, set: { if !$0 { removalConfirmation = nil } })
+     }
+
+     private var confirmationShown: Binding<Bool> {
+@@ -131,22 +152,59 @@ struct NavigationMapDownloadsCard: View {
+     }
+
+     private func offerRow(_ offer: NavigationMapOffer, action: LocalizedStringKey = "Download") -> some View {
+-        let installed = library.installed.contains { $0.offer.id == offer.id }
+-        return HStack(spacing: 12) {
+-            VStack(alignment: .leading, spacing: 3) {
+-                Text(offer.id.detail.title)
+-                    .font(.body)
+-                Text(installed ? "\(size(offer.byteCount)) · Installed" : size(offer.byteCount))
+-                    .font(.footnote)
+-                    .accessibilityIdentifier("map-size-\(offer.id.artifactID)")
++        let installed = library.installed.first { $0.offer.id == offer.id }
++        let notice = library.removalNotices[offer.id]
++        return VStack(alignment: .leading, spacing: 2) {
++            HStack(spacing: 12) {
++                VStack(alignment: .leading, spacing: 3) {
++                    Text(offer.id.detail.title)
++                        .font(.body)
++                    Text(installed == nil ? size(offer.byteCount) : "\(size(offer.byteCount)) · Installed")
++                        .font(.footnote)
++                        .accessibilityIdentifier("map-size-\(offer.id.artifactID)")
++                }
++
++                Spacer(minLength: 0)
++                if let installed {
++                    removeButton(installed, retry: notice == .failed)
++                } else {
++                    downloadButton(action, offer: offer)
++                }
+             }
++            .frame(minHeight: 50)
+
+-            Spacer(minLength: 0)
+-            if !installed {
+-                downloadButton(action, offer: offer)
++            if let notice {
++                removalStatus(notice, for: offer.id)
++                    .font(.footnote)
++                    .fixedSize(horizontal: false, vertical: true)
++                    .padding(.bottom, 6)
++                    .accessibilityIdentifier("map-removal-status-\(offer.id.artifactID)")
+             }
+         }
+-        .frame(minHeight: 50)
++    }
++
++    private func removeButton(_ map: InstalledNavigationMap, retry: Bool) -> some View {
++        FlightActionButton(emphasis: .plain, width: .intrinsic, role: .destructive) {
++            removalConfirmation = library.removalRequest(for: map)
++        } label: {
++            Text(retry ? "Retry removal" : "Remove")
++                .padding(.horizontal, 16)
++        }
++        .disabled(!library.canRemove(map))
++        .accessibilityIdentifier("map-remove-\(map.offer.id.artifactID)")
++    }
++
++    private func removalStatus(_ notice: NavigationMapLibrary.RemovalNotice, for id: NavigationMapID) -> Text {
++        let area = id.area.title
++        let detail = id.detail.title
++        switch notice {
++        case .removed(switchedToBundledNorth: true):
++            return Text("\(area) \(detail) removed. Bundled North is now active.")
++        case .removed(switchedToBundledNorth: false):
++            return Text("\(area) \(detail) is no longer installed. The active map stays selected.")
++        case .failed:
++            return Text("Couldn’t remove \(area) \(detail). It is still installed. Retry removal.")
++        }
+     }
+
+     private func transfer(_ offer: NavigationMapOffer) -> some View {
+diff --git a/NavigationFlight/Features/Downloads/NavigationMapLibrary.swift b/NavigationFlight/Features/Downloads/NavigationMapLibrary.swift
+index 852ce00..ff01d20 100644
+--- a/NavigationFlight/Features/Downloads/NavigationMapLibrary.swift
++++ b/NavigationFlight/Features/Downloads/NavigationMapLibrary.swift
+@@ -1,6 +1,12 @@
+ import Foundation
+ import Observation
+
++@MainActor
++protocol NavigationMapRasterConsumer: AnyObject {
++    func detachArchive(generation: UUID) -> Bool
++    func refreshRaster()
++}
++
+ @MainActor @Observable
+ final class NavigationMapLibrary {
+     enum Transfer: Equatable {
+@@ -42,6 +48,16 @@ final class NavigationMapLibrary {
+         case rejected(attempted: String, retained: String)
+     }
+
++    struct RemovalRequest: Equatable {
++        let map: InstalledNavigationMap
++        let isActive: Bool
++    }
++
++    enum RemovalNotice: Equatable {
++        case removed(switchedToBundledNorth: Bool)
++        case failed
++    }
++
+     let catalog: NavigationMapCatalog
+     private(set) var installed: [InstalledNavigationMap] = []
+     private(set) var activeSelection = NavigationMapSelection.bundledNorth
+@@ -54,9 +70,23 @@ final class NavigationMapLibrary {
+     }
+
+     var selectableMaps: [InstalledNavigationMap] {
+-        catalog.offers.compactMap { offer in installed.first { $0.offer.id == offer.id } }
++        catalog.offers.compactMap { offer in
++            installed.first { $0.offer.id == offer.id && $0.generation != retiringGeneration }
++        }
+     }
+
++    var renderedMap: InstalledNavigationMap? {
++        guard let activeMap, activeMap.generation != retiringGeneration else { return nil }
++        return activeMap
++    }
++
++    private(set) var removalNotices: [NavigationMapID: RemovalNotice] = [:]
++    private var removalInProgress = false
++    private var retiringGeneration: UUID?
++    @ObservationIgnored private let rasterConsumers = NSHashTable<AnyObject>.weakObjects()
++    @ObservationIgnored private var removalTarget: UUID?
++    @ObservationIgnored private var unreconciledRemoval: UUID?
++
+     @ObservationIgnored private var selectionPreparationID: UUID?
+     @ObservationIgnored private var isCommittingSelection = false
+     private struct ActiveArchiveCheck: Hashable {
+@@ -137,6 +167,9 @@ final class NavigationMapLibrary {
+                 }
+             }
+         }
++        if isReady, unreconciledRemoval != nil, !removalInProgress {
++            Task { await retryRemovalReconciliation() }
++        }
+         if !isReady, startup == nil {
+             startup = Task { [weak self] in await self?.restore() }
+         } else if case let .verifying(offer) = transfer, let operation {
+@@ -151,7 +184,7 @@ final class NavigationMapLibrary {
+     }
+
+     func selectMap(_ selection: NavigationMapSelection) async {
+-        guard isReady, !isCommittingSelection else { return }
++        guard isReady, removalTarget == nil, !isCommittingSelection else { return }
+         let id = UUID()
+         selectionPreparationID = id
+         selectionRequest = nil
+@@ -177,7 +210,7 @@ final class NavigationMapLibrary {
+     }
+
+     func finishMapSelection(_ request: SelectionRequest, attached: Bool) async {
+-        guard request == selectionRequest, !isCommittingSelection else { return }
++        guard request == selectionRequest, removalTarget == nil, !isCommittingSelection else { return }
+         guard attached else {
+             selectionRequest = nil
+             reject(request.map)
+@@ -193,6 +226,7 @@ final class NavigationMapLibrary {
+             }
+         }
+         do {
++            try await reconcileRemovalReceiptIfNeeded()
+             try await persistFallbackIfNeeded()
+             try await store.setActive(request.map, replacing: activeSelection, matching: request.fileStamp)
+             activeSelection = request.selection
+@@ -210,14 +244,16 @@ final class NavigationMapLibrary {
+     func dismissSelectionNotice() { selectionNotice = nil }
+
+     func checkActiveArchive(_ map: InstalledNavigationMap, rendererFault: Bool = false) async {
+-        guard activeMap == map, protectedDataAvailable() else { return }
++        guard activeMap == map, map.generation != removalTarget,
++              map.generation != unreconciledRemoval, protectedDataAvailable() else { return }
+         let check = ActiveArchiveCheck(generation: map.generation, verifiesDigest: rendererFault)
+         guard activeArchiveChecks.insert(check).inserted else { return }
+         defer { activeArchiveChecks.remove(check) }
+         do {
+             try await store.checkReadable(map, verifyDigest: rendererFault)
+         } catch {
+-            guard protectedDataAvailable(), activeMap == map else { return }
++            guard protectedDataAvailable(), activeMap == map, map.generation != removalTarget,
++                  map.generation != unreconciledRemoval else { return }
+             if isCommittingSelection {
+                 deferredActiveFault = map
+                 return
+@@ -251,6 +287,116 @@ final class NavigationMapLibrary {
+         }
+     }
+
++    func registerRasterConsumer(_ consumer: any NavigationMapRasterConsumer) {
++        rasterConsumers.add(consumer)
++    }
++
++    func unregisterRasterConsumer(_ consumer: any NavigationMapRasterConsumer) {
++        rasterConsumers.remove(consumer)
++    }
++
++    private var liveRasterConsumers: [any NavigationMapRasterConsumer] {
++        rasterConsumers.allObjects.compactMap { $0 as? any NavigationMapRasterConsumer }
++    }
++
++    func canRemove(_ map: InstalledNavigationMap) -> Bool {
++        isReady && !removalInProgress && !isCommittingSelection && installed.contains(map)
++            && !(transfer.isBusy && transfer.offer?.id == map.offer.id)
++    }
++
++    func removalRequest(for map: InstalledNavigationMap) -> RemovalRequest? {
++        guard canRemove(map) else { return nil }
++        return RemovalRequest(map: map, isActive: activeMap == map)
++    }
++
++    func remove(_ request: RemovalRequest) async {
++        let map = request.map
++        let id = map.offer.id
++        guard canRemove(map) else { return }
++        guard request.isActive == (activeMap == map) else {
++            removalNotices[id] = .failed
++            return
++        }
++        removalInProgress = true
++        removalTarget = map.generation
++        selectionPreparationID = nil
++        selectionRequest = nil
++        defer {
++            removalTarget = nil
++            if retiringGeneration != nil {
++                retiringGeneration = nil
++                for consumer in liveRasterConsumers { consumer.refreshRaster() }
++            }
++            removalInProgress = false
++        }
++        do {
++            try await reconcileRemovalReceiptIfNeeded()
++            try await persistFallbackIfNeeded()
++            guard let intent = try await store.beginRemoval(map) else {
++                removalNotices[id] = .failed
++                return
++            }
++            unreconciledRemoval = intent.generation
++
++            // A retained or newly created view cannot attach the retiring generation.
++            retiringGeneration = map.generation
++            var allDetached = true
++            for consumer in liveRasterConsumers {
++                if !consumer.detachArchive(generation: map.generation) { allDetached = false }
++            }
++            guard allDetached else {
++                try await reconcileRemovalReceiptIfNeeded()
++                removalNotices[id] = .failed
++                return
++            }
++            guard let result = try await store.finishRemoval(intent) else {
++                removalNotices[id] = .failed
++                return
++            }
++            applyRemoval(result, reportsRetained: true)
++        } catch {
++            removalNotices[id] = .failed
++        }
++    }
++
++    private func applyRemoval(_ result: NavigationMapArchiveStore.RemovalResult, reportsRetained: Bool) {
++        unreconciledRemoval = result.receiptFinalized ? nil : result.intent.generation
++        let intent = result.intent
++        let id = intent.artifact.id
++        guard result.outcome != .retained else {
++            if reportsRetained { removalNotices[id] = .failed }
++            return
++        }
++
++        installed.removeAll { $0.generation == intent.generation }
++        if activeSelection == .installed(generation: intent.generation) {
++            activeSelection = .bundledNorth
++            selectionNotice = nil
++        }
++        if result.outcome == .missing, intent.wasActive {
++            redownloads.insert(id)
++            selectionNotice = .unavailable(id)
++        } else {
++            removalNotices[id] = .removed(switchedToBundledNorth: intent.wasActive)
++        }
++    }
++
++    private func reconcileRemovalReceiptIfNeeded() async throws {
++        guard unreconciledRemoval != nil else { return }
++        guard let result = try await store.reconcileRemoval() else {
++            unreconciledRemoval = nil
++            return
++        }
++        applyRemoval(result, reportsRetained: false)
++    }
++
++    private func retryRemovalReconciliation() async {
++        guard unreconciledRemoval != nil, !removalInProgress else { return }
++        removalInProgress = true
++        defer { removalInProgress = false }
++        try? await reconcileRemovalReceiptIfNeeded()
++    }
++
+     func onBackgroundEvents(_ completion: @escaping () -> Void) {
+         backgroundCompletions.append(completion)
+         activate()
+@@ -299,8 +445,10 @@ final class NavigationMapLibrary {
+         guard canDownload(id), operation == nil else { return }
+
+         let operation = NavigationMapOperation(offer: offer)
++        removalNotices[id] = nil
+         transfer = .preparing(offer)
+         do {
++            await retryRemovalReconciliation()
+             try await persistFallbackIfNeeded()
+             guard try await store.reserve(operation) else {
+                 transfer = .failed(offer, .interrupted)
+@@ -343,6 +491,12 @@ final class NavigationMapLibrary {
+         let tasks = await transport.tasks()
+         do {
+             try await store.prepare()
++            if let removal = try await store.reconcileRemoval() {
++                if removal.outcome == .retained, !removal.receiptFinalized {
++                    throw CocoaError(.fileWriteUnknown)
++                }
++                applyRemoval(removal, reportsRetained: false)
++            }
+             unavailableReleaseOperationID = try await store.unavailableReleaseOperationID()
+             let saved = try await store.savedSelection()
+             installed = try await store.installed(catalog: catalog, defersProtectedDataErrors: !protectedDataAvailable())
+diff --git a/NavigationFlight/Map/NavigationMapRasterRenderer.swift b/NavigationFlight/Map/NavigationMapRasterRenderer.swift
+index 4a88115..948a90f 100644
+--- a/NavigationFlight/Map/NavigationMapRasterRenderer.swift
++++ b/NavigationFlight/Map/NavigationMapRasterRenderer.swift
+@@ -1,35 +1,51 @@
+ import MapLibre
+
+ struct NavigationMapRasterInput {
+-    var active: InstalledNavigationMap?
+-    var request: NavigationMapLibrary.SelectionRequest?
+-    var onSelection: (NavigationMapLibrary.SelectionRequest, Bool) async -> Void
+-    var onFault: (InstalledNavigationMap) async -> Void
++    let library: NavigationMapLibrary
++    let active: InstalledNavigationMap?
++    let request: NavigationMapLibrary.SelectionRequest?
+
+     init(library: NavigationMapLibrary, acceptsSelection: Bool = false) {
+-        active = library.activeMap
++        self.library = library
++        active = library.renderedMap
+         request = acceptsSelection ? library.selectionRequest : nil
+-        onSelection = library.finishMapSelection
+-        onFault = { await library.checkActiveArchive($0, rendererFault: true) }
+     }
+ }
+
+ @MainActor
+-final class NavigationMapRasterRenderer {
++final class NavigationMapRasterRenderer: NavigationMapRasterConsumer {
+     private struct Attachment {
+         let map: InstalledNavigationMap?
+         let source: MLNRasterTileSource
+         let layer: MLNRasterStyleLayer
+     }
+
+-    var input: NavigationMapRasterInput?
++    var input: NavigationMapRasterInput? {
++        didSet {
++            guard oldValue?.library !== input?.library else { return }
++            clearAttachments()
++            oldValue?.library.unregisterRasterConsumer(self)
++            input?.library.registerRasterConsumer(self)
++        }
++    }
+     private weak var style: MLNStyle?
++    private weak var mapView: MLNMapView?
++    private var anchorID: String?
++    private var bundledURL: URL?
+     private var current: Attachment?
+     private var prepared: (request: NavigationMapLibrary.SelectionRequest, attachment: Attachment)?
+     private var reportedRequest: UUID?
+
+     func update(on mapView: MLNMapView, style: MLNStyle, below anchor: MLNStyleLayer, bundledURL: URL?) {
+         guard let input else { return }
++        self.mapView = mapView
++        anchorID = anchor.identifier
++        self.bundledURL = bundledURL
++        // Hidden tabs and style delegates may still hold a previous SwiftUI input.
++        // Consult the live library before opening any archive.
++        let liveMap = input.library.renderedMap
++        let active = input.active == liveMap ? input.active : liveMap
++        let request = input.request == input.library.selectionRequest ? input.request : nil
+         if style !== self.style {
+             self.style = style
+             current = nil
+@@ -37,41 +53,85 @@ final class NavigationMapRasterRenderer {
+             reportedRequest = nil
+         }
+
+-        if current == nil || current?.map != input.active {
+-            if let prepared, prepared.attachment.map == input.active {
++        if current == nil || current?.map != active {
++            if let prepared, prepared.attachment.map == active {
+                 self.prepared = nil
+-                display(prepared.attachment, in: style, on: mapView)
+-            } else if let attached = attach(input.active, to: style, below: anchor, bundledURL: bundledURL) {
+-                display(attached, in: style, on: mapView)
++                display(prepared.attachment, in: style)
++            } else if let attached = attach(active, to: style, below: anchor, bundledURL: bundledURL) {
++                display(attached, in: style)
+             }
+         }
+
+-        if let prepared, prepared.request != input.request {
++        // Wait for commit or rollback before clamping a temporarily detached map's camera.
++        if let current, current.map == input.library.activeMap {
++            applyZoomRange(for: current.map, on: mapView)
++        }
++
++        if let prepared, prepared.request != request {
+             detach(prepared.attachment, from: style)
+             self.prepared = nil
+         }
+-        guard let request = input.request, request.id != reportedRequest else { return }
++        guard let request, request.id != reportedRequest else { return }
+         let candidate = attach(request.map, to: style, below: anchor, bundledURL: bundledURL)
+         if let candidate { prepared = (request, candidate) }
+         reportedRequest = request.id
+
+         Task { [weak self, weak style] in
+-            guard let self, let style, style === self.style,
+-                  self.input?.request == request, self.reportedRequest == request.id else { return }
++            guard let self, let style, style === self.style, let input = self.input,
++                  input.request == request, self.reportedRequest == request.id else { return }
+             // The library already checked an in-coverage tile. The live style
+             // must also own the proposed attachment before selection is saved.
+-            let attached = candidate.map {
+-                style.source(withIdentifier: $0.source.identifier) != nil
+-                    && style.layer(withIdentifier: $0.layer.identifier) != nil
++            let attached = self.prepared.map {
++                $0.request == request && style.source(withIdentifier: $0.attachment.source.identifier) != nil
++                    && style.layer(withIdentifier: $0.attachment.layer.identifier) != nil
+             } ?? false
+-            await self.input?.onSelection(request, attached)
++            await input.library.finishMapSelection(request, attached: attached)
+         }
+     }
+
+     func tileDidFail(sourceID: String) async {
+         guard let current, current.source.identifier == sourceID,
+-              let map = current.map, input?.active == map else { return }
+-        await input?.onFault(map)
++              let map = current.map, let input, input.library.renderedMap == map else { return }
++        await input.library.checkActiveArchive(map, rendererFault: true)
++    }
++
++    func detachArchive(generation: UUID) -> Bool {
++        guard let style else { return true }
++
++        if let prepared, prepared.attachment.map?.generation == generation {
++            guard detach(prepared.attachment, from: style) else { return false }
++            self.prepared = nil
++        }
++        if let current, current.map?.generation == generation {
++            guard detach(current, from: style) else { return false }
++            self.current = nil
++            if let anchorID, let anchor = style.layer(withIdentifier: anchorID),
++               let bundled = attach(nil, to: style, below: anchor, bundledURL: bundledURL) {
++                display(bundled, in: style)
++            }
++        }
++        return true
++    }
++
++    func refreshRaster() {
++        guard let mapView, let style = mapView.style, let anchorID,
++              let anchor = style.layer(withIdentifier: anchorID) else { return }
++        update(on: mapView, style: style, below: anchor, bundledURL: bundledURL)
++    }
++
++    func stop() {
++        input = nil
++    }
++
++    private func clearAttachments() {
++        if let style {
++            if let prepared { detach(prepared.attachment, from: style) }
++            if let current { detach(current, from: style) }
++        }
++        prepared = nil
++        current = nil
++        style = nil
++        reportedRequest = nil
+     }
+
+     private func attach(
+@@ -88,12 +148,15 @@ final class NavigationMapRasterRenderer {
+         return Attachment(map: map, source: source, layer: layer)
+     }
+
+-    private func display(_ next: Attachment, in style: MLNStyle, on mapView: MLNMapView) {
++    private func display(_ next: Attachment, in style: MLNStyle) {
+         next.layer.rasterOpacity = NSExpression(forConstantValue: 1)
+         if let current { detach(current, from: style) }
+         current = next
+-        let minimum = Double(next.map?.offer.minZoom ?? 8)
+-        let maximum = Double(next.map?.offer.maxZoom ?? 13)
++    }
++
++    private func applyZoomRange(for map: InstalledNavigationMap?, on mapView: MLNMapView) {
++        let minimum = Double(map?.offer.minZoom ?? 8)
++        let maximum = Double(map?.offer.maxZoom ?? 13)
+         guard minimum != mapView.minimumZoomLevel || maximum != mapView.maximumZoomLevel else { return }
+         let zoom = min(max(mapView.zoomLevel, minimum), maximum)
+         let original = mapView.camera
+@@ -107,8 +170,11 @@ final class NavigationMapRasterRenderer {
+         mapView.setCamera(adjusted, withDuration: 0, animationTimingFunction: nil)
+     }
+
+-    private func detach(_ attachment: Attachment, from style: MLNStyle) {
+-        style.removeLayer(attachment.layer)
+-        style.removeSource(attachment.source)
++    @discardableResult
++    private func detach(_ attachment: Attachment, from style: MLNStyle) -> Bool {
++        if let layer = style.layer(withIdentifier: attachment.layer.identifier) { style.removeLayer(layer) }
++        if let source = style.source(withIdentifier: attachment.source.identifier) { style.removeSource(source) }
++        return style.source(withIdentifier: attachment.source.identifier) == nil
++            && style.layer(withIdentifier: attachment.layer.identifier) == nil
+     }
+ }
+diff --git a/NavigationFlight/Map/OfflineAviationMapView.swift b/NavigationFlight/Map/OfflineAviationMapView.swift
+index 44d0fc5..280ac2a 100644
+--- a/NavigationFlight/Map/OfflineAviationMapView.swift
++++ b/NavigationFlight/Map/OfflineAviationMapView.swift
+@@ -218,6 +218,11 @@ struct OfflineAviationMapView: UIViewRepresentable {
+         return mapView
+     }
+
++    static func dismantleUIView(_ mapView: MLNMapView, coordinator: Coordinator) {
++        mapView.delegate = nil
++        coordinator.navigationRaster.stop()
++    }
++
+     func updateUIView(_ mapView: MLNMapView, context: Context) {
+         context.coordinator.navigationRaster.input = navigationRaster
+         context.coordinator.updateCameraOwnership($isCameraUserControlled)
+diff --git a/NavigationFlightTests/NavigationMapLibraryTests.swift b/NavigationFlightTests/NavigationMapLibraryTests.swift
+index 62ce359..30bb9ad 100644
+--- a/NavigationFlightTests/NavigationMapLibraryTests.swift
++++ b/NavigationFlightTests/NavigationMapLibraryTests.swift
+@@ -1,5 +1,6 @@
+ import Darwin
+ import Foundation
++import MapLibre
+ import Synchronization
+ import Testing
+ @testable import NavigationFlight
+@@ -971,6 +972,215 @@ struct NavigationMapLibraryTests {
+         #expect(harness.transport.starts.isEmpty)
+     }
+
++    @Test func inactiveRemovalKeepsSiblingAndAnUnrelatedTransferAndRejectsAnOldGeneration() async throws {
++        let harness = try Harness()
++        let library = harness.library()
++        library.activate()
++        try await eventually { library.isReady }
++        let compact = try await install(harness.compact, in: library, using: harness)
++        let full = try await install(harness.full, in: library, using: harness)
++        await library.selectMap(.installed(generation: compact.generation))
++        await library.finishMapSelection(try #require(library.selectionRequest), attached: true)
++
++        await library.confirm(harness.unrelated.id)
++        let pending = try #require(harness.transport.starts.last)
++        let request = try #require(library.removalRequest(for: full))
++        #expect(!request.isActive)
++        // Presenting then dismissing a prompt never persists or unlinks anything.
++        #expect(try await harness.store.installed(catalog: harness.catalog) == [compact, full])
++        #expect(FileManager.default.fileExists(atPath: full.archiveURL.path))
++
++        await library.remove(request)
++        #expect(library.activeMap == compact)
++        #expect(library.removalNotices[full.offer.id] == .removed(switchedToBundledNorth: false))
++        #expect(!FileManager.default.fileExists(atPath: full.archiveURL.path))
++        #expect(FileManager.default.fileExists(atPath: compact.archiveURL.path))
++        #expect(try await harness.store.pending() == pending)
++        #expect(try await harness.store.installed(catalog: harness.catalog) == [compact])
++
++        let unrelatedData = NavigationMapTestArchive.payload(detail: .compact)
++        try harness.stage(pending, data: unrelatedData)
++        try await eventually { library.installed.contains { $0.generation == pending.id } }
++        let replacement = try await install(harness.full, in: library, using: harness)
++        await library.remove(request)
++        harness.transport.emit(.staged(NavigationMapOperation(id: full.generation, offer: full.offer)))
++        #expect(replacement.generation != full.generation)
++        #expect(FileManager.default.fileExists(atPath: replacement.archiveURL.path))
++        #expect(library.activeMap == compact)
++        #expect(try await harness.store.installed(catalog: harness.catalog).contains(replacement))
++    }
++
++    @Test func anUnlinkFailureRestoresTheActiveArchiveAndCanBeRetried() async throws {
++        let failOnce = Mutex(true)
++        let harness = try Harness(beforeUnlink: { _ in
++            if failOnce.withLock({ fail in defer { fail = false }; return fail }) {
++                throw CocoaError(.fileWriteNoPermission)
++            }
++        })
++        let map = try await harness.installPreviousMap(makeActive: true)
++        let library = harness.library()
++        library.activate()
++        try await eventually { library.isReady }
++
++        let request = try #require(library.removalRequest(for: map))
++        #expect(request.isActive)
++        await library.remove(request)
++        #expect(library.activeMap == map)
++        #expect(library.removalNotices[map.offer.id] == .failed)
++        #expect(FileManager.default.fileExists(atPath: map.archiveURL.path))
++        #expect(try await harness.store.activeSelection() == .installed(generation: map.generation))
++        #expect(try await harness.store.installed(catalog: harness.catalog) == [map])
++        #expect(try await harness.store.reconcileRemoval() == nil)
++
++        await library.remove(try #require(library.removalRequest(for: map)))
++        #expect(library.activeSelection == .bundledNorth)
++        #expect(try await harness.store.activeSelection() == .bundledNorth)
++        #expect(!FileManager.default.fileExists(atPath: map.archiveURL.path))
++        #expect(library.selectableMaps.isEmpty)
++    }
++
++    @Test(arguments: [true, false])
++    func relaunchUsesDiskToReconcileInterruptedRemoval(unlinked: Bool) async throws {
++        let harness = try Harness()
++        let map = try await harness.installPreviousMap(makeActive: true)
++        let intent = try #require(try await harness.store.beginRemoval(map))
++        #expect(intent.wasActive)
++        #expect(try await harness.store.installed(catalog: harness.catalog).isEmpty)
++        await #expect(throws: NavigationMapFailure.integrity) { try await harness.store.checkReadable(map) }
++        if unlinked { try FileManager.default.removeItem(at: map.archiveURL) }
++
++        let reopened = NavigationMapArchiveStore(paths: harness.paths)
++        let result = try #require(try await reopened.reconcileRemoval())
++        #expect(result.outcome == (unlinked ? .removed : .retained))
++        #expect(result.receiptFinalized)
++        #expect(try await reopened.activeSelection() == (unlinked ? .bundledNorth : .installed(generation: map.generation)))
++        #expect(try await reopened.installed(catalog: harness.catalog) == (unlinked ? [] : [map]))
++        #expect(FileManager.default.fileExists(atPath: map.archiveURL.path) != unlinked)
++        #expect(try await reopened.reconcileRemoval() == nil)
++        #expect(try await reopened.finishRemoval(intent) == nil)
++    }
++
++    @Test func failedFinalizationCannotResurrectADeletedArchive() async throws {
++        let failWrite = Mutex(false)
++        let harness = try Harness(beforeUnlink: { _ in failWrite.withLock { $0 = true } }) { _ in
++            if failWrite.withLock({ $0 }) { throw CocoaError(.fileWriteUnknown) }
++        }
++        let map = try await harness.installPreviousMap(makeActive: true)
++        let library = harness.library()
++        library.activate()
++        try await eventually { library.isReady }
++        await library.remove(try #require(library.removalRequest(for: map)))
++        #expect(!FileManager.default.fileExists(atPath: map.archiveURL.path))
++        #expect(library.activeSelection == .bundledNorth)
++        #expect(library.selectableMaps.isEmpty)
++        #expect(try await harness.store.activeSelection() == .bundledNorth)
++        #expect(try await harness.store.installed(catalog: harness.catalog).isEmpty)
++        let receipt = harness.paths.root.appending(path: "receipt.json")
++        let fields = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: receipt)) as? [String: Any])
++        #expect(fields["removal"] != nil)
++
++        failWrite.withLock { $0 = false }
++        let relaunched = harness.library(transport: Transport())
++        relaunched.activate()
++        try await eventually { relaunched.isReady }
++        #expect(relaunched.activeSelection == .bundledNorth)
++        #expect(relaunched.installed.isEmpty)
++        #expect(relaunched.removalNotices[map.offer.id] == .removed(switchedToBundledNorth: true))
++        #expect(try await harness.store.reconcileRemoval() == nil)
++    }
++
++    @Test func removingAnAlreadyMissingActiveFileOffersRedownload() async throws {
++        let harness = try Harness()
++        let map = try await harness.installPreviousMap(makeActive: true)
++        let library = harness.library()
++        library.activate()
++        try await eventually { library.isReady }
++        try FileManager.default.removeItem(at: map.archiveURL)
++
++        await library.remove(try #require(library.removalRequest(for: map)))
++        #expect(library.selectionNotice == .unavailable(map.offer.id))
++        #expect(library.redownloads == [map.offer.id])
++        #expect(library.selectableMaps.isEmpty)
++        #expect(try await harness.store.savedSelection().redownloads == [map.offer.id])
++        #expect(try await harness.store.activeSelection() == .bundledNorth)
++    }
++
++    @Test func bothRetainedMapLibreStylesDetachBeforeUnlinkAndKeepTheirOverlays() async throws {
++        let detachedCount = DetachmentCount()
++        let harness = try Harness(beforeUnlink: { url in
++            guard detachedCount.value.withLock({ $0 }) == 2, FileManager.default.fileExists(atPath: url.path) else {
++                throw CocoaError(.fileWriteUnknown)
++            }
++        })
++        let archive = try await harness.installPreviousMap(makeActive: true)
++        let library = harness.library()
++        library.activate()
++        try await eventually { library.isReady }
++        let resources = BundledAviationMapResourceProvider()
++        let styleURL = try #require(resources.styleURL())
++        let bundled = try #require(resources.chartURL())
++        let maps = (0..<2).map { _ in
++            MLNMapView(frame: CGRect(x: 0, y: 0, width: 320, height: 240), styleURL: styleURL)
++        }
++        try await eventually { maps.allSatisfy { $0.style != nil } }
++        let readers = try maps.map { map in
++            let style = try #require(map.style)
++            let route = MLNShapeSource(identifier: "route", shape: nil, options: nil)
++            let overlay = MLNLineStyleLayer(identifier: "overlay", source: route)
++            style.addSource(route)
++            style.addLayer(overlay)
++            let renderer = NavigationMapRasterRenderer()
++            renderer.input = NavigationMapRasterInput(library: library)
++            renderer.update(on: map, style: style, below: overlay, bundledURL: bundled)
++            let source = try #require(style.sources.first { $0.identifier.hasPrefix("navigation-raster-") })
++            let proof = RasterDetachProof(renderer: renderer, style: style, sourceID: source.identifier, count: detachedCount)
++            library.registerRasterConsumer(proof)
++            return proof
++        }
++
++        await library.remove(try #require(library.removalRequest(for: archive)))
++        #expect(detachedCount.value.withLock { $0 } == 2)
++        #expect(!FileManager.default.fileExists(atPath: archive.archiveURL.path))
++        #expect(library.activeSelection == .bundledNorth)
++        for (map, reader) in zip(maps, readers) {
++            let overlay = try #require(reader.style.layer(withIdentifier: "overlay"))
++            // Even a callback with the old input must keep the bundled source.
++            reader.renderer.update(on: map, style: reader.style, below: overlay, bundledURL: bundled)
++            #expect(reader.style.source(withIdentifier: reader.sourceID) == nil)
++            #expect(reader.style.source(withIdentifier: "route") != nil)
++            #expect(reader.style.sources.filter { $0.identifier.hasPrefix("navigation-raster-") }.count == 1)
++        }
++    }
++
++    private nonisolated final class DetachmentCount: Sendable {
++        let value = Mutex(0)
++    }
++
++    private final class RasterDetachProof: NavigationMapRasterConsumer {
++        let renderer: NavigationMapRasterRenderer
++        let style: MLNStyle
++        let sourceID: String
++        let count: DetachmentCount
++
++        init(renderer: NavigationMapRasterRenderer, style: MLNStyle, sourceID: String, count: DetachmentCount) {
++            self.renderer = renderer
++            self.style = style
++            self.sourceID = sourceID
++            self.count = count
++        }
++
++        func refreshRaster() { renderer.refreshRaster() }
++
++        func detachArchive(generation: UUID) -> Bool {
++            guard renderer.detachArchive(generation: generation),
++                  style.source(withIdentifier: sourceID) == nil,
++                  style.layer(withIdentifier: sourceID + "-layer") == nil,
++                  style.layer(withIdentifier: "overlay") != nil else { return false }
++            count.value.withLock { $0 += 1 }
++            return true
++        }
++    }
++
+     private func eventually(_ condition: @MainActor () -> Bool) async throws {
+         let deadline = ContinuousClock.now + .seconds(5)
+         while !condition(), ContinuousClock.now < deadline {
+@@ -983,6 +1193,7 @@ struct NavigationMapLibraryTests {
+         let catalog: NavigationMapCatalog
+         let compact: NavigationMapOffer
+         let full: NavigationMapOffer
++        let unrelated: NavigationMapOffer
+         let paths: NavigationMapPaths
+         let store: NavigationMapArchiveStore
+         let transport = Transport()
+@@ -990,15 +1201,18 @@ struct NavigationMapLibraryTests {
+         init(
+             availableCapacity: @escaping @Sendable (URL) -> Int64? = { _ in nil },
+             beforeRead: @escaping @Sendable () throws -> Void = {},
++            beforeUnlink: @escaping @Sendable (URL) throws -> Void = { _ in },
+             beforeWrite: @escaping @Sendable (URL) throws -> Void = { _ in }
+         ) throws {
+             let pinned = try NavigationMapCatalog.bundled()
+             compact = NavigationMapTestArchive.offer(try #require(pinned[.init(area: .south, detail: .compact)]))
+             full = NavigationMapTestArchive.offer(try #require(pinned[.init(area: .south, detail: .full)]))
+-            catalog = NavigationMapCatalog(offers: [compact, full])
++            unrelated = NavigationMapTestArchive.offer(try #require(pinned[.init(area: .allIsrael, detail: .compact)]))
++            catalog = NavigationMapCatalog(offers: [compact, full, unrelated])
+             paths = NavigationMapPaths(root: URL.temporaryDirectory.appending(path: UUID().uuidString))
+             store = NavigationMapArchiveStore(
+-                paths: paths, availableCapacity: availableCapacity, beforeReceiptRead: beforeRead, beforeReceiptWrite: beforeWrite
++                paths: paths, availableCapacity: availableCapacity, beforeReceiptRead: beforeRead,
++                beforeArchiveUnlink: beforeUnlink, beforeReceiptWrite: beforeWrite
+             )
+         }
+
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index 7b8b612..e85459d 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -7504,6 +7504,97 @@ final class NavigationFlightUITests: ScopedUITestCase {
+         assertCamera(cockpitCamera, remainsOn: map)
+     }
+
++    @MainActor
++    func testActiveMapRemovalAcrossCockpitAndFlightPlanReview() throws {
++        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Retained iPad map surfaces")
++        XCUIDevice.shared.orientation = .portrait
++        let plan = try rasterProofPlanData()
++        let app = launchCockpit(planData: plan, fixtureEnvironment: [
++            "NAVIGATION_FLIGHT_UI_TEST_MAP_SELECTION": "seeded",
++            "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1",
++            "NAVIGATION_FLIGHT_UI_TEST_LIBRARY_PLANS": plan.base64EncodedString(),
++            "NAVIGATION_FLIGHT_UI_TEST_DOWNLOADS": "current",
++        ])
++        startAmendmentFixture(in: app)
++        revealNavigationMapLayers(in: app)
++        app.buttons["navigation-map-layers"].tap()
++        app.buttons["select-navigation-map-flight-merged-z8-14"].tap()
++        XCTAssertTrue(app.buttons["close-navigation-map"].waitForNonExistence(timeout: 5))
++        XCTAssertGreaterThan(try rasterPixels(fullDetail: true, matching: { $0 > 0.05 }), 0.05)
++
++        let cockpit = app.descendants(matching: .any)["aviation-map"].firstMatch
++        let camera = try settledCameraValues(of: cockpit)
++        let routeAction = app.buttons["waypoint-identified"]
++        XCTAssertTrue(routeAction.exists)
++        let routeActionLabel = routeAction.label
++        captureEvidence("298-cockpit-before-fallback")
++
++        let reviewMap = app.descendants(matching: .any)["flight-plan-review-map"].firstMatch
++        let fit = app.buttons["fit-flight-plan-route"]
++        tab(named: "Flight Plans", in: app).tap()
++        let planRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "flight-plan-row-")).firstMatch
++        XCTAssertTrue(planRow.waitForExistence(timeout: 8))
++        planRow.tap()
++        XCTAssertTrue(fit.waitForExistence(timeout: 8))
++        let reviewLabel = reviewMap.label
++        XCTAssertGreaterThan(try rasterPixels(fullDetail: true, matching: { $0 > 0.05 }), 0.05)
++        captureEvidence("298-review-before-fallback")
++
++        tab(named: "More", in: app).tap()
++        app.buttons["more-downloads"].tap()
++        let remove = app.buttons["map-remove-flight-merged-z8-14"]
++        for _ in 0..<4 where !remove.isHittable { app.scrollViews.firstMatch.swipeUp() }
++        XCTAssertTrue(remove.isHittable)
++        remove.tap()
++        let alert = app.alerts["Remove All Israel Full detail?"]
++        XCTAssertTrue(alert.waitForExistence(timeout: 5))
++        alert.buttons["Remove"].tap()
++        XCTAssertTrue(app.staticTexts["map-removal-status-flight-merged-z8-14"].waitForExistence(timeout: 8))
++
++        tab(named: "Flight Plans", in: app).tap()
++        XCTAssertTrue(fit.waitForExistence(timeout: 8))
++        XCTAssertEqual(reviewMap.label, reviewLabel)
++        XCTAssertLessThan(try rasterPixels(fullDetail: true, matching: { $0 < 0.015 }), 0.015)
++        captureEvidence("298-review-bundled-fallback")
++
++        tab(named: "Cockpit", in: app).tap()
++        XCTAssertEqual(routeAction.label, routeActionLabel)
++        assertCamera(camera, remainsOn: cockpit)
++        XCTAssertLessThan(try rasterPixels(fullDetail: true, matching: { $0 < 0.015 }), 0.015)
++        captureEvidence("298-cockpit-bundled-fallback")
++        revealNavigationMapLayers(in: app)
++        app.buttons["navigation-map-layers"].tap()
++        XCTAssertTrue(app.buttons["select-navigation-map-bundled-north"].isSelected)
++        XCTAssertFalse(app.buttons["select-navigation-map-flight-merged-z8-14"].exists)
++        captureEvidence("298-retired-map-absent-from-chooser")
++
++        app.terminate()
++        app.launchForTesting()
++        let resume = app.buttons["Continue Flight"]
++        XCTAssertTrue(resume.waitForExistence(timeout: 10))
++        resume.tap()
++        dismissCockpitSidebar(in: app)
++        XCTAssertTrue(routeAction.waitForExistence(timeout: 8))
++        XCTAssertEqual(routeAction.label, routeActionLabel)
++        revealNavigationMapLayers(in: app)
++        app.buttons["navigation-map-layers"].tap()
++        XCTAssertTrue(app.buttons["select-navigation-map-bundled-north"].isSelected)
++        XCTAssertFalse(app.buttons["select-navigation-map-flight-merged-z8-14"].exists)
++        app.buttons["close-navigation-map"].tap()
++        XCTAssertLessThan(try rasterPixels(fullDetail: true, matching: { $0 < 0.015 }), 0.015)
++        captureEvidence("298-cockpit-after-relaunch")
++
++        tab(named: "Flight Plans", in: app).tap()
++        if !fit.exists {
++            XCTAssertTrue(planRow.waitForExistence(timeout: 8))
++            planRow.tap()
++        }
++        XCTAssertTrue(fit.waitForExistence(timeout: 8))
++        XCTAssertEqual(reviewMap.label, reviewLabel)
++        XCTAssertLessThan(try rasterPixels(fullDetail: true, matching: { $0 < 0.015 }), 0.015)
++        captureEvidence("298-review-after-relaunch")
++    }
++
+     @MainActor
+     func testOfflineMapRecoveryRedownloadRequiresSeparateSelection() throws {
+         XCUIDevice.shared.orientation = .portrait
+diff --git a/NavigationFlightUITests/NavigationMapDownloadsUITests.swift b/NavigationFlightUITests/NavigationMapDownloadsUITests.swift
+index 2ececc0..e82300d 100644
+--- a/NavigationFlightUITests/NavigationMapDownloadsUITests.swift
++++ b/NavigationFlightUITests/NavigationMapDownloadsUITests.swift
+@@ -282,6 +282,115 @@ final class NavigationMapDownloadsUITests: ScopedUITestCase {
+         XCTAssertTrue(app.buttons["more-downloads"].waitForExistence(timeout: 5))
+     }
+
++    func testRemovingInstalledMapsInPortrait() {
++        XCUIDevice.shared.orientation = .portrait
++        verifyRemovingInstalledMaps()
++    }
++
++    func testRemovingInstalledMapsOnIPadInLandscape() throws {
++        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
++        XCUIDevice.shared.orientation = .landscapeLeft
++        defer { XCUIDevice.shared.orientation = .portrait }
++        verifyRemovingInstalledMaps()
++    }
++
++    private func verifyRemovingInstalledMaps() {
++        let app = makeApp()
++        let southFull = "flight-south-z8-14"
++        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_MAP_SELECTION"] = "removal-sized"
++        app.launchForTesting()
++        closeOverlaySidebar(in: app)
++        openDownloads(app)
++        let checkAgain = app.buttons["downloads-check"]
++        XCTAssertTrue(checkAgain.isHittable)
++        checkAgain.tap()
++        let chartsCurrent = XCTNSPredicateExpectation(
++            predicate: NSPredicate(format: "label == %@", "Up to date"),
++            object: app.staticTexts["downloads-status"]
++        )
++        XCTAssertEqual(XCTWaiter.wait(for: [chartsCurrent], timeout: 8), .completed)
++
++        let inactive = app.buttons["map-remove-\(southFull)"]
++        reveal(inactive, in: app, timeout: 40)
++        XCTAssertGreaterThanOrEqual(inactive.frame.height, 44)
++        XCTAssertEqual(app.staticTexts["map-size-\(southFull)"].label, "263 MB · Installed")
++        captureEvidence("298-installed-actions")
++
++        inactive.tap()
++        let inactiveAlert = app.alerts["Remove South Full detail?"]
++        XCTAssertTrue(inactiveAlert.waitForExistence(timeout: 5))
++        XCTAssertTrue(inactiveAlert.staticTexts["Remove the 263 MB download from this device?"].exists)
++        captureEvidence("298-inactive-prompt")
++        inactiveAlert.buttons["Cancel"].tap()
++        XCTAssertTrue(inactive.isHittable)
++        XCTAssertFalse(app.staticTexts["map-removal-status-\(southFull)"].exists)
++        captureEvidence("298-inactive-cancel")
++
++        inactive.tap()
++        inactiveAlert.buttons["Remove"].tap()
++        let inactiveStatus = app.staticTexts["map-removal-status-\(southFull)"]
++        reveal(inactiveStatus, in: app)
++        XCTAssertEqual(inactiveStatus.label, "South Full detail is no longer installed. The active map stays selected.")
++        XCTAssertTrue(app.buttons["map-download-\(southFull)"].exists)
++        XCTAssertEqual(app.staticTexts["map-size-\(south)"].label, "108 MB · Installed")
++        captureEvidence("298-inactive-success")
++
++        let active = app.buttons["map-remove-\(largest)"]
++        reveal(active, in: app)
++        active.tap()
++        let activeAlert = app.alerts["Remove All Israel Full detail?"]
++        XCTAssertTrue(activeAlert.waitForExistence(timeout: 5))
++        XCTAssertTrue(activeAlert.staticTexts["Remove the 543 MB download? Cockpit and Flight Plan review will use Bundled North."].exists)
++        captureEvidence("298-active-prompt")
++        activeAlert.buttons["Cancel"].tap()
++        XCTAssertTrue(active.isHittable)
++        XCTAssertFalse(app.staticTexts["map-removal-status-\(largest)"].exists)
++        captureEvidence("298-active-cancel")
++
++        active.tap()
++        activeAlert.buttons["Remove"].tap()
++        let activeStatus = app.staticTexts["map-removal-status-\(largest)"]
++        reveal(activeStatus, in: app)
++        XCTAssertEqual(activeStatus.label, "All Israel Full detail removed. Bundled North is now active.")
++        XCTAssertTrue(app.buttons["map-download-\(largest)"].exists)
++        captureEvidence("298-active-success")
++        app.terminate()
++
++        let retryApp = makeApp()
++        retryApp.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_MAP_SELECTION"] = "removal-failure"
++        retryApp.launchForTesting()
++        closeOverlaySidebar(in: retryApp)
++        openDownloads(retryApp)
++        let remove = retryApp.buttons["map-remove-\(south)"]
++        let alert = retryApp.alerts["Remove South Compact?"]
++        reveal(remove, in: retryApp, timeout: 40)
++        remove.tap()
++        XCTAssertTrue(alert.waitForExistence(timeout: 5))
++        XCTAssertTrue(alert.staticTexts["Remove the 108 MB download from this device?"].exists)
++        alert.buttons["Remove"].tap()
++
++        let failure = retryApp.staticTexts["map-removal-status-\(south)"]
++        reveal(failure, in: retryApp)
++        XCTAssertEqual(failure.label, "Couldn’t remove South Compact. It is still installed. Retry removal.")
++        XCTAssertEqual(retryApp.staticTexts["map-size-\(south)"].label, "108 MB · Installed")
++        XCTAssertEqual(remove.label, "Retry removal")
++        XCTAssertTrue(remove.isHittable)
++        XCTAssertGreaterThanOrEqual(remove.frame.height, 44)
++        captureEvidence("298-removal-failure")
++        remove.tap()
++        XCTAssertTrue(alert.waitForExistence(timeout: 5))
++        alert.buttons["Remove"].tap()
++        reveal(retryApp.buttons["map-download-\(south)"], in: retryApp)
++        XCTAssertFalse(remove.exists)
++        captureEvidence("298-removal-retried")
++    }
++
++    private func closeOverlaySidebar(in app: XCUIApplication) {
++        guard UIDevice.current.userInterfaceIdiom == .pad, XCUIDevice.shared.orientation.isPortrait else { return }
++        let hideSidebar = app.buttons.matching(NSPredicate(format: "label == %@", "Hide Sidebar")).firstMatch
++        if hideSidebar.exists { hideSidebar.tap() }
++    }
++
+     private func makeApp(mode: String = "held") -> XCUIApplication {
+         let app = XCUIApplication()
+         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = "NavigationMaps-\(UUID())"
+@@ -300,7 +409,8 @@ final class NavigationMapDownloadsUITests: ScopedUITestCase {
+         XCTAssertEqual(XCTWaiter.wait(for: [status], timeout: 8), .completed)
+     }
+
+-    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
++    private func reveal(_ element: XCUIElement, in app: XCUIApplication, timeout: TimeInterval? = nil) {
++        if let timeout { XCTAssertTrue(element.waitForExistence(timeout: timeout)) }
+         for _ in 0..<4 where !element.isHittable { app.scrollViews.firstMatch.swipeUp() }
+         XCTAssertTrue(element.isHittable)
+     }
+diff --git a/NavigationFlightUITests/UITestInventory.swift b/NavigationFlightUITests/UITestInventory.swift
+index 11c7e52..545007e 100644
+--- a/NavigationFlightUITests/UITestInventory.swift
++++ b/NavigationFlightUITests/UITestInventory.swift
+@@ -29,6 +29,7 @@ enum UITestInventory {
+         "NavigationFlightUITests/testActionOnlyRecordingStatusAndEndConfirmation()",
+         "NavigationFlightUITests/testActiveFlightContinueRoutesToCockpit()",
+         "NavigationFlightUITests/testActiveFlightDetailIsReadOnlyAndContinuable()",
++        "NavigationFlightUITests/testActiveMapRemovalAcrossCockpitAndFlightPlanReview()",
+         "NavigationFlightUITests/testActivePreparationFailureRetryReturnsThroughSnapshotDisclosure()",
+         "NavigationFlightUITests/testActiveSnapshotDisclosurePreservesActiveFlightStatus()",
+         "NavigationFlightUITests/testAdaptiveCockpitKeepsOperationalActionsAvailableAcrossOrientations()",
+@@ -285,6 +286,8 @@ enum UITestInventory {
+         "NavigationMapDownloadsUITests/testFailureStatesAndRetryStayReachableWhenScrolled()",
+         "NavigationMapDownloadsUITests/testInterruptedAndLiveTransfersRecoverAfterRelaunch()",
+         "NavigationMapDownloadsUITests/testReleaseHostRetryPreservesDownloadedMapInPortrait()",
++        "NavigationMapDownloadsUITests/testRemovingInstalledMapsInPortrait()",
++        "NavigationMapDownloadsUITests/testRemovingInstalledMapsOnIPadInLandscape()",
+         "NavigationMapDownloadsUITests/testSidebarOverlayOnIPadInPortrait()",
+     ]
+     static let deferred: Set<String> = [
+diff --git a/Routine.xctestplan b/Routine.xctestplan
+index 88ac9e8..690b507 100644
+--- a/Routine.xctestplan
++++ b/Routine.xctestplan
+@@ -62,6 +62,7 @@
+         "NavigationFlightUITests/testActionOnlyRecordingStatusAndEndConfirmation()",
+         "NavigationFlightUITests/testActiveFlightContinueRoutesToCockpit()",
+         "NavigationFlightUITests/testActiveFlightDetailIsReadOnlyAndContinuable()",
++        "NavigationFlightUITests/testActiveMapRemovalAcrossCockpitAndFlightPlanReview()",
+         "NavigationFlightUITests/testActivePreparationFailureRetryReturnsThroughSnapshotDisclosure()",
+         "NavigationFlightUITests/testActiveSnapshotDisclosurePreservesActiveFlightStatus()",
+         "NavigationFlightUITests/testAdaptiveCockpitKeepsOperationalActionsAvailableAcrossOrientations()",
+@@ -318,6 +319,8 @@
+         "NavigationMapDownloadsUITests/testFailureStatesAndRetryStayReachableWhenScrolled()",
+         "NavigationMapDownloadsUITests/testInterruptedAndLiveTransfersRecoverAfterRelaunch()",
+         "NavigationMapDownloadsUITests/testReleaseHostRetryPreservesDownloadedMapInPortrait()",
++        "NavigationMapDownloadsUITests/testRemovingInstalledMapsInPortrait()",
++        "NavigationMapDownloadsUITests/testRemovingInstalledMapsOnIPadInLandscape()",
+         "NavigationMapDownloadsUITests/testSidebarOverlayOnIPadInPortrait()"
+       ],
+       "target": {
+diff --git a/scripts/ui-test-inventory.json b/scripts/ui-test-inventory.json
+index 7e09ac6..11c9351 100644
+--- a/scripts/ui-test-inventory.json
++++ b/scripts/ui-test-inventory.json
+@@ -1,6 +1,7 @@
+ {
+   "version": 1,
+   "tests": [
++    {"id": "NavigationFlightUITests/testActiveMapRemovalAcrossCockpitAndFlightPlanReview()", "disposition": "routine", "requirement": "NMD-04/08/09/11: shared offline fallback, unchanged route and camera, removed choice absent on both sides of relaunch.", "helpers": ["assertCamera", "cameraValues", "crossingAmendmentPlanData", "dismissCockpitSidebar", "launchCockpit", "operationalAmendmentPlanData", "rasterPixelFraction", "rasterPixels", "rasterProofPlanData", "realFlightPlanData", "revealNavigationMapLayers", "settledCameraValues", "startAmendmentFixture", "tab"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
+     {"id": "NavigationFlightUITests/testSelectedOfflineRasterPreservesCamera()", "disposition": "routine", "requirement": "NMD-08: in-place switching, z14 to z13 clamp, current raster after style reload, and coverage continuity.", "helpers": ["assertCamera", "cameraValues", "crossingAmendmentPlanData", "dismissCockpitSidebar", "launchCockpit", "operationalAmendmentPlanData", "rasterPixelFraction", "rasterPixels", "rasterProofPlanData", "realFlightPlanData", "revealNavigationMapLayers", "settledCameraValues", "startAmendmentFixture"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
+     {"id": "NavigationFlightUITests/testOfflineRasterInFlightPlanReview()", "disposition": "routine", "requirement": "NMD-11: Cockpit and Flight Plan review share the raster; Fit route and Back preserve Cockpit camera.", "helpers": ["assertCamera", "cameraValues", "crossingAmendmentPlanData", "dismissCockpitSidebar", "launchCockpit", "operationalAmendmentPlanData", "rasterPixelFraction", "rasterPixels", "rasterProofPlanData", "realFlightPlanData", "settledCameraValues", "startAmendmentFixture", "tab"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
+     {"id": "NavigationFlightUITests/testOfflineMapRecoveryRedownloadRequiresSeparateSelection()", "disposition": "routine", "requirement": "NMD-09: saved selection offline, unavailable active fallback and named redownload with separate selection.", "helpers": ["crossingAmendmentPlanData", "dismissCockpitSidebar", "launchCockpit", "operationalAmendmentPlanData", "rasterProofPlanData", "realFlightPlanData", "revealNavigationMapLayers", "tab"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
+@@ -10,6 +11,8 @@
+     {"id": "NavigationFlightUITests/testBundledMapChooserOpensDownloads()", "disposition": "routine", "requirement": "NMD-07/10: open Downloads from bundled-only and return to the active Flight.", "helpers": ["crossingAmendmentPlanData", "dismissCockpitSidebar", "launchCockpit", "operationalAmendmentPlanData", "rasterProofPlanData", "realFlightPlanData", "revealNavigationMapLayers", "startAmendmentFixture", "tab"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
+     {"id": "NavigationFlightUITests/testSharedReviewActionsPortraitStatesAndTouchAreas()", "disposition": "routine", "requirement": "Issue #286 / PR #290 approved review states, native navigation lifecycle, default-size legibility, disabled actions, touch areas and unobscured final helpers", "helpers": ["assertReviewNavigationAlignment", "changingRevision", "launchFlightPlans", "realFlightPlanData", "revealReviewAction", "scrollFrame", "selectReviewSection", "tab", "verifySharedReviewActions"], "coverageConditions": {"orientationBranches": true, "reduceMotion": false, "liveResize": false}},
+     {"id": "NavigationFlightUITests/testSharedReviewActionsInLandscape()", "disposition": "routine", "requirement": "Issue #286 / PR #290 approved review states, native navigation lifecycle, default-size legibility, disabled actions, touch areas and unobscured final helpers", "helpers": ["assertReviewNavigationAlignment", "changingRevision", "launchFlightPlans", "realFlightPlanData", "revealReviewAction", "scrollFrame", "selectReviewSection", "tab", "verifySharedReviewActions"], "coverageConditions": {"orientationBranches": true, "reduceMotion": false, "liveResize": false}},
++    {"id": "NavigationMapDownloadsUITests/testRemovingInstalledMapsInPortrait()", "disposition": "routine", "requirement": "NMD-04/05: native removal confirmation, cancel, success, retained error and retry on default-size iPad and iPhone portrait.", "helpers": ["closeOverlaySidebar", "makeApp", "openDownloads", "reveal", "tab", "verifyRemovingInstalledMaps"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
++    {"id": "NavigationMapDownloadsUITests/testRemovingInstalledMapsOnIPadInLandscape()", "disposition": "routine", "requirement": "NMD-04/05: native removal confirmation, cancel, success, retained error and retry on default-size iPad landscape.", "helpers": ["closeOverlaySidebar", "makeApp", "openDownloads", "reveal", "tab", "verifyRemovingInstalledMaps"], "coverageConditions": {"orientationBranches": true, "reduceMotion": false, "liveResize": false}},
+     {"id": "NavigationMapDownloadsUITests/testCatalogAndTransferLifecycleInPortrait()", "disposition": "routine", "requirement": "NMD-01/02/03/05/06: approved offer sizes and confirmation before transfer, progress on re-entry, cancellation and retry, verification, installed persistence and More return.", "helpers": ["makeApp", "openDownloads", "reveal", "tab"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
+     {"id": "NavigationMapDownloadsUITests/testCatalogAndReturnOnIPadInLandscape()", "disposition": "routine", "requirement": "NMD-01: catalog, persistent sidebar, last offer and Back in default-size iPad landscape.", "helpers": ["makeApp", "openDownloads", "reveal", "tab"], "coverageConditions": {"orientationBranches": true, "reduceMotion": false, "liveResize": false}},
+     {"id": "NavigationMapDownloadsUITests/testSidebarOverlayOnIPadInPortrait()", "disposition": "routine", "requirement": "NMD-01: floating iPad tabs and modal sidebar over Downloads in default-size portrait.", "helpers": ["makeApp", "openDownloads", "tab"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
+@@ -339,7 +342,7 @@
+     {"id": "NavigationFlightUITests/testLaunchPerformance()", "disposition": "routine", "requirement": "Launch Performance", "helpers": [], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}}
+   ],
+   "reviewedMixedOrientationPaths": {"NavigationFlightUITests/testCompletedSummaryDirectionalEndpointLabels": "cd6353bccff45bc9a4a651900d5f35cfab1e3488cb6296ed215be97444b5700e", "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence": "87658663ddc2684afb8965a38e7831d2394164566274e9c783e9c46433b384b2", "NavigationFlightUITests/testSingleDestinationActionModesApplyLiveAndSurviveRecovery": "b020492ab3a1e7052f35bee3b1c94cb59bb823a1bb75d1fb9bce0d87ac9172fc", "NavigationFlightUITests/testTabRoundTripAndRotationPreserveActiveFlight": "e7187831912156a0874c27593594f1e256732b9da0d563746439df51e8199699", "NavigationFlightUITests/testImportedWindPlanLaunchesCockpitWithNoWindValuesAndNoModeSelector": "78b84b1ca4bb7042c12e46dd7d7ca7dfc64fd26a9be010fa569160f04e4a3441", "NavigationFlightUITests/testManualAmendmentEntersCuesAndChecksWithoutChangingPilotValues": "44bb5d143e0f53c48e5145e020b0c5ccf965b9f5bddecd461c3bdf68eda61274", "NavigationFlightUITests/testAdaptiveCockpitKeepsOperationalActionsAvailableAcrossOrientations": "835204b059239b0e30458a4414d6c9b8b0ae4f9220b3545844e1f535319e2ee9", "NavigationFlightUITests/verifyAmendmentDebrief": "aeaceaef2ca4ff678020cc4d5d97600b4b38efc0c689b1be2014350e37d4bd61", "NavigationFlightUITests/verifySharedReviewActions": "98d1bba133d98cbd248df23d0a7c77a39aa897084f1f7f05c1f9fa9f870bf98f"},
+-  "reviewedSources": {"NavigationFlightUITests/NavigationFlightUITests.swift": "02e81c4e4b584e9c750243a324085f46316e6b6387d7275d2af27cd1059d20fa", "NavigationFlightUITests/CockpitChartsUITests.swift": "84d7e008d76c2b83a18b40b1da2822780c5a9f69146f6e289c0e027c11a93270", "NavigationFlightUITests/ChartLibraryUITests.swift": "26f8a731729cfebe80c61c79ed2c55636a8b826cc27e3fd383bfac4f548ae9bb", "NavigationFlightUITests/AIPDownloadsUITests.swift": "85a9c92acef4e14f079a868299ad90f1ac6944fe2049d9f557ea9730a22b7e4e", "NavigationFlightUITests/ScopedUITestCase.swift": "4a955522071c948f627674ffe3e0c821c4937b3e6f5eac8bd44f7aaf7cb85a99", "NavigationFlightUITests/UITestScopePolicy.swift": "025772b148979b0a22e1b02397513ded3bd5c911d132ce029da00f5ca235efd8", "NavigationFlightUITests/NavigationMapDownloadsUITests.swift": "ffb41523a18108d66b9f8a1b8412a59d66f4eacc27f1ca450e3c30847f07681f"},
++  "reviewedSources": {"NavigationFlightUITests/NavigationFlightUITests.swift": "e7f9b3bddd185a18ba34ad4b4364bae0b9cb9d804102f05e173625c16446ae9b", "NavigationFlightUITests/CockpitChartsUITests.swift": "84d7e008d76c2b83a18b40b1da2822780c5a9f69146f6e289c0e027c11a93270", "NavigationFlightUITests/ChartLibraryUITests.swift": "26f8a731729cfebe80c61c79ed2c55636a8b826cc27e3fd383bfac4f548ae9bb", "NavigationFlightUITests/AIPDownloadsUITests.swift": "85a9c92acef4e14f079a868299ad90f1ac6944fe2049d9f557ea9730a22b7e4e", "NavigationFlightUITests/ScopedUITestCase.swift": "4a955522071c948f627674ffe3e0c821c4937b3e6f5eac8bd44f7aaf7cb85a99", "NavigationFlightUITests/UITestScopePolicy.swift": "025772b148979b0a22e1b02397513ded3bd5c911d132ce029da00f5ca235efd8", "NavigationFlightUITests/NavigationMapDownloadsUITests.swift": "3e2112e06715ad9edad6dee40a56a00a7ec864e91018949ac2c2c3a298ae1e70"},
+   "helperPaths": [
+     {"id": "NavigationFlightUITests/revealNavigationMapLayers", "disposition": "routine", "calls": ["revealNavigationMapLayers"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
+     {"id": "NavigationFlightUITests/assertReviewNavigationAlignment", "disposition": "routine", "calls": ["assertReviewNavigationAlignment"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
+@@ -347,6 +350,8 @@
+     {"id": "NavigationFlightUITests/scrollFrame", "disposition": "routine", "calls": ["scrollFrame"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
+     {"id": "NavigationFlightUITests/verifySharedReviewActions", "disposition": "routine", "calls": ["assertReviewNavigationAlignment", "changingRevision", "launchFlightPlans", "realFlightPlanData", "revealReviewAction", "scrollFrame", "selectReviewSection", "verifySharedReviewActions"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": true},
+     {"id": "NavigationFlightUITests/revealReviewAction", "disposition": "routine", "calls": ["revealReviewAction", "scrollFrame"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
++    {"id": "NavigationMapDownloadsUITests/verifyRemovingInstalledMaps", "disposition": "routine", "calls": ["closeOverlaySidebar", "makeApp", "openDownloads", "reveal", "verifyRemovingInstalledMaps"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
++    {"id": "NavigationMapDownloadsUITests/closeOverlaySidebar", "disposition": "routine", "calls": ["closeOverlaySidebar"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
+     {"id": "NavigationMapDownloadsUITests/makeApp", "disposition": "routine", "calls": ["makeApp"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
+     {"id": "NavigationMapDownloadsUITests/openDownloads", "disposition": "routine", "calls": ["openDownloads", "tab"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
+     {"id": "NavigationMapDownloadsUITests/reveal", "disposition": "routine", "calls": ["reveal"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},

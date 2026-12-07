@@ -1,0 +1,162 @@
+{
+  "exportedAt": "2026-12-07T16:20:40.121081+00:00",
+  "originalResultBundle": "/Users/john/Documents/Codex/2026-12-06/navigation-flight-map-downloads/work/implementation/issue-298/work/DerivedData/Logs/Test/Test-NavigationFlight-2026.12.07_18-14-10-+0200.xcresult",
+  "resultInfoSHA256": "e9f0798963112889e8499f23a3a399b44906ed065fe6fd3191eca2320b82ba4f",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "3C8B700C-3B35-41D9-9B53-977023E30262",
+          "deviceName": "NF-Issue-298-iPad11",
+          "modelName": "iPad Pro 11-inch (M5)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796660129.053,
+    "passedTests": 1,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796660050.197,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Documents/Codex/2026-12-06/navigation-flight-map-downloads/work/implementation/issue-298",
+    "head": "90a232ec9c6ea03716f8cb26ab89b3bff3c093f0",
+    "status": " M NavigationFlight/App/NavigationMapDownloadFixture.swift\n M NavigationFlight/App/NavigationMapSelectionFixture.swift\n M NavigationFlight/Data/NavigationMaps/NavigationMapArchiveStore.swift\n M NavigationFlight/Features/Downloads/NavigationMapDownloadsCard.swift\n M NavigationFlight/Features/Downloads/NavigationMapLibrary.swift\n M NavigationFlight/Map/NavigationMapRasterRenderer.swift\n M NavigationFlight/Map/OfflineAviationMapView.swift\n M NavigationFlightTests/NavigationMapLibraryTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M NavigationFlightUITests/NavigationMapDownloadsUITests.swift\n M NavigationFlightUITests/UITestInventory.swift\n M Routine.xctestplan\n M scripts/ui-test-inventory.json\n?? docs/evidence/issue-298/\n?? work/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationMapDownloadsUITests/testRemovingInstalledMapsInPortrait()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName": "NF-Issue-298-iPad11",
+        "exportedFileName": "AC220659-753E-4052-A53E-E4468FCF62A4.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "298-installed-actions_0_5C655956-49CD-45A3-9878-16BC20526B49.png",
+        "timestamp": 1796660087.413
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "c13e485a72569120f6df0530c3021e017ff75fac671d6c029d166f3473909dc0"
+    },
+    {
+      "testIdentifier": "NavigationMapDownloadsUITests/testRemovingInstalledMapsInPortrait()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName": "NF-Issue-298-iPad11",
+        "exportedFileName": "B0D29BA1-2754-44BB-9966-AC30FA50F8D7.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "298-inactive-prompt_0_7B592ABA-1FCB-410D-9A84-A350486C6006.png",
+        "timestamp": 1796660091.529
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "bddac6da2305bb211154510866c5ee1fa4df2001c81941505b8845fee3352e12"
+    },
+    {
+      "testIdentifier": "NavigationMapDownloadsUITests/testRemovingInstalledMapsInPortrait()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName": "NF-Issue-298-iPad11",
+        "exportedFileName": "E06EADCB-CE83-41BD-B784-52D3247D84F3.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "298-inactive-success_0_FA7C8B5C-DABA-4EBE-9D79-BA1972894DFA.png",
+        "timestamp": 1796660097.191
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "1732d0e5fc4262ea7810f8a827c4989e6cab85dfcc0e7d1714666ed7a603a757"
+    },
+    {
+      "testIdentifier": "NavigationMapDownloadsUITests/testRemovingInstalledMapsInPortrait()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName": "NF-Issue-298-iPad11",
+        "exportedFileName": "FDBC80BC-EC79-4271-B348-D63AA0462FFD.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "298-active-prompt_0_21FC24FB-A16C-4311-B50C-C212512694D9.png",
+        "timestamp": 1796660100.712
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "17595206b506597ca27471ac52d97343e33f7cfc9861a1200a9675679471d395"
+    },
+    {
+      "testIdentifier": "NavigationMapDownloadsUITests/testRemovingInstalledMapsInPortrait()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName": "NF-Issue-298-iPad11",
+        "exportedFileName": "3FDE8C94-7A76-4067-AD6C-97F53348D126.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "298-active-success_0_00C974DE-EB0A-4569-AC9B-1DAA416AC859.png",
+        "timestamp": 1796660106.241
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "83926ef821804539567ea27944dd1d6c459c1f098ff38a0ac02df0fc82c17154"
+    },
+    {
+      "testIdentifier": "NavigationMapDownloadsUITests/testRemovingInstalledMapsInPortrait()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName": "NF-Issue-298-iPad11",
+        "exportedFileName": "7C426E13-F845-4598-A9ED-D80E9D2378E7.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "298-removal-failure_0_5A61E3A7-0AB7-47D4-BAD7-C17907A678B3.png",
+        "timestamp": 1796660124.766
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "350f0852ad87987d5f74abf284e900c2af3f2ec92125b25ada490788ec33d17f"
+    },
+    {
+      "testIdentifier": "NavigationMapDownloadsUITests/testRemovingInstalledMapsInPortrait()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "3C8B700C-3B35-41D9-9B53-977023E30262",
+        "deviceName": "NF-Issue-298-iPad11",
+        "exportedFileName": "8E1D12A4-ADE1-48FB-9C9B-58410FF5E226.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "298-removal-retried_0_46756F03-BAD0-4815-B185-AC3D4C5DC19F.png",
+        "timestamp": 1796660128.482
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2420,
+      "sha256": "72a24362ceef1f7d0bb633c2b16caee080d3dcbcf43e59bfde7630614103d6d5"
+    }
+  ]
+}

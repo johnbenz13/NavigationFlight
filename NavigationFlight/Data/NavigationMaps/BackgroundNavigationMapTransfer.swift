@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 nonisolated struct NavigationMapTransferTask: Sendable {
@@ -8,9 +9,9 @@ nonisolated struct NavigationMapTransferTask: Sendable {
 }
 
 nonisolated enum NavigationMapTransferEvent: Sendable {
-    case progress(UUID, Int64)
-    case staged(UUID)
-    case failed(UUID, NavigationMapFailure)
+    case progress(NavigationMapOperation, Int64)
+    case staged(NavigationMapOperation)
+    case failed(NavigationMapOperation, NavigationMapFailure)
     case finishedEvents
 }
 
@@ -50,8 +51,9 @@ nonisolated enum NavigationMapTransferEvent: Sendable {
     }
 
     func tasks() async -> [NavigationMapTransferTask] {
-        await session.allTasks.map { task in
-            NavigationMapTransferTask(
+        await session.allTasks.compactMap { task in
+            guard task.state == .running || task.state == .suspended else { return nil }
+            return NavigationMapTransferTask(
                 taskID: task.taskIdentifier, operationID: task.taskDescription.flatMap(UUID.init(uuidString:)),
                 url: task.originalRequest?.url, bytes: task.countOfBytesReceived
             )
@@ -63,14 +65,12 @@ nonisolated enum NavigationMapTransferEvent: Sendable {
     }
 
     func cancel(operationID: UUID) async {
-        await session.allTasks.first { $0.taskDescription == operationID.uuidString }?.cancel()
+        for task in await session.allTasks where task.taskDescription == operationID.uuidString {
+            task.cancel()
+        }
     }
 
     private nonisolated final class Delegate: NSObject, URLSessionDownloadDelegate {
-        private static let assetHosts: Set<String> = [
-            "release-assets.githubusercontent.com", "objects.githubusercontent.com", "github-releases.githubusercontent.com"
-        ]
-
         private let paths: NavigationMapPaths
         private let catalog: NavigationMapCatalog
         private let events: AsyncStream<NavigationMapTransferEvent>.Continuation
@@ -85,69 +85,66 @@ nonisolated enum NavigationMapTransferEvent: Sendable {
             _ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64,
             totalBytesWritten total: Int64, totalBytesExpectedToWrite expected: Int64
         ) {
-            guard let (id, offer) = identity(downloadTask) else { downloadTask.cancel(); return }
+            guard let (operation, offer) = identity(downloadTask) else { downloadTask.cancel(); return }
             guard total <= offer.byteCount else {
-                events.yield(.failed(id, .integrity))
+                events.yield(.failed(operation, .integrity))
                 downloadTask.cancel()
                 return
             }
             // Coalesce socket callbacks at the displayed MB resolution. Always publish the final count.
             let interval: Int64 = 1_000_000
             if total == offer.byteCount || total / interval != (total - bytesWritten) / interval {
-                events.yield(.progress(id, total))
+                events.yield(.progress(operation, total))
             }
         }
 
         func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
-            guard let (id, offer) = identity(downloadTask) else { return }
-            guard let response = downloadTask.response as? HTTPURLResponse,
-                  response.statusCode == 200, response.value(forHTTPHeaderField: "Content-Range") == nil,
-                  let url = response.url, url.scheme == "https", url.user == nil, url.password == nil,
-                  url.port == nil || url.port == 443,
-                  url == offer.url || url.host.map(Self.assetHosts.contains) == true else {
-                events.yield(.failed(id, .response))
+            guard let (operation, offer) = identity(downloadTask) else { return }
+            if let failure = NavigationMapRelease.responseFailure(downloadTask.response, for: offer.url) {
+                events.yield(.failed(operation, failure))
                 return
             }
+            let staged = paths.staged(operation)
             do {
                 let values = try location.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
                 guard values.isRegularFile == true, values.fileSize.map(Int64.init) == offer.byteCount else {
-                    events.yield(.failed(id, .integrity))
+                    events.yield(.failed(operation, .integrity))
                     return
                 }
                 // URLSession deletes this file when the callback returns.
-                let staged = paths.staged(id)
                 try paths.takeCustody(of: location, at: staged)
-                do {
-                    try paths.protect(staged)
-                } catch CocoaError.fileWriteNoPermission {
-                    // The complete file can be reopened when protected data becomes available.
-                }
-                events.yield(.staged(id))
+            } catch let error as NSError where error.domain == NSPOSIXErrorDomain && error.code == Int(EEXIST) {
+                // A duplicate delegate callback must leave the first complete staged file intact.
+                return
             } catch {
-                events.yield(.failed(id, NavigationMapFailure.writing(error)))
+                events.yield(.failed(operation, NavigationMapFailure.writing(error)))
+                return
             }
+            do {
+                try paths.protect(staged)
+            } catch CocoaError.fileWriteNoPermission {
+                // The complete file can be reopened when protected data becomes available.
+            } catch {
+                try? FileManager.default.removeItem(at: staged)
+                events.yield(.failed(operation, NavigationMapFailure.writing(error)))
+                return
+            }
+            events.yield(.staged(operation))
         }
 
         func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-            guard let (id, _) = identity(task), let error else { return }
-            switch (error as? URLError)?.code {
-            case .cancelled:
-                events.yield(.failed(id, .interrupted))
-            case .cannotCreateFile, .cannotOpenFile, .cannotCloseFile, .cannotWriteToFile, .cannotMoveFile:
-                events.yield(.failed(id, .installation))
-            default:
-                events.yield(.failed(id, .connection))
-            }
+            guard let (operation, _) = identity(task), let error else { return }
+            events.yield(.failed(operation, NavigationMapRelease.transferFailure(error)))
         }
 
         func urlSessionDidFinishEvents(forBackgroundURLSession session: URLSession) {
             events.yield(.finishedEvents)
         }
 
-        private func identity(_ task: URLSessionTask) -> (UUID, NavigationMapOffer)? {
+        private func identity(_ task: URLSessionTask) -> (NavigationMapOperation, NavigationMapOffer)? {
             guard let id = task.taskDescription.flatMap(UUID.init(uuidString:)),
                   let offer = catalog.offers.first(where: { $0.url == task.originalRequest?.url }) else { return nil }
-            return (id, offer)
+            return (NavigationMapOperation(id: id, offer: offer), offer)
         }
     }
 }

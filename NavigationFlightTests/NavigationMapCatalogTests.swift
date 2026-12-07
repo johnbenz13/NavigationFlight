@@ -1,4 +1,5 @@
 import CryptoKit
+import Darwin
 import Foundation
 import Testing
 @testable import NavigationFlight
@@ -43,4 +44,54 @@ struct NavigationMapCatalogTests {
             try NavigationMapCatalog.parse(invalid, expectedSHA256: SHA256.hash(data: invalid).hexDigest)
         }
     }
+    @Test func releaseCheckRequiresPinnedBytesAndAFullyAllowedResponse() async throws {
+        let bytes = try NavigationMapCatalog.bundledManifest()
+        let url = NavigationMapRelease.manifestURL
+        let hosts = "https://release-assets.githubusercontent.com/"
+        let allowed = try #require(URL(string: hosts + "synthetic-manifest"))
+        let length = ["Content-Length": String(bytes.count)]
+        let good = try #require(HTTPURLResponse(url: allowed, statusCode: 200, httpVersion: nil, headerFields: length))
+        let catalog = try await NavigationMapRelease.readPinnedManifest(byteStream(bytes), response: good)
+        #expect(catalog.offers == (try NavigationMapCatalog.bundled()).offers)
+
+        let disallowed = try #require(URL(string: "https://release-assets.githubusercontent.com.example.com/manifest.json"))
+        let foreign = try #require(HTTPURLResponse(url: disallowed, statusCode: 200, httpVersion: nil, headerFields: length))
+        await #expect(throws: NavigationMapFailure.response) {
+            try await NavigationMapRelease.readPinnedManifest(byteStream(bytes), response: foreign)
+        }
+
+        let badStatus = try #require(HTTPURLResponse(url: url, statusCode: 503, httpVersion: nil, headerFields: length))
+        await #expect(throws: NavigationMapFailure.releaseUnavailable) {
+            try await NavigationMapRelease.readPinnedManifest(byteStream(bytes), response: badStatus)
+        }
+        var changed = bytes
+        changed[0] ^= 1
+        let tampered = changed
+        await #expect(throws: NavigationMapCatalog.InvalidManifest.self) {
+            try await NavigationMapRelease.readPinnedManifest(byteStream(tampered), response: good)
+        }
+        let oversized = Data(repeating: 0, count: NavigationMapCatalog.manifestLimit + 1)
+        let chunked = try #require(HTTPURLResponse(url: allowed, statusCode: 200, httpVersion: nil, headerFields: nil))
+        await #expect(throws: NavigationMapCatalog.InvalidManifest.self) {
+            try await NavigationMapRelease.readPinnedManifest(byteStream(oversized), response: chunked)
+        }
+    }
+
+    @Test func transportKeepsConnectionHostAndSystemWriteFailuresDistinct() {
+        let underlying = NSError(domain: NSPOSIXErrorDomain, code: Int(ENOSPC))
+        let writeError = URLError(.cannotWriteToFile, userInfo: [NSUnderlyingErrorKey: underlying])
+        #expect(NavigationMapRelease.transferFailure(writeError) == .storage)
+        #expect(NavigationMapRelease.transferFailure(URLError(.networkConnectionLost)) == .connection)
+        #expect(NavigationMapRelease.transferFailure(URLError(.cannotFindHost)) == .releaseUnavailable)
+        #expect(NavigationMapRelease.transferFailure(URLError(.cannotMoveFile)) == .installation)
+        #expect(NavigationMapRelease.transferFailure(URLError(.cancelled)) == .interrupted)
+    }
+
+    private func byteStream(_ data: Data) -> AsyncStream<UInt8> {
+        AsyncStream { continuation in
+            for byte in data { continuation.yield(byte) }
+            continuation.finish()
+        }
+    }
+
 }

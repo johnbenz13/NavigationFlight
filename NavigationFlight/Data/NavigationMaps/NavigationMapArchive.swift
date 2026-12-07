@@ -2,16 +2,25 @@ import CryptoKit
 import Foundation
 
 nonisolated enum NavigationMapFailure: String, Error, Codable, Sendable {
-    case interrupted, connection, response, storage, integrity, installation
+    case canceled, interrupted, connection, response, releaseUnavailable, storage, integrity, installation
 
     static func writing(_ error: Error) -> Self {
         if let error = error as? Self { return error }
-        let error = error as NSError
-        if (error.domain == NSCocoaErrorDomain && error.code == CocoaError.fileWriteOutOfSpace.rawValue)
-            || (error.domain == NSPOSIXErrorDomain && error.code == Int(ENOSPC)) {
-            return .storage
+        return containsDiskExhaustion(error) ? .storage : .installation
+    }
+
+    static func containsDiskExhaustion(_ error: Error) -> Bool {
+        var cause: NSError? = error as NSError
+        while let current = cause {
+            if current.domain == NSCocoaErrorDomain && current.code == CocoaError.fileWriteOutOfSpace.rawValue {
+                return true
+            }
+            if current.domain == NSPOSIXErrorDomain && [Int(ENOSPC), Int(EDQUOT)].contains(current.code) {
+                return true
+            }
+            cause = current.userInfo[NSUnderlyingErrorKey] as? NSError
         }
-        return .installation
+        return false
     }
 }
 

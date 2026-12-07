@@ -15,7 +15,7 @@ struct FlightActionGroup<Content: View>: View {
             if let consequence {
                 Text(consequence)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FlightActionPalette.supportingText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

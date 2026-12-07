@@ -1,0 +1,45 @@
+Device orientation: Portrait
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Portrait
+Application, pid: 24083, label: 'Navigation Flight'
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+   Alert, {{257.0, 512.5}, {320.0, 192.0}}, label: 'Remove from Flight Plans?', hitPoint: {417.0, 608.5}
+    Other, {{257.0, 512.5}, {320.0, 192.0}}, hitPoint: {417.0, 608.5}
+     Other, {{257.0, 512.5}, {320.0, 192.0}}, hitPoint: {417.0, 608.5}
+      Other, {{257.0, 512.5}, {320.0, 192.0}}, hitPoint: {417.0, 608.5}
+      Other, {{257.0, 512.5}, {320.0, 192.0}}, hitPoint: {417.0, 608.5}
+       ScrollView, {{257.0, 512.5}, {320.0, 112.0}}, hitPoint: {417.0, 568.5}
+        Other, {{257.0, 512.5}, {320.0, 112.0}}, hitPoint: {417.0, 568.5}
+         StaticText, {{287.0, 534.5}, {260.0, 20.5}}, label: 'Remove from Flight Plans?', hitPoint: {417.0, 544.8}
+         StaticText, {{287.0, 562.0}, {260.0, 58.0}}, label: 'Only the library copy will be removed. The current Flight remains usable until replacement or app closure.', hitPoint: {417.0, 591.0}
+        Other, {{544.0, 512.5}, {30.0, 112.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {559.0, 568.5}
+         Other, {{571.0, 473.5}, {3.0, 36.0}}, hitPoint: {572.5, 491.5}
+        Other, {{257.0, 591.5}, {320.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%, hitPoint: {417.0, 606.5}
+         Other, {{218.0, 618.5}, {36.0, 3.0}}, hitPoint: {236.0, 620.0}
+        Other, {{544.0, 512.5}, {30.0, 112.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {559.0, 568.5}
+         Other, {{571.0, 473.5}, {3.0, 36.0}}, hitPoint: {572.5, 491.5}
+        Other, {{257.0, 591.5}, {320.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%, hitPoint: {417.0, 606.5}
+         Other, {{218.0, 618.5}, {36.0, 3.0}}, hitPoint: {236.0, 620.0}
+       ScrollView, {{257.0, 624.5}, {320.0, 80.0}}, hitPoint: {417.0, 664.5}
+        Other, {{257.0, 624.5}, {320.0, 80.0}}, hitPoint: {417.0, 664.5}
+         Other, {{273.0, 640.5}, {288.0, 48.0}}, hitPoint: {417.0, 664.5}
+          Button, {{273.0, 640.5}, {140.0, 48.0}}, label: 'Cancel', hitPoint: {343.0, 664.5}
+          Button, {{421.0, 640.5}, {140.0, 48.0}}, label: 'Remove', hitPoint: {491.0, 664.5}
+        Other, {{544.0, 624.5}, {30.0, 80.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {559.0, 664.5}
+         Other, {{571.0, 714.5}, {3.0, 7.0}}, hitPoint: {572.5, 718.0}
+        Other, {{257.0, 671.5}, {320.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%, hitPoint: {417.0, 686.5}
+         Other, {{347.0, 698.5}, {7.0, 3.0}}, hitPoint: {350.5, 700.0}
+        Other, {{544.0, 624.5}, {30.0, 80.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {559.0, 664.5}
+         Other, {{571.0, 714.5}, {3.0, 7.0}}, hitPoint: {572.5, 718.0}
+        Other, {{257.0, 671.5}, {320.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%, hitPoint: {417.0, 686.5}
+         Other, {{347.0, 698.5}, {7.0, 3.0}}, hitPoint: {350.5, 700.0}
+    Other, {{257.0, 512.5}, {320.0, 192.0}}, hitPoint: {417.0, 608.5}
+     Other, {{257.0, 512.5}, {320.0, 192.0}}, hitPoint: {417.0, 608.5}
+      Other, {{257.0, 512.5}, {320.0, 192.0}}, hitPoint: {417.0, 608.5}
+       Other, {{257.0, 512.5}, {320.0, 192.0}}, hitPoint: {417.0, 608.5}
+        Other, {{257.0, 512.5}, {320.0, 192.0}}, hitPoint: {417.0, 608.5}
+         Other, {{257.0, 512.5}, {834.0, 1210.0}}, hitPoint: {545.5, 861.2}
+       Other, {{257.0, 512.5}, {320.0, 192.0}}, hitPoint: {417.0, 608.5}
+        Other, {{257.0, 512.5}, {834.0, 1210.0}}, hitPoint: {545.5, 861.2}

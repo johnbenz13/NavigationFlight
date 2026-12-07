@@ -116,7 +116,7 @@ The product-spec [correction](../features/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRAR
 and [Figma contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492)
 received direction approval from John on 2026-12-07. The new
 [full-state draft](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=173-397)
-has completed design QA and awaits final paired approval at the
+received final paired approval from John on 2026-12-07 at the
 [review index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079).
 The transient tool limit has cleared. Preserve native adaptive `TabView` and per-section
 `NavigationStack`. Do not use fixed header offsets, custom Back/tab chrome,
@@ -128,9 +128,18 @@ points below the tabs; tab return or rotation aligns it in the same binary.
 This proves a lifecycle-dependent native layout discrepancy, not a framework
 root cause. Switching to `toolbarTitleDisplayMode(.inline)`, synchronizing root
 title mode with the path and explicit `toolbarRole(.navigationStack)` did not
-fix it; all three diagnostic changes were reverted. R2 remains open until an
-appropriate fix passes initial-push and return/rotation checks. Results and
-limits belong in the existing [ledger](../evidence/issue-286/README.md).
+fix it; all three diagnostic changes were reverted.
+
+The approved implementation reads `dynamicTypeSize.isAccessibilitySize` before
+`tabBarPlacement` in `RootView.tabBarTextSize`. At default size, placement cannot
+change the result, so the shell avoids an unnecessary placement dependency.
+Controlled probes isolated the initial placement feedback: empty review content
+still failed; removing the observer write aligned first push; restoring the
+observer with this conditional read also aligned first push and Back/reopen.
+Keep the original observer and accessibility-size typography behavior. No path,
+view identity, navigation chrome or Flight command changes are needed. Current
+lifecycle/device results and remaining human acceptance are recorded in the
+[ledger](../evidence/issue-286/README.md#approved-design-implementation-ledger--2026-12-07).
 
 Use shared bootstrap/capture helpers. Verify effective hit regions through bounds
 and activation probes, not text geometry alone; verify scrolling against actual

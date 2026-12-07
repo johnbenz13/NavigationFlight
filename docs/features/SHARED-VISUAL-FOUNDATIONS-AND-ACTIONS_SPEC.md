@@ -132,7 +132,8 @@ John requested remediation of the [review and standards addendum](https://github
 The [paired native-toolbar specimen and review contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492)
 received direction approval from John on 2026-12-07 (“I approve, complete the
 figma design”). The [complete review iteration](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=173-397)
-has completed design QA and is **in review** for final paired approval. Its
+has final paired approval from John on 2026-12-07 (“approved”), against
+revision `2032f85cee75729cd439637d10eef527eebe3764`. Its
 [review index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
 links all 24 states, governing specifications and lifecycle rules. The transient
 tool-access blocker has cleared. Historical gallery/Pass 04 approvals remain intact.
@@ -206,10 +207,20 @@ these standards do not authorize unrelated restyling.
 
 ## Figma
 
+### Post-approval comparison finding D1 — owner decision pending
+
+The runtime comparison found that disabled-scrolled frames `179:2858`,
+`179:3172` and `179:3475` show library removal in red, while the existing held-request
+contract disables it with native gray styling. The prior `2032f85` approval remains
+historical; this limited design discrepancy is **changes requested**, awaiting the
+owner's decision on correcting those illustrations. Do not enable/restyle the app
+operation or silently modify the approved frames to resolve it. See the
+[current comparison record](../evidence/issue-286/review-final-comparisons.json).
+
+
 - Historical gallery baseline: approved by John, 2026-12-06, including Pass 04.
-  PR #290 native-review correction is `in review`: John approved its direction
-  on 2026-12-07; the completed [24-state iteration and review index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
-  await final paired approval.
+  PR #290 native-review correction is `approved` by John on 2026-12-07; the completed [24-state iteration and review index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
+  have final paired approval. Runtime acceptance remains separate.
   Technical design and ticket breakdown subsequently approved. Publication is
   recorded in the [baseline manifest](../evidence/imp-02-03/PUBLISHED-BASELINE.md).
   Earlier “in review” captions in retained renders are historical.

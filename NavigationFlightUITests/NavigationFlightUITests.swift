@@ -3534,7 +3534,40 @@ final class NavigationFlightUITests: ScopedUITestCase {
             row.tap()
             let primary = app.buttons[state == "saved" ? "load-in-cockpit" : "return-to-cockpit"]
             XCTAssertTrue(primary.waitForExistence(timeout: 3))
+            assertReviewNavigationAlignment(in: app)
+            let fit = app.buttons.matching(NSPredicate(format: "label == 'Fit route'")).firstMatch
+            XCTAssertGreaterThanOrEqual(fit.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(fit.frame.height, 44)
             captureEvidence("286 \(state) initial \(orientation)")
+            if state == "loaded" {
+                app.buttons["BackButton"].tap()
+                XCTAssertTrue(row.waitForExistence(timeout: 3))
+                row.tap()
+                XCTAssertTrue(primary.waitForExistence(timeout: 3))
+                assertReviewNavigationAlignment(in: app)
+                captureEvidence("286 Back reopen \(orientation)")
+                selectReviewSection("Charts", in: app)
+                selectReviewSection("Flight Plans", in: app)
+                XCTAssertTrue(primary.waitForExistence(timeout: 3))
+                assertReviewNavigationAlignment(in: app)
+                captureEvidence("286 tab return \(orientation)")
+                if UIDevice.current.userInterfaceIdiom == .pad, orientation == "portrait" {
+                    XCUIDevice.shared.orientation = .landscapeLeft
+                    assertReviewNavigationAlignment(in: app)
+                    captureEvidence("286 rotated landscape")
+                    XCUIDevice.shared.orientation = .portrait
+                    assertReviewNavigationAlignment(in: app)
+                    captureEvidence("286 rotated portrait")
+                }
+            }
+            let route = app.buttons["flight-plan-route-disclosure"]
+            revealReviewAction(route, in: app)
+            XCTAssertGreaterThanOrEqual(route.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(route.frame.height, 44)
+            let frequency = app.buttons["flight-plan-frequency-disclosure"]
+            revealReviewAction(frequency, in: app)
+            XCTAssertGreaterThanOrEqual(frequency.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(frequency.frame.height, 44)
             revealReviewAction(primary, in: app)
             XCTAssertGreaterThanOrEqual(primary.frame.height, 44)
             XCTAssertGreaterThanOrEqual(primary.frame.width, 44)
@@ -3567,7 +3600,12 @@ final class NavigationFlightUITests: ScopedUITestCase {
             let remove = app.buttons["remove-flight-plan"]
             revealReviewAction(remove, in: app)
             XCTAssertEqual(remove.isEnabled, state != "disabled")
-            XCTAssertTrue(app.staticTexts["Removes only the saved library copy."].exists)
+            XCTAssertGreaterThanOrEqual(remove.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(remove.frame.height, 44)
+            let finalHelper = app.staticTexts["Removes only the saved library copy."]
+            revealReviewAction(finalHelper, in: app)
+            XCTAssertTrue(finalHelper.isHittable)
+            assertReviewNavigationAlignment(in: app)
             let geometry = ["state": state, "viewport": scrollFrame(in: app).debugDescription,
                             "primary": primary.frame.debugDescription, "removal": remove.frame.debugDescription]
             let attachment = XCTAttachment(string: geometry.description + "\n" + app.debugDescription)
@@ -3590,7 +3628,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
 
     @MainActor
     private func revealReviewAction(_ action: XCUIElement, in app: XCUIApplication) {
-        let scroll = app.scrollViews.containing(.button, identifier: action.identifier).firstMatch
+        let scroll = app.scrollViews.containing(.button, identifier: "remove-flight-plan").firstMatch
         for _ in 0..<8 {
             if action.exists, action.isHittable,
                scroll.frame.intersection(scrollFrame(in: app)).insetBy(dx: 0, dy: 4).contains(action.frame) { return }
@@ -3604,7 +3642,53 @@ final class NavigationFlightUITests: ScopedUITestCase {
 
     @MainActor
     private func scrollFrame(in app: XCUIApplication) -> CGRect {
-        app.windows.firstMatch.frame
+        var viewport = app.windows.firstMatch.frame
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            let bar = app.tabBars.firstMatch
+            XCTAssertTrue(bar.exists, "Native floating tab bar is required for occlusion checks")
+            if bar.exists {
+                viewport.size.height = min(viewport.maxY, bar.frame.minY) - viewport.minY
+            }
+        }
+        return viewport
+    }
+
+    @MainActor
+    private func assertReviewNavigationAlignment(in app: XCUIApplication) {
+        let back = app.buttons["BackButton"]
+        XCTAssertTrue(back.waitForExistence(timeout: 3))
+        XCTAssertGreaterThanOrEqual(back.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(back.frame.height, 44)
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            let tabs = app.buttons.matching(identifier: "folder").firstMatch
+            if tabs.exists {
+                XCTAssertEqual(back.frame.midY, tabs.frame.midY, accuracy: 2,
+                               "Back must share the native top-tab band")
+            } else {
+                // Expanded sidebars use cells, not tab buttons. Their native
+                // navigation placement is governed by the navigation bar.
+                XCTAssertTrue(app.cells["folder"].exists)
+                let contentBar = app.navigationBars.containing(.button, identifier: "BackButton").firstMatch
+                XCTAssertTrue(contentBar.exists)
+                XCTAssertTrue(contentBar.frame.contains(back.frame))
+            }
+        } else {
+            let title = app.navigationBars.firstMatch.staticTexts.firstMatch
+            XCTAssertTrue(title.exists)
+            XCTAssertEqual(back.frame.midY, title.frame.midY, accuracy: 2,
+                           "Back must share the phone inline-title row")
+        }
+    }
+
+    @MainActor
+    private func selectReviewSection(_ title: String, in app: XCUIApplication) {
+        let sidebarIdentifier = title == "Flight Plans" ? "folder" : "document"
+        let cell = app.cells[sidebarIdentifier]
+        if cell.exists {
+            cell.tap()
+        } else {
+            tab(named: title, in: app).tap()
+        }
     }
 
     @MainActor

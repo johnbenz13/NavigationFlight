@@ -355,6 +355,7 @@ struct FlightPlanReviewView: View {
                     mapFocusRequest = AviationMapFocusRequest(mode: .overview)
                 }
                 .buttonStyle(.bordered)
+                .controlSize(.large)
                 .disabled(presentation.map == nil)
                 .accessibilityIdentifier("fit-flight-plan-route")
 
@@ -363,7 +364,7 @@ struct FlightPlanReviewView: View {
                         .font(.headline)
                     Text("\(presentation.departure) → \(presentation.destination) · \(presentation.legs.count) legs")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FlightActionPalette.supportingText)
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
@@ -380,12 +381,12 @@ struct FlightPlanReviewView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(presentation.status)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FlightActionPalette.supportingText)
                     Text(presentation.title)
                         .font(.title2.weight(.semibold))
                     Text(presentation.provenance)
                         .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(FlightActionPalette.supportingText)
                 }
 
                 HStack(spacing: 0) {
@@ -406,12 +407,17 @@ struct FlightPlanReviewView: View {
 
                 actionSection
                 Divider()
-                Button("Remove from Flight Plans…", role: .destructive, action: onRemove)
+                Button(role: .destructive, action: onRemove) {
+                    Text("Remove from Flight Plans…")
+                        .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+                        .contentShape(.rect)
+                }
+                    .buttonStyle(.borderless)
                     .disabled(isActionDisabled)
                     .accessibilityIdentifier("remove-flight-plan")
                 Text("Removes only the saved library copy.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FlightActionPalette.supportingText)
             }
             .padding(20)
         }
@@ -447,7 +453,7 @@ struct FlightPlanReviewView: View {
                     .font(.headline)
                 Text(presentation.frequencyPlan.entries.isEmpty ? "No planned frequencies" : "Complete imported sequence · planning data")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FlightActionPalette.supportingText)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(minHeight: 44)
@@ -464,11 +470,13 @@ struct FlightPlanReviewView: View {
             } label: {
                 Label("Route", systemImage: "chevron.right")
                     .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(.rect)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("flight-plan-route-disclosure")
-            LabeledContent("Departure", value: presentation.departure)
-            LabeledContent("Destination", value: presentation.destination)
+            LabeledContent("Departure") { Text(presentation.departure).foregroundStyle(.primary) }
+            LabeledContent("Destination") { Text(presentation.destination).foregroundStyle(.primary) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -476,8 +484,8 @@ struct FlightPlanReviewView: View {
     private var flightPlanSummary: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Flight Plan").font(.headline)
-            LabeledContent("Revision") { Text(presentation.revision, format: .dateTime) }
-            LabeledContent("Imported") { Text(presentation.imported, format: .dateTime) }
+            LabeledContent("Revision") { Text(presentation.revision, format: .dateTime).foregroundStyle(.primary) }
+            LabeledContent("Imported") { Text(presentation.imported, format: .dateTime).foregroundStyle(.primary) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -526,7 +534,7 @@ struct FlightPlanReviewView: View {
 
     private func metric(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(label).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+            Text(label).font(.caption2.weight(.semibold)).foregroundStyle(FlightActionPalette.supportingText)
             Text(value).font(.title2.weight(.semibold)).monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading)

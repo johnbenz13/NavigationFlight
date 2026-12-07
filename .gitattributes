@@ -38,3 +38,6 @@ docs/evidence/issue-270/**/source.patch whitespace=-blank-at-eol,-blank-at-eof
 docs/evidence/issue-282/**/source.patch whitespace=-blank-at-eol,-blank-at-eof
 # Retain exact exported remediation patches, including diff context whitespace.
 docs/evidence/issue-286/review-r1-*/source.patch whitespace=-blank-at-eol,-blank-at-eof
+# Retain exact export-time and test-time patches for approved native-review checks.
+docs/evidence/issue-286/review-final-*/source.patch whitespace=-blank-at-eol,-blank-at-eof
+docs/evidence/issue-286/review-final-*/test-time-ui-test.patch whitespace=-blank-at-eol,-blank-at-eof

@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-07",
+  "baseRevision": "2032f85cee75729cd439637d10eef527eebe3764",
+  "device": "UIEvidence-iPad, iPad Pro 11-inch (M5), iPadOS 27.2, 834x1210pt, default text size",
+  "deviceID": "0F915431-D1D4-4A72-A07C-19BF5914ABD6",
+  "procedure": "Fresh MCP build/install and cold fixture launch; first row push without tab/rotation refresh. Full hierarchy and original screenshot retained. Diagnostic evidence is separate from final app acceptance.",
+  "cases": [
+    {
+      "probe": "content-isolation",
+      "appDylibSHA256": "5cab0e3647ae6410948c9f8eb53cd89413170ed70c7226f709d80c9c8b836e1b",
+      "backCenterY": 118,
+      "tabCenterY": 54,
+      "files": [
+        {
+          "path": "content-isolation-screenshot.png",
+          "sha256": "db9f676e00e180fac3948605262b0c9cbb8b517a240f423ccaf272af252a98d8"
+        },
+        {
+          "path": "content-isolation-hierarchy.txt",
+          "sha256": "6e832453590ebd0da928d39dadff9973e98a0dc0e1f5089c8046c35470547846"
+        }
+      ]
+    },
+    {
+      "probe": "predicate-fix",
+      "appDylibSHA256": "ebf20633045006569c5de8e550e8f3c1b862a2db2a0ec78c76ee81acbedcb7c9",
+      "backCenterY": 54,
+      "tabCenterY": 54,
+      "files": [
+        {
+          "path": "predicate-fix-screenshot.png",
+          "sha256": "05d86438def1187f88531d1d5b80892014dae80eda111b3b2ebacbde1fc921c8"
+        },
+        {
+          "path": "predicate-fix-hierarchy.txt",
+          "sha256": "9d110d6a35f58ce795fb5fa3f946e9872d993b1a673b2dd7b4e4bf429b5a4efc"
+        }
+      ]
+    }
+  ],
+  "predicateChange": "if dynamicTypeSize.isAccessibilitySize && tabBarPlacement == .topBar (original placement observer restored)",
+  "interpretation": "Removing review content did not resolve alignment. Removing placement feedback did; restricting the shell placement read to the existing accessibility-size branch also did, preserving both native chrome and the existing placement observer. First push and Back/reopen passed this bounded probe. Final lifecycle/device verification remains separate.",
+  "revertedUnsuccessfulProbes": [
+    "toolbarTitleDisplayMode(.inline)",
+    "synchronized root title mode",
+    "toolbarRole(.navigationStack)",
+    "stable VStack root",
+    "animated path append",
+    "native NavigationLink",
+    "empty review content"
+  ],
+  "temporaryObserverRemoval": "Succeeded as diagnostic; reverted before predicate fix. No forced refresh or navigation change retained."
+}

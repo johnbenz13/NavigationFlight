@@ -96,7 +96,7 @@ add state and appearance maintenance; use built-in styles instead.
 Follow the product-spec [correction](../features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md#pr-290-apple-hig-reconciliation--changes-requested-2026-12-07)
 and paired Figma contract. John approved the direction on 2026-12-07; the
 [24-frame draft](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=173-397)
-has completed design QA and awaits final paired approval; its
+received final paired approval from John on 2026-12-07; its
 [index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
 records layout and lifecycle rules. The transient tool limit has cleared.
 Historical approvals remain intact. R1 restores the existing contrast contract:
@@ -106,6 +106,17 @@ role/state behavior and typography. Measure actual rendered contrast; semantic
 Use existing geometry assertions plus effective-hit probes for the full accepted
 screen, including controls outside this family. Preserve scrolling actions under
 the owner's #292 disposition.
+
+
+The approved full-screen correction also covers native Large Fit route, an
+expanded 44-point Route disclosure label and a separate 50-point borderless
+library-removal row. The latter retains leading alignment, destructive role,
+availability and confirmation handler. `FlightActionPalette.supportingText`
+uses approved opaque `#525259` on light surfaces and preserves native secondary
+label resolution in dark appearance. Review metadata values use semantic primary.
+This is a scoped review/action-family treatment, not an app-wide color system.
+Headings/helpers must still be measured against their rendered backgrounds;
+these source choices alone do not certify contrast or effective touch regions.
 
 ### Flight Plan review
 

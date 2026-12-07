@@ -43,6 +43,32 @@ final paired review. Use Figma use/generate-design and SwiftUI code-to-design.
 
 ## Validation scope record
 
+### Approved-design implementation continuation — 2026-12-07
+
+John explicitly approved the completed spec/Figma pair after review at source
+checkpoint `2032f85cee75729cd439637d10eef527eebe3764` (“approved”). Final design
+acceptance is recorded separately from app/runtime acceptance. Resume scoped R2
+diagnosis/fix and the Apple standards runtime checks on existing PR #290 branch;
+commit, push and publish a mapped response under standing address-review authority.
+Required: native first-push/Back-reopen/tab-return/rotation alignment, preserved
+Flight/navigation/map behavior, effective 44pt controls and unobscured scrolling;
+iPad Pro 11-inch portrait/landscape and iPhone 16 Pro portrait at default text size.
+Reuse unchanged workflow evidence. Run focused relevant tests, app build and
+affected simulator interactions. Exclusions remain Larger Text, new screen-reader
+audits, iPhone landscape, pinned footer (#292) and unrelated consumers. No new
+owner decision is unresolved. Native geometry must follow the approved design;
+fixed offsets, forced navigation refreshes and custom replacement chrome are not
+authorized solutions. Use address-review, SwiftUI guidance, device-interaction
+and existing evidence helpers. Exact inspected tests: `testSharedReviewActionsPortraitStatesAndTouchAreas`,
+`testSharedReviewActionsInLandscape` (iPad),
+`testReturnToCockpitAndBackRetainsInspection` and
+`testListInspectionLoadCreatesReadyFlightInCockpit`. Their shared fixture launch
+and Routine selection retain default text size. No required coverage is dropped.
+Later finding D1: three disabled-scrolled Figma frames show red removal while
+the existing native disabled state is gray. The owner was asked to resolve this
+paired-artifact conflict; those Figma edits and full visual acceptance wait on
+that decision. Independent verified source delivery remains authorized.
+
 Task: #286; branch `feature/shared-actions-flight-plan-review`, base `67f1842`.
 Authority: issue #286, approved shared visual foundations spec and technical design,
 AGENTS.md, and owner implementation/delivery request on 2026-12-06.
@@ -76,15 +102,101 @@ Unresolved owner decisions: none identified at preflight.
 | Disabled / long mixed text / scrolling / touch | No disabled activation, readable helper and reachable destructive groups | Deterministic fixture; baseline captures and assertions | Objective checks passed on all three baseline variants; visual judgment pending |
 | Identifiers and native semantics | Same identifiers, enabled propagation and native feedback | Source and UI regressions | Passed |
 | Inventory | Mapping, remaining consumers and IMP-04/05 exclusions | Documentation review | Passed |
-| Visual baseline | Exact-node comparison for every affected state on baseline devices | Figma + simulator evidence; separate owner approval | Scoped objective comparisons recorded; human approval unchecked |
+| Visual baseline | Exact-node comparison for every affected state on baseline devices | 24 current comparisons and 32 original state/lifecycle captures | 21 governed-rule comparisons consistent; three disabled Remove-color deviations (D1); human approval unchecked |
 | R1 review remediation | Semantic primary heading; loaded/update/disabled rendered states on all three variants | New 2 iPad + 1 phone tests; nine retained captures; pixel sample | Fixed and objectively verified; human visual acceptance pending |
-| R2 navigation alignment | First push must agree with tab-return/rotation alignment | Same-binary native hierarchy and captures; final design geometry | App defect reproduced, not fixed; direction approved; completed design awaits final owner approval |
-| Apple standards addendum | Navigation, touch, safe-area, hierarchy/contrast and material contract; keep #292 deferred | Four paired spec/technical updates, 24-frame set and index 183:2079 | Design QA complete; final paired approval unchecked; runtime certification unverified |
+| R2 navigation alignment | First push, Back/reopen, tab return and rotation; native sidebar exception | Current build, focused assertions, native hierarchy and direct pop probes | Fixed and objectively verified; human runtime visual acceptance pending |
+| Apple standards addendum | Native navigation, effective touch, unobscured scrolling, hierarchy/contrast and material boundaries; keep #292 deferred | Approved pair, seven passing focused device checks, direct probes and 24 exact-frame comparisons | Objective screen checks passed; D1 removal-color mismatch in three Figma frames awaits owner; no blanket certification |
 
 ## Design trace and verification ledger
 
+### Approved-design implementation ledger — 2026-12-07
+
+- [Approval receipt](approved-native-review.json) freezes the completed pair at
+  `2032f85`; runtime/human acceptance remains separate.
+- R2 controlled diagnosis: stable root container, animated path append, native
+  NavigationLink and empty review all retained the 64pt first-push discrepancy;
+  each probe was reverted. Removing the placement-observer write aligned cold
+  first push and Back/reopen. Restoring that observer and reading placement only
+  inside the existing accessibility-size condition also aligned both paths.
+  [Diagnostic manifest and before/after captures](r2-diagnosis/manifest.json)
+  retain exact binary/image hashes. This localizes the application dependency;
+  it does not establish a general SwiftUI framework defect.
+- Retained fix: evaluate text size before tab placement in `tabBarTextSize`.
+  Native TabView/NavigationStack, original observer and nondefault-size behavior
+  remain intact. No forced tab/rotation, custom Back, offset or identity reset.
+- Approved standards implementation: native Large Fit route; full 44pt Route
+  label and 50pt library-removal row; opaque `#525259` light supporting text
+  (native secondary-label resolution retained in dark appearance); primary
+  metadata values. Existing roles, handlers, typography and scrolling placement
+  remain. Existing state tests now check first push, Back/reopen, tab return,
+  rotation, all accepted action bounds and final-helper visibility above phone
+  tab-bar occlusion.
+- Final Xcode app build **passed**, 4.495s / zero errors; log
+  `/private/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/882A0B54-82B4-42B6-BCB9-748BA41952A5/BuildProject/BuildProject-Log-20261207-135709.txt`.
+  Both Xcode and focused CLI builds compiled the new palette and Review view.
+  Root/palette editor diagnostics were clear; the Review editor diagnostic tool
+  still returned six stale “Cannot find FlightActionPalette” messages despite
+  those successful compiles. No code change or extra rebuild hid that index issue.
+- **Seven required focused checks passed:** iPad portrait-state test, landscape-state
+  test, Load and Continue/return; phone portrait-state test, Load and Continue/return.
+  Original iPad bundle is 3 passed / 1 failed; its one failed landscape lookup was
+  corrected and only landscape rerun. First rerun exposed a second test-selector
+  error; corrected landscape-v2 passed 1/0. Phone passed 3/0. Exact commands,
+  results and causes are retained in [runtime verification](review-final-runtime/runtime.json).
+  Portrait passing state checks are reused against unchanged app source; its
+  [test-time patch/hash](review-final-ipad-portrait/test-time-source.json)
+  distinguishes them from export-time helper corrections. UI-only Routine mirror
+  retains the previously diagnosed baseline all-test-target compile workaround;
+  no selected assertion or production configuration was removed.
+- Original exports: [iPad portrait](review-final-ipad-portrait/provenance.json),
+  [iPad landscape](review-final-ipad-landscape/provenance.json),
+  [phone portrait](review-final-phone-portrait/provenance.json): **24 state + eight
+  lifecycle captures**, inspected against all 24 exact approved Figma frames.
+  [Comparison index](COMPARISONS.md) records native sidebar and sample-fixture
+  adaptations. D1: disabled-scrolled `179:2858`, `179:3172`, `179:3475` show red
+  Remove in Figma versus correctly disabled gray runtime. Owner decision is
+  pending; neither artifact was silently overridden and full visual acceptance
+  remains unchecked.
+- Direct iPad touch probes: Fit (134.5×53.5), Route (232×44), Frequency
+  (232.5×64.5), Remove (794×50) and Back (44×44) activate at recorded edge/corner
+  points. Native Close controls activate outside their small glyph/AX bounds.
+  Map pan/Fit, native edge-pop, removal confirmation/Cancel and Continue during
+  active timing preserve their existing outcomes (timer advances to 00:24,
+  progress/operational action retained). [Original hierarchies and selected
+  full-resolution captures](review-final-runtime/runtime.json) retain evidence.
+  SDK Compass/hidden attribution nodes are not separately visible in the accepted
+  north-up captures; their effective regions remain unverified, not certified
+  from AX bounds alone. Direct probes are representative, not every-pixel tests.
+- Measured solid glyphs: heading `#000000` on white **21:1**; helper `#525259`
+  on white **7.749:1**, card `#F2F2F7` **6.945:1**, sampled material `#F4F2EB`
+  **6.918:1**. Native ImageIO pixel tool and precise regions/counts retained.
+  Material varies spatially; dark adaptation is preserved but not newly certified.
+- Scope consistency **318 classified tests**, **14 policy fixtures passed**.
+  Original Update/Restart/protected workflow evidence remains valid for unchanged
+  handlers/domain logic; it was not relabeled as newly executed. Existing main
+  removal-error intermittency and all-test-target nonisolated-actor compile
+  failure remain limitations, not passing checks or owner-approved deferrals.
+- Owner handoff: current verified dylib `7c573c806678125b577718cd987f2bfe6f1ff96a7fc56682201b8c55703cead9`,
+  fresh loaded-ready fixture, **UIEvidence-iPad** left running (PID 29673).
+  Device Hub opened; select that device and **View Screen**. App process and
+  current screenshot verified; host canvas selection itself was not verified.
+- Approximate follow-up effort, excluding owner wait: approval/trace 5min;
+  R2 diagnosis 15–20min; implementation/test helpers 10–15min;
+  verification/evidence 25–30min; delivery 5–10min. Avoidable work: two landscape
+  helper failures (button versus cell, then wrong navigation bar), roughly 3–5min
+  including correction; premature inventory validation and preserving compact
+  JSON formatting, about 2min. No passing portrait/workflow suite rerun. The
+  long portrait rotation/idle wait was retained in its original passing run.
+  Controlled failed application probes were reverted before the placement fix.
+
 ### Figma completion ledger — 2026-12-07
 
+- **Later approval:** John explicitly approved the completed pair (“approved”)
+  at immutable revision `2032f85cee75729cd439637d10eef527eebe3764`.
+  [Approval receipt](approved-native-review.json) freezes exact spec/frame
+  references. The Figma index status and both portable spec hyperlinks were
+  updated and read back. This supersedes the design-review-pending status below;
+  runtime acceptance, PR approval, merge and issue closure remain separate.
 - Current status: **design complete / in review for final paired owner approval**.
   John's “ok so proceed” authorized finishing the already approved direction.
   [Review index and contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)

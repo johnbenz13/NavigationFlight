@@ -1,0 +1,458 @@
+diff --git a/NavigationFlight/App/RootView.swift b/NavigationFlight/App/RootView.swift
+index 7f55376..d1c04b3 100644
+--- a/NavigationFlight/App/RootView.swift
++++ b/NavigationFlight/App/RootView.swift
+@@ -1045,7 +1045,9 @@ struct RootView: View {
+     private var tabBarTextSize: DynamicTypeSize {
+         // When the iPad sidebar is collapsed, keep all primary tabs visible.
+         // The content of each tab still uses the device's full text size.
+-        if tabBarPlacement == .topBar && dynamicTypeSize.isAccessibilitySize {
++        // Read placement only when it affects typography. Observing its initial
++        // change at default size disrupts native iPad navigation-bar alignment.
++        if dynamicTypeSize.isAccessibilitySize && tabBarPlacement == .topBar {
+             return .large
+         }
+         return dynamicTypeSize
+diff --git a/NavigationFlight/Features/FlightPlans/FlightPlanReviewView.swift b/NavigationFlight/Features/FlightPlans/FlightPlanReviewView.swift
+index 46f4ccd..76f63f0 100644
+--- a/NavigationFlight/Features/FlightPlans/FlightPlanReviewView.swift
++++ b/NavigationFlight/Features/FlightPlans/FlightPlanReviewView.swift
+@@ -355,6 +355,7 @@ struct FlightPlanReviewView: View {
+                     mapFocusRequest = AviationMapFocusRequest(mode: .overview)
+                 }
+                 .buttonStyle(.bordered)
++                .controlSize(.large)
+                 .disabled(presentation.map == nil)
+                 .accessibilityIdentifier("fit-flight-plan-route")
+ 
+@@ -363,7 +364,7 @@ struct FlightPlanReviewView: View {
+                         .font(.headline)
+                     Text("\(presentation.departure) → \(presentation.destination) · \(presentation.legs.count) legs")
+                         .font(.caption)
+-                        .foregroundStyle(.secondary)
++                        .foregroundStyle(FlightActionPalette.supportingText)
+                 }
+                 .padding(.horizontal, 14)
+                 .padding(.vertical, 10)
+@@ -380,12 +381,12 @@ struct FlightPlanReviewView: View {
+                 VStack(alignment: .leading, spacing: 4) {
+                     Text(presentation.status)
+                         .font(.caption)
+-                        .foregroundStyle(.secondary)
++                        .foregroundStyle(FlightActionPalette.supportingText)
+                     Text(presentation.title)
+                         .font(.title2.weight(.semibold))
+                     Text(presentation.provenance)
+                         .font(.caption)
+-                        .foregroundStyle(.tertiary)
++                        .foregroundStyle(FlightActionPalette.supportingText)
+                 }
+ 
+                 HStack(spacing: 0) {
+@@ -406,12 +407,17 @@ struct FlightPlanReviewView: View {
+ 
+                 actionSection
+                 Divider()
+-                Button("Remove from Flight Plans…", role: .destructive, action: onRemove)
++                Button(role: .destructive, action: onRemove) {
++                    Text("Remove from Flight Plans…")
++                        .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
++                        .contentShape(.rect)
++                }
++                    .buttonStyle(.borderless)
+                     .disabled(isActionDisabled)
+                     .accessibilityIdentifier("remove-flight-plan")
+                 Text("Removes only the saved library copy.")
+                     .font(.footnote)
+-                    .foregroundStyle(.secondary)
++                    .foregroundStyle(FlightActionPalette.supportingText)
+             }
+             .padding(20)
+         }
+@@ -447,7 +453,7 @@ struct FlightPlanReviewView: View {
+                     .font(.headline)
+                 Text(presentation.frequencyPlan.entries.isEmpty ? "No planned frequencies" : "Complete imported sequence · planning data")
+                     .font(.subheadline)
+-                    .foregroundStyle(.secondary)
++                    .foregroundStyle(FlightActionPalette.supportingText)
+             }
+             .frame(maxWidth: .infinity, alignment: .leading)
+             .frame(minHeight: 44)
+@@ -464,11 +470,13 @@ struct FlightPlanReviewView: View {
+             } label: {
+                 Label("Route", systemImage: "chevron.right")
+                     .font(.headline)
++                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
++                    .contentShape(.rect)
+             }
+             .buttonStyle(.plain)
+             .accessibilityIdentifier("flight-plan-route-disclosure")
+-            LabeledContent("Departure", value: presentation.departure)
+-            LabeledContent("Destination", value: presentation.destination)
++            LabeledContent("Departure") { Text(presentation.departure).foregroundStyle(.primary) }
++            LabeledContent("Destination") { Text(presentation.destination).foregroundStyle(.primary) }
+         }
+         .frame(maxWidth: .infinity, alignment: .leading)
+     }
+@@ -476,8 +484,8 @@ struct FlightPlanReviewView: View {
+     private var flightPlanSummary: some View {
+         VStack(alignment: .leading, spacing: 6) {
+             Text("Flight Plan").font(.headline)
+-            LabeledContent("Revision") { Text(presentation.revision, format: .dateTime) }
+-            LabeledContent("Imported") { Text(presentation.imported, format: .dateTime) }
++            LabeledContent("Revision") { Text(presentation.revision, format: .dateTime).foregroundStyle(.primary) }
++            LabeledContent("Imported") { Text(presentation.imported, format: .dateTime).foregroundStyle(.primary) }
+         }
+         .frame(maxWidth: .infinity, alignment: .leading)
+     }
+@@ -526,7 +534,7 @@ struct FlightPlanReviewView: View {
+ 
+     private func metric(_ label: String, _ value: String) -> some View {
+         VStack(alignment: .leading, spacing: 5) {
+-            Text(label).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
++            Text(label).font(.caption2.weight(.semibold)).foregroundStyle(FlightActionPalette.supportingText)
+             Text(value).font(.title2.weight(.semibold)).monospacedDigit()
+         }
+         .frame(maxWidth: .infinity, alignment: .leading)
+diff --git a/NavigationFlight/Features/Shared/Actions/FlightActionGroup.swift b/NavigationFlight/Features/Shared/Actions/FlightActionGroup.swift
+index c3c2e36..62b4df4 100644
+--- a/NavigationFlight/Features/Shared/Actions/FlightActionGroup.swift
++++ b/NavigationFlight/Features/Shared/Actions/FlightActionGroup.swift
+@@ -15,7 +15,7 @@ struct FlightActionGroup<Content: View>: View {
+             if let consequence {
+                 Text(consequence)
+                     .font(.footnote)
+-                    .foregroundStyle(.secondary)
++                    .foregroundStyle(FlightActionPalette.supportingText)
+                     .fixedSize(horizontal: false, vertical: true)
+             }
+         }
+diff --git a/NavigationFlight/Features/Shared/Actions/FlightActionPalette.swift b/NavigationFlight/Features/Shared/Actions/FlightActionPalette.swift
+new file mode 100644
+index 0000000..ab5766d
+--- /dev/null
++++ b/NavigationFlight/Features/Shared/Actions/FlightActionPalette.swift
+@@ -0,0 +1,12 @@
++import SwiftUI
++
++enum FlightActionPalette {
++    /// Approved review supporting text on light content surfaces; retain the
++    /// system's adaptive secondary label in dark appearance.
++    static let supportingText = Color(uiColor: UIColor { traits in
++        if traits.userInterfaceStyle == .dark {
++            return UIColor.secondaryLabel.resolvedColor(with: traits)
++        }
++        return UIColor(red: 82 / 255, green: 82 / 255, blue: 89 / 255, alpha: 1)
++    })
++}
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index 36f4083..68aad40 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -3534,7 +3534,40 @@ final class NavigationFlightUITests: ScopedUITestCase {
+             row.tap()
+             let primary = app.buttons[state == "saved" ? "load-in-cockpit" : "return-to-cockpit"]
+             XCTAssertTrue(primary.waitForExistence(timeout: 3))
++            assertReviewNavigationAlignment(in: app)
++            let fit = app.buttons.matching(NSPredicate(format: "label == 'Fit route'")).firstMatch
++            XCTAssertGreaterThanOrEqual(fit.frame.width, 44)
++            XCTAssertGreaterThanOrEqual(fit.frame.height, 44)
+             captureEvidence("286 \(state) initial \(orientation)")
++            if state == "loaded" {
++                app.buttons["BackButton"].tap()
++                XCTAssertTrue(row.waitForExistence(timeout: 3))
++                row.tap()
++                XCTAssertTrue(primary.waitForExistence(timeout: 3))
++                assertReviewNavigationAlignment(in: app)
++                captureEvidence("286 Back reopen \(orientation)")
++                selectReviewSection("Charts", in: app)
++                selectReviewSection("Flight Plans", in: app)
++                XCTAssertTrue(primary.waitForExistence(timeout: 3))
++                assertReviewNavigationAlignment(in: app)
++                captureEvidence("286 tab return \(orientation)")
++                if UIDevice.current.userInterfaceIdiom == .pad, orientation == "portrait" {
++                    XCUIDevice.shared.orientation = .landscapeLeft
++                    assertReviewNavigationAlignment(in: app)
++                    captureEvidence("286 rotated landscape")
++                    XCUIDevice.shared.orientation = .portrait
++                    assertReviewNavigationAlignment(in: app)
++                    captureEvidence("286 rotated portrait")
++                }
++            }
++            let route = app.buttons["flight-plan-route-disclosure"]
++            revealReviewAction(route, in: app)
++            XCTAssertGreaterThanOrEqual(route.frame.width, 44)
++            XCTAssertGreaterThanOrEqual(route.frame.height, 44)
++            let frequency = app.buttons["flight-plan-frequency-disclosure"]
++            revealReviewAction(frequency, in: app)
++            XCTAssertGreaterThanOrEqual(frequency.frame.width, 44)
++            XCTAssertGreaterThanOrEqual(frequency.frame.height, 44)
+             revealReviewAction(primary, in: app)
+             XCTAssertGreaterThanOrEqual(primary.frame.height, 44)
+             XCTAssertGreaterThanOrEqual(primary.frame.width, 44)
+@@ -3567,7 +3600,12 @@ final class NavigationFlightUITests: ScopedUITestCase {
+             let remove = app.buttons["remove-flight-plan"]
+             revealReviewAction(remove, in: app)
+             XCTAssertEqual(remove.isEnabled, state != "disabled")
+-            XCTAssertTrue(app.staticTexts["Removes only the saved library copy."].exists)
++            XCTAssertGreaterThanOrEqual(remove.frame.width, 44)
++            XCTAssertGreaterThanOrEqual(remove.frame.height, 44)
++            let finalHelper = app.staticTexts["Removes only the saved library copy."]
++            revealReviewAction(finalHelper, in: app)
++            XCTAssertTrue(finalHelper.isHittable)
++            assertReviewNavigationAlignment(in: app)
+             let geometry = ["state": state, "viewport": scrollFrame(in: app).debugDescription,
+                             "primary": primary.frame.debugDescription, "removal": remove.frame.debugDescription]
+             let attachment = XCTAttachment(string: geometry.description + "\n" + app.debugDescription)
+@@ -3590,7 +3628,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
+ 
+     @MainActor
+     private func revealReviewAction(_ action: XCUIElement, in app: XCUIApplication) {
+-        let scroll = app.scrollViews.containing(.button, identifier: action.identifier).firstMatch
++        let scroll = app.scrollViews.containing(.button, identifier: "remove-flight-plan").firstMatch
+         for _ in 0..<8 {
+             if action.exists, action.isHittable,
+                scroll.frame.intersection(scrollFrame(in: app)).insetBy(dx: 0, dy: 4).contains(action.frame) { return }
+@@ -3604,7 +3642,51 @@ final class NavigationFlightUITests: ScopedUITestCase {
+ 
+     @MainActor
+     private func scrollFrame(in app: XCUIApplication) -> CGRect {
+-        app.windows.firstMatch.frame
++        var viewport = app.windows.firstMatch.frame
++        if UIDevice.current.userInterfaceIdiom == .phone {
++            let bar = app.tabBars.firstMatch
++            XCTAssertTrue(bar.exists, "Native floating tab bar is required for occlusion checks")
++            if bar.exists {
++                viewport.size.height = min(viewport.maxY, bar.frame.minY) - viewport.minY
++            }
++        }
++        return viewport
++    }
++
++    @MainActor
++    private func assertReviewNavigationAlignment(in app: XCUIApplication) {
++        let back = app.buttons["BackButton"]
++        XCTAssertTrue(back.waitForExistence(timeout: 3))
++        XCTAssertGreaterThanOrEqual(back.frame.width, 44)
++        XCTAssertGreaterThanOrEqual(back.frame.height, 44)
++        if UIDevice.current.userInterfaceIdiom == .pad {
++            let tabs = app.buttons.matching(identifier: "folder").firstMatch
++            if tabs.exists {
++                XCTAssertEqual(back.frame.midY, tabs.frame.midY, accuracy: 2,
++                               "Back must share the native top-tab band")
++            } else {
++                // Expanded sidebars use cells, not tab buttons. Their native
++                // navigation placement is governed by the navigation bar.
++                XCTAssertTrue(app.cells["folder"].exists)
++                XCTAssertTrue(app.navigationBars.firstMatch.frame.contains(back.frame))
++            }
++        } else {
++            let title = app.navigationBars.firstMatch.staticTexts.firstMatch
++            XCTAssertTrue(title.exists)
++            XCTAssertEqual(back.frame.midY, title.frame.midY, accuracy: 2,
++                           "Back must share the phone inline-title row")
++        }
++    }
++
++    @MainActor
++    private func selectReviewSection(_ title: String, in app: XCUIApplication) {
++        let sidebarIdentifier = title == "Flight Plans" ? "folder" : "document"
++        let cell = app.cells[sidebarIdentifier]
++        if cell.exists {
++            cell.tap()
++        } else {
++            tab(named: title, in: app).tap()
++        }
+     }
+ 
+     @MainActor
+diff --git a/docs/evidence/issue-286/README.md b/docs/evidence/issue-286/README.md
+index d83178a..5407730 100644
+--- a/docs/evidence/issue-286/README.md
++++ b/docs/evidence/issue-286/README.md
+@@ -43,6 +43,28 @@ final paired review. Use Figma use/generate-design and SwiftUI code-to-design.
+ 
+ ## Validation scope record
+ 
++### Approved-design implementation continuation — 2026-12-07
++
++John explicitly approved the completed spec/Figma pair after review at source
++checkpoint `2032f85cee75729cd439637d10eef527eebe3764` (“approved”). Final design
++acceptance is recorded separately from app/runtime acceptance. Resume scoped R2
++diagnosis/fix and the Apple standards runtime checks on existing PR #290 branch;
++commit, push and publish a mapped response under standing address-review authority.
++Required: native first-push/Back-reopen/tab-return/rotation alignment, preserved
++Flight/navigation/map behavior, effective 44pt controls and unobscured scrolling;
++iPad Pro 11-inch portrait/landscape and iPhone 16 Pro portrait at default text size.
++Reuse unchanged workflow evidence. Run focused relevant tests, app build and
++affected simulator interactions. Exclusions remain Larger Text, new screen-reader
++audits, iPhone landscape, pinned footer (#292) and unrelated consumers. No new
++owner decision is unresolved. Native geometry must follow the approved design;
++fixed offsets, forced navigation refreshes and custom replacement chrome are not
++authorized solutions. Use address-review, SwiftUI guidance, device-interaction
++and existing evidence helpers. Exact inspected tests: `testSharedReviewActionsPortraitStatesAndTouchAreas`,
++`testSharedReviewActionsInLandscape` (iPad),
++`testReturnToCockpitAndBackRetainsInspection` and
++`testListInspectionLoadCreatesReadyFlightInCockpit`. Their shared fixture launch
++and Routine selection retain default text size. No required coverage is dropped.
++
+ Task: #286; branch `feature/shared-actions-flight-plan-review`, base `67f1842`.
+ Authority: issue #286, approved shared visual foundations spec and technical design,
+ AGENTS.md, and owner implementation/delivery request on 2026-12-06.
+@@ -78,13 +100,42 @@ Unresolved owner decisions: none identified at preflight.
+ | Inventory | Mapping, remaining consumers and IMP-04/05 exclusions | Documentation review | Passed |
+ | Visual baseline | Exact-node comparison for every affected state on baseline devices | Figma + simulator evidence; separate owner approval | Scoped objective comparisons recorded; human approval unchecked |
+ | R1 review remediation | Semantic primary heading; loaded/update/disabled rendered states on all three variants | New 2 iPad + 1 phone tests; nine retained captures; pixel sample | Fixed and objectively verified; human visual acceptance pending |
+-| R2 navigation alignment | First push must agree with tab-return/rotation alignment | Same-binary native hierarchy and captures; final design geometry | App defect reproduced, not fixed; direction approved; completed design awaits final owner approval |
+-| Apple standards addendum | Navigation, touch, safe-area, hierarchy/contrast and material contract; keep #292 deferred | Four paired spec/technical updates, 24-frame set and index 183:2079 | Design QA complete; final paired approval unchecked; runtime certification unverified |
++| R2 navigation alignment | First push must agree with tab-return/rotation alignment | Same-binary native hierarchy and captures; final design geometry | App defect reproduced, not fixed; completed paired design approved by John |
++| Apple standards addendum | Navigation, touch, safe-area, hierarchy/contrast and material contract; keep #292 deferred | Four paired spec/technical updates, 24-frame set and index 183:2079 | Final paired design approved; runtime certification unverified |
+ 
+ ## Design trace and verification ledger
+ 
++### Approved-design implementation ledger — 2026-12-07
++
++- [Approval receipt](approved-native-review.json) freezes the completed pair at
++  `2032f85`; runtime/human acceptance remains separate.
++- R2 controlled diagnosis: stable root container, animated path append, native
++  NavigationLink and empty review all retained the 64pt first-push discrepancy;
++  each probe was reverted. Removing the placement-observer write aligned cold
++  first push and Back/reopen. Restoring that observer and reading placement only
++  inside the existing accessibility-size condition also aligned both paths.
++  [Diagnostic manifest and before/after captures](r2-diagnosis/manifest.json)
++  retain exact binary/image hashes. This localizes the application dependency;
++  it does not establish a general SwiftUI framework defect.
++- Retained fix: evaluate text size before tab placement in `tabBarTextSize`.
++  Native TabView/NavigationStack, original observer and nondefault-size behavior
++  remain intact. No forced tab/rotation, custom Back, offset or identity reset.
++- Approved standards implementation: native Large Fit route; full 44pt Route
++  label and 50pt library-removal row; opaque `#525259` light supporting text
++  (native secondary-label resolution retained in dark appearance); primary
++  metadata values. Existing roles, handlers, typography and scrolling placement
++  remain. Existing state tests now check first push, Back/reopen, tab return,
++  rotation, all accepted action bounds and final-helper visibility above phone
++  tab-bar occlusion. Final build/tests/rendered comparisons are pending below.
++
+ ### Figma completion ledger — 2026-12-07
+ 
++- **Later approval:** John explicitly approved the completed pair (“approved”)
++  at immutable revision `2032f85cee75729cd439637d10eef527eebe3764`.
++  [Approval receipt](approved-native-review.json) freezes exact spec/frame
++  references. The Figma index status and both portable spec hyperlinks were
++  updated and read back. This supersedes the design-review-pending status below;
++  runtime acceptance, PR approval, merge and issue closure remain separate.
+ - Current status: **design complete / in review for final paired owner approval**.
+   John's “ok so proceed” authorized finishing the already approved direction.
+   [Review index and contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
+diff --git a/docs/features/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY_SPEC.md b/docs/features/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY_SPEC.md
+index 1d4c440..da96e2c 100644
+--- a/docs/features/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY_SPEC.md
++++ b/docs/features/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY_SPEC.md
+@@ -26,9 +26,9 @@ Existing cockpit behavior remains governed by [Flying a Leg](FLYING-A-LEG_SPEC.m
+ ## Figma
+ 
+ - Historical baseline status: `approved`. PR #290 native-review correction:
+-  `in review`, direction approved by John on 2026-12-07; completed state set and
++  `approved` by John on 2026-12-07, including the completed state set and
+   [paired review index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
+-  await final owner approval.
++  have final paired approval. Runtime acceptance remains separate.
+ - Stable file: [**App Navigation and Flights Library**](https://www.figma.com/design/FDSRcz1yl7bkSoziKvGzQ1), file key `FDSRcz1yl7bkSoziKvGzQ1`, in the **Navigation Flight** Figma project. Rename the stable file to **App Navigation and Flight Plans Library** in the corrective iteration. The feature owner independently verified the project location on 2026-11-02.
+ - Approved iteration **02 · Adaptive Navigation Direction**: [iPad Pro 11-inch portrait](https://www.figma.com/design/FDSRcz1yl7bkSoziKvGzQ1?node-id=8-38) `8:38`, [iPad Pro 11-inch landscape](https://www.figma.com/design/FDSRcz1yl7bkSoziKvGzQ1?node-id=8-90) `8:90`, [iPhone 16 Pro portrait](https://www.figma.com/design/FDSRcz1yl7bkSoziKvGzQ1?node-id=8-146) `8:146`, review index `8:209`, and local row component `8:197`. Iteration **01 · Populated Flights** remains as superseded historical evidence.
+ - Required location: one stable feature file in the [Navigation Flight Figma project](https://www.figma.com/files/folder/676737789).
+@@ -67,8 +67,9 @@ figma design”. The new [04 · Native review completion](https://www.figma.com/
+ contains 24 completed review frames (three device/orientation layouts × four
+ action states × initial/scrolled views). The
+ [review index and interaction contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
+-link every frame and both governing specifications. Design QA is complete; the
+-complete state set is **in review** and has not received final paired approval.
++link every frame and both governing specifications. John gave final paired
++approval on 2026-12-07 (“approved”) against revision `2032f85cee75729cd439637d10eef527eebe3764`.
++This approves design/spec scope; runtime acceptance and PR approval remain separate.
+ See the [evidence ledger](../evidence/issue-286/README.md#figma-completion-ledger--2026-12-07)
+ for exact render/audit evidence and remaining implementation work. Preserve historical approvals.
+ 
+diff --git a/docs/features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md b/docs/features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md
+index 2690196..df0ffe1 100644
+--- a/docs/features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md
++++ b/docs/features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md
+@@ -132,7 +132,8 @@ John requested remediation of the [review and standards addendum](https://github
+ The [paired native-toolbar specimen and review contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492)
+ received direction approval from John on 2026-12-07 (“I approve, complete the
+ figma design”). The [complete review iteration](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=173-397)
+-has completed design QA and is **in review** for final paired approval. Its
++has final paired approval from John on 2026-12-07 (“approved”), against
++revision `2032f85cee75729cd439637d10eef527eebe3764`. Its
+ [review index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
+ links all 24 states, governing specifications and lifecycle rules. The transient
+ tool-access blocker has cleared. Historical gallery/Pass 04 approvals remain intact.
+@@ -207,9 +208,8 @@ these standards do not authorize unrelated restyling.
+ ## Figma
+ 
+ - Historical gallery baseline: approved by John, 2026-12-06, including Pass 04.
+-  PR #290 native-review correction is `in review`: John approved its direction
+-  on 2026-12-07; the completed [24-state iteration and review index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
+-  await final paired approval.
++  PR #290 native-review correction is `approved` by John on 2026-12-07; the completed [24-state iteration and review index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
++  have final paired approval. Runtime acceptance remains separate.
+   Technical design and ticket breakdown subsequently approved. Publication is
+   recorded in the [baseline manifest](../evidence/imp-02-03/PUBLISHED-BASELINE.md).
+   Earlier “in review” captions in retained renders are historical.
+diff --git a/docs/technical/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY-TECHNICAL-DESIGN.md b/docs/technical/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY-TECHNICAL-DESIGN.md
+index 52a4e7a..5a9c204 100644
+--- a/docs/technical/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY-TECHNICAL-DESIGN.md
++++ b/docs/technical/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRARY-TECHNICAL-DESIGN.md
+@@ -116,7 +116,7 @@ The product-spec [correction](../features/APP-NAVIGATION-AND-FLIGHT-PLANS-LIBRAR
+ and [Figma contract](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=169-492)
+ received direction approval from John on 2026-12-07. The new
+ [full-state draft](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=173-397)
+-has completed design QA and awaits final paired approval at the
++received final paired approval from John on 2026-12-07 at the
+ [review index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079).
+ The transient tool limit has cleared. Preserve native adaptive `TabView` and per-section
+ `NavigationStack`. Do not use fixed header offsets, custom Back/tab chrome,
+diff --git a/docs/technical/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS-TECHNICAL-DESIGN.md b/docs/technical/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS-TECHNICAL-DESIGN.md
+index e759611..3a6d4e4 100644
+--- a/docs/technical/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS-TECHNICAL-DESIGN.md
++++ b/docs/technical/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS-TECHNICAL-DESIGN.md
+@@ -96,7 +96,7 @@ add state and appearance maintenance; use built-in styles instead.
+ Follow the product-spec [correction](../features/SHARED-VISUAL-FOUNDATIONS-AND-ACTIONS_SPEC.md#pr-290-apple-hig-reconciliation--changes-requested-2026-12-07)
+ and paired Figma contract. John approved the direction on 2026-12-07; the
+ [24-frame draft](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=173-397)
+-has completed design QA and awaits final paired approval; its
++received final paired approval from John on 2026-12-07; its
+ [index](https://www.figma.com/design/BjpTMuX6RmEE7Ifs59Al7M?node-id=183-2079)
+ records layout and lifecycle rules. The transient tool limit has cleared.
+ Historical approvals remain intact. R1 restores the existing contrast contract:
+diff --git a/scripts/ui-test-inventory.json b/scripts/ui-test-inventory.json
+index 30838de..acab0c6 100644
+--- a/scripts/ui-test-inventory.json
++++ b/scripts/ui-test-inventory.json
+@@ -1,8 +1,8 @@
+ {
+   "version": 1,
+   "tests": [
+-    {"id": "NavigationFlightUITests/testSharedReviewActionsPortraitStatesAndTouchAreas()", "disposition": "routine", "requirement": "Issue #286 shared review states, disabled activation, wrapping, scrolling, removal separation and touch areas", "helpers": ["changingRevision", "launchFlightPlans", "realFlightPlanData", "revealReviewAction", "scrollFrame", "verifySharedReviewActions"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
+-    {"id": "NavigationFlightUITests/testSharedReviewActionsInLandscape()", "disposition": "routine", "requirement": "Issue #286 shared review states, disabled activation, wrapping, scrolling, removal separation and touch areas", "helpers": ["changingRevision", "launchFlightPlans", "realFlightPlanData", "revealReviewAction", "scrollFrame", "verifySharedReviewActions"], "coverageConditions": {"orientationBranches": true, "reduceMotion": false, "liveResize": false}},
++    {"id": "NavigationFlightUITests/testSharedReviewActionsPortraitStatesAndTouchAreas()", "disposition": "routine", "requirement": "Issue #286 / PR #290 approved review states, native navigation lifecycle, default-size legibility, disabled actions, touch areas and unobscured final helpers", "helpers": ["assertReviewNavigationAlignment", "changingRevision", "launchFlightPlans", "realFlightPlanData", "revealReviewAction", "scrollFrame", "selectReviewSection", "tab", "verifySharedReviewActions"], "coverageConditions": {"orientationBranches": true, "reduceMotion": false, "liveResize": false}},
++    {"id": "NavigationFlightUITests/testSharedReviewActionsInLandscape()", "disposition": "routine", "requirement": "Issue #286 / PR #290 approved review states, native navigation lifecycle, default-size legibility, disabled actions, touch areas and unobscured final helpers", "helpers": ["assertReviewNavigationAlignment", "changingRevision", "launchFlightPlans", "realFlightPlanData", "revealReviewAction", "scrollFrame", "selectReviewSection", "tab", "verifySharedReviewActions"], "coverageConditions": {"orientationBranches": true, "reduceMotion": false, "liveResize": false}},
+ 
+     {"id": "AIPDownloadsUITests/testDownloadRecoveryAndOfflineRelaunch()", "disposition": "routine", "requirement": "Download Recovery And Offline Relaunch", "helpers": ["capture", "exerciseUpdate", "makeApp", "openFixturePDF", "startDownload", "tab", "waitForStatus", "waitForUpdateIndicator"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
+     {"id": "AIPDownloadsUITests/testDownloadRecoveryOnIPadInLandscape()", "disposition": "routine", "requirement": "Download Recovery On IPad In Landscape", "helpers": ["capture", "exerciseUpdate", "makeApp", "openFixturePDF", "startDownload", "tab", "waitForStatus", "waitForUpdateIndicator"], "coverageConditions": {"orientationBranches": true, "reduceMotion": false, "liveResize": false}},
+@@ -321,11 +321,13 @@
+     {"id": "NavigationFlightUITests/testPositionCheckDisclosureAndAcquisitionExpireWithoutRetainingGPS()", "disposition": "routine", "requirement": "Position Check Disclosure And Acquisition Expire Without Retaining GPS", "helpers": ["closeStartChecklist", "fixtureData", "launchCockpit", "oneLegPlanData"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
+     {"id": "NavigationFlightUITests/testLaunchPerformance()", "disposition": "routine", "requirement": "Launch Performance", "helpers": [], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}}
+   ],
+-  "reviewedMixedOrientationPaths": {"NavigationFlightUITests/testCompletedSummaryDirectionalEndpointLabels": "cd6353bccff45bc9a4a651900d5f35cfab1e3488cb6296ed215be97444b5700e", "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence": "87658663ddc2684afb8965a38e7831d2394164566274e9c783e9c46433b384b2", "NavigationFlightUITests/testSingleDestinationActionModesApplyLiveAndSurviveRecovery": "b020492ab3a1e7052f35bee3b1c94cb59bb823a1bb75d1fb9bce0d87ac9172fc", "NavigationFlightUITests/testTabRoundTripAndRotationPreserveActiveFlight": "e7187831912156a0874c27593594f1e256732b9da0d563746439df51e8199699", "NavigationFlightUITests/testImportedWindPlanLaunchesCockpitWithNoWindValuesAndNoModeSelector": "78b84b1ca4bb7042c12e46dd7d7ca7dfc64fd26a9be010fa569160f04e4a3441", "NavigationFlightUITests/testManualAmendmentEntersCuesAndChecksWithoutChangingPilotValues": "44bb5d143e0f53c48e5145e020b0c5ccf965b9f5bddecd461c3bdf68eda61274", "NavigationFlightUITests/testAdaptiveCockpitKeepsOperationalActionsAvailableAcrossOrientations": "835204b059239b0e30458a4414d6c9b8b0ae4f9220b3545844e1f535319e2ee9", "NavigationFlightUITests/verifyAmendmentDebrief": "aeaceaef2ca4ff678020cc4d5d97600b4b38efc0c689b1be2014350e37d4bd61"},
+-  "reviewedSources": {"NavigationFlightUITests/NavigationFlightUITests.swift": "2f276bbd5580cd0c07d3509c0f6473f5eaf354ff578936620516eefb8a415ede", "NavigationFlightUITests/CockpitChartsUITests.swift": "84d7e008d76c2b83a18b40b1da2822780c5a9f69146f6e289c0e027c11a93270", "NavigationFlightUITests/ChartLibraryUITests.swift": "26f8a731729cfebe80c61c79ed2c55636a8b826cc27e3fd383bfac4f548ae9bb", "NavigationFlightUITests/AIPDownloadsUITests.swift": "85a9c92acef4e14f079a868299ad90f1ac6944fe2049d9f557ea9730a22b7e4e", "NavigationFlightUITests/ScopedUITestCase.swift": "4a955522071c948f627674ffe3e0c821c4937b3e6f5eac8bd44f7aaf7cb85a99", "NavigationFlightUITests/UITestScopePolicy.swift": "025772b148979b0a22e1b02397513ded3bd5c911d132ce029da00f5ca235efd8"},
++  "reviewedMixedOrientationPaths": {"NavigationFlightUITests/testCompletedSummaryDirectionalEndpointLabels": "cd6353bccff45bc9a4a651900d5f35cfab1e3488cb6296ed215be97444b5700e", "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence": "87658663ddc2684afb8965a38e7831d2394164566274e9c783e9c46433b384b2", "NavigationFlightUITests/testSingleDestinationActionModesApplyLiveAndSurviveRecovery": "b020492ab3a1e7052f35bee3b1c94cb59bb823a1bb75d1fb9bce0d87ac9172fc", "NavigationFlightUITests/testTabRoundTripAndRotationPreserveActiveFlight": "e7187831912156a0874c27593594f1e256732b9da0d563746439df51e8199699", "NavigationFlightUITests/testImportedWindPlanLaunchesCockpitWithNoWindValuesAndNoModeSelector": "78b84b1ca4bb7042c12e46dd7d7ca7dfc64fd26a9be010fa569160f04e4a3441", "NavigationFlightUITests/testManualAmendmentEntersCuesAndChecksWithoutChangingPilotValues": "44bb5d143e0f53c48e5145e020b0c5ccf965b9f5bddecd461c3bdf68eda61274", "NavigationFlightUITests/testAdaptiveCockpitKeepsOperationalActionsAvailableAcrossOrientations": "835204b059239b0e30458a4414d6c9b8b0ae4f9220b3545844e1f535319e2ee9", "NavigationFlightUITests/verifyAmendmentDebrief": "aeaceaef2ca4ff678020cc4d5d97600b4b38efc0c689b1be2014350e37d4bd61", "NavigationFlightUITests/verifySharedReviewActions": "98d1bba133d98cbd248df23d0a7c77a39aa897084f1f7f05c1f9fa9f870bf98f"},
++  "reviewedSources": {"NavigationFlightUITests/NavigationFlightUITests.swift": "d1377eafee58c3944102cb5136c6a813bf54f2fc7b86cf0bdb5ac8caa60e0289", "NavigationFlightUITests/CockpitChartsUITests.swift": "84d7e008d76c2b83a18b40b1da2822780c5a9f69146f6e289c0e027c11a93270", "NavigationFlightUITests/ChartLibraryUITests.swift": "26f8a731729cfebe80c61c79ed2c55636a8b826cc27e3fd383bfac4f548ae9bb", "NavigationFlightUITests/AIPDownloadsUITests.swift": "85a9c92acef4e14f079a868299ad90f1ac6944fe2049d9f557ea9730a22b7e4e", "NavigationFlightUITests/ScopedUITestCase.swift": "4a955522071c948f627674ffe3e0c821c4937b3e6f5eac8bd44f7aaf7cb85a99", "NavigationFlightUITests/UITestScopePolicy.swift": "025772b148979b0a22e1b02397513ded3bd5c911d132ce029da00f5ca235efd8"},
+   "helperPaths": [
++    {"id": "NavigationFlightUITests/assertReviewNavigationAlignment", "disposition": "routine", "calls": ["assertReviewNavigationAlignment"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
++    {"id": "NavigationFlightUITests/selectReviewSection", "disposition": "routine", "calls": ["selectReviewSection", "tab"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
+     {"id": "NavigationFlightUITests/scrollFrame", "disposition": "routine", "calls": ["scrollFrame"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
+-    {"id": "NavigationFlightUITests/verifySharedReviewActions", "disposition": "routine", "calls": ["changingRevision", "launchFlightPlans", "realFlightPlanData", "revealReviewAction", "scrollFrame", "verifySharedReviewActions"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
++    {"id": "NavigationFlightUITests/verifySharedReviewActions", "disposition": "routine", "calls": ["assertReviewNavigationAlignment", "changingRevision", "launchFlightPlans", "realFlightPlanData", "revealReviewAction", "scrollFrame", "selectReviewSection", "verifySharedReviewActions"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": true},
+     {"id": "NavigationFlightUITests/revealReviewAction", "disposition": "routine", "calls": ["revealReviewAction", "scrollFrame"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
+ 
+     {"id": "NavigationFlightUITests/verifyContinuationReviewRetry", "disposition": "routine", "calls": ["completedSummaryPlanData", "launchCockpit", "startAmendmentFixture", "verifyContinuationReviewRetry"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": true},

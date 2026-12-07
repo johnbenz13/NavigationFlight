@@ -50,6 +50,7 @@ struct NavigationMapDownloadsCard: View {
         .alert("Download navigation map?", isPresented: confirmationShown, presenting: confirmation) { offer in
             Button("Cancel", role: .cancel) {}
             Button("Download", role: .confirm) { Task { await library.confirm(offer.id) } }
+                .keyboardShortcut(.defaultAction)
         } message: { offer in
             Text("\(offer.id.title) (\(size(offer.byteCount))) will be downloaded for offline use.")
         }

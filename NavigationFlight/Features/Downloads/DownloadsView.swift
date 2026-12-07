@@ -1,11 +1,15 @@
 import SwiftUI
 
 struct DownloadsView: View {
+    static let tabChromeCoordinateSpace = "downloads-tab-chrome"
+    private static let floatingToolbarHeight: CGFloat = 56
+
     let updates: AIPChartUpdates
     let navigationMaps: NavigationMapLibrary
     let onBack: () -> Void
     let onOpenCharts: () -> Void
     @Environment(\.tabBarPlacement) private var tabBarPlacement
+    @State private var scrollTop: CGFloat = 0
 
     private var hasFloatingTabs: Bool { tabBarPlacement == .topBar }
 
@@ -15,6 +19,7 @@ struct DownloadsView: View {
                 Text("Downloads")
                     .font(.largeTitle.bold())
                     .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("downloads-large-title")
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 20)
             }
@@ -26,6 +31,15 @@ struct DownloadsView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity)
+        }
+        .contentMargins(
+            .top, hasFloatingTabs ? max(0, Self.floatingToolbarHeight - scrollTop) : 0,
+            for: .scrollContent
+        )
+        .onGeometryChange(for: CGFloat.self) { geometry in
+            geometry.frame(in: .named(Self.tabChromeCoordinateSpace)).minY
+        } action: { top in
+            scrollTop = top
         }
         .navigationTitle(hasFloatingTabs ? "" : "Downloads")
         .navigationBarTitleDisplayMode(hasFloatingTabs ? .inline : .large)

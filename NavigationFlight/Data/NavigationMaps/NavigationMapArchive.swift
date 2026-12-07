@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-nonisolated enum NavigationMapFailure: Error, Equatable, Sendable {
+nonisolated enum NavigationMapFailure: String, Error, Codable, Sendable {
     case interrupted, connection, response, storage, integrity, installation
 
     static func writing(_ error: Error) -> Self {
@@ -37,12 +37,18 @@ nonisolated enum NavigationMapArchive {
         defer { try? file.close() }
         var digest = SHA256()
         var bytes: Int64 = 0
-        while let chunk = try file.read(upToCount: chunkSize), !chunk.isEmpty {
-            try Task.checkCancellation()
-            bytes += Int64(chunk.count)
-            guard bytes <= offer.byteCount else { throw NavigationMapFailure.integrity }
-            digest.update(data: chunk)
-        }
+        var readMore: Bool
+        repeat {
+            // FileHandle bridges its buffers through Foundation. Release each one before the next read.
+            readMore = try autoreleasepool {
+                try Task.checkCancellation()
+                guard let chunk = try file.read(upToCount: chunkSize), !chunk.isEmpty else { return false }
+                bytes += Int64(chunk.count)
+                guard bytes <= offer.byteCount else { throw NavigationMapFailure.integrity }
+                digest.update(data: chunk)
+                return true
+            }
+        } while readMore
         guard bytes == offer.byteCount, digest.finalize().hexDigest == offer.sha256,
               try inspect(url, offer: offer) == modified else {
             throw NavigationMapFailure.integrity

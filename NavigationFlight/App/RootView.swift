@@ -452,7 +452,7 @@ struct RootView: View {
             hasLoadedChartSnapshot = true
             chartUpdates.refresh()
         }
-        .onChange(of: scenePhase) { _, phase in
+        .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active {
                 navigationMaps.activate()
                 if hasLoadedChartSnapshot { chartUpdates.refresh() }
@@ -620,6 +620,7 @@ struct RootView: View {
                     .padding(.top, -3)
             }
         }
+        .coordinateSpace(.named(DownloadsView.tabChromeCoordinateSpace))
         .fullScreenCover(item: chartSelection, onDismiss: {
             appState.chartLibrary.didDismissChart()
         }) { presentation in

@@ -37,6 +37,7 @@ final class NavigationMapLibrary {
 
     @ObservationIgnored private let store: NavigationMapArchiveStore
     @ObservationIgnored private let transport: any NavigationMapTransport
+    @ObservationIgnored private let protectedDataAvailable: () -> Bool
     @ObservationIgnored private let verify: @Sendable (URL, NavigationMapOffer) async throws -> VerifiedNavigationMapArchive
     @ObservationIgnored private var operation: NavigationMapOperation?
     @ObservationIgnored private var startup: Task<Void, Never>?
@@ -46,12 +47,17 @@ final class NavigationMapLibrary {
     @ObservationIgnored private var terminalFailure: NavigationMapFailure?
     @ObservationIgnored private var backgroundCompletions: [() -> Void] = []
     @ObservationIgnored private var backgroundEventsDrained = false
+    @ObservationIgnored private var awaitingBackgroundDelivery: UUID?
 
-    init(catalog: NavigationMapCatalog, store: NavigationMapArchiveStore, transport: any NavigationMapTransport,
-         verify: @escaping @Sendable (URL, NavigationMapOffer) async throws -> VerifiedNavigationMapArchive = NavigationMapArchive.verify) {
+    init(
+        catalog: NavigationMapCatalog, store: NavigationMapArchiveStore, transport: any NavigationMapTransport,
+        protectedDataAvailable: @escaping () -> Bool = { true },
+        verify: @escaping @Sendable (URL, NavigationMapOffer) async throws -> VerifiedNavigationMapArchive = NavigationMapArchive.verify
+    ) {
         self.catalog = catalog
         self.store = store
         self.transport = transport
+        self.protectedDataAvailable = protectedDataAvailable
         self.verify = verify
     }
 
@@ -80,6 +86,10 @@ final class NavigationMapLibrary {
         backgroundCompletions.append(completion)
         activate()
         completeBackgroundEventsIfReady()
+    }
+
+    func onProtectedDataAvailable() {
+        if events != nil { activate() }
     }
 
     func canDownload(_ id: NavigationMapID) -> Bool {
@@ -140,17 +150,27 @@ final class NavigationMapLibrary {
                     startVerification(pending, offer: offer)
                 } else if let matchingTask, matchingTask.bytes <= offer.byteCount {
                     transfer = .downloading(offer, max(0, matchingTask.bytes))
+                } else if matchingTask == nil, !backgroundCompletions.isEmpty {
+                    // A finished system task may already be absent from the snapshot while its callbacks are still queued.
+                    awaitingBackgroundDelivery = pending.id
+                    transfer = .downloading(offer, 0)
                 } else {
                     let failure: NavigationMapFailure = matchingTask == nil ? .interrupted : .integrity
                     await fail(failure, operation: pending, offer: offer)
                 }
             } else if let pending {
                 _ = try await store.abandon(pending)
+            } else if let recorded = try await store.lastFailure(),
+                      let offer = catalog[recorded.operation.artifact.id],
+                      recorded.operation.artifact == NavigationMapArtifactPin(offer),
+                      !installed.contains(where: { $0.offer.id == offer.id }) {
+                transfer = .failed(offer, recorded.failure)
             }
             for task in tasks where task.taskID != matchingTask?.taskID { transport.cancel(taskID: task.taskID) }
             try await store.cleanOrphans()
             isReady = true
             storageUnavailable = terminalFailure != nil
+            if backgroundEventsDrained { await finishBackgroundDelivery() }
         } catch {
             storageUnavailable = true
         }
@@ -158,8 +178,7 @@ final class NavigationMapLibrary {
 
     private func receive(_ event: NavigationMapTransferEvent) async {
         if case .finishedEvents = event {
-            backgroundEventsDrained = true
-            completeBackgroundEventsIfReady()
+            await finishBackgroundDelivery()
             return
         }
         guard isReady else { return }
@@ -204,7 +223,8 @@ final class NavigationMapLibrary {
                 self.operation = nil
                 storageUnavailable = false
                 transfer = .idle
-            } catch let error as CocoaError where [.fileReadNoPermission, .fileWriteNoPermission].contains(error.code) {
+            } catch let error as CocoaError
+                where [.fileReadNoPermission, .fileWriteNoPermission].contains(error.code) && !protectedDataAvailable() {
                 // The receipt and complete file are retried on protected-data availability.
             } catch {
                 await fail(NavigationMapFailure.writing(error), operation: operation, offer: offer)
@@ -215,7 +235,8 @@ final class NavigationMapLibrary {
     private func fail(_ failure: NavigationMapFailure, operation: NavigationMapOperation, offer: NavigationMapOffer) async {
         guard self.operation == operation else { return }
         do {
-            guard try await store.abandon(operation) else { return }
+            _ = try await store.abandon(operation, failure: failure)
+            guard self.operation == operation else { return }
             transport.cancel(operationID: operation.id)
             self.operation = nil
             terminalFailure = nil
@@ -225,10 +246,21 @@ final class NavigationMapLibrary {
             storageUnavailable = true
         }
         transfer = .failed(offer, failure)
+        completeBackgroundEventsIfReady()
+    }
+
+    private func finishBackgroundDelivery() async {
+        if let operation, operation.id == awaitingBackgroundDelivery,
+           case let .downloading(offer, _) = transfer {
+            await fail(.interrupted, operation: operation, offer: offer)
+        }
+        awaitingBackgroundDelivery = nil
+        backgroundEventsDrained = !backgroundCompletions.isEmpty
+        completeBackgroundEventsIfReady()
     }
 
     private func completeBackgroundEventsIfReady() {
-        guard backgroundEventsDrained, !backgroundCompletions.isEmpty else { return }
+        guard isReady, backgroundEventsDrained, terminalFailure == nil, !backgroundCompletions.isEmpty else { return }
         backgroundEventsDrained = false
         let completions = backgroundCompletions
         backgroundCompletions.removeAll()

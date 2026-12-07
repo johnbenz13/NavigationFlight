@@ -27,6 +27,11 @@ nonisolated struct NavigationMapOperation: Equatable, Codable, Sendable {
     }
 }
 
+nonisolated struct NavigationMapRecordedFailure: Codable, Sendable {
+    let operation: NavigationMapOperation
+    let failure: NavigationMapFailure
+}
+
 nonisolated enum NavigationMapSelection: Codable, Equatable, Sendable {
     case bundledNorth
     case installed(generation: UUID)
@@ -75,6 +80,7 @@ actor NavigationMapArchiveStore {
         var schema = 1
         var active = NavigationMapSelection.bundledNorth
         var pending: NavigationMapOperation?
+        var lastFailure: NavigationMapRecordedFailure?
         var installed: [Record] = []
     }
 
@@ -99,6 +105,7 @@ actor NavigationMapArchiveStore {
     }
 
     func pending() throws -> NavigationMapOperation? { try readReceipt().pending }
+    func lastFailure() throws -> NavigationMapRecordedFailure? { try readReceipt().lastFailure }
     func activeSelection() throws -> NavigationMapSelection { try readReceipt().active }
 
     func installed(catalog: NavigationMapCatalog) async throws -> [InstalledNavigationMap] {
@@ -136,6 +143,7 @@ actor NavigationMapArchiveStore {
             throw NavigationMapFailure.storage
         }
         receipt.pending = operation
+        receipt.lastFailure = nil
         try save(receipt)
         return true
     }
@@ -192,10 +200,11 @@ actor NavigationMapArchiveStore {
         return InstalledNavigationMap(offer: offer, generation: operation.id, archiveURL: archive)
     }
 
-    func abandon(_ operation: NavigationMapOperation) throws -> Bool {
+    func abandon(_ operation: NavigationMapOperation, failure: NavigationMapFailure? = nil) throws -> Bool {
         var receipt = try readReceipt()
         guard receipt.pending == operation else { return false }
         receipt.pending = nil
+        receipt.lastFailure = failure.map { NavigationMapRecordedFailure(operation: operation, failure: $0) }
         try save(receipt)
         discardStaged(operation.id)
         try? FileManager.default.removeItem(at: paths.archive(operation.id))

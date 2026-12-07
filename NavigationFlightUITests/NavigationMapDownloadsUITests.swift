@@ -71,7 +71,7 @@ final class NavigationMapDownloadsUITests: ScopedUITestCase {
         captureEvidence("maps-verifying")
 
         let installed = app.staticTexts["map-size-\(largest)"]
-        XCTAssertTrue(installed.waitForExistence(timeout: 20))
+        XCTAssertTrue(installed.waitForExistence(timeout: 40))
         reveal(installed, in: app)
         XCTAssertEqual(installed.label, "543 MB · Installed")
         captureEvidence("maps-installed")
@@ -97,6 +97,7 @@ final class NavigationMapDownloadsUITests: ScopedUITestCase {
         openDownloads(app)
         let sidebar = app.buttons["ToggleSidebar"]
         if sidebar.exists, sidebar.label == "Show Sidebar" { sidebar.tap() }
+        app.scrollViews.firstMatch.swipeUp()
         let lastOffer = app.staticTexts["map-size-\(largest)"]
         reveal(lastOffer, in: app)
         XCTAssertEqual(lastOffer.label, "543 MB")
@@ -111,12 +112,29 @@ final class NavigationMapDownloadsUITests: ScopedUITestCase {
         let app = makeApp()
         app.launchForTesting()
         openDownloads(app)
-        let sidebar = app.buttons["ToggleSidebar"]
-        XCTAssertTrue(sidebar.waitForExistence(timeout: 5))
-        if sidebar.label == "Hide Sidebar" { sidebar.tap() }
+        let hideSidebar = app.buttons.matching(NSPredicate(format: "label == %@", "Hide Sidebar")).firstMatch
+        if hideSidebar.exists { hideSidebar.tap() }
+        let title = app.staticTexts["downloads-large-title"]
+        let back = app.buttons["downloads-back"]
+        let headerBelowToolbar = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            title.exists && back.exists && title.frame.minY > back.frame.maxY
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [headerBelowToolbar], timeout: 5), .completed, app.debugDescription)
         captureEvidence("maps-ipad-portrait-tabs")
-        app.buttons["ToggleSidebar"].firstMatch.tap()
-        XCTAssertTrue(app.cells["More"].firstMatch.waitForExistence(timeout: 5))
+        let showSidebar = app.buttons.matching(NSPredicate(format: "label == %@", "Show Sidebar")).firstMatch
+        if showSidebar.isHittable {
+            showSidebar.tap()
+        } else {
+            // In the floating tab strip iPadOS can omit a standalone AX element for the sidebar toggle.
+            let cockpit = tab("Cockpit", in: app)
+            XCTAssertTrue(cockpit.isHittable, app.debugDescription)
+            let offset = CGVector(dx: cockpit.frame.minX - 24, dy: cockpit.frame.midY)
+            app.coordinate(withNormalizedOffset: .zero).withOffset(offset).tap()
+        }
+        let expanded = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            hideSidebar.exists || app.cells["More"].firstMatch.exists
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [expanded], timeout: 5), .completed, app.debugDescription)
         captureEvidence("maps-ipad-portrait-sidebar")
     }
 

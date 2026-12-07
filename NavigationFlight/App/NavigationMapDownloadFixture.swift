@@ -68,7 +68,11 @@ nonisolated enum NavigationMapTestArchive {
             catalog: fixtureCatalog, store: NavigationMapArchiveStore(paths: paths),
             transport: FixtureTransport(paths: paths, mode: mode)
         ) { url, offer in
-            if mode == "held" || mode == "complete" { try await Task.sleep(for: .seconds(7)) }
+            if mode == "held" {
+                try await Task.sleep(for: .seconds(25))
+            } else if mode == "complete" {
+                try await Task.sleep(for: .seconds(7))
+            }
             return try await NavigationMapArchive.verify(url, offer: offer)
         }
     }

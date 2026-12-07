@@ -14,7 +14,6 @@ final class NavigationFlightAppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        NavigationFlightApp.navigationMaps.activate()
 #if DEBUG && targetEnvironment(simulator)
         if ChartSnapshotUITestFixture.blocksNetwork {
             precondition(URLProtocol.registerClass(ChartUITestOfflineProtocol.self))
@@ -41,7 +40,7 @@ final class NavigationFlightAppDelegate: NSObject, UIApplicationDelegate {
     }
 
     func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication) {
-        NavigationFlightApp.navigationMaps.activate()
+        NavigationFlightApp.navigationMaps.onProtectedDataAvailable()
     }
 }
 
@@ -60,7 +59,8 @@ struct NavigationFlightApp: App {
         let paths = NavigationMapPaths(root: directory)
         return NavigationMapLibrary(
             catalog: catalog, store: NavigationMapArchiveStore(paths: paths),
-            transport: BackgroundNavigationMapTransfer(paths: paths, catalog: catalog)
+            transport: BackgroundNavigationMapTransfer(paths: paths, catalog: catalog),
+            protectedDataAvailable: { UIApplication.shared.isProtectedDataAvailable }
         )
     }()
 

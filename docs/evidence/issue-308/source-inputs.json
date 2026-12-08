@@ -1,0 +1,28 @@
+{
+  "base": "0a026437b3a46d9827e236a663253077c7e104ef",
+  "branch": "feature/standardize-heading-eta-editors",
+  "sha256": {
+    "NavigationFlight/App/NavigationInputFixture.swift": "d64e62c711725f33d74a806e6d09ddb6b9a2e388fe253dacede6b5d3945b78b2",
+    "NavigationFlight/App/RootView.swift": "1f2d4492d42e2e6f6ac836444b307d41f39e8671c6ca4f5715d04b13fa8d7996",
+    "NavigationFlight/Domain/Flight/Flight.swift": "7999dd08bd28c6c52ba2a50435a0cb881b5ee92d4f19413e4b911e83d3750f4c",
+    "NavigationFlight/Features/Cockpit/CockpitFeatureState.swift": "e36d92657fd49790b906acf126ec313e98ab1d173fb32e19bc7a47b55897d73e",
+    "NavigationFlight/Features/Cockpit/CockpitFeatureView.swift": "84c79652bb03b299b68ee7894dae3e771617c3d508d7939ae2575c456fb7d1c7",
+    "NavigationFlight/Features/Cockpit/CockpitView.swift": "68f8daf9d755beac119071b27ab835fb7cd1a534f038a4cace912f958e0a43e6",
+    "NavigationFlight/Features/Cockpit/RouteAmendmentChartPanel.swift": "9ca2ac894afbab9040e8b2a03cb1652c2e52294e2274f8c494b067eff9350c30",
+    "NavigationFlight/Features/Cockpit/RouteAmendmentHeadingSection.swift": "858af680fa3920a2e34080b43d9eddac66edc559e0bb94104fa7711a5f0ea172",
+    "NavigationFlight/Features/Cockpit/RouteAmendmentTimeSection.swift": "8bb4dbb790d6fd05840d4e439a39c10e17cbf0076fc962fad96248c3b4a1bf3c",
+    "NavigationFlight/Features/Shared/NavigationInputs/HeadingInputSection.swift": "3f111e7d946d6fc126d703159868cb8ada594f1792e0ec442741b3e2da9a30a8",
+    "NavigationFlight/Features/Shared/NavigationInputs/MagneticHeadingControl.swift": "3a08ea0d565dc742efe0439f3e87ed027dcd1136a9b56a83ba8ab4acc5c549c4",
+    "NavigationFlight/Features/Shared/NavigationInputs/MagneticHeadingMotion.swift": "14e5bed4a1a0ed3696a3a727c2da9edce4484c24dfe686400ba406eed59867f4",
+    "NavigationFlight/Features/Shared/NavigationInputs/NavigationInputPalette.swift": "2e1d69fadf499864a156d11267a7e91f81599a561b6c342a68e2f2bd34a5016b",
+    "NavigationFlight/Features/Shared/NavigationInputs/TimeInputSection.swift": "d1e26616d8ca837652a17585a37c19599fcf348a205631b0eb903d8ed886a58d",
+    "NavigationFlight/Features/Shared/NavigationInputs/TimeWheelControl.swift": "1814c9433ee565c17a04ff6515d4fe56d9e44f9298e500cbd8bb9c48e73a2bf9",
+    "NavigationFlight/Features/Shared/NavigationInputs/TimeWheelViewport.swift": "a2e81ff0f6db3d2ef433462155ab95fce347943095cc0ed47fd13fc74b25906d",
+    "NavigationFlight/Map/OfflineAviationMapView.swift": "d858928bf4dfd3ab9cfb626ce198c85adfeb9d2388f9546f5acbd99f217b1178",
+    "NavigationFlightTests/NavigationFlightTests.swift": "eae1435abf411d8a5a3d1fa879959fd2d57e95601b1d02a3d488524b27bffbec",
+    "NavigationFlightTests/NavigationInputTests.swift": "1c050293eef0d181bed425b804ab1a35e8348cfc46da0dcb3d5853011257ab63",
+    "NavigationFlightUITests/NavigationFlightUITests.swift": "6b4345286853ea6b5b8f526b7f01f70c005b8063f6524b2a27e9f6c4852dbf78",
+    "NavigationFlightUITests/UITestInventory.swift": "ca28f2558a5ae2f3d2bde24e42f64fe45fe6e19bc316f4085c0356cd919e9b61"
+  },
+  "review_parent": "c94238f6cbba6fb980876a9fc44b794a163d579e"
+}

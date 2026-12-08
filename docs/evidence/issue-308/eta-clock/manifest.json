@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "B249F1EA-0A97-47F9-B47D-F51759F16482.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "imp04-eta-clock-advanced_0_913B5FDB-BAF1-46AC-AAE8-310CCE9ECEEF.png",
+        "timestamp" : 1796719919.823
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testSharedETAMinimumAdvancesWithoutEditingDraft()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testSharedETAMinimumAdvancesWithoutEditingDraft"
+  }
+]

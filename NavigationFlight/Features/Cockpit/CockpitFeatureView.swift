@@ -406,6 +406,7 @@ struct CockpitFeatureView: View {
                         isAmendmentWorkspaceVisible: state.isAmendmentWorkspaceVisible,
                         isAmendmentPlotting: state.isAmendmentPlotting,
                         amendmentDisplayDate: recordingCoordinator.completedCockpitDate ?? amendmentDisplayDate,
+                        editorClockDate: editorFixtureDate,
                         isReplacingPendingAmendment: state.replacingPendingAmendmentID != nil,
                         pendingAmendmentManagement: state.pendingAmendmentManagement,
                         pendingManagementSave: state.pendingAmendmentManagementSave,
@@ -458,6 +459,7 @@ struct CockpitFeatureView: View {
                         onUndoReach: undoMostRecentReach,
                         onOpenPilotETA: { if !recordingCoordinator.isNavigationCompletionCommitted { state.openPilotETAEditor(target: $0) } },
                         onAdjustPilotETA: { targetID, delta in
+                            guard state.flight?.id == flight.id else { return }
                             state.adjustPilotETA(targetKey: targetID, by: delta)
                         },
                         onCommitPilotETA: commitPilotETA,
@@ -468,7 +470,7 @@ struct CockpitFeatureView: View {
                         },
                         onHidePilotETACheck: { state.hidePilotETACheck(targetKey: $0) },
                         onOpenPilotHeading: { baseline in if !recordingCoordinator.isNavigationCompletionCommitted { state.openPilotHeadingEditor(baselineDegrees: baseline) } },
-                        onAdjustPilotHeading: { state.adjustPilotHeading(by: $0) },
+                        onSelectPilotHeading: { state.selectPilotHeading(flightID: $0, legID: $1, degrees: $2) },
                         onCommitPilotHeading: commitPilotHeading,
                         onCancelPilotHeading: { state.cancelPilotHeadingEditing() },
                         onCollapseChecklist: { state.collapseLegStartChecklist() },
@@ -508,6 +510,14 @@ struct CockpitFeatureView: View {
             }
             .accessibilityIdentifier("empty-cockpit")
         }
+    }
+
+    private var editorFixtureDate: Date? {
+#if DEBUG
+        return NavigationInputFixture.date(for: state.flight)
+#else
+        return nil
+#endif
     }
 
     private var amendmentDisplayDate: Date? {
@@ -1257,7 +1267,7 @@ struct CockpitFeatureView: View {
 
     private func recordingTiming() -> (now: Date, elapsed: Duration)? {
         guard let recording = recordingCoordinator.snapshot.recording else { return nil }
-        let now = Date.now
+        let now = editorFixtureDate ?? Date.now
         return (now, .seconds(max(0, now.timeIntervalSince(recording.startedAt))))
     }
 

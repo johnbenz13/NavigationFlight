@@ -1,7 +1,7 @@
 import Foundation
 
 /// Unwrapped presentation angle; only `heading` crosses the domain boundary.
-nonisolated struct RouteAmendmentHeadingMotion {
+nonisolated struct MagneticHeadingMotion {
     var degrees: Double = 360
     private var previousAngle: Double?
     private var origin: Double = 360

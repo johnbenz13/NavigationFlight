@@ -212,6 +212,7 @@ struct CockpitView: View {
     var isAmendmentPlotting = false
     @State private var isAmendmentPointPickerPresented = false
     var amendmentDisplayDate: Date?
+    var editorClockDate: Date?
     var isReplacingPendingAmendment = false
     var pendingAmendmentManagement: PendingAmendmentManagement?
     var pendingManagementSave: CockpitFeatureState.PendingAmendmentManagementSave?
@@ -254,7 +255,7 @@ struct CockpitView: View {
     let onShowPilotETACheck: (NavigationTimingTargetKey) -> Void
     let onHidePilotETACheck: (NavigationTimingTargetKey) -> Void
     var onOpenPilotHeading: (Int) -> Void = { _ in }
-    var onAdjustPilotHeading: (Int) -> Void = { _ in }
+    var onSelectPilotHeading: (UUID, UUID, Int) -> Void = { _, _, _ in }
     var onCommitPilotHeading: () -> Void = {}
     var onCancelPilotHeading: () -> Void = {}
     let onCollapseChecklist: () -> Void
@@ -2321,79 +2322,47 @@ struct CockpitView: View {
     }
 
     private func headingEditor(state: Flight.PilotHeadingState) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Revise heading")
-                .font(.title3.bold())
-            Text("Pilot-authored · magnetic")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .padding(.top, 4)
-            Divider()
-                .padding(.top, 14)
-
-            HStack {
-                Text(flight.amendmentLeg == nil ? "Imported baseline" : "Confirmed baseline")
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Text(Self.heading(state.baselineDegrees))
-                    .font(.title3.bold())
-                    .monospacedDigit()
-            }
-            .font(.caption)
-            .padding(.top, 14)
-
-            Text("Draft")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .padding(.top, 16)
-            Text(Self.heading(state.draftDegrees))
-                .font(.largeTitle.bold())
-                .monospacedDigit()
-                .accessibilityIdentifier("heading-draft")
-
-            HStack(spacing: 12) {
-                headingAdjustmentButton(title: "− 1°", delta: -1)
-                headingAdjustmentButton(title: "+ 1°", delta: 1)
-            }
-            .padding(.top, 12)
-
-            Button("Commit revised heading") {
+        GeometryReader { geometry in
+            let tight = horizontalSizeClass == .compact || geometry.size.width > geometry.size.height
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Revise heading").font(.title3.weight(.semibold))
+                Text("Pilot-authored · magnetic").font(.footnote).foregroundStyle(NavigationInputPalette.secondary)
+                HStack {
+                    Text(flight.amendmentLeg == nil ? "Imported baseline" : "Confirmed baseline")
+                    Spacer()
+                    Text(Self.heading(state.baselineDegrees)).monospacedDigit()
+                }
+                .font(.body)
+                HeadingInputSection(
+                    heading: state.draftDegrees, indexColor: RouteAmendmentPanelStyle.reference, showsTitle: !tight,
+                    automationIdentifier: "heading-draft"
+                ) { degrees in
+                    guard flight.legIDs.indices.contains(flight.activeLegIndex) else { return }
+                    onSelectPilotHeading(flight.id, flight.legIDs[flight.activeLegIndex], degrees)
+                }
+                .id(flight.id.uuidString + flight.legIDs[flight.activeLegIndex].uuidString)
+                FlightActionButton {
                     onCommitPilotHeading()
                     showsHeadingCommitConfirmation = true
-                }
-                .font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.roundedRectangle(radius: 8))
-                .tint(Color(uiColor: visualStyle.primaryActionColor))
-                .padding(.top, 16)
+                } label: { Text("Commit revised heading") }
                 .accessibilityIdentifier("commit-heading")
-
-            Button("Cancel", action: onCancelPilotHeading)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("cancel-heading")
+                FlightActionButton(emphasis: .secondary, action: onCancelPilotHeading) { Text("Cancel") }
+                    .accessibilityIdentifier("cancel-heading")
+                if !tight {
+                    Text("Cancel keeps the earlier operational value.")
+                        .font(.footnote).foregroundStyle(NavigationInputPalette.secondary)
+                }
+            }
+            .tint(Color(uiColor: visualStyle.primaryActionColor))
+            .padding(16)
+            .frame(width: min(390, geometry.size.width - 12))
+            .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 18))
+            .shadow(color: .black.opacity(0.2), radius: 11, y: 4)
+            .frame(maxWidth: .infinity, maxHeight: .infinity,
+                   alignment: horizontalSizeClass == .compact ? .top : .topTrailing)
+            .padding(.top, horizontalSizeClass == .compact ? 62 : 96)
+            .padding(.trailing, horizontalSizeClass == .compact ? 0 : 20)
         }
-        .padding(20)
-        .frame(width: 344)
-        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 18))
-        .shadow(color: .black.opacity(0.2), radius: 11, y: 4)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: horizontalSizeClass == .compact ? .center : .topTrailing)
-        .padding(.top, horizontalSizeClass == .compact ? 0 : 96)
-        .padding(.trailing, horizontalSizeClass == .compact ? 0 : 24)
-    }
-
-    private func headingAdjustmentButton(title: String, delta: Int) -> some View {
-        RepeatingActionButton(action: { onAdjustPilotHeading(delta) }) {
-            Text(title)
-        }
-            .font(.subheadline.weight(.semibold))
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .buttonStyle(.bordered)
-            .accessibilityLabel(delta < 0 ? "Decrease magnetic heading by one degree" : "Increase magnetic heading by one degree")
-            .accessibilityIdentifier(delta < 0 ? "decrease-heading" : "increase-heading")
     }
 
     private static func heading(_ degrees: Int) -> String {
@@ -3642,7 +3611,7 @@ struct CockpitView: View {
             observationBasis: observationBasis,
             canCheck: canCheck,
             minimumETASeconds: Flight.pilotETAMinimumSeconds(
-                currentElapsedSeconds: flight.elapsedTime(at: timestamp)
+                currentElapsedSeconds: flight.elapsedTime(at: editorClockDate ?? timestamp)
                     .map(IdentificationPointTimingCalculator.displaySeconds) ?? 0
             )
         )

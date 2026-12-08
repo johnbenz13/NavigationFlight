@@ -1,0 +1,114 @@
+{
+  "exportedAt": "2026-12-08T11:39:30.324253+00:00",
+  "originalResultBundle": "/private/tmp/imp04-r1-portrait.xcresult",
+  "resultInfoSHA256": "da4c3601a6ba60ba4cf64bab2f72587a184ced58a73131309d9918e1ab18f4d0",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796729915.384,
+    "passedTests": 1,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796729808.661,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "c94238f6cbba6fb980876a9fc44b794a163d579e",
+    "status": " M NavigationFlight/Features/Shared/NavigationInputs/TimeWheelControl.swift\n M NavigationFlightTests/NavigationInputTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M NavigationFlightUITests/UITestInventory.swift\n M Routine.xctestplan\n M docs/evidence/issue-308/README.md\n M scripts/ui-test-inventory.json\n?? docs/evidence/issue-308/review-r1/\n?? scripts/__pycache__/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testSharedETAWheelsReconcileClampedInput()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "846087F2-A49E-4FB4-B11F-80D0D2989CF7.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "r1-clamped-30-portrait_0_02015A5D-2D60-4882-9CAB-BA302E6341FA.png",
+        "timestamp": 1796729836.157
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "1a3f26a304d57abf516769875f9ceed87c18f7e274b71d8c293999aaf410030f"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testSharedETAWheelsReconcileClampedInput()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "D7906467-97D5-4D8C-AADB-D0C8BD38EF56.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "r1-clamped-90-portrait_0_BE971A05-E677-4325-AC37-3E5D420D1B66.png",
+        "timestamp": 1796729885.606
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "151b2ef1b1d4590e6e459c9fb1dba999aed311d3c1902168a9f90383b863b626"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testSharedETAWheelsReconcileClampedInput()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "3BEBB1D6-6C52-4A38-B799-580916722926.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "r1-committed-reopened-30-portrait_0_ACEDCEE8-2C0E-4413-9027-C8AAE2DE647B.png",
+        "timestamp": 1796729863.002
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "46331b0f1d2d6479f610cbca0edfdbe4f74863c17befb1ab42e8c9efc69f147f"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testSharedETAWheelsReconcileClampedInput()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "30CB7C8B-04EE-425C-AEBE-C8D7273B7A7D.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "r1-committed-reopened-90-portrait_0_86A0C072-5A6D-4916-AF52-C74C7C9456E2.png",
+        "timestamp": 1796729912.393
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "12507f2865baf3481a84e816bc2021bb2a4fa31ed2429fb75937f850539c2d9c"
+    }
+  ]
+}

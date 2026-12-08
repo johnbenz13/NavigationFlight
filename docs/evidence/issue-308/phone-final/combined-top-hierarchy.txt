@@ -1,0 +1,131 @@
+Device orientation: Unknown
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Portrait
+Application, pid: 60678, label: 'Navigation Flight'
+ Window, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+  Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+  Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+   Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+    Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+     Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+      Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+       Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+        Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+         Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+          Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+           Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+            Other, {{0.0, 62.0}, {402.0, 729.0}}, identifier: 'amendment-chart-panel', hitPoint: {201.0, 426.5}
+             ScrollView, {{8.0, 140.0}, {386.0, 338.0}}, hitPoint: {201.0, 309.0}
+              Other, {{8.0, 140.0}, {386.0, 566.0}}, hitPoint: {201.0, 423.0}
+               StaticText, {{24.0, 156.0}, {100.0, 15.7}}, label: 'MANUAL · LEG 1', hitPoint: {74.0, 163.8}
+               StaticText, {{24.0, 183.7}, {195.0, 24.0}}, label: '⁨Leg 1 · 46%⁩ → ⁨Point 1⁩', hitPoint: {121.5, 195.7}
+               StaticText, {{24.0, 231.5}, {136.3, 20.3}}, label: 'Magnetic heading', hitPoint: {92.2, 241.7}
+               Button, {{334.0, 219.7}, {44.0, 44.0}}, identifier: 'clear-amendment-heading', label: 'Clear magnetic heading', hitPoint: {356.0, 241.7}
+               Other, {{48.0, 286.7}, {306.0, 153.0}}, identifier: 'amendment-field-heading', label: 'Magnetic heading', value: Not set, hitPoint: {201.0, 363.2}
+                Other, {{24.0, 269.7}, {354.0, 176.0}}, hitPoint: {201.0, 357.7}
+                Other, {{199.7, 274.7}, {3.0, 26.0}}, hitPoint: {201.2, 287.7}
+                StaticText, {{145.7, 333.0}, {110.7, 40.7}}, label: 'Not set', hitPoint: {201.0, 353.4}
+                StaticText, {{167.3, 381.7}, {67.3, 15.7}}, label: 'MAGNETIC', hitPoint: {201.0, 389.5}
+                StaticText, {{98.5, 405.4}, {205.0, 15.7}}, label: 'Flick for speed · drag slowly for 1°', hitPoint: {201.0, 413.2}
+               StaticText, {{24.0, 457.7}, {65.7, 20.3}}, label: 'Leg time', hitPoint: {56.8, 467.8}
+               StaticText, {{343.0, 457.7}, {35.0, 20.3}}, identifier: 'amendment-duration-readout', label: 'Leg time, minutes Not set, seconds Not set', hitPoint: {360.5, 467.8}
+               StaticText, {{42.0, 496.2}, {48.3, 15.7}}, label: 'Minutes', hitPoint: {66.2, 504.0}
+               Button, {{150.0, 482.0}, {44.0, 44.0}}, identifier: 'clear-amendment-minutes', label: 'Clear leg time minutes', hitPoint: {172.0, 504.0}
+               StaticText, {{208.0, 496.2}, {52.7, 15.7}}, label: 'Seconds', hitPoint: {234.3, 504.0}
+               Button, {{316.0, 482.0}, {44.0, 44.0}}, identifier: 'clear-amendment-seconds', label: 'Clear leg time seconds', hitPoint: {338.0, 504.0}
+               Other, {{63.0, 530.0}, {110.0, 108.0}}, identifier: 'amendment-field-minutes', hitPoint: {118.0, 584.0}
+                Picker, {{63.0, 476.0}, {110.0, 216.0}}, identifier: 'amendment-field-minutes', label: 'Leg time minutes', hitPoint: {118.0, 584.0}
+                 PickerWheel, {{72.0, 438.5}, {92.0, 291.0}}, value: Leg time minutes, ..., hitPoint: {118.0, 584.0}
+               Other, {{229.0, 530.0}, {110.0, 108.0}}, identifier: 'amendment-field-seconds', hitPoint: {284.0, 584.0}
+                Picker, {{229.0, 476.0}, {110.0, 216.0}}, identifier: 'amendment-field-seconds', label: 'Leg time seconds', hitPoint: {284.0, 584.0}
+                 PickerWheel, {{238.0, 438.5}, {92.0, 291.0}}, value: Leg time seconds, ..., hitPoint: {284.0, 584.0}
+               Button, {{24.0, 650.0}, {173.0, 44.0}}, identifier: 'inspect-amendment-original', label: 'Inspect original leg', hitPoint: {110.5, 672.0}
+               Button, {{205.0, 650.0}, {173.0, 44.0}}, identifier: 'toggle-amendment-cues', label: 'Optional cues ›', hitPoint: {291.5, 672.0}
+              Other, {{361.0, 140.0}, {30.0, 338.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%, hitPoint: {376.0, 309.0}
+               Other, {{388.0, 468.0}, {3.0, 7.0}}, hitPoint: {389.5, 471.5}
+              Other, {{361.0, 140.0}, {30.0, 338.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%, hitPoint: {376.0, 309.0}
+               Other, {{388.0, 468.0}, {3.0, 7.0}}, hitPoint: {389.5, 471.5}
+             Button, {{24.0, 478.0}, {173.0, 50.3}}, identifier: 'check-working-amendment-leg', label: 'Check', hitPoint: {110.5, 503.2}
+             Button, {{205.0, 478.0}, {173.0, 50.3}}, identifier: 'save-amendment-leg-values', label: 'Done', hitPoint: {291.5, 503.2}
+             StaticText, {{24.0, 540.3}, {293.3, 15.7}}, label: 'Done keeps each entry, even if a field is missing.', hitPoint: {170.7, 548.2}
+            Other, {{0.0, 62.0}, {402.0, 729.0}}, hitPoint: {201.0, 426.5}
+            Button, {{280.0, 79.0}, {48.0, 48.0}}, identifier: 'amend-route', label: 'Hide amendment workspace', value: Incomplete draft, hitPoint: {304.0, 103.0}
+             Image, {{296.3, 95.0}, {16.0, 16.0}}, identifier: 'pencil', label: 'Edit', hitPoint: {304.3, 103.0}
+             Image, {{315.0, 114.0}, {7.3, 7.3}}, identifier: 'circle.fill', label: 'Circle', hitPoint: {318.7, 117.7}
+            Button, {{334.0, 81.0}, {44.0, 44.0}}, identifier: 'map', label: 'Map tools', hitPoint: {356.0, 103.0}
+            StaticText, {{24.0, 95.8}, {45.0, 14.3}}, identifier: 'leg-status', label: 'ACTIVE', hitPoint: {46.5, 103.0}
+            StaticText, {{75.0, 92.8}, {4.7, 20.3}}, label: '·', hitPoint: {77.3, 103.0}
+            StaticText, {{85.7, 95.8}, {71.0, 14.3}}, label: 'LEG 1 OF 25', hitPoint: {121.2, 103.0}
+            StaticText, {{162.7, 92.8}, {4.7, 20.3}}, label: '·', hitPoint: {165.0, 103.0}
+            Other, {{173.3, 94.0}, {38.3, 18.0}}, label: 'From ⁨שפיים⁩ to ⁨רידינג⁩', hitPoint: {192.5, 103.0}
+             StaticText, {{173.3, 94.0}, {38.3, 18.0}}, label: 'רידינג', hitPoint: {192.5, 103.0}
+            Other, {{0.0, 62.0}, {402.0, 451.0}}, identifier: 'aviation-map', label: 'Map', value: 32.11027778000001|..., hitPoint: {201.0, 287.5}
+             Button, {{348.2, 64.2}, {51.6, 51.6}}, label: 'Compass', value: south-southwest, hitPoint: {374.0, 90.0}
+             Button, {{368.3, 479.3}, {25.7, 25.7}}, label: 'About this map', hitPoint: {381.2, 492.2}
+            StaticText, {{12.0, 138.0}, {280.3, 50.7}}, label: 'Original retained, Original bypassed, Proposed, Original minute marks', hitPoint: {152.2, 163.3}
+             StaticText, {{45.0, 147.0}, {98.3, 14.3}}, label: 'Original retained', hitPoint: {94.2, 154.2}
+             StaticText, {{177.3, 147.0}, {106.0, 14.3}}, label: 'Original bypassed', hitPoint: {230.3, 154.2}
+             StaticText, {{45.0, 165.3}, {56.3, 14.3}}, label: 'Proposed', hitPoint: {73.2, 172.5}
+             StaticText, {{112.7, 165.3}, {148.3, 14.3}}, label: 'Original minute marks', hitPoint: {186.8, 172.5}
+             Image, {{112.7, 167.7}, {9.7, 9.7}}, identifier: 'line.diagonal', label: 'Diagonal Line', hitPoint: {117.5, 172.5}
+            Other, {{16.0, 517.0}, {370.0, 91.3}}, identifier: 'amendment-current-leg', hitPoint: {201.0, 562.7}
+             StaticText, {{26.0, 521.0}, {125.0, 14.3}}, label: 'LEG 1 · ⁨⁨שפיים⁩ → ⁨רידינג⁩⁩', hitPoint: {88.5, 528.2}
+             StaticText, {{26.0, 537.3}, {32.3, 14.3}}, label: 'Timer', hitPoint: {42.2, 544.5}
+             StaticText, {{209.0, 537.3}, {104.3, 14.3}}, label: 'Leg time · planned', hitPoint: {261.2, 544.5}
+             StaticText, {{26.0, 553.7}, {61.7, 26.3}}, identifier: 'amendment-leg-elapsed', label: '07:22', hitPoint: {56.8, 566.8}
+             StaticText, {{209.0, 553.7}, {61.7, 26.3}}, identifier: 'amendment-leg-planned', label: '04:17', hitPoint: {239.8, 566.8}
+             StaticText, {{217.0, 586.0}, {78.7, 14.3}}, label: 'Over planned', hitPoint: {256.3, 593.2}
+            StaticText, {{16.0, 622.3}, {147.3, 24.0}}, label: 'Amend · Manual', hitPoint: {89.7, 634.3}
+            StaticText, {{327.0, 625.3}, {59.0, 18.0}}, identifier: 'amendment-drawing-status', label: 'Drawing', hitPoint: {356.5, 634.3}
+            ScrollView, {{16.0, 660.3}, {370.0, 52.0}}, identifier: 'route-amendment-console', hitPoint: {201.0, 686.3}
+             Other, {{16.0, 656.3}, {370.0, 116.3}}, hitPoint: {201.0, 714.5}
+              Button, {{15.2, 655.6}, {371.5, 61.5}}, identifier: 'edit-amendment-leg', label: 'Proposed leg 1, ⁨Leg 1 · 46%⁩ → ⁨Point 1⁩', value: Magnetic heading N..., Selected, hitPoint: {201.0, 686.3}
+               StaticText, {{26.0, 665.7}, {185.7, 20.3}}, label: '1  ⁨Leg 1 · 46%⁩ → ⁨Point 1⁩', hitPoint: {118.8, 675.8}
+               StaticText, {{26.0, 689.0}, {257.0, 18.0}}, label: 'Magnetic Not set · Leg time Not set  ›', hitPoint: {154.5, 698.0}
+              StaticText, {{16.0, 728.3}, {264.3, 18.0}}, label: 'Add another point or rejoin the route.', hitPoint: {148.2, 737.3}
+              StaticText, {{16.0, 750.3}, {295.0, 14.3}}, label: 'Select a proposed leg to enter values while drawing.', hitPoint: {163.5, 757.5}
+             Other, {{353.0, 660.3}, {30.0, 52.0}}, label: 'Vertical scroll bar, 3 pages', value: 6%, hitPoint: {368.0, 686.3}
+              Other, {{380.0, 664.0}, {3.0, 36.0}}, hitPoint: {381.5, 682.0}
+             Other, {{353.0, 660.3}, {30.0, 52.0}}, label: 'Vertical scroll bar, 3 pages', value: 6%, hitPoint: {368.0, 686.3}
+              Other, {{380.0, 664.0}, {3.0, 36.0}}, hitPoint: {381.5, 682.0}
+            StaticText, {{16.0, 712.3}, {103.7, 14.3}}, identifier: 'amendment-readiness', label: 'Incomplete · 1 leg', hitPoint: {67.8, 719.5}
+            StaticText, {{16.0, 728.7}, {169.7, 14.3}}, identifier: 'amendment-missing-reason', label: 'Choose a forward return point', hitPoint: {100.8, 735.8}
+            Button, {{132.3, 743.0}, {72.0, 44.0}}, identifier: 'arm-amendment', label: 'Arm', Disabled, hitPoint: {168.3, 765.0}
+            Button, {{19.7, 756.0}, {37.0, 18.0}}, identifier: 'undo-amendment-plot', label: 'Undo', Disabled, hitPoint: {38.2, 765.0}
+            Button, {{68.0, 756.0}, {52.3, 18.0}}, identifier: 'discard-amendment-draft', label: 'Discard', hitPoint: {94.2, 765.0}
+       Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+        Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+         Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+          TabBar, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar', hitPoint: {201.0, 832.5}
+           Other, {{21.0, 791.0}, {360.0, 62.0}}, hitPoint: {201.0, 822.0}
+            Other, {{21.0, 791.0}, {82.8, 54.0}}, hitPoint: {62.4, 818.0}
+            Other, {{21.0, 791.0}, {360.0, 62.0}}, hitPoint: {201.0, 822.0}
+             Button, {{25.0, 795.0}, {82.8, 54.0}}, label: 'Cockpit, recording warning', Selected, hitPoint: {66.4, 822.0}
+              Image, {{52.0, 801.3}, {29.0, 27.0}}, identifier: 'airplane', label: 'airplane mode', hitPoint: {66.5, 814.8}
+             Button, {{87.8, 795.0}, {101.0, 54.0}}, label: 'Flight Plans', hitPoint: {138.2, 822.0}
+              Image, {{122.1, 802.3}, {32.0, 25.0}}, identifier: 'folder.fill', label: 'move', hitPoint: {138.1, 814.8}
+             Button, {{168.7, 795.0}, {82.8, 54.0}}, label: 'Flights', hitPoint: {210.1, 822.0}
+              Image, {{196.1, 801.3}, {27.7, 27.3}}, identifier: 'clock.arrow.trianglehead.counterclockwise.rotate.90', label: 'Clock with a counterclockwise triangle-headed arrow rotated 90 degrees', hitPoint: {209.9, 815.0}
+             Button, {{231.5, 795.0}, {82.8, 54.0}}, label: 'Charts', hitPoint: {272.9, 822.0}
+              Image, {{260.1, 800.7}, {25.3, 28.7}}, identifier: 'document.fill', label: 'Document page, filled', hitPoint: {272.8, 815.0}
+             Button, {{294.2, 795.0}, {82.8, 54.0}}, label: 'More', hitPoint: {335.6, 822.0}
+              Image, {{323.2, 810.7}, {25.0, 8.7}}, identifier: 'ellipsis', label: 'More', hitPoint: {335.7, 815.0}
+            Other, {{21.0, 791.0}, {360.0, 62.0}}, hitPoint: {201.0, 822.0}
+            Other, {{25.0, 795.0}, {82.8, 54.0}}, hitPoint: {66.4, 822.0}
+             Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+              Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+              Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+               Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+                Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+                 Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+                Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+               Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+         Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+          Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+           Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+            Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+             Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+              Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+            Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+             Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}

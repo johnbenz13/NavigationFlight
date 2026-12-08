@@ -47,6 +47,9 @@ struct RouteAmendmentChartPanel: View {
                 let availableHeight = focus == nil ? geometry.size.height
                     : min(geometry.size.height, keyboardSafeHeight ?? geometry.size.height)
                 let viewportHeight = max(1, availableHeight - top - 8)
+                // Portrait expands to its measured content. Tight layouts keep
+                // the approved viewport and scroll above the pinned actions.
+                let editorHeight = landscape ? 338.0 : compact ? 432.0 : viewportHeight
                 VStack(spacing: 0) {
                     ScrollView {
                         panelContent(panel)
@@ -56,12 +59,13 @@ struct RouteAmendmentChartPanel: View {
                     .scrollBounceBehavior(.basedOnSize)
                     .scrollDismissesKeyboard(focus == nil ? .automatic : .never)
                     .frame(height: panel == .editor && focus == nil
-                           ? max(1, min(643, viewportHeight) - footerHeight)
+                           ? max(1, min(contentHeight == 0 ? editorHeight : contentHeight,
+                                        min(editorHeight, viewportHeight) - footerHeight))
                            : max(1, min(contentHeight == 0 ? viewportHeight : contentHeight,
                                         viewportHeight - (pinnedActions ? footerHeight : 0))))
                     .clipped()
                     if pinnedActions {
-                        Divider()
+                        if draft.isAcceptedInspection { Divider() }
                         Group {
                             if draft.isAcceptedInspection {
                                 Button { onIntent(.backToLegReview) } label: {
@@ -72,8 +76,8 @@ struct RouteAmendmentChartPanel: View {
                             } else { saveActions }
                         }
                             .padding(.horizontal, 16)
-                            .padding(.vertical, 6)
-                            .onGeometryChange(for: CGFloat.self, of: { $0.size.height + 1 }) { footerHeight = $0 }
+                            .padding(.bottom, 16)
+                            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { footerHeight = $0 }
                     }
                 }
                 .frame(width: max(1, width))
@@ -167,7 +171,7 @@ struct RouteAmendmentChartPanel: View {
     }
 
     private func horizontalInset(leading: Bool, width: CGFloat) -> CGFloat {
-        if compact { return draft.legPanel == .editor ? 8 : 12 }
+        if compact { return draft.legPanel == .editor ? 6 : 12 }
         if landscape || leading || focus != nil { return 20 }
         return min(50, max(20, (width - 338) / 2))
     }
@@ -199,7 +203,7 @@ struct RouteAmendmentChartPanel: View {
 
     @ViewBuilder
     private func panelContent(_ panel: RouteAmendmentDraft.LegPanel) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: panel == .editor ? 12 : 8) {
             switch panel {
             case .editor:
                 if let editor = draft.editor,
@@ -231,7 +235,9 @@ struct RouteAmendmentChartPanel: View {
                 }
             }
         }
-        .padding(draft.legPanel == .editor ? 16 : 19)
+        .padding(.horizontal, panel == .editor ? 16 : 19)
+        .padding(.top, panel == .editor ? 16 : 19)
+        .padding(.bottom, panel == .editor ? 12 : 19)
         .frame(maxWidth: .infinity, alignment: .leading)
         .tint(Style.action)
     }
@@ -269,8 +275,8 @@ struct RouteAmendmentChartPanel: View {
         let invalid = editor.entry.invalidEnteredFields
         if focus == nil {
             let number = (draft.reviewLegs(on: route).firstIndex(where: { $0.id == leg.id }) ?? 0) + 1
-            Text("\(draft.mode.title.uppercased()) · LEG \(number) · MAGNETIC")
-                .font(.caption.weight(.semibold)).foregroundStyle(Style.reference)
+            Text("\(draft.mode.title.uppercased()) · LEG \(number)")
+                .font(.footnote).foregroundStyle(Style.reference)
         }
         Text(leg.name).font(.title3.bold()).accessibilityAddTraits(.isHeader)
         if let focus {
@@ -320,25 +326,18 @@ struct RouteAmendmentChartPanel: View {
     }
 
     private var saveActions: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
             adaptiveActions {
-                Button { onIntent(.toggleCheck) } label: {
+                FlightActionButton(emphasis: .secondary) { onIntent(.toggleCheck) } label: {
                     Text(draft.editor?.estimate == nil ? "Check" : "Back to values")
-                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.bordered)
-                .tint(Style.action)
                 .accessibilityIdentifier("check-working-amendment-leg")
-                Button { onIntent(.saveLegValues) } label: {
-                    Text("Done").frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(Style.action)
-                .accessibilityIdentifier("save-amendment-leg-values")
+                FlightActionButton { onIntent(.saveLegValues) } label: { Text("Done") }
+                    .accessibilityIdentifier("save-amendment-leg-values")
             }
             if !dynamicTypeSize.isAccessibilitySize {
                 Text("Done keeps each entry, even if a field is missing.")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(NavigationInputPalette.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -357,7 +356,6 @@ struct RouteAmendmentChartPanel: View {
         if focused == nil {
             RouteAmendmentHeadingSection(entry: editor.entry, onIntent: onIntent)
                 .id(editor.id)
-            Divider().padding(.vertical, 2)
         }
         if focused == nil {
             RouteAmendmentTimeSection(entry: editor.entry, onIntent: onIntent)

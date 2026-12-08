@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "739CD47B-2C4A-4C87-B80C-190BD5794644.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - d052-reverse-boundary_0_954B0DBC-42EC-409A-B5BA-E862F328CA0F.png",
+        "timestamp" : 1796725703.535
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "106CCE2D-919B-44CB-B23B-30877EE53F50.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - d052-duration-zero-boundary_0_AA8A4A7C-B54B-4F17-972E-4D4660E8567E.png",
+        "timestamp" : 1796725673.067
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "9AE7B60E-B987-4F0E-8CFC-1ACD42D8C2C1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - d052-seconds-carry_0_C0449CEC-638A-47A0-8C4E-24A66003909A.png",
+        "timestamp" : 1796725634.868
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testD052SecondsCarryBorrowAndFullBoundary()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testD052SecondsCarryBorrowAndFullBoundary"
+  }
+]

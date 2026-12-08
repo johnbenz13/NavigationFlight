@@ -4543,13 +4543,16 @@ final class NavigationFlightUITests: ScopedUITestCase {
         XCTAssertTrue(headingEditor.matching(NSPredicate(format: "label == 'Revise heading'")).firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(headingEditor.matching(NSPredicate(format: "label == 'Pilot-authored · magnetic'")).firstMatch.exists)
         XCTAssertTrue(headingEditor.matching(NSPredicate(format: "label == 'Imported baseline'")).firstMatch.exists)
-        XCTAssertTrue(headingEditor.matching(NSPredicate(format: "label == 'Draft'")).firstMatch.exists)
-        XCTAssertTrue(app.descendants(matching: .any)["heading-draft"].label.contains("035°"))
-        let headingDraft = app.descendants(matching: .any)["heading-draft"]
-        app.buttons["increase-heading"].press(forDuration: 0.8)
-        let repeatedHeading = headingDraft.label
-        XCTAssertNotEqual(repeatedHeading, "035°")
-        XCTAssertNotEqual(repeatedHeading, "036°")
+        let headingDraft = app.descendants(matching: .any)["heading-draft"].firstMatch
+        XCTAssertEqual(headingDraft.value as? String, "035 degrees")
+        selectMagneticHeading(55, control: headingDraft)
+        captureEvidence("imp04-heading-draft")
+        app.buttons["cancel-heading"].tap()
+        XCTAssertTrue(heading.label.contains("035°"))
+        heading.tap()
+        XCTAssertEqual(headingDraft.value as? String, "035 degrees")
+        selectMagneticHeading(55, control: headingDraft)
+        let repeatedHeading = "055°"
         app.buttons["commit-heading"].tap()
 
         XCTAssertFalse(headingEditor.matching(NSPredicate(format: "label == 'Revise heading'")).firstMatch.exists)
@@ -4562,8 +4565,209 @@ final class NavigationFlightUITests: ScopedUITestCase {
         )
         waitForExpectations(timeout: 5)
         heading.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["heading-draft"].label.contains(repeatedHeading))
+        XCTAssertEqual(headingDraft.value as? String, "055 degrees")
+        captureEvidence("imp04-heading-reopened")
         XCTAssertEqual(app.buttons["commit-heading"].label, "Commit revised heading")
+    }
+
+    @MainActor
+    func testSharedETAEditorAcrossEntries() throws {
+        try verifySharedETAEditor()
+    }
+
+    @MainActor
+    func testSharedETAEditorInLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
+        try verifySharedETAEditor(landscape: true)
+    }
+
+    @MainActor
+    private func verifySharedETAEditor(landscape: Bool = false) throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launchCockpit(planData: try fixtureData(named: "representative-v7", directory: "V7/Official"))
+        startAmendmentFixture(in: app)
+        if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
+        let suffix = landscape ? "landscape" : "portrait"
+        let map = app.descendants(matching: .any)["aviation-map"].firstMatch
+        let destination = app.buttons["destination-eta-target"].firstMatch
+        XCTAssertTrue(destination.waitForExistence(timeout: 5))
+        captureEvidence("imp04-before-direct-eta-" + suffix)
+        map.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: destination.frame.minX + destination.frame.height / 2, dy: destination.frame.midY)).tap()
+        let minutes = app.pickers["eta-field-minutes"].pickerWheels.firstMatch
+        let seconds = app.pickers["eta-field-seconds"].pickerWheels.firstMatch
+        let draft = app.staticTexts["eta-draft"]
+        XCTAssertTrue(minutes.waitForExistence(timeout: 5), app.debugDescription)
+        captureEvidence("imp04-direct-eta-" + suffix)
+        minutes.adjust(toPickerWheelValue: "ETA minutes, 4 minutes")
+        seconds.adjust(toPickerWheelValue: "ETA seconds, 17 seconds")
+        app.buttons["cancel-eta"].tap()
+        XCTAssertTrue(minutes.waitForNonExistence(timeout: 5))
+        // Reopening the same direct target discards the uncommitted draft.
+        let target = app.buttons["destination-eta-target"].firstMatch
+        map.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: target.frame.minX + target.frame.height / 2, dy: target.frame.midY)).tap()
+        XCTAssertTrue(minutes.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertNotEqual(draft.label, "04:17", "Cancel removes the uncommitted draft")
+        app.buttons["cancel-eta"].tap()
+        // Console Next ETA preserves its existing destination-target routing.
+        app.buttons["cockpit-eta"].tap()
+        XCTAssertTrue(minutes.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Revise ETA · SYNTHETIC WAYPOINT 2"].exists)
+        captureEvidence("imp04-console-eta-" + suffix)
+        minutes.adjust(toPickerWheelValue: "ETA minutes, 4 minutes")
+        seconds.adjust(toPickerWheelValue: "ETA seconds, 17 seconds")
+        XCTAssertEqual(draft.label, "04:17")
+        let committed = draft.label
+        app.buttons["commit-eta"].tap()
+        XCTAssertTrue(minutes.waitForNonExistence(timeout: 5))
+        map.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.9)).tap()
+        let future = app.buttons.matching(NSPredicate(format: "label CONTAINS ', future target, planned ETA'")).firstMatch
+        XCTAssertTrue(future.waitForExistence(timeout: 5))
+        map.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: future.frame.minX + 22, dy: future.frame.midY)).tap()
+        let revise = app.buttons["edit-identification-point-eta"]
+        XCTAssertTrue(revise.waitForExistence(timeout: 5))
+        revise.tap()
+        XCTAssertTrue(minutes.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Revise ETA · IP 1"].exists)
+        XCTAssertNotEqual(draft.label, committed, "IP draft must not inherit the destination revision")
+        captureEvidence("imp04-callout-eta-" + suffix)
+        app.buttons["cancel-eta"].tap()
+        XCTAssertTrue(minutes.waitForNonExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testSharedETAValidationStates() throws {
+        for (elapsed, value, expected, canCommit) in [(30, 30, "00:30", true), (30, 25, "00:25", false), (3630, 3675, "61:15", true)] {
+            let app = launchCockpit(
+                planData: try realFlightPlanData(named: "llhz-llib-via-jerusalem"),
+                fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_EDITOR_ELAPSED": String(elapsed),
+                                     "NAVIGATION_FLIGHT_UI_TEST_EDITOR_DRAFT": String(value)])
+            startAmendmentFixture(in: app)
+            app.buttons["cockpit-eta"].tap()
+            let draft = app.staticTexts["eta-draft"]
+            XCTAssertTrue(draft.waitForExistence(timeout: 5))
+            XCTAssertEqual(draft.label, expected)
+            XCTAssertEqual(app.buttons["commit-eta"].isEnabled, canCommit)
+            let minimum = elapsed == 3630 ? "60:30" : "00:30"
+            XCTAssertTrue(app.staticTexts["Minimum now · " + minimum].exists)
+            XCTAssertEqual(app.staticTexts["eta-stale-draft"].exists, !canCommit)
+            captureEvidence("imp04-eta-state-" + String(value))
+            app.buttons["cancel-eta"].tap()
+            XCTAssertTrue(draft.waitForNonExistence(timeout: 5))
+        }
+    }
+
+    @MainActor
+    func testSharedETAWheelsReconcileClampedInput() throws {
+        try verifyETAWheelsReconcileClampedInput()
+    }
+
+    @MainActor
+    func testSharedETAWheelsReconcileClampedInputInLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
+        try verifyETAWheelsReconcileClampedInput(landscape: true)
+    }
+
+    @MainActor
+    private func verifyETAWheelsReconcileClampedInput(landscape: Bool = false) throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        for floor in [30, 90] {
+            let app = launchCockpit(
+                planData: try realFlightPlanData(named: "llhz-llib-via-jerusalem"),
+                fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_EDITOR_ELAPSED": String(floor),
+                                     "NAVIGATION_FLIGHT_UI_TEST_EDITOR_DRAFT": String(floor)])
+            startAmendmentFixture(in: app)
+            if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
+            app.buttons["cockpit-eta"].tap()
+            let minutes = app.pickers["eta-field-minutes"].pickerWheels.firstMatch
+            let seconds = app.pickers["eta-field-seconds"].pickerWheels.firstMatch
+            let draft = app.staticTexts["eta-draft"]
+            XCTAssertTrue(seconds.waitForExistence(timeout: 5))
+            let expected = String(format: "%02d:30", floor / 60)
+            XCTAssertEqual(draft.label, expected)
+            stepTimeWheel(seconds, forward: false)
+            let suffix = "\(floor)-\(landscape ? "landscape" : "portrait")"
+            captureEvidence("r1-clamped-" + suffix)
+            XCTAssertEqual(seconds.value as? String, "ETA seconds, 30 seconds")
+            XCTAssertEqual(minutes.value as? String, "ETA minutes, \(floor / 60) minutes")
+            XCTAssertEqual(draft.label, expected)
+            XCTAssertTrue(app.staticTexts["Minimum now · " + expected].exists)
+            XCTAssertTrue(app.buttons["commit-eta"].isEnabled)
+            // A second rejected gesture must also remain synchronized, without
+            // relying on an unrelated timing-context refresh.
+            stepTimeWheel(seconds, forward: false)
+            XCTAssertEqual(seconds.value as? String, "ETA seconds, 30 seconds")
+            XCTAssertEqual(draft.label, expected)
+            stepTimeWheel(seconds, forward: true)
+            let revised = String(format: "%02d:31", floor / 60)
+            XCTAssertEqual(seconds.value as? String, "ETA seconds, 31 seconds")
+            XCTAssertEqual(draft.label, revised)
+            app.buttons["commit-eta"].tap()
+            XCTAssertTrue(draft.waitForNonExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["cockpit-eta"].label.contains(revised))
+            // Commit leaves the selected target's saved summary open. Tapping
+            // the console again would toggle it closed rather than edit it.
+            let editRevision = app.buttons["Edit Revision"].firstMatch
+            XCTAssertTrue(editRevision.waitForExistence(timeout: 5))
+            editRevision.tap()
+            XCTAssertTrue(seconds.waitForExistence(timeout: 5))
+            XCTAssertEqual(seconds.value as? String, "ETA seconds, 31 seconds")
+            XCTAssertEqual(minutes.value as? String, "ETA minutes, \(floor / 60) minutes")
+            XCTAssertEqual(draft.label, revised)
+            captureEvidence("r1-committed-reopened-" + suffix)
+            app.buttons["cancel-eta"].tap()
+            XCTAssertTrue(draft.waitForNonExistence(timeout: 5))
+        }
+    }
+
+    @MainActor
+    func testSharedETAMinimumAdvancesWithoutEditingDraft() throws {
+        let app = launchCockpit(planData: try realFlightPlanData(named: "llhz-llib-via-jerusalem"))
+        startAmendmentFixture(in: app)
+        app.buttons["cockpit-eta"].tap()
+        let draft = app.staticTexts["eta-draft"]
+        XCTAssertTrue(draft.waitForExistence(timeout: 5))
+        let initial = draft.label
+        let minimum = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Minimum now · '")).firstMatch
+        let previousMinimum = minimum.label
+        let advanced = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            minimum.exists && minimum.label != previousMinimum
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [advanced], timeout: 8), .completed)
+        XCTAssertEqual(draft.label, initial, "Clock advance must not rewrite an untouched draft")
+        captureEvidence("imp04-eta-clock-advanced")
+        app.buttons["cancel-eta"].tap()
+        XCTAssertTrue(draft.waitForNonExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testSharedETASaveFailureRetainsDraftAndRetries() throws {
+        let app = launchCockpit(
+            planData: try realFlightPlanData(named: "llhz-llib-via-jerusalem"),
+            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_EDITOR_ELAPSED": "30",
+                                 "NAVIGATION_FLIGHT_UI_TEST_EDITOR_DRAFT": "255",
+                                 "NAVIGATION_FLIGHT_UI_TEST_ETA_SAVE_FAILURE_ONCE": "1"])
+        startAmendmentFixture(in: app)
+        let eta = app.buttons["cockpit-eta"]
+        let original = eta.label
+        eta.tap()
+        let draft = app.staticTexts["eta-draft"]
+        XCTAssertTrue(draft.waitForExistence(timeout: 5))
+        XCTAssertEqual(draft.label, "04:15")
+        app.buttons["commit-eta"].tap()
+        let alert = app.alerts["Couldn’t Revise ETA"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.staticTexts["The recording couldn’t be saved. Navigation remains unchanged."].exists)
+        XCTAssertEqual(eta.label, original)
+        captureEvidence("imp04-eta-save-failure")
+        alert.buttons["OK"].tap()
+        XCTAssertEqual(draft.label, "04:15")
+        app.buttons["commit-eta"].tap()
+        XCTAssertTrue(draft.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(eta.label.contains("04:15"))
+        captureEvidence("imp04-eta-save-retried")
     }
 
     @MainActor
@@ -5070,11 +5274,11 @@ final class NavigationFlightUITests: ScopedUITestCase {
         captureAmendmentState(scenario + "-active", in: app)
         if UIDevice.current.userInterfaceIdiom == .pad && !landscape {
             eta.tap()
-            let increase = app.buttons["+ 5 sec"]
+            let increase = app.pickers["eta-field-seconds"].pickerWheels.firstMatch
             XCTAssertTrue(increase.waitForExistence(timeout: 5))
             captureAmendmentState(scenario + "-eta", in: app)
-            increase.tap()
-            app.buttons["Commit revised ETA"].tap()
+            increase.adjust(toPickerWheelValue: "ETA seconds, 5 seconds")
+            app.buttons["commit-eta"].tap()
             XCTAssertTrue(eta.label.contains("06:05"), eta.label)
 
             app.terminate()
@@ -5273,16 +5477,16 @@ final class NavigationFlightUITests: ScopedUITestCase {
             heading.tap()
             let headingDraft = app.descendants(matching: .any)["heading-draft"]
             XCTAssertTrue(headingDraft.waitForExistence(timeout: 4))
-            XCTAssertTrue(headingDraft.label.contains("087°"))
-            app.buttons["increase-heading"].tap()
+            XCTAssertEqual(headingDraft.value as? String, "087 degrees")
+            selectMagneticHeading(88, control: headingDraft)
             app.buttons["commit-heading"].tap()
             XCTAssertTrue(heading.label.contains("088°"), heading.label)
             eta.tap()
-            let increaseETA = app.buttons["+ 5 sec"]
+            let increaseETA = app.pickers["eta-field-seconds"].pickerWheels.firstMatch
             XCTAssertTrue(increaseETA.waitForExistence(timeout: 4))
             captureAmendmentState(capture + "eta-editor", in: app)
-            increaseETA.tap()
-            app.buttons["Commit revised ETA"].tap()
+            increaseETA.adjust(toPickerWheelValue: "ETA seconds, 25 seconds")
+            app.buttons["commit-eta"].tap()
             XCTAssertTrue(eta.label.contains("03:25"), eta.label)
         }
 
@@ -6149,7 +6353,14 @@ final class NavigationFlightUITests: ScopedUITestCase {
                                         panel: XCUIElement) {
         let wheel = app.pickers["amendment-field-\(field)"].pickerWheels.firstMatch
         tapChartPanelControl(wheel, in: panel, performTap: false)
-        let rowHeight = max(32, wheel.frame.height / 108 * 32)
+        stepTimeWheel(wheel, forward: forward)
+    }
+
+    @MainActor
+    private func stepTimeWheel(_ wheel: XCUIElement, forward: Bool) {
+        // UIKit exposes the full picker height beyond the clipped viewport.
+        // Width follows the shared scaled metric without including those rows.
+        let rowHeight = max(44, wheel.frame.width / 110 * 44)
         let start = wheel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: forward ? -rowHeight : rowHeight)),
                     withVelocity: XCUIGestureVelocity(rawValue: rowHeight), thenHoldForDuration: 0.5)
@@ -6160,6 +6371,11 @@ final class NavigationFlightUITests: ScopedUITestCase {
         let heading = app.descendants(matching: .any)["amendment-field-heading"].firstMatch
         XCTAssertTrue(heading.waitForExistence(timeout: 4))
         tapChartPanelControl(heading, in: panel, performTap: false)
+        selectMagneticHeading(value, control: heading)
+    }
+
+    @MainActor
+    private func selectMagneticHeading(_ value: Int, control heading: XCUIElement) {
         let current = Int((heading.value as? String ?? "").prefix(3)) ?? 360
         var delta = ((value - current + 540) % 360) - 180
         while delta != 0 {
@@ -8058,21 +8274,21 @@ final class NavigationFlightUITests: ScopedUITestCase {
             XCTAssertTrue(app.staticTexts["frequency-plan-title"].waitForExistence(timeout: 4))
             app.buttons["close-frequency-plan"].tap()
             heading.tap()
-            XCTAssertTrue(app.buttons["increase-heading"].waitForExistence(timeout: 4))
-            app.buttons["increase-heading"].tap()
+            XCTAssertTrue(app.descendants(matching: .any)["heading-draft"].waitForExistence(timeout: 4))
+            selectMagneticHeading(88, control: app.descendants(matching: .any)["heading-draft"])
             app.buttons["cancel-heading"].tap()
             XCTAssertTrue(heading.label.contains("087°"))
             heading.tap()
-            app.buttons["increase-heading"].tap()
+            selectMagneticHeading(88, control: app.descendants(matching: .any)["heading-draft"])
             app.buttons["commit-heading"].tap()
             XCTAssertTrue(heading.label.contains("088°"))
             heading.tap()
-            app.buttons["decrease-heading"].tap()
+            selectMagneticHeading(87, control: app.descendants(matching: .any)["heading-draft"])
             app.buttons["commit-heading"].tap()
             eta.tap()
-            XCTAssertTrue(app.buttons["+ 5 sec"].waitForExistence(timeout: 4))
-            app.buttons["+ 5 sec"].tap()
-            app.buttons["Cancel keeps the earlier operational value."].tap()
+            XCTAssertTrue(app.pickers["eta-field-seconds"].waitForExistence(timeout: 4))
+            app.pickers["eta-field-seconds"].pickerWheels.firstMatch.adjust(toPickerWheelValue: "ETA seconds, 25 seconds")
+            app.buttons["cancel-eta"].tap()
             XCTAssertTrue(eta.label.contains("03:20"))
             let pencil = app.buttons["flying-amendment-pencil"]
             pencil.tap()

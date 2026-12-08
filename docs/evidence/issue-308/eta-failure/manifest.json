@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "D99DA04E-7B3F-4069-B223-C18E6A794E43.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "imp04-eta-save-retried_0_913D9D6A-5BD9-4869-B7A5-9F7DEF8D2118.png",
+        "timestamp" : 1796719954.38
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "B29975E3-AE5A-44B4-9801-9DADF5CBEAED.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "imp04-eta-save-failure_0_0123C50E-5503-4057-8FB3-489C60752EDF.png",
+        "timestamp" : 1796719946.383
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testSharedETASaveFailureRetainsDraftAndRetries()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testSharedETASaveFailureRetainsDraftAndRetries"
+  }
+]

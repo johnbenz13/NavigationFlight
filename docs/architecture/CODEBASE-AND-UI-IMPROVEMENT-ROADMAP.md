@@ -106,7 +106,7 @@ Priority indicates suggested order, not defect severity. All entries start as
 | IMP-01 | Enforce device, text-size and review scope | First | Split into #281–#283; #281 merged; #282 implementation ready for owner review | [#281](https://github.com/johnbenz13/NavigationFlight/issues/281), [#282](https://github.com/johnbenz13/NavigationFlight/issues/282), [#283](https://github.com/johnbenz13/NavigationFlight/issues/283) |
 | IMP-02 | Define shared visual foundations and Figma/code inventory | First | Proposed | — |
 | IMP-03 | Unify action buttons and action footers | First visual slice | Proposed | — |
-| IMP-04 | Share heading/time controls and editor surfaces | Next visual slice | Proposed | — |
+| IMP-04 | Share heading/time controls and editor surfaces | Editor components only | Implementation in review | #308 |
 | IMP-05 | Unify labels, fields, cards, status and feedback families | Incremental | Proposed | — |
 | IMP-06 | Extract durable amendment operation ownership | First logic slice | Proposed | — |
 | IMP-07 | Align recorded pilot actions and workflow test interfaces | After focused seam design | Proposed | — |
@@ -196,9 +196,13 @@ editing lives in [OfflineAviationMapView](../../NavigationFlight/Map/OfflineAvia
 The amendment already has
 [heading](../../NavigationFlight/Features/Cockpit/RouteAmendmentHeadingSection.swift),
 [time](../../NavigationFlight/Features/Cockpit/RouteAmendmentTimeSection.swift),
-[compass](../../NavigationFlight/Features/Cockpit/RouteAmendmentCompass.swift) and
-[wheel](../../NavigationFlight/Features/Cockpit/RouteAmendmentCyclicTimeWheel.swift)
-views, but their interfaces/styles still contain amendment-specific concepts.
+[compass](../../NavigationFlight/Features/Shared/NavigationInputs/MagneticHeadingControl.swift) and
+[wheel](../../NavigationFlight/Features/Shared/NavigationInputs/TimeWheelControl.swift)
+inputs. The shared controls now serve amendment, operational heading and every
+elapsed-ETA entry through feature-owned adapters. See the
+[consumer inventory and ownership](../technical/SHARED-NAVIGATION-INPUTS.md) and
+[#308 verification ledger](../evidence/issue-308/README.md); human rendered-result
+acceptance remains separate.
 
 **Outcome:** shared input mechanics and visual surfaces based on the amendment
 direction, with focused workflow adapters. Standardize header hierarchy, draft

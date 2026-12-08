@@ -1,0 +1,66 @@
+{
+  "exportedAt": "2026-12-08T10:32:10.832610+00:00",
+  "originalResultBundle": "/private/tmp/imp04-eta-landscape.xcresult",
+  "resultInfoSHA256": "5c55005b58e312a578e8437cecf078f5c13388599a468ea07369621d3119c499",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 1,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796720965.35,
+    "passedTests": 1,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796720899.783,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 1
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "0a026437b3a46d9827e236a663253077c7e104ef",
+    "status": " M NavigationFlight/App/RootView.swift\n M NavigationFlight/Domain/Flight/Flight.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureState.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Cockpit/RouteAmendmentChartPanel.swift\n D NavigationFlight/Features/Cockpit/RouteAmendmentCompass.swift\n D NavigationFlight/Features/Cockpit/RouteAmendmentCyclicTimeWheel.swift\n D NavigationFlight/Features/Cockpit/RouteAmendmentHeadingMotion.swift\n M NavigationFlight/Features/Cockpit/RouteAmendmentHeadingSection.swift\n M NavigationFlight/Features/Cockpit/RouteAmendmentTimeSection.swift\n M NavigationFlight/Map/OfflineAviationMapView.swift\n M NavigationFlightTests/NavigationFlightTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M NavigationFlightUITests/UITestInventory.swift\n M Routine.xctestplan\n M docs/architecture/CODEBASE-AND-UI-IMPROVEMENT-ROADMAP.md\nAM docs/evidence/issue-308/portrait-layout-options.html\n M scripts/ui-test-inventory.json\n?? NavigationFlight/App/NavigationInputFixture.swift\n?? NavigationFlight/Features/Shared/NavigationInputs/\n?? NavigationFlightTests/NavigationInputTests.swift\n?? docs/evidence/issue-308/README.md\n?? docs/evidence/issue-308/amendment-portrait-final/\n?? docs/evidence/issue-308/baseline/\n?? docs/evidence/issue-308/early/\n?? docs/evidence/issue-308/eta-final/\n?? docs/evidence/issue-308/eta-validation/\n?? docs/technical/SHARED-NAVIGATION-INPUTS.md\n?? scripts/__pycache__/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testSharedETAEditorInLandscape()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "2B7AFC1C-9578-49B4-94D2-10B579ACD578.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "imp04-callout-eta-landscape_0_56006A86-31D9-4351-8CB0-F9CA99AB5F7F.png",
+        "timestamp": 1796720961.642
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "31ec91a3618266271bd6bbb6a5bf9cac105ba77e48f5e73a2730065afd416f9c"
+    }
+  ]
+}

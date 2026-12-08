@@ -1,0 +1,71 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "3AAD4FE9-E227-41FB-94EA-A7C98FAA2DE0.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_E7198451-91A8-4FD7-9C1B-39843F0627BA.txt",
+        "timestamp" : 1796725582.27
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "257F8CA6-CDD2-428C-B9B4-521BB45ECBC5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - d052-adaptive-cleared-landscape_0_CC702791-521E-4FED-81C9-9E497F663F2D.png",
+        "timestamp" : 1796725558.112
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "12BF5120-12AE-45E1-96EA-D31215BC94AB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - d052-adaptive-note-keyboard-landscape_0_B0F906DD-4C73-475B-8CD0-AEC3A4E473C0.png",
+        "timestamp" : 1796725443.484
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "AB28D3A5-E3AE-4042-9500-511A707D8F50.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - d052-adaptive-check-landscape_0_339754B3-4B21-4ECB-895C-D195CB59257D.png",
+        "timestamp" : 1796725335.432
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "85E44DAB-37D9-448A-8FB4-54D0601F4F5B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - d052-adaptive-time-landscape_0_8FCD97DE-C0C3-4A57-9842-876CC4BF3C76.png",
+        "timestamp" : 1796725323.558
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "21F7EDB8-2A49-48D3-AB61-470BB1C1134B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - d052-adaptive-heading-landscape_0_A74312BE-6EAB-4276-9541-B811EFDB46FF.png",
+        "timestamp" : 1796725285.896
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "DBA85EB8-F85A-4EAB-B2F0-6AF8DD5CDC0C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - d052-adaptive-initial-landscape_0_1B1F68C9-022D-4127-B06C-B280362039E8.png",
+        "timestamp" : 1796725272.389
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testD052AdaptiveLandscape()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testD052AdaptiveLandscape"
+  }
+]

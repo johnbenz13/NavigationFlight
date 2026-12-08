@@ -1,0 +1,23 @@
+2026-12-08 10:14:53.550741+0200 [49403:376952] [Core] {"msg":"file does not exist... clearing", "file":/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.h47SRG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/private/var/Managed Preferences/kCFPreferencesCurrentUser/com.apple.CoreMotion.plist, "error":Error Domain=NSCocoaErrorDomain Code=260 "The file “com.apple.CoreMotion.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.h47SRG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/private/var/Managed Preferences/kCFPreferencesCurrentUser/com.apple.CoreMotion.plist, NSURL=file:///private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.h47SRG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS%2027.2.simruntime/Contents/Resources/RuntimeRoot/private/var/Managed%20Preferences/kCFPreferencesCurrentUser/com.apple.CoreMotion.plist, NSUnderlyingError=0x102d07270 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}}
+
+2026-12-08 10:14:53.660557+0200 [49403:376648] [TrackingElementWindowController] The tracking window controller is unable to get the keyboard scene from <UIWindowScene: 0x102cdaf80; role: UIWindowSceneSessionRoleApplication; persistentIdentifier: 30BC03A5-8C3F-42B9-AB62-FB164E24D4FD; activationState: UISceneActivationStateForegroundInactive> for conversions
+
+2026-12-08 10:14:53.667318+0200 [49403:376648] [AXAppAccessibility] Got a keyboard will change frame notification, but keyboard was not even present.
+
+2026-12-08 10:14:53.667359+0200 [49403:376648] [AXAppAccessibility] Got a keyboard will hide notification, but keyboard was not even present.
+
+objc[49403]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.h47SRG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x103428310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.h47SRG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1023ec398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+
+2026-12-08 10:14:54.461585+0200 [49403:376648] MLNMapView WARNING UIViewController.automaticallyAdjustsScrollViewInsets is deprecated use MLNMapView.automaticallyAdjustContentInset instead.
+
+2026-12-08 10:14:54.598069+0200 [49403:376648] [API] cannot add handler to 0 from 0 - dropping
+
+2026-12-08 10:14:54.598134+0200 [49403:376648] [API] cannot add handler to 0 from 0 - dropping
+
+2026-12-08 10:14:54.627341+0200 [49403:376648] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+
+2026-12-08 10:14:55.109108+0200 [49403:376648] [AXValidations] AX Safe category class 'SLHighlightDisambiguationPillViewAccessibility' was not found!
+
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+
+The connection to the application standard output has been closed.

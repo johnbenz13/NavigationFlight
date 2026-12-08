@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "2B7AFC1C-9578-49B4-94D2-10B579ACD578.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "imp04-callout-eta-landscape_0_56006A86-31D9-4351-8CB0-F9CA99AB5F7F.png",
+        "timestamp" : 1796720961.642
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "2A3FC4FB-E624-4310-B7C4-CEBEF3EF7E2A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "imp04-console-eta-landscape_0_E9391029-96C7-4F47-88EB-3E8781A85B16.png",
+        "timestamp" : 1796720944.186
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "19B9DC9B-2749-457B-9860-258B3B323B50.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "imp04-direct-eta-landscape_0_5DAEE5F3-83C4-431E-A481-3135C5BC1DD4.png",
+        "timestamp" : 1796720921.852
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "9B488BE2-F657-4EBD-9ABA-B52AE5567108.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "imp04-before-direct-eta-landscape_0_1228A3C1-2724-462F-A016-51C9F8A02AF5.png",
+        "timestamp" : 1796720918.89
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testSharedETAEditorInLandscape()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testSharedETAEditorInLandscape"
+  }
+]

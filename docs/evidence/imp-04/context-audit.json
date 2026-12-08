@@ -1,0 +1,79 @@
+{
+  "pageId": "119:74",
+  "date": "2026-12-08",
+  "scope": "In-context editor design; static visual and structural inspection",
+  "frames": [
+    {
+      "kind": "heading",
+      "device": "iPad portrait",
+      "id": "119:106"
+    },
+    {
+      "kind": "heading",
+      "device": "iPad landscape",
+      "id": "119:832"
+    },
+    {
+      "kind": "heading",
+      "device": "iPhone portrait",
+      "id": "119:1362"
+    },
+    {
+      "kind": "eta",
+      "device": "iPad portrait",
+      "id": "119:1924"
+    },
+    {
+      "kind": "eta",
+      "device": "iPad landscape",
+      "id": "119:2312"
+    },
+    {
+      "kind": "eta",
+      "device": "iPhone portrait",
+      "id": "119:2669"
+    },
+    {
+      "kind": "amendment",
+      "device": "iPad portrait",
+      "id": "119:3036"
+    },
+    {
+      "kind": "amendment",
+      "device": "iPad landscape",
+      "id": "119:3862"
+    },
+    {
+      "kind": "amendment",
+      "device": "iPhone portrait",
+      "id": "119:4453"
+    }
+  ],
+  "fonts": [
+    "SF Pro"
+  ],
+  "missingFonts": [],
+  "imageFilledNodes": 15,
+  "imageRole": "All are discrete geographic chart background rectangles; editor and chrome use editable nodes.",
+  "counts": {
+    "FRAME": 677,
+    "COMPONENT": 4,
+    "TEXT": 910,
+    "INSTANCE": 316,
+    "VECTOR": 2182,
+    "SLOT": 15,
+    "RECTANGLE": 119,
+    "ELLIPSE": 60
+  },
+  "editorConsoleOverlap": false,
+  "checkedScreens": 11,
+  "notes": [
+    "Nine baseline context frames and two amendment-scrolled companion frames have editor bounds above the console.",
+    "Compact heading removes a redundant internal heading row and secondary helper; explicit Cancel is retained.",
+    "Landscape ETA removes only the secondary cancellation helper.",
+    "Amendment scrolls body and pins Check/Done in constrained layouts.",
+    "North crossing, partial entries, legacy 60:00, target change, native failure and elapsed ETA 61:15 are retained as static state specimens."
+  ],
+  "approval": "Owner context design approval pending",
+  "runtimeVerification": "Not run"
+}

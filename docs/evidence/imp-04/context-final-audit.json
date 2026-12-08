@@ -1,0 +1,128 @@
+{
+  "pageId": "119:74",
+  "boards": [
+    {
+      "id": "119:99",
+      "name": "IMP-04 · 02A · In-context device matrix",
+      "w": 2526,
+      "h": 4094,
+      "x": 80,
+      "y": 80
+    },
+    {
+      "id": "119:5063",
+      "name": "IMP-04 · 02B · ETA entry and exit paths",
+      "w": 1840,
+      "h": 1111,
+      "x": 80,
+      "y": 4334
+    },
+    {
+      "id": "119:6544",
+      "name": "IMP-04 · 02C · Validation, cancellation and recovery",
+      "w": 1840,
+      "h": 1653,
+      "x": 80,
+      "y": 5605
+    },
+    {
+      "id": "122:3971",
+      "name": "IMP-04 · 02D · Tight layouts · scrolled controls",
+      "w": 2440,
+      "h": 1067,
+      "x": 80,
+      "y": 7418
+    }
+  ],
+  "counts": {
+    "FRAME": 677,
+    "COMPONENT": 4,
+    "TEXT": 910,
+    "INSTANCE": 316,
+    "VECTOR": 2182,
+    "SLOT": 15,
+    "RECTANGLE": 119,
+    "ELLIPSE": 60
+  },
+  "fonts": [
+    "SF Pro"
+  ],
+  "missingFonts": [],
+  "images": [
+    {
+      "id": "119:156",
+      "name": "Chart background only · historical asset 6:38"
+    },
+    {
+      "id": "119:882",
+      "name": "Chart background only · historical asset 6:38"
+    },
+    {
+      "id": "119:1392",
+      "name": "Chart background only · historical asset 6:38"
+    },
+    {
+      "id": "119:1974",
+      "name": "Chart background only · historical asset 6:38"
+    },
+    {
+      "id": "119:2362",
+      "name": "Chart background only · historical asset 6:38"
+    },
+    {
+      "id": "119:2699",
+      "name": "Chart background only · historical asset 6:38"
+    },
+    {
+      "id": "119:3121",
+      "name": "Chart background only · historical asset 6:38"
+    },
+    {
+      "id": "119:3947",
+      "name": "Chart background only · historical asset 6:38"
+    },
+    {
+      "id": "119:4528",
+      "name": "Chart background only · historical asset 6:38"
+    },
+    {
+      "id": "119:5099",
+      "name": "Chart background only · historical asset 6:38"
+    },
+    {
+      "id": "119:5465",
+      "name": "Chart background only · historical asset 6:38"
+    },
+    {
+      "id": "119:5840",
+      "name": "Chart background only · historical asset 6:38"
+    },
+    {
+      "id": "119:6210",
+      "name": "Chart background only · historical asset 6:38"
+    },
+    {
+      "id": "122:3984",
+      "name": "Chart background only · historical asset 6:38"
+    },
+    {
+      "id": "122:4094",
+      "name": "Chart background only · historical asset 6:38"
+    }
+  ],
+  "beyondHour": {
+    "id": "124:3630",
+    "draft": "61:15",
+    "minimum": "Minimum now · 60:30"
+  },
+  "staticOnly": true,
+  "runtimeChecks": "not run",
+  "ownerContextApproval": {
+    "by": "John",
+    "date": "2026-12-08",
+    "source": "Looks good, I approve the design. Make sure to mention that the design is for the Heading/ETA edit components and not for the rest of the design. I've seen for example that the lower console is not the proper one",
+    "scope": "Heading/ETA editor components, combined amendment composition, editor states/actions and constrained-layout adaptations only",
+    "excluded": "All surrounding UI, including the incorrect illustrative lower console, map, route overlays, navigation, non-editor callouts and unrelated actions; retain existing approved designs and contracts",
+    "record": "TICKET-DRAFT.md#owner-design-approval-and-authority-boundary--2026-12-08"
+  }
+}

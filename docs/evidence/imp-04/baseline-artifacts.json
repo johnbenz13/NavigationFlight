@@ -1,0 +1,105 @@
+{
+  "scope": "Approved Heading/ETA editor regions only; surrounding UI excluded",
+  "artifacts": [
+    {
+      "path": "docs/evidence/imp-04/PUBLISHED-BASELINE.md",
+      "bytes": 2568,
+      "sha256": "c0988f6227b5e7364a0c8fbea7afc50e47d35e2c0ed091df0597b66cf7cbdce5"
+    },
+    {
+      "path": "docs/evidence/imp-04/TICKET-DRAFT.md",
+      "bytes": 24255,
+      "sha256": "c0bf62f8078f8070ec82a9bbc9f2e25e014774a752dc1dd158393b5bfdd11239"
+    },
+    {
+      "path": "docs/evidence/imp-04/context-adaptive-state.json",
+      "bytes": 20492,
+      "sha256": "5cb98d57f58f4e5acc1a2c1cc0046669951a7d1e47a41c9863439d87437e990c"
+    },
+    {
+      "path": "docs/evidence/imp-04/context-amendment-phone.png",
+      "bytes": 102571,
+      "sha256": "c9ce1db056f32fd668b1c3be91c359fdb51274d103486d8d534a325cb1f8db9b"
+    },
+    {
+      "path": "docs/evidence/imp-04/context-audit.json",
+      "bytes": 2044,
+      "sha256": "32efdca2479c7c2eed6eb448902bee3766aaf0d70c03c86f2f07cc2deaba0a1d"
+    },
+    {
+      "path": "docs/evidence/imp-04/context-device-matrix.png",
+      "bytes": 544019,
+      "sha256": "2c80fea95c9d5c0bb6436e5764e69c7a0c6f523135fdf70c15aa63d8076287a1"
+    },
+    {
+      "path": "docs/evidence/imp-04/context-entry-paths.png",
+      "bytes": 599937,
+      "sha256": "408b3b5a6f0a725e76349f61f9b34da4b11cc862bfd7a5d93febcc8a22a386df"
+    },
+    {
+      "path": "docs/evidence/imp-04/context-eta-landscape.png",
+      "bytes": 576229,
+      "sha256": "6ab9206bc9535b8864769b872470136a2b7185f283dcb580ccc360b42cde234c"
+    },
+    {
+      "path": "docs/evidence/imp-04/context-final-audit.json",
+      "bytes": 3354,
+      "sha256": "93221d8f7e9efd71c009f3747af6ee31a08a2501e8437396e082197120b9ca21"
+    },
+    {
+      "path": "docs/evidence/imp-04/context-heading-phone.png",
+      "bytes": 129488,
+      "sha256": "3454ca070a24f25e829592786f0c3c0eadfa74054bdd88bd2c1ed412d5b68efd"
+    },
+    {
+      "path": "docs/evidence/imp-04/context-layout-fix.json",
+      "bytes": 18401,
+      "sha256": "8b261e4cee4f2411c30d1d754cad9438db0319ada2e299d80818da644d3a8e08"
+    },
+    {
+      "path": "docs/evidence/imp-04/context-scrolled-controls.png",
+      "bytes": 198668,
+      "sha256": "3aed6181f8dba3a0d9e679fe3870beb030af0bd9eee06221e045b5452e163418"
+    },
+    {
+      "path": "docs/evidence/imp-04/context-state-coverage.png",
+      "bytes": 137153,
+      "sha256": "9a5752dcc5c93df1bc31ec689d6a590569d0e2167df9cb4343e3db19442d5c0a"
+    },
+    {
+      "path": "docs/evidence/imp-04/context-state.json",
+      "bytes": 20764,
+      "sha256": "8073a3b7613ad0960303dc8710eeae1f26375f9d101c1ac68836b783738be299"
+    },
+    {
+      "path": "docs/evidence/imp-04/editor-compositions-01.png",
+      "bytes": 97639,
+      "sha256": "4b6b53c8a955240d7ea6a37d10a13efadb86312deab7d1599ad3d55f615ade35"
+    },
+    {
+      "path": "docs/evidence/imp-04/gallery-audit.json",
+      "bytes": 380,
+      "sha256": "1f4f88391ecda63895f9a9da9b3277e73f7a93c493e346c9443312ea89434dda"
+    },
+    {
+      "path": "docs/evidence/imp-04/gallery-direction-01.png",
+      "bytes": 114370,
+      "sha256": "06cc082e7a67c239ca98af6cf1efd70abd8e210b21f8ee1a16865d125c9bf710"
+    },
+    {
+      "path": "docs/evidence/imp-04/gallery-state.json",
+      "bytes": 19705,
+      "sha256": "73cc7131fb63ad061d39d2c48c2539df93c9173d9b66c6531f8596315ca08778"
+    },
+    {
+      "path": "docs/features/HEADING-ETA-EDITORS_SPEC.md",
+      "bytes": 5251,
+      "sha256": "d8184af99745407ef3a9f8673cd53bb41943ba1fc1f71f7de23984831895c9bd"
+    },
+    {
+      "path": "docs/technical/HEADING-ETA-EDITORS-TECHNICAL-DESIGN.md",
+      "bytes": 13908,
+      "sha256": "da4c81f4afd7ea151d63f2182d47ff803c105b28f2edc167f8fb71bebfe6e572"
+    }
+  ]
+}

@@ -626,6 +626,18 @@ struct CockpitFeatureState: Equatable, Sendable {
             plannedElapsedSeconds: target.plannedElapsedSeconds,
             currentElapsedSeconds: elapsedSeconds
         )
+#if DEBUG
+        if let seconds = NavigationInputFixture.draftSeconds,
+           flight?.pilotETAState(targetKey: target.id)?.committedSeconds == nil {
+            // Seed a draft authored before the fixture clock advanced. The same
+            // Flight validators still govern deliberate input and commit.
+            flight?.cancelPilotETAEditing(targetKey: target.id)
+            flight?.initializePilotETA(targetKey: target.id, plannedElapsedSeconds: seconds)
+            if let draft = flight?.pilotETAState(targetKey: target.id)?.draftSeconds {
+                flight?.adjustPilotETA(targetKey: target.id, by: seconds - draft)
+            }
+        }
+#endif
     }
 
     mutating func adjustPilotETA(targetKey: NavigationTimingTargetKey, by deltaSeconds: Int) {
@@ -693,6 +705,13 @@ struct CockpitFeatureState: Equatable, Sendable {
         flight?.adjustPilotHeading(by: deltaDegrees)
     }
 
+    mutating func selectPilotHeading(flightID: UUID, legID: UUID, degrees: Int) {
+        guard let flight, flight.id == flightID, flight.legIDs.indices.contains(flight.activeLegIndex),
+              flight.legIDs[flight.activeLegIndex] == legID,
+              let heading = flight.pilotHeadingState(for: legID), heading.isEditing else { return }
+        adjustPilotHeading(by: Flight.normalizedHeading(degrees) - heading.draftDegrees)
+    }
+
     mutating func commitPilotHeading() {
         let previousSession = flight
         flight?.commitPilotHeading()
@@ -714,7 +733,10 @@ struct CockpitFeatureState: Equatable, Sendable {
     }
 
     private func currentLegElapsedSeconds(at timestamp: Date = .now) -> Int {
-        flight?.elapsedTime(at: timestamp).map(IdentificationPointTimingCalculator.displaySeconds) ?? 0
+#if DEBUG
+        let timestamp = NavigationInputFixture.date(for: flight) ?? timestamp
+#endif
+        return flight?.elapsedTime(at: timestamp).map(IdentificationPointTimingCalculator.displaySeconds) ?? 0
     }
 
     mutating func cancelImport() {

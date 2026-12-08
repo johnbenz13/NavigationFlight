@@ -530,7 +530,9 @@ struct Flight: Equatable, Sendable {
         guard canRevisePilotETA(targetKey: targetKey),
               var state = pilotETAStatesByTargetKey[targetKey], state.isEditing else { return }
         let floor = Self.pilotETAMinimumSeconds(currentElapsedSeconds: currentElapsedSeconds)
-        state.draftSeconds = max(floor, state.draftSeconds + deltaSeconds)
+        let adjusted = state.draftSeconds.addingReportingOverflow(deltaSeconds)
+        guard !adjusted.overflow else { return }
+        state.draftSeconds = max(floor, adjusted.partialValue)
         state.validationError = state.draftSeconds < floor ? .staleDraft(minimumSeconds: floor) : nil
         pilotETAStatesByTargetKey[targetKey] = state
     }

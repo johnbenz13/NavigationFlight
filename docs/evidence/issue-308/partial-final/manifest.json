@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "C242D81A-74D9-44B4-828B-CCD3A4793A30.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - ap04-partial-retained-portrait_0_89DBE447-5CFE-490F-8625-BEFCD84CA602.png",
+        "timestamp" : 1796725838.281
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "4D5E1FC7-1982-4548-A689-76E4268072E8.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_E5BC74FB-18B4-4982-BBAA-9CA234115DE1.txt",
+        "timestamp" : 1796725836.876
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "B5031119-1E60-4C72-8D5F-316E74A435F1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - ap04-check-portrait_0_7BF3577E-CA6C-4BDE-B235-C99B471ED6B3.png",
+        "timestamp" : 1796725774.849
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "7DDBF180-9BC4-4E4A-BF47-833F384F9819.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - ap04-heading-selected-portrait_0_1419077C-FB1B-43FA-B235-1764D9FE9198.png",
+        "timestamp" : 1796725762.825
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "D8AB125F-24BC-4D5A-88D8-260CC746DC50.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - ap04-duration-only-portrait_0_8EC564D6-D1E8-45A6-BBAA-6D40B8846CB8.png",
+        "timestamp" : 1796725737.952
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testHeadingEditorPreservesPartialValuesAndCheck()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testHeadingEditorPreservesPartialValuesAndCheck"
+  }
+]

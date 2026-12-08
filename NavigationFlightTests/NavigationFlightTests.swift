@@ -510,7 +510,7 @@ struct NavigationFlightTests {
     }
 
     @Test func compassMotionNeverJumpsOnContactAndCrossesNorthContinuously() {
-        var motion = RouteAmendmentHeadingMotion()
+        var motion = MagneticHeadingMotion()
         motion.begin(angle: 47, heading: nil)
         #expect(motion.move(angle: 47) == nil)
         #expect(motion.move(angle: 46) == 1)
@@ -526,10 +526,10 @@ struct NavigationFlightTests {
             _ = motion.move(angle: 180)
         }
         #expect((1...360).contains(motion.heading))
-        #expect(RouteAmendmentHeadingMotion.coastTravel(velocity: 89, reduceMotion: false) == 0)
-        #expect(RouteAmendmentHeadingMotion.coastTravel(velocity: 1000, reduceMotion: true) == 0)
-        #expect(RouteAmendmentHeadingMotion.coastTravel(velocity: 1000, reduceMotion: false) == 90)
-        #expect(RouteAmendmentHeadingMotion.coastTravel(velocity: -1000, reduceMotion: false) == -90)
+        #expect(MagneticHeadingMotion.coastTravel(velocity: 89, reduceMotion: false) == 0)
+        #expect(MagneticHeadingMotion.coastTravel(velocity: 1000, reduceMotion: true) == 0)
+        #expect(MagneticHeadingMotion.coastTravel(velocity: 1000, reduceMotion: false) == 90)
+        #expect(MagneticHeadingMotion.coastTravel(velocity: -1000, reduceMotion: false) == -90)
     }
 
     @MainActor
@@ -1238,6 +1238,27 @@ struct NavigationFlightTests {
     ])
     func headingNormalization(input: Int, expected: Int) {
         #expect(Flight.normalizedHeading(input) == expected)
+    }
+
+    @MainActor
+    @Test func sharedHeadingSelectionRejectsOtherFlightLegAndDismissedDraft() throws {
+        var state = CockpitFeatureState()
+        try state.accept(try twoLegFlight())
+        try state.startLeg(at: Date(timeIntervalSince1970: 1000))
+        let flight = try #require(state.flight)
+        let leg = flight.legIDs[0]
+        state.openPilotHeadingEditor(baselineDegrees: 359)
+        state.selectPilotHeading(flightID: UUID(), legID: leg, degrees: 176)
+        state.selectPilotHeading(flightID: flight.id, legID: flight.legIDs[1], degrees: 176)
+        #expect(state.flight?.pilotHeadingState(for: leg)?.draftDegrees == 359)
+        state.selectPilotHeading(flightID: flight.id, legID: leg, degrees: 360)
+        #expect(state.flight?.pilotHeadingState(for: leg)?.draftDegrees == 360)
+        state.selectPilotHeading(flightID: flight.id, legID: leg, degrees: 1)
+        #expect(state.flight?.pilotHeadingState(for: leg)?.draftDegrees == 1)
+        #expect(state.flight?.pilotHeadingState(for: leg)?.operationalDegrees == 359)
+        state.cancelPilotHeadingEditing()
+        state.selectPilotHeading(flightID: flight.id, legID: leg, degrees: 176)
+        #expect(state.flight?.pilotHeadingState(for: leg) == nil)
     }
 
     @Test func pilotHeadingHistoryAndLegLifecycleAreScoped() throws {

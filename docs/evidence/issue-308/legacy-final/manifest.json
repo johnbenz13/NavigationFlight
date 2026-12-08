@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "9EC8F586-F441-4491-8624-D50CCC62AF07.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - ap05-legacy-accepted_0_A2D48067-2E13-47A7-AF59-B748D3B1268A.png",
+        "timestamp" : 1796725851.4
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testLegacyAcceptedLegTimeRemainsUntilWheelEdit()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testLegacyAcceptedLegTimeRemainsUntilWheelEdit"
+  }
+]

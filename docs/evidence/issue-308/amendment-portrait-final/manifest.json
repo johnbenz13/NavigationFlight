@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "E77ED06E-AD48-40B8-9A67-1D17290682C2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - d052-selected-primary_0_E75BE37E-254F-40C1-9E4A-51A7F4B54B54.png",
+        "timestamp" : 1796725148.465
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "15003C02-7A79-493E-908A-EAA837E0E14D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Route amendment - d052-unset-primary_0_B5167081-0445-4E69-8B0D-9EB5AAE80C72.png",
+        "timestamp" : 1796725118.509
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testD052PrimaryControlsAndNorthCrossing()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testD052PrimaryControlsAndNorthCrossing"
+  }
+]

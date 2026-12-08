@@ -755,6 +755,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
                 let callout = DestinationCalloutAnnotationView(
                     annotation: annotation,
                     visualStyle: visualStyle,
+                    compactHeight: usesCompactEditorHeight(on: mapView),
                     offset: etaCalloutOffset.wrappedValue,
                     context: timingTargetContext?.target.id == presentation.destinationTarget.id
                         ? timingTargetContext : nil,
@@ -796,6 +797,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
                 return IdentificationPointLabelAnnotationView(
                     annotation: annotation,
                     visualStyle: visualStyle,
+                    compactHeight: usesCompactEditorHeight(on: mapView),
                     offset: savedOffset,
                     context: identificationContext?.pointID == annotation.point.id ? identificationContext : nil,
                     targetContext: timingTargetContext?.target.id.targetID == annotation.point.id.identificationPointID
@@ -868,7 +870,8 @@ struct OfflineAviationMapView: UIViewRepresentable {
                 layer.isVisible = amendmentOverlay?.presentation == nil && showsDriftReferenceArms
             }
             if presentationChanged || legStateChanged || identificationContextChanged || timingTargetContextChanged {
-                updateEndpointAnnotations(on: mapView)
+                updateEndpointAnnotations(on: mapView, preservingMapContent:
+                    !presentationChanged && !legStateChanged && !identificationContextChanged)
             }
 
             // Replacement legs use the same animated track-up transition as source legs.
@@ -1451,10 +1454,44 @@ struct OfflineAviationMapView: UIViewRepresentable {
             }
         }
 
-        private func updateEndpointAnnotations(on mapView: MLNMapView) {
-            if !endpointAnnotations.isEmpty {
-                mapView.removeAnnotations(endpointAnnotations)
+        private func usesCompactEditorHeight(on mapView: MLNMapView) -> Bool {
+            guard let window = mapView.window else { return false }
+            return window.bounds.width > window.bounds.height
+        }
+
+        func mapView(_ mapView: MLNMapView, didAdd annotationViews: [MLNAnnotationView]) {
+            // MapLibre positions newly added annotations asynchronously. Restore
+            // editor hit-test priority after those siblings have actually arrived.
+            for annotation in endpointAnnotations {
+                guard let view = mapView.view(for: annotation),
+                      (view as? DestinationCalloutAnnotationView)?.editingTarget != nil
+                        || (view as? IdentificationPointLabelAnnotationView)?.editingTarget != nil else { continue }
+                view.superview?.bringSubviewToFront(view)
             }
+        }
+
+        private func updateEndpointAnnotations(on mapView: MLNMapView, preservingMapContent: Bool = false) {
+            // A live picker must survive draft and moving-minimum updates. Replacing
+            // its annotation would interrupt input and discard UIKit contact state.
+            let retainedEditors = endpointAnnotations.filter { annotation in
+                guard amendmentOverlay?.presentation == nil,
+                      let context = timingTargetContext, context.pilotETAState.isEditing else { return false }
+                if let view = mapView.view(for: annotation) as? DestinationCalloutAnnotationView,
+                   view.editingTarget == context.target.id {
+                    view.updateEditor(context, compactHeight: usesCompactEditorHeight(on: mapView))
+                    return true
+                }
+                if let view = mapView.view(for: annotation) as? IdentificationPointLabelAnnotationView,
+                   view.editingTarget == context.target.id {
+                    view.updateEditor(context, compactHeight: usesCompactEditorHeight(on: mapView))
+                    return true
+                }
+                return false
+            }
+            if preservingMapContent, !retainedEditors.isEmpty { return }
+            let retainedIDs = Set(retainedEditors.map { ObjectIdentifier($0) })
+            let removed = endpointAnnotations.filter { !retainedIDs.contains(ObjectIdentifier($0)) }
+            if !removed.isEmpty { mapView.removeAnnotations(removed) }
             guard amendmentOverlay?.presentation == nil else {
                 endpointAnnotations = []
                 return
@@ -1494,14 +1531,16 @@ struct OfflineAviationMapView: UIViewRepresentable {
                 let hasIdentificationCallout = identificationContext?.pointID == point.id
                 let hasTimingCallout = timingTargetContext?.target.id.targetID == point.id.identificationPointID
                     && timingTargetContext?.target.id.legID == point.id.legID
-                if hasIdentificationCallout || hasTimingCallout || point.status == .passedWithoutReport {
+                let retainsEditor = hasTimingCallout && !retainedEditors.isEmpty
+                if !retainsEditor && (hasIdentificationCallout || hasTimingCallout || point.status == .passedWithoutReport) {
                     endpointAnnotations.append(IdentificationPointLabelAnnotation(point: point))
                 }
             }
-            if let destinationCallout {
+            if let destinationCallout, retainedEditors.isEmpty {
                 endpointAnnotations.append(destinationCallout)
             }
             mapView.addAnnotations(endpointAnnotations)
+            endpointAnnotations.append(contentsOf: retainedEditors)
         }
 
         private func constrainEtaCallout(on mapView: MLNMapView) {
@@ -2010,6 +2049,25 @@ private final class DestinationCalloutAnnotationView: MLNAnnotationView, UIGestu
     private let isExpanded: Bool
     private var hostingController: UIHostingController<TimingTargetCalloutContent>?
 
+    var editingTarget: NavigationTimingTargetKey? {
+        guard let context = hostingController?.rootView.context, context.pilotETAState.isEditing else { return nil }
+        return context.target.id
+    }
+
+    func updateEditor(_ context: AviationMapTimingTargetContext, compactHeight: Bool) {
+        guard let host = hostingController else { return }
+        host.rootView.context = context
+        host.rootView.compactHeight = compactHeight
+        let center = self.center
+        bounds.size = host.sizeThatFits(in: CGSize(width: 390, height: 560))
+        host.view.frame = bounds
+        self.center = center
+        // Retained editors stay above annotations refreshed by the map.
+        layer.zPosition = 1000
+        superview?.bringSubviewToFront(self)
+        updateLeader()
+    }
+
     override var isAccessibilityElement: Bool {
         get { false }
         set {}
@@ -2023,6 +2081,7 @@ private final class DestinationCalloutAnnotationView: MLNAnnotationView, UIGestu
     init(
         annotation: DestinationCalloutAnnotation,
         visualStyle: AviationMapVisualStyle,
+        compactHeight: Bool,
         offset: AviationMapCalloutOffset,
         context: AviationMapTimingTargetContext?,
         onSelect: @escaping (NavigationTimingTargetKey) -> Void,
@@ -2068,7 +2127,7 @@ private final class DestinationCalloutAnnotationView: MLNAnnotationView, UIGestu
             onEdit: onEdit,
             onShowCheck: onShowCheck,
             onHideCheck: onHideCheck
-            , onResetPosition: { [weak self] in self?.resetPosition() }
+            , onResetPosition: { [weak self] in self?.resetPosition() }, compactHeight: compactHeight
         )
         let host = UIHostingController(rootView: content)
         hostingController = host
@@ -2284,6 +2343,25 @@ private final class IdentificationPointLabelAnnotationView: MLNAnnotationView, U
     private let isExpanded: Bool
     private var hostingController: UIHostingController<IdentificationPointCalloutContent>?
 
+    var editingTarget: NavigationTimingTargetKey? {
+        guard let context = hostingController?.rootView.targetContext, context.pilotETAState.isEditing else { return nil }
+        return context.target.id
+    }
+
+    func updateEditor(_ context: AviationMapTimingTargetContext, compactHeight: Bool) {
+        guard let host = hostingController else { return }
+        host.rootView.targetContext = context
+        host.rootView.compactHeight = compactHeight
+        let center = self.center
+        bounds.size = host.sizeThatFits(in: CGSize(width: 390, height: 560))
+        host.view.frame = bounds
+        self.center = center
+        // Retained editors stay above annotations refreshed by the map.
+        layer.zPosition = 1000
+        superview?.bringSubviewToFront(self)
+        updateLeader()
+    }
+
     override var isAccessibilityElement: Bool {
         get { false }
         set {}
@@ -2306,6 +2384,7 @@ private final class IdentificationPointLabelAnnotationView: MLNAnnotationView, U
     init(
         annotation: IdentificationPointLabelAnnotation,
         visualStyle: AviationMapVisualStyle,
+        compactHeight: Bool,
         offset: AviationMapCalloutOffset,
         context: AviationMapIdentificationContext?,
         targetContext: AviationMapTimingTargetContext?,
@@ -2353,7 +2432,7 @@ private final class IdentificationPointLabelAnnotationView: MLNAnnotationView, U
             onRevise: onRevise,
             onShowCheck: onShowCheck,
             onHideCheck: onHideCheck
-            , onResetPosition: { [weak self] in self?.resetPosition() }
+            , onResetPosition: { [weak self] in self?.resetPosition() }, compactHeight: compactHeight
         )
         let host = UIHostingController(rootView: content)
         hostingController = host
@@ -2446,7 +2525,7 @@ private final class IdentificationPointLabelAnnotationView: MLNAnnotationView, U
 
 private struct TimingTargetCalloutContent: View {
     let target: AviationMapETATarget
-    let context: AviationMapTimingTargetContext?
+    var context: AviationMapTimingTargetContext?
     let visualStyle: AviationMapVisualStyle
     let accentColor: UIColor
     let collapsedReferenceText: String?
@@ -2457,7 +2536,7 @@ private struct TimingTargetCalloutContent: View {
     let onShowCheck: (NavigationTimingTargetKey) -> Void
     let onHideCheck: (NavigationTimingTargetKey) -> Void
     let onResetPosition: () -> Void
-    @State private var displayedDraftSeconds: Int?
+    var compactHeight = false
 
     var body: some View {
         let isFocusedRevision = context?.pilotETAState.isEditing == true
@@ -2497,14 +2576,12 @@ private struct TimingTargetCalloutContent: View {
         .frame(
             width: context == nil
                 ? (collapsedReferenceText == nil ? 154 : 236)
-                : ((isFocusedRevision || isCommittedRevision) ? 344 : 286),
-            height: isFocusedRevision
-                ? 430
-                : (isCommittedRevision ? (isCommittedCheckVisible ? 400 : 330) : nil)
+                : (isFocusedRevision ? 390 : (isCommittedRevision ? 344 : 286)),
+            height: isCommittedRevision ? (isCommittedCheckVisible ? 400 : 330) : nil
         )
         .background(
             Color(uiColor: visualStyle.etaCalloutBackgroundColor)
-                .opacity(context == nil ? visualStyle.etaCalloutBackgroundOpacity : visualStyle.etaExpandedCalloutBackgroundOpacity),
+                .opacity(isFocusedRevision ? 1 : (context == nil ? visualStyle.etaCalloutBackgroundOpacity : visualStyle.etaExpandedCalloutBackgroundOpacity)),
             in: RoundedRectangle(cornerRadius: (isFocusedRevision || isCommittedRevision) ? 18 : 7)
         )
         .overlay {
@@ -2515,6 +2592,7 @@ private struct TimingTargetCalloutContent: View {
             )
         }
         .shadow(color: .black.opacity((isFocusedRevision || isCommittedRevision) ? 0.18 : 0), radius: 8, y: 5)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("timing-target-\(target.id.targetID.uuidString)")
         .accessibilityAction(named: "Reset position", onResetPosition)
     }
@@ -2600,78 +2678,42 @@ private struct TimingTargetCalloutContent: View {
     }
 
     private func focusedRevisionEditor(_ context: AviationMapTimingTargetContext) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Revise ETA · \(context.targetIdentifier)")
-                .font(.title3.bold())
-            Text("Pilot-authored elapsed time")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .padding(.top, 4)
-            Divider().padding(.top, 14)
-            Text("Draft")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .padding(.top, 16)
-            Text(AviationMapSymbology.formatDuration(displayedDraftSeconds ?? context.pilotETAState.draftSeconds))
-                .font(.largeTitle.bold().monospacedDigit())
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Revise ETA · \(context.targetIdentifier)").font(.title3.weight(.semibold))
+            Text("Pilot-authored elapsed time").font(.footnote).foregroundStyle(NavigationInputPalette.secondary)
             Text("Minimum now · \(AviationMapSymbology.formatDuration(context.minimumETASeconds))")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .padding(.top, 2)
-            HStack(spacing: 12) {
-                etaAdjustmentButton(
-                    "− 5 sec",
-                    delta: -visualStyle.etaAdjustmentStepSeconds,
-                    context: context,
-                    disabled: context.pilotETAState.draftSeconds <= context.minimumETASeconds
-                )
-                etaAdjustmentButton(
-                    "+ 5 sec",
-                    delta: visualStyle.etaAdjustmentStepSeconds,
-                    context: context
-                )
+                .font(.footnote).foregroundStyle(NavigationInputPalette.secondary)
+            TimeInputSection(
+                title: "Draft ETA",
+                readout: AviationMapSymbology.formatDuration(context.pilotETAState.draftSeconds),
+                readoutIdentifier: "eta-draft",
+                minutes: context.pilotETAState.draftSeconds / 60,
+                seconds: context.pilotETAState.draftSeconds % 60,
+                minutePresentation: .linear,
+                automationPrefix: "eta", inputLabel: "ETA"
+            ) { component, steps in
+                let delta = steps.multipliedReportingOverflow(by: component == .minutes ? 60 : 1)
+                guard !delta.overflow else { return }
+                onAdjust(target.id, delta.partialValue)
             }
-            .padding(.top, 16)
-            editorButton(
-                "Commit revised ETA",
-                foreground: .white,
-                background: Color(uiColor: visualStyle.primaryActionColor),
-                disabled: !context.canCommit
-            ) {
-                onCommit(target.id)
+            .id(target.id)
+            if context.pilotETAState.draftSeconds < context.minimumETASeconds {
+                Text("Draft is below the current minimum.")
+                    .font(.footnote).foregroundStyle(NavigationInputPalette.error)
+                    .accessibilityIdentifier("eta-stale-draft")
             }
-            .padding(.top, 16)
-            Button("Cancel keeps the earlier operational value.", action: onCollapseOrExpand)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .buttonStyle(.plain)
+            FlightActionButton { onCommit(target.id) } label: { Text("Commit revised ETA") }
+                .disabled(!context.canCommit)
+                .accessibilityIdentifier("commit-eta")
+            FlightActionButton(emphasis: .secondary, action: onCollapseOrExpand) { Text("Cancel") }
+                .accessibilityIdentifier("cancel-eta")
+            if !compactHeight {
+                Text("Cancel keeps the earlier operational value.")
+                    .font(.footnote).foregroundStyle(NavigationInputPalette.secondary)
+            }
         }
-        .padding(20)
-    }
-
-    private func etaAdjustmentButton(
-        _ title: LocalizedStringKey,
-        delta: Int,
-        context: AviationMapTimingTargetContext,
-        disabled: Bool = false
-    ) -> some View {
-        RepeatingActionButton(
-            action: {
-                let currentDraft = displayedDraftSeconds ?? context.pilotETAState.draftSeconds
-                displayedDraftSeconds = max(context.minimumETASeconds, currentDraft + delta)
-            },
-            onSequenceEnded: { stepCount in
-                onAdjust(target.id, delta * stepCount)
-            }
-        ) {
-            Text(title)
-        }
-            .font(.subheadline.weight(.semibold).monospacedDigit())
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .buttonStyle(.bordered)
-            .disabled(disabled)
-            .accessibilityIdentifier(delta < 0 ? "decrease-eta" : "increase-eta")
+        .tint(Color(uiColor: visualStyle.primaryActionColor))
+        .padding(16)
     }
 
     private func editorButton(
@@ -2828,7 +2870,7 @@ private struct TimingTargetCrossCheckView: View {
 private struct IdentificationPointCalloutContent: View {
     let point: AviationMapIdentificationPoint
     let context: AviationMapIdentificationContext?
-    let targetContext: AviationMapTimingTargetContext?
+    var targetContext: AviationMapTimingTargetContext?
     let visualStyle: AviationMapVisualStyle
     let onCollapseOrExpand: () -> Void
     let onReach: () -> Void
@@ -2839,6 +2881,7 @@ private struct IdentificationPointCalloutContent: View {
     let onShowCheck: (NavigationTimingTargetKey) -> Void
     let onHideCheck: (NavigationTimingTargetKey) -> Void
     let onResetPosition: () -> Void
+    var compactHeight = false
 
     @ViewBuilder
     var body: some View {
@@ -2855,7 +2898,7 @@ private struct IdentificationPointCalloutContent: View {
                 onEdit: onEdit,
                 onShowCheck: onShowCheck,
                 onHideCheck: onHideCheck,
-                onResetPosition: onResetPosition
+                onResetPosition: onResetPosition, compactHeight: compactHeight
             )
         } else {
             observationCallout

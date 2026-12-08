@@ -1,14 +1,16 @@
 import SwiftUI
 
 /// Owns touch presentation only. Magnetic values remain in the directed-leg entry.
-struct RouteAmendmentCompass: View {
+struct MagneticHeadingControl: View {
     let heading: Int?
+    var indexColor: Color = Color(uiColor: .systemTeal)
+    var automationIdentifier = "amendment-field-heading"
     let onSelection: (Int) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .largeTitle) private var compassHeight = 176
-    @State private var motion = RouteAmendmentHeadingMotion()
+    @State private var motion = MagneticHeadingMotion()
     @State private var isDragging = false
     @State private var coast: Task<Void, Never>?
     @State private var isCoasting = false
@@ -37,24 +39,24 @@ struct RouteAmendmentCompass: View {
                         context.stroke(path, with: .color(.secondary.opacity(major ? 0.8 : 0.5)), lineWidth: major ? 1 : 0.5)
                         if tick % (dynamicTypeSize.isAccessibilitySize ? 90 : 30) == 0 {
                             let label = tick == 0 ? "N" : tick == 90 ? "E" : tick == 180 ? "S" : tick == 270 ? "W" : String(tick)
-                            context.draw(Text(label).font(.caption).foregroundStyle(.secondary),
+                            context.draw(Text(label).font(.caption).foregroundStyle(NavigationInputPalette.secondary),
                                          at: point(center, radius: radius - 28, angle: radians))
                         }
                     }
                 }
                 .accessibilityHidden(true)
                 RoundedRectangle(cornerRadius: 1)
-                    .fill(RouteAmendmentPanelStyle.reference)
+                    .fill(indexColor)
                     .frame(width: 3, height: 26)
                     .offset(y: center.y - radius - 12)
                     .accessibilityHidden(true)
                 VStack(spacing: 8) {
                     Text(heading.map { String(format: "%03d°", $0) } ?? "Not set")
                         .font(.largeTitle.weight(.semibold)).monospacedDigit()
-                    Text("MAGNETIC").font(.caption2).foregroundStyle(.secondary)
+                    Text("MAGNETIC").font(.footnote).foregroundStyle(NavigationInputPalette.secondary)
                     if !dynamicTypeSize.isAccessibilitySize {
                         Text("Flick for speed · drag slowly for 1°")
-                            .font(.caption2).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(NavigationInputPalette.secondary)
                     }
                 }
                 .padding(.top, dynamicTypeSize.isAccessibilitySize ? 0 : height * 0.36)
@@ -79,7 +81,7 @@ struct RouteAmendmentCompass: View {
             @unknown default: break
             }
         }
-        .accessibilityIdentifier("amendment-field-heading")
+        .accessibilityIdentifier(automationIdentifier)
         .onChange(of: heading) { _, value in if value == nil { stop() } }
         .onChange(of: reduceMotion) { _, _ in stop() }
         .onDisappear(perform: stop)
@@ -127,7 +129,7 @@ struct RouteAmendmentCompass: View {
                 let radians = angle(value.location, center: center) * .pi / 180
                 let tangentVelocity = value.velocity.width * cos(radians) + value.velocity.height * sin(radians)
                 let velocity = -tangentVelocity / max(radius, 1) * 180 / .pi
-                let travel = RouteAmendmentHeadingMotion.coastTravel(velocity: velocity, reduceMotion: reduceMotion)
+                let travel = MagneticHeadingMotion.coastTravel(velocity: velocity, reduceMotion: reduceMotion)
                 guard travel != 0, heading != nil else { return }
                 let start = motion.degrees
                 isCoasting = true

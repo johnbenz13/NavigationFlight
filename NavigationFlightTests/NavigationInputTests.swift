@@ -4,6 +4,25 @@ import UIKit
 
 struct NavigationInputTests {
     @MainActor
+    @Test func rejectedWheelStepRestoresAuthoritativeSelectionWithoutExtraInput() {
+        var events: [Int] = []
+        let control = wheel(selection: 30, presentation: .cyclic) { events.append($0) }
+        let coordinator = control.makeCoordinator()
+        let picker = UIPickerView()
+        picker.dataSource = coordinator
+        picker.delegate = coordinator
+        coordinator.synchronize(picker, selection: 30)
+        let acceptedRow = coordinator.selectedRow
+        for _ in 0..<2 {
+            picker.selectRow(acceptedRow - 1, inComponent: 0, animated: false)
+            coordinator.pickerView(picker, didSelectRow: acceptedRow - 1, inComponent: 0)
+            #expect(coordinator.selection == 30)
+            #expect(picker.selectedRow(inComponent: 0) == acceptedRow)
+        }
+        #expect(events == [-1, -1])
+    }
+
+    @MainActor
     @Test func wheelSynchronizationAndTeardownDoNotEmitInput() {
         var events: [Int] = []
         let control = wheel(selection: 61, presentation: .linear) { events.append($0) }
@@ -28,13 +47,22 @@ struct NavigationInputTests {
         #expect(coordinator.displayedValue(at: coordinator.selectedRow - 1) == 60)
         #expect(coordinator.displayedValue(at: coordinator.selectedRow + 1) == 62)
         coordinator.pickerView(picker, didSelectRow: coordinator.selectedRow + 4, inComponent: 0)
+        // The owner supplies accepted values; the control only emits row steps.
+        #expect(coordinator.selection == 61)
+        coordinator.parent = wheel(selection: 65, presentation: .linear) { events.append($0) }
+        coordinator.synchronize(picker, selection: 65)
         coordinator.pickerView(picker, didSelectRow: coordinator.selectedRow - 3, inComponent: 0)
         #expect(events == [4, -3])
+        coordinator.parent = wheel(selection: 62, presentation: .linear) { events.append($0) }
+        coordinator.synchronize(picker, selection: 62)
         #expect(coordinator.selection == 62)
         coordinator.parent = wheel(selection: 59, presentation: .cyclic) { events.append($0) }
         coordinator.synchronize(picker, selection: 59)
         coordinator.pickerView(picker, didSelectRow: coordinator.selectedRow + 1, inComponent: 0)
         #expect(events == [4, -3, 1])
+        #expect(coordinator.selection == 59)
+        coordinator.parent = wheel(selection: 0, presentation: .cyclic) { events.append($0) }
+        coordinator.synchronize(picker, selection: 0)
         #expect(coordinator.selection == 0)
     }
 

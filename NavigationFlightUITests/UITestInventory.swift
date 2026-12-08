@@ -266,6 +266,8 @@ enum UITestInventory {
         "NavigationFlightUITests/testSharedETAMinimumAdvancesWithoutEditingDraft()",
         "NavigationFlightUITests/testSharedETASaveFailureRetainsDraftAndRetries()",
         "NavigationFlightUITests/testSharedETAValidationStates()",
+        "NavigationFlightUITests/testSharedETAWheelsReconcileClampedInput()",
+        "NavigationFlightUITests/testSharedETAWheelsReconcileClampedInputInLandscape()",
         "NavigationFlightUITests/testSharedReviewActionsInLandscape()",
         "NavigationFlightUITests/testSharedReviewActionsPortraitStatesAndTouchAreas()",
         "NavigationFlightUITests/testSingleDestinationActionModesApplyLiveAndSurviveRecovery()",

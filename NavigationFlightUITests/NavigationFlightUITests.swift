@@ -4660,6 +4660,69 @@ final class NavigationFlightUITests: ScopedUITestCase {
     }
 
     @MainActor
+    func testSharedETAWheelsReconcileClampedInput() throws {
+        try verifyETAWheelsReconcileClampedInput()
+    }
+
+    @MainActor
+    func testSharedETAWheelsReconcileClampedInputInLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad landscape baseline")
+        try verifyETAWheelsReconcileClampedInput(landscape: true)
+    }
+
+    @MainActor
+    private func verifyETAWheelsReconcileClampedInput(landscape: Bool = false) throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        for floor in [30, 90] {
+            let app = launchCockpit(
+                planData: try realFlightPlanData(named: "llhz-llib-via-jerusalem"),
+                fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_EDITOR_ELAPSED": String(floor),
+                                     "NAVIGATION_FLIGHT_UI_TEST_EDITOR_DRAFT": String(floor)])
+            startAmendmentFixture(in: app)
+            if landscape { XCUIDevice.shared.orientation = .landscapeLeft }
+            app.buttons["cockpit-eta"].tap()
+            let minutes = app.pickers["eta-field-minutes"].pickerWheels.firstMatch
+            let seconds = app.pickers["eta-field-seconds"].pickerWheels.firstMatch
+            let draft = app.staticTexts["eta-draft"]
+            XCTAssertTrue(seconds.waitForExistence(timeout: 5))
+            let expected = String(format: "%02d:30", floor / 60)
+            XCTAssertEqual(draft.label, expected)
+            stepTimeWheel(seconds, forward: false)
+            let suffix = "\(floor)-\(landscape ? "landscape" : "portrait")"
+            captureEvidence("r1-clamped-" + suffix)
+            XCTAssertEqual(seconds.value as? String, "ETA seconds, 30 seconds")
+            XCTAssertEqual(minutes.value as? String, "ETA minutes, \(floor / 60) minutes")
+            XCTAssertEqual(draft.label, expected)
+            XCTAssertTrue(app.staticTexts["Minimum now · " + expected].exists)
+            XCTAssertTrue(app.buttons["commit-eta"].isEnabled)
+            // A second rejected gesture must also remain synchronized, without
+            // relying on an unrelated timing-context refresh.
+            stepTimeWheel(seconds, forward: false)
+            XCTAssertEqual(seconds.value as? String, "ETA seconds, 30 seconds")
+            XCTAssertEqual(draft.label, expected)
+            stepTimeWheel(seconds, forward: true)
+            let revised = String(format: "%02d:31", floor / 60)
+            XCTAssertEqual(seconds.value as? String, "ETA seconds, 31 seconds")
+            XCTAssertEqual(draft.label, revised)
+            app.buttons["commit-eta"].tap()
+            XCTAssertTrue(draft.waitForNonExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["cockpit-eta"].label.contains(revised))
+            // Commit leaves the selected target's saved summary open. Tapping
+            // the console again would toggle it closed rather than edit it.
+            let editRevision = app.buttons["Edit Revision"].firstMatch
+            XCTAssertTrue(editRevision.waitForExistence(timeout: 5))
+            editRevision.tap()
+            XCTAssertTrue(seconds.waitForExistence(timeout: 5))
+            XCTAssertEqual(seconds.value as? String, "ETA seconds, 31 seconds")
+            XCTAssertEqual(minutes.value as? String, "ETA minutes, \(floor / 60) minutes")
+            XCTAssertEqual(draft.label, revised)
+            captureEvidence("r1-committed-reopened-" + suffix)
+            app.buttons["cancel-eta"].tap()
+            XCTAssertTrue(draft.waitForNonExistence(timeout: 5))
+        }
+    }
+
+    @MainActor
     func testSharedETAMinimumAdvancesWithoutEditingDraft() throws {
         let app = launchCockpit(planData: try realFlightPlanData(named: "llhz-llib-via-jerusalem"))
         startAmendmentFixture(in: app)
@@ -6290,6 +6353,11 @@ final class NavigationFlightUITests: ScopedUITestCase {
                                         panel: XCUIElement) {
         let wheel = app.pickers["amendment-field-\(field)"].pickerWheels.firstMatch
         tapChartPanelControl(wheel, in: panel, performTap: false)
+        stepTimeWheel(wheel, forward: forward)
+    }
+
+    @MainActor
+    private func stepTimeWheel(_ wheel: XCUIElement, forward: Bool) {
         // UIKit exposes the full picker height beyond the clipped viewport.
         // Width follows the shared scaled metric without including those rows.
         let rowHeight = max(44, wheel.frame.width / 110 * 44)

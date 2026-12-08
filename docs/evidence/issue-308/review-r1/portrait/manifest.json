@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "30CB7C8B-04EE-425C-AEBE-C8D7273B7A7D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "r1-committed-reopened-90-portrait_0_86A0C072-5A6D-4916-AF52-C74C7C9456E2.png",
+        "timestamp" : 1796729912.393
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "D7906467-97D5-4D8C-AADB-D0C8BD38EF56.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "r1-clamped-90-portrait_0_BE971A05-E677-4325-AC37-3E5D420D1B66.png",
+        "timestamp" : 1796729885.606
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "3BEBB1D6-6C52-4A38-B799-580916722926.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "r1-committed-reopened-30-portrait_0_ACEDCEE8-2C0E-4413-9027-C8AAE2DE647B.png",
+        "timestamp" : 1796729863.002
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "846087F2-A49E-4FB4-B11F-80D0D2989CF7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "r1-clamped-30-portrait_0_02015A5D-2D60-4882-9CAB-BA302E6341FA.png",
+        "timestamp" : 1796729836.157
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testSharedETAWheelsReconcileClampedInput()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testSharedETAWheelsReconcileClampedInput"
+  }
+]

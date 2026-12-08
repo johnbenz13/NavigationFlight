@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "9C342ECA-85B7-456B-97E1-729A1F2807D9.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "r1-committed-reopened-90-landscape_0_D9E280B1-DAA3-4889-BFE2-0C152535C1C1.png",
+        "timestamp" : 1796730341.48
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "F86F2C9A-6F6A-4AC9-ABB1-0EE3D7ED1DED.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "r1-clamped-90-landscape_0_2DDF1835-4714-451C-9905-25859158D5E5.png",
+        "timestamp" : 1796730311.366
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "8C909BCE-D34E-4904-AC03-43E48A1DC781.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "r1-committed-reopened-30-landscape_0_FF9B3418-7275-436F-B93B-59F676A054D3.png",
+        "timestamp" : 1796730287.814
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "385E0CCF-E242-4D7A-8068-056B63375D19.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "r1-clamped-30-landscape_0_D307170F-2ADD-4C1E-A8A0-FCFFBC7493E0.png",
+        "timestamp" : 1796730258.428
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testSharedETAWheelsReconcileClampedInputInLandscape()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testSharedETAWheelsReconcileClampedInputInLandscape"
+  }
+]

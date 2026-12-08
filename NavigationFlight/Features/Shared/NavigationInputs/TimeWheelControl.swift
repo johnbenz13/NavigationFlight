@@ -117,16 +117,12 @@ struct TimeWheelControl: UIViewRepresentable {
             guard isActive, (0..<rowCount).contains(row) else { return }
             let steps = row - selectedRow
             guard steps != 0 else { return }
-            let next: Int
-            if parent.presentation == .linear {
-                next = linearStart + row
-            } else {
-                let delta = selection == nil && steps > 0 ? steps - 1 : steps
-                next = (((selection ?? 0) % 60 + delta % 60) % 60 + 60) % 60
-            }
-            // Recenter before emitting; feature feedback can carry the other wheel.
-            synchronize(pickerView, selection: next)
             parent.onStep(steps)
+            // A clamped/rejected step may leave the owner's state unchanged, so
+            // SwiftUI need not update this retained picker. Restore its current
+            // authoritative input now; accepted changes arrive via updateUIView.
+            guard isActive else { return }
+            synchronize(pickerView, selection: parent.selection)
         }
     }
 }

@@ -11,7 +11,7 @@ Implementation evidence and acceptance status: [ledger](../evidence/issue-308/RE
   continuous angle, exact selection, coast, interruption and Reduce Motion behavior.
   The caller supplies a normalized optional value, identity and selection callback.
 - `HeadingInputSection` composes the dial with an optional heading label/Clear.
-- `TimeWheelControl` retains physical signed row steps and silent synchronization.
+- `TimeWheelControl` retains physical signed row steps and silent synchronization. The owner supplies the accepted selection; after each physical step the picker restores that authoritative input, including when a clamp leaves the owner state unchanged. Accepted changes then arrive through `updateUIView`.
   Cyclic presentation supports amendment unset/legacy anchors. Linear presentation
   uses a fixed-size window of actual minute numbers, including values above 59.
   Dismantling detaches callbacks; programmatic selection emits no input.

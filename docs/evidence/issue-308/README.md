@@ -14,10 +14,13 @@ Status: implementation ready for human review with the explicit runtime/toolchai
 
 ## Acceptance matrix
 
+Review remediation scope, 2026-12-08: [R1](https://github.com/johnbenz13/NavigationFlight/pull/309#issuecomment-7514971425) reviewed current head `c94238f`. Restore authoritative wheel feedback after a rejected/clamped adjustment, preserving feature-owned policy, silent synchronization and signed carry/borrow. Same baseline/default text/accessibility exclusions and adaptive-height decision above; no new exceptions or product decisions. Verify the real retained-host path at30s and90s floors, decrement then increment/commit/reopen, iPad portrait/landscape and phone portrait; rerun affected wheel/domain and amendment regressions. Prior heading/motion and unrelated layout evidence remains valid. Standing AGENTS.md address-review authorization includes commit, push and mapped PR reply. R1 is fixed and verified by the focused evidence below; existing active-coast and human acceptance gaps are unchanged.
+
 | Contract | Observable result / fixture | Evidence and status |
 | --- | --- | --- |
 | HET-01/02 shared heading | Amendment and operational adapters share magnetic dial; north, exact selection, draft/commit/cancel/history | Shared source inventory; motion/heading domain checks; operational heading UI and north UI pass. Final device snapshots below. Human visual acceptance pending. |
 | HET-03/04 shared elapsed ETA | Direct map, IP callout and console use same wheels and canonical target; exact seconds and minutes beyond 59 | Both iPad three-route tests pass; phone wheel/cancel/commit pass. Shared unit checks cover 3599↔3600, 61:15 and overflow; [beyond-hour screenshot](eta-final/F345A46B-A13D-4378-B739-3E82D06105A9.png). |
+| R1 clamped feedback | Rejected physical input restores accepted selection even without a state change; repeat decrement, increment, commit and reopen agree at30s/90s | Five shared-input unit tests and iPad portrait/landscape regression pass; both phone floor flows pass ([report](review-r1/phone/README.md)). Figma119:6550 exact00:30 state inspected. Human visual acceptance remains pending. |
 | HET-05 minimum | Equality permitted, clock does not rewrite draft, stale commit revalidated, cancel restores/removes draft | Three-state UI, moving-clock UI, domain stale-race/floor tests pass; [equal](eta-final/C72DAF7E-E6D3-488F-8215-B047190E6A76.png), [stale](eta-final/DC7C8BE7-1873-453B-96C5-10793D21A48D.png). |
 | HET-06 amendment | Unset/partial/independent Clear, Check/Done, positive newly entered ≤59:59, accepted longer until edited | Five final amendment regression methods pass; [partial](partial-final/D8AB125F-24BC-4D5A-88D8-260CC746DC50.png), [accepted 90:00](legacy-final/9EC8F586-F441-4491-8624-D50CCC62AF07.png). Existing fixture90:00 intentionally differs from Figma60:00; same retained-legacy branch. |
 | HET-07 isolation/failure | Flight/leg/session changes and teardown reject late input; failed save retains draft/navigation and retries | Shared callbacks and heading identity tests, canonical-target and journal tests, ETA error/retry UI pass; [native alert](eta-failure/B29975E3-AE5A-44B4-9801-9DADF5CBEAED.png). No new persistence path/schema. |
@@ -47,6 +50,28 @@ All UI runs use default text size and Routine. Local xcresult bundles retain ful
 | Phone final runtime | Heading precision/cancel, ETA wheels/cancel/commit, amendment scrolling/Clear/optional actions, Reduce Motion pass | [Phone metadata](phone-final/README.md); initial386pt amendment geometry superseded by final390pt recapture. Heading/ETA/motion unchanged |
 | Final device recapture | Phone390pt amendment; iPad heading portrait/landscape and full time-wheel reachability | Final binary from123750 build; [iPad captures](ipad-final/), phone combined390 captures supersede initial386pt geometry |
 | Final documentation/whitespace | Local links and `git diff --check` pass | Rechecked before commit; no deferred tests executed |
+
+R1 follow-up ledger (same acceptance matrix; unchanged checks above are reused):
+
+| Inputs / check | Result | Retained result / reuse boundary |
+| --- | --- | --- |
+| Reviewed c94238f app + new real-host regression | Reproduced: wheel29, readout/minimum00:30 | `/private/tmp/imp04-r1-red.xcresult`; [before](review-r1/before/5663DEB8-B997-4F0E-A049-B4150AD6BCD5.png). Export-time source.patch contains later edits, not the red app inputs |
+| Authoritative selection fix, rebuilt shared-input tests | 5 methods pass | `/private/tmp/imp04-r1-green-reopen.xcresult`; explicit SwiftCompile confirms fresh test object |
+| iPad portrait30s and90s rejection/repeat/increment/commit/reopen | 1 method pass | `/private/tmp/imp04-r1-portrait.xcresult`; [original export](review-r1/portrait/provenance.json) |
+| iPad landscape same two floors; amendment signed carry/borrow and range | 3 methods pass,0 failures,400.006s | `/private/tmp/imp04-r1-regressions.xcresult`; [landscape export](review-r1/landscape/provenance.json) |
+| Phone portrait30s/90s physical rejection, increment, commit/reopen | Both flows pass | [Full screens, hierarchies and installed-binary provenance](review-r1/phone/README.md) |
+| Normal Xcode application build | Pass26.375s | `BuildProject-Log-20261208-132028.txt`, ActionArtifacts/DEE687AF-7E05-4696-A9C6-D4A9DFB3D175/BuildProject; app source unchanged afterward |
+| UI scope inventory and policy fixtures | 347 classified methods;14 policy checks pass | Shared physical gesture helper reused; no excluded variants executed |
+
+### Review R1 — authoritative wheel feedback
+
+The shared coordinator now emits the signed physical step and restores the owner's accepted selection. Accepted state changes arrive through `updateUIView`; a rejected adjustment no longer depends on a retained map host being refreshed. Feature-owned clamping, persistence and host identity are unchanged. Programmatic synchronization remains silent; teardown still rejects input.
+
+Exact Figma [119:6550](https://www.figma.com/design/JCyQhDDzCPfrrbv6SBcwKw?node-id=119-6550) was retrieved and directly inspected against [portrait00:30](review-r1/portrait/846087F2-A49E-4FB4-B11F-80D0D2989CF7.png) and [landscape00:30](review-r1/landscape/385E0CCF-E242-4D7A-8068-056B63375D19.png): selected30, draft00:30, minimum00:30, enabled commit. [Portrait01:30](review-r1/portrait/D7906467-97D5-4D8C-AADB-D0C8BD38EF56.png) and [landscape01:30](review-r1/landscape/F86F2C9A-6F6A-4AC9-ABB1-0EE3D7ED1DED.png) extend the same policy to a nonzero minute; these are not exact numeric Figma states. [Reopened01:31](review-r1/landscape/9C342ECA-85B7-456B-97E1-729A1F2807D9.png) agrees with the committed console. Actual destination labels and surrounding console remain the real-plan fixture, not illustrative IP1. This is agent verification, not human visual acceptance.
+
+Diagnosis/avoidable reruns: the app fix passed clamped-input assertions on its first green run. Two new UI runs failed because the test assumed the console tap reopened editing; commit already leaves the selected summary open, and tapping the console closes it. Original hierarchy plus CockpitView selection code established this fixture error; the test now taps the existing Edit Revision action directly. A stale unit object was identified from old assertion line numbers and missing SwiftCompile, then rebuilt; the new unit picker fixture also needed its datasource/delegate. No further application changes were made to accommodate these failures. Original xcresults were reused for evidence exports. Phone bootstrap/session recovery is recorded in its report.
+
+Approximate R1 effort: review/reproduction15min; implementation and regression fixtures15min; verification/tool and fixture diagnosis30min; evidence/delivery15min (about75min including waits, phone work concurrent). Two avoidable UI reruns came from the reopen assumption; one stale-object rebuild and phone tooling recovery were not application regressions. Original delivery limitations below remain unchanged.
 
 Test-toolchain limitation: default Swift batch test compilation produced a spurious `nonisolated` diagnostic on unchanged `ControlledFlightRecordingStore`. Archived bootstrapped main compiles; controlled source overlays and unbatched current compilation pass. Focused CLI tests use `SWIFT_ENABLE_BATCH_MODE=NO`, without persisting a project setting. Normal application Xcode builds pass. Do not represent the workaround as a passing default test-target build.
 

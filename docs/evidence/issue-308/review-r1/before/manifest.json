@@ -1,0 +1,62 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "5663DEB8-B997-4F0E-A049-B4150AD6BCD5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "r1-clamped-30-portrait_0_7D492C5B-8518-412B-B7B6-7C260D39EB06.png",
+        "timestamp" : 1796728744.024
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "AD5C8631-ADB2-400D-A2BC-E97CABAE46D5",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-08 at 01.19.02 PM",
+        "timestamp" : 1796728742.46
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "7D416F1A-AFB3-4641-ABE4-36F0644DAA87",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-08 at 01.18.54 PM",
+        "timestamp" : 1796728734.809
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "211762A4-6306-4554-9052-075B0F18C2C9",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-08 at 01.18.53 PM",
+        "timestamp" : 1796728733.335
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "BB5E231A-BE05-4250-9CDB-BC44772674DD",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-08 at 01.18.50 PM",
+        "timestamp" : 1796728730.48
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "230AC701-3A27-4675-B9AD-DDE80416A8E4.mp4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Screen Recording 2026-12-08 at 01.18.43 PM.mp4",
+        "timestamp" : 1796728723.352
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testSharedETAWheelsReconcileClampedInput()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testSharedETAWheelsReconcileClampedInput"
+  }
+]

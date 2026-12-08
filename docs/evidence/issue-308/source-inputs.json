@@ -16,12 +16,13 @@
     "NavigationFlight/Features/Shared/NavigationInputs/MagneticHeadingMotion.swift": "14e5bed4a1a0ed3696a3a727c2da9edce4484c24dfe686400ba406eed59867f4",
     "NavigationFlight/Features/Shared/NavigationInputs/NavigationInputPalette.swift": "2e1d69fadf499864a156d11267a7e91f81599a561b6c342a68e2f2bd34a5016b",
     "NavigationFlight/Features/Shared/NavigationInputs/TimeInputSection.swift": "d1e26616d8ca837652a17585a37c19599fcf348a205631b0eb903d8ed886a58d",
-    "NavigationFlight/Features/Shared/NavigationInputs/TimeWheelControl.swift": "92b9056e636d8b072d2ee4eee58c39417b3c68df344165e49adffdc425421a0f",
+    "NavigationFlight/Features/Shared/NavigationInputs/TimeWheelControl.swift": "1814c9433ee565c17a04ff6515d4fe56d9e44f9298e500cbd8bb9c48e73a2bf9",
     "NavigationFlight/Features/Shared/NavigationInputs/TimeWheelViewport.swift": "a2e81ff0f6db3d2ef433462155ab95fce347943095cc0ed47fd13fc74b25906d",
     "NavigationFlight/Map/OfflineAviationMapView.swift": "d858928bf4dfd3ab9cfb626ce198c85adfeb9d2388f9546f5acbd99f217b1178",
     "NavigationFlightTests/NavigationFlightTests.swift": "eae1435abf411d8a5a3d1fa879959fd2d57e95601b1d02a3d488524b27bffbec",
-    "NavigationFlightTests/NavigationInputTests.swift": "b6f58674adfbee7cf677d159f3cf195132e429960272b10f3f9d3ec6858c4a37",
-    "NavigationFlightUITests/NavigationFlightUITests.swift": "df8b467e8da6cfcb3a6284409a2756a1b2891da676eee8f557df184f309acbdc",
-    "NavigationFlightUITests/UITestInventory.swift": "4205aeededccb0b0cbfe4ef938fd327729942dc005985d003859b02d10983ce1"
-  }
+    "NavigationFlightTests/NavigationInputTests.swift": "1c050293eef0d181bed425b804ab1a35e8348cfc46da0dcb3d5853011257ab63",
+    "NavigationFlightUITests/NavigationFlightUITests.swift": "6b4345286853ea6b5b8f526b7f01f70c005b8063f6524b2a27e9f6c4852dbf78",
+    "NavigationFlightUITests/UITestInventory.swift": "ca28f2558a5ae2f3d2bde24e42f64fe45fe6e19bc316f4085c0356cd919e9b61"
+  },
+  "review_parent": "c94238f6cbba6fb980876a9fc44b794a163d579e"
 }

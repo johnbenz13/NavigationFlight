@@ -1,0 +1,43 @@
+{
+  "iteration": "05",
+  "figmaFile": "hllTgfGTAG4cEXyqiDesSu",
+  "status": "in review",
+  "exports": [
+    {
+      "file": "camera-05.png",
+      "width": 1336,
+      "height": 1111,
+      "sha256": "1cd594bcda97650cc8a676290cb5e4e1ff55785e2714e9d351c1faf90d456746"
+    },
+    {
+      "file": "controls-05.png",
+      "width": 1336,
+      "height": 922,
+      "sha256": "84a394a3095d6a1b49f2a15153cc623a4a2f2d0b3ebf1be9002c290d23697569"
+    },
+    {
+      "file": "recovery-05.png",
+      "width": 1336,
+      "height": 787,
+      "sha256": "e9ea618bffa827d16de19020d19e61785f97908e358600a2a155e3101a417878"
+    },
+    {
+      "file": "ipad-portrait-05.png",
+      "width": 834,
+      "height": 1003,
+      "sha256": "c883fab04f0f3a0601d402734c66057dc000195b367a9d585347a1b913a1c5dc"
+    },
+    {
+      "file": "ipad-landscape-05.png",
+      "width": 1194,
+      "height": 773,
+      "sha256": "fa548fb009f98335505fe7eafea57dfb1ebb92601fe445dc62c645b409e4ef57"
+    },
+    {
+      "file": "iphone-portrait-05.png",
+      "width": 402,
+      "height": 858,
+      "sha256": "1edd733b050323057eb9a9defcb269a5f15279c4f5586fa822cf3cd9739b3c58"
+    }
+  ]
+}

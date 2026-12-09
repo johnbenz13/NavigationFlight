@@ -1,0 +1,128 @@
+[
+  {
+    "file": "ipad-portrait-offscreen.json",
+    "source": "/Users/john/Library/Developer/CoreSimulator/Devices/07C2B017-8241-45BD-B859-E82C930C634F/data/Containers/Data/Application/06C278FE-1C8F-489C-B6BC-2050FB8DFA85/tmp/position-check-FB6B9A2B-1456-41D0-844B-D50B2DC0F306/position-check-viewport.json",
+    "sourceModified": 1796851993.4143448,
+    "screenshot": "final-ipad-portrait/7320F3E5-7E76-4BB2-9AB1-2B510980DC89.png",
+    "screenshotTimestamp": 1796851998.059,
+    "originalResult": "/private/tmp/issue310-seed-once.xcresult",
+    "mapBounds": [
+      834,
+      790
+    ],
+    "visibleSamples": 0,
+    "outsideSamples": 60
+  },
+  {
+    "file": "ipad-portrait-off-track-visible.json",
+    "source": "/Users/john/Library/Developer/CoreSimulator/Devices/07C2B017-8241-45BD-B859-E82C930C634F/data/Containers/Data/Application/06C278FE-1C8F-489C-B6BC-2050FB8DFA85/tmp/position-check-0CED2EEC-C314-45B3-9356-88DBA479238A/position-check-viewport.json",
+    "sourceModified": 1796851980.0524359,
+    "screenshot": "final-ipad-portrait/C41711C6-A325-40E7-A950-B401B162DD54.png",
+    "screenshotTimestamp": 1796851984.642,
+    "originalResult": "/private/tmp/issue310-seed-once.xcresult",
+    "mapBounds": [
+      834,
+      790
+    ],
+    "visibleSamples": 60,
+    "outsideSamples": 0
+  },
+  {
+    "file": "ipad-portrait-on-track.json",
+    "source": "/Users/john/Library/Developer/CoreSimulator/Devices/07C2B017-8241-45BD-B859-E82C930C634F/data/Containers/Data/Application/06C278FE-1C8F-489C-B6BC-2050FB8DFA85/tmp/position-check-B2C37CAA-1A6F-424C-965B-E0F535AB483E/position-check-viewport.json",
+    "sourceModified": 1796851958.2829936,
+    "screenshot": "final-ipad-portrait/06F3B89A-B76B-404A-BBFD-348A68E349B5.png",
+    "screenshotTimestamp": 1796851962.902,
+    "originalResult": "/private/tmp/issue310-seed-once.xcresult",
+    "mapBounds": [
+      834,
+      790
+    ],
+    "visibleSamples": 60,
+    "outsideSamples": 0
+  },
+  {
+    "file": "ipad-landscape-offscreen.json",
+    "source": "/Users/john/Library/Developer/CoreSimulator/Devices/07C2B017-8241-45BD-B859-E82C930C634F/data/Containers/Data/Application/06C278FE-1C8F-489C-B6BC-2050FB8DFA85/tmp/position-check-518A3360-2749-4256-AD4F-7856E9C852A3/position-check-viewport.json",
+    "sourceModified": 1796851944.384394,
+    "screenshot": "final-ipad-landscape/531C40D4-54E1-4EBB-88BB-C9865B8680B2.png",
+    "screenshotTimestamp": 1796851948.964,
+    "originalResult": "/private/tmp/issue310-seed-once.xcresult",
+    "mapBounds": [
+      824,
+      718
+    ],
+    "visibleSamples": 0,
+    "outsideSamples": 60
+  },
+  {
+    "file": "ipad-landscape-off-track-visible.json",
+    "source": "/Users/john/Library/Developer/CoreSimulator/Devices/07C2B017-8241-45BD-B859-E82C930C634F/data/Containers/Data/Application/06C278FE-1C8F-489C-B6BC-2050FB8DFA85/tmp/position-check-BC4A671E-AC16-4ACC-B415-1DF971245031/position-check-viewport.json",
+    "sourceModified": 1796851930.631762,
+    "screenshot": "final-ipad-landscape/0135AD66-5A8F-4C44-8730-DD165893E63B.png",
+    "screenshotTimestamp": 1796851935.315,
+    "originalResult": "/private/tmp/issue310-seed-once.xcresult",
+    "mapBounds": [
+      824,
+      718
+    ],
+    "visibleSamples": 60,
+    "outsideSamples": 0
+  },
+  {
+    "file": "ipad-landscape-on-track.json",
+    "source": "/Users/john/Library/Developer/CoreSimulator/Devices/07C2B017-8241-45BD-B859-E82C930C634F/data/Containers/Data/Application/06C278FE-1C8F-489C-B6BC-2050FB8DFA85/tmp/position-check-F394723F-5C9E-4507-B3BD-409BA37E6838/position-check-viewport.json",
+    "sourceModified": 1796851907.5518138,
+    "screenshot": "final-ipad-landscape/659503EC-7FDC-48A4-A9A9-161C4AB8D49C.png",
+    "screenshotTimestamp": 1796851912.237,
+    "originalResult": "/private/tmp/issue310-seed-once.xcresult",
+    "mapBounds": [
+      824,
+      718
+    ],
+    "visibleSamples": 60,
+    "outsideSamples": 0
+  },
+  {
+    "file": "phone-portrait-offscreen.json",
+    "source": "/Users/john/Library/Developer/CoreSimulator/Devices/9F90CD21-A508-4DE1-9A64-E719176F17D7/data/Containers/Data/Application/FD1DC763-8504-40FB-9B2B-3A08B9B5A7AF/tmp/position-check-7CABDB79-7474-42D5-BCFB-22BA3F47BA8B/position-check-viewport.json",
+    "sourceModified": 1796851941.7163966,
+    "screenshot": "final-phone/E85A1D8C-210D-43E3-BEA0-2163B68B510E.png",
+    "screenshotTimestamp": 1796851946.191,
+    "originalResult": "/private/tmp/issue310-seed-once.xcresult",
+    "mapBounds": [
+      402,
+      451
+    ],
+    "visibleSamples": 0,
+    "outsideSamples": 60
+  },
+  {
+    "file": "phone-portrait-off-track-visible.json",
+    "source": "/Users/john/Library/Developer/CoreSimulator/Devices/9F90CD21-A508-4DE1-9A64-E719176F17D7/data/Containers/Data/Application/FD1DC763-8504-40FB-9B2B-3A08B9B5A7AF/tmp/position-check-FD936B8A-E922-441A-953F-9E491205DF2C/position-check-viewport.json",
+    "sourceModified": 1796851928.8046083,
+    "screenshot": "final-phone/B8D596F5-25CD-4F82-9BF4-4E914E2C085F.png",
+    "screenshotTimestamp": 1796851933.296,
+    "originalResult": "/private/tmp/issue310-seed-once.xcresult",
+    "mapBounds": [
+      402,
+      451
+    ],
+    "visibleSamples": 60,
+    "outsideSamples": 0
+  },
+  {
+    "file": "phone-portrait-on-track.json",
+    "source": "/Users/john/Library/Developer/CoreSimulator/Devices/9F90CD21-A508-4DE1-9A64-E719176F17D7/data/Containers/Data/Application/FD1DC763-8504-40FB-9B2B-3A08B9B5A7AF/tmp/position-check-F8C845F3-1C96-4AEB-818F-9B417E3B1D27/position-check-viewport.json",
+    "sourceModified": 1796851907.0939374,
+    "screenshot": "final-phone/39B6B090-3AB9-4E7C-B7D3-4C9691134E0C.png",
+    "screenshotTimestamp": 1796851911.661,
+    "originalResult": "/private/tmp/issue310-seed-once.xcresult",
+    "mapBounds": [
+      402,
+      451
+    ],
+    "visibleSamples": 60,
+    "outsideSamples": 0
+  }
+]

@@ -571,6 +571,9 @@ struct OfflineAviationMapView: UIViewRepresentable {
 #endif
 
         func mapViewDidFinishRenderingFrame(_ mapView: MLNMapView, fullyRendered: Bool) {
+#if DEBUG && targetEnvironment(simulator)
+            recordNavigationFixtureViewport(on: mapView)
+#endif
             // Fit against the laid-out viewport instead of the zero-sized view
             // that can exist when a restored tab first receives its style.
             guard styleIsReady, needsInitialFocus, mapView.window != nil, !mapView.bounds.isEmpty else { return }
@@ -590,6 +593,53 @@ struct OfflineAviationMapView: UIViewRepresentable {
                 focusLeg(on: mapView, animated: false)
             }
         }
+
+#if DEBUG && targetEnvironment(simulator)
+        private var recordedFixtureViewport: String?
+        private var didSeedNavigationFixtureCamera = false
+
+        private func recordNavigationFixtureViewport(on mapView: MLNMapView) {
+            guard styleIsReady, !needsInitialFocus, mapView.window != nil, !mapView.bounds.isEmpty,
+                  presentation.gpsDisclosureOverlay == nil, legState == .active,
+                  initialCamera == nil, abs(mapView.zoomLevel - 10.5) < 0.000001,
+                  let fixture = PositionCheckNavigationFixture.current,
+                  let leg = fixture.plan.legs.first,
+                  let id = fixture.environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] else { return }
+            let signature = "\(mapView.bounds)-\(mapView.centerCoordinate)-\(mapView.zoomLevel)-\(mapView.direction)"
+            guard recordedFixtureViewport == nil else { return }
+            recordedFixtureViewport = signature
+            let source = PositionCheckNavigationSource(scenario: fixture.scenario,
+                                                       start: leg.departure.position, end: leg.arrival.position)
+            // Header and lower chart controls are occlusions, not usable chart edges.
+            let usable = mapView.bounds.inset(by: UIEdgeInsets(top: 80, left: 8, bottom: 58, right: 8))
+            let points = (0..<60).map { second -> [String: Any] in
+                let sample = source.sample(at: Double(second))
+                let point = mapView.convert(CLLocationCoordinate2D(latitude: sample.coordinate.latitudeDegrees,
+                                                                  longitude: sample.coordinate.longitudeDegrees),
+                                            toPointTo: mapView)
+                // Conservative envelope for the approved future 40-point aircraft plus 8-point margin.
+                let marker = CGRect(x: point.x - 28, y: point.y - 28, width: 56, height: 56)
+                return ["second": second, "x": point.x, "y": point.y,
+                        "fullMarkerVisible": usable.contains(marker), "centerOutsideMap": !mapView.bounds.contains(point)]
+            }
+            let values: [String: Any] = [
+                "scenario": fixture.scenario.rawValue, "launchID": id,
+                "camera": [mapView.centerCoordinate.latitude, mapView.centerCoordinate.longitude,
+                           mapView.zoomLevel, mapView.direction, mapView.camera.pitch],
+                "userControlled": isCameraUserControlled.wrappedValue,
+                "mapBounds": [mapView.bounds.width, mapView.bounds.height],
+                "usableBounds": [usable.minX, usable.minY, usable.width, usable.height], "samples": points
+            ]
+            do {
+                let directory = URL.temporaryDirectory.appending(path: id, directoryHint: .isDirectory)
+                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                try JSONSerialization.data(withJSONObject: values, options: [.sortedKeys, .prettyPrinted])
+                    .write(to: directory.appending(path: "position-check-viewport.json"), options: .atomic)
+            } catch {
+                assertionFailure("Position Check fixture viewport evidence failed: \(error)")
+            }
+        }
+#endif
 
         func mapView(_ mapView: MLNMapView, regionWillChangeAnimated animated: Bool) {
             let hasActiveGesture = mapView.gestureRecognizers?.contains {
@@ -1279,6 +1329,25 @@ struct OfflineAviationMapView: UIViewRepresentable {
         ) {
             guard let leg = presentation.activeLeg else { return }
             publishCameraOwnership(isUserControlled: false)
+#if DEBUG && targetEnvironment(simulator)
+            if let fixture = PositionCheckNavigationFixture.current, legState == .active,
+               leg.id == fixture.plan.legs.first?.id, initialCamera == nil,
+               !didSeedNavigationFixtureCamera {
+                // All three developer schemes start from the same automatic-owned chart reference.
+                // Seed only the first attachment; later focus/restore commands retain their real behavior.
+                didSeedNavigationFixtureCamera = true
+                needsInitialFocus = false
+                let from = WGS84Coordinate(latitudeDegrees: leg.from.latitude, longitudeDegrees: leg.from.longitude)
+                let to = WGS84Coordinate(latitudeDegrees: leg.to.latitude, longitudeDegrees: leg.to.longitude)
+                let bearing = PositionCheckNavigationSource.bearing(from: from, to: to)
+                let midpoint = PositionCheckNavigationSource.destination(
+                    from: from, bearing: bearing, meters: PositionCheckNavigationSource.distance(from, to) / 2
+                )
+                mapView.setCenter(CLLocationCoordinate2D(latitude: midpoint.latitudeDegrees, longitude: midpoint.longitudeDegrees),
+                                  zoomLevel: 10.5, direction: bearing, animated: false)
+                return
+            }
+#endif
             if legState == .ready {
                 let padding = UIEdgeInsets(top: 185, left: 105, bottom: 115, right: 190)
                 if let pending = amendmentOverlay?.pending, pending.isActivated, pending.activeReplacementLegID == nil {

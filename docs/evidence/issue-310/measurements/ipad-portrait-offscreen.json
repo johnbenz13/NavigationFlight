@@ -1,0 +1,444 @@
+{
+  "camera" : [
+    32.160418636264147,
+    34.784848806268855,
+    10.5,
+    200.69604323874748,
+    0
+  ],
+  "launchID" : "position-check-FB6B9A2B-1456-41D0-844B-D50B2DC0F306",
+  "mapBounds" : [
+    834,
+    790
+  ],
+  "samples" : [
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 0,
+      "x" : 1292.8156040456224,
+      "y" : 399.94285840050077
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 1,
+      "x" : 1292.8139872235085,
+      "y" : 399.50526848493246
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 2,
+      "x" : 1292.8123701091556,
+      "y" : 399.06767937712027
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 3,
+      "x" : 1292.8107527025641,
+      "y" : 398.63009107751685
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 4,
+      "x" : 1292.8091350039349,
+      "y" : 398.19250358566956
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 5,
+      "x" : 1292.8075170130669,
+      "y" : 397.75491690198078
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 6,
+      "x" : 1292.8058987300608,
+      "y" : 397.31733102617386
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 7,
+      "x" : 1292.8042801548156,
+      "y" : 396.87974595837454
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 8,
+      "x" : 1292.8026612875331,
+      "y" : 396.4421616984319
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 9,
+      "x" : 1292.8010421281122,
+      "y" : 396.00457824662266
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 10,
+      "x" : 1292.7994226764527,
+      "y" : 395.56699560259466
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 11,
+      "x" : 1292.7978029325541,
+      "y" : 395.12941376649883
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 12,
+      "x" : 1292.7961828967186,
+      "y" : 394.6918327384106
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 13,
+      "x" : 1292.7945625686443,
+      "y" : 394.25425251817904
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 14,
+      "x" : 1292.7929419484319,
+      "y" : 393.81667310582935
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 15,
+      "x" : 1292.7913210360812,
+      "y" : 393.37909450148732
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 16,
+      "x" : 1292.7896998315923,
+      "y" : 392.94151670502708
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 17,
+      "x" : 1292.7880783350658,
+      "y" : 392.50393971639846
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 18,
+      "x" : 1292.7864565464013,
+      "y" : 392.0663635356517
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 19,
+      "x" : 1292.7848344654976,
+      "y" : 391.62878816283705
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 20,
+      "x" : 1292.7832120925566,
+      "y" : 391.19121359790427
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 21,
+      "x" : 1292.7815894275777,
+      "y" : 390.75363984080309
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 22,
+      "x" : 1292.7799664703603,
+      "y" : 390.31606689155853
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 23,
+      "x" : 1292.7783432211052,
+      "y" : 389.87849475022108
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 24,
+      "x" : 1292.7767196798122,
+      "y" : 389.4409234167403
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 25,
+      "x" : 1292.7750958462807,
+      "y" : 389.0033528910156
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 26,
+      "x" : 1292.7734717207115,
+      "y" : 388.56578317322311
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 27,
+      "x" : 1292.7718473032055,
+      "y" : 388.12821426326212
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 28,
+      "x" : 1292.7702225934604,
+      "y" : 387.69064616105726
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 29,
+      "x" : 1292.7685975915772,
+      "y" : 387.25307886670913
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 30,
+      "x" : 1292.7669722976564,
+      "y" : 386.81551238014225
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 31,
+      "x" : 1292.7685975915772,
+      "y" : 387.25307886670913
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 32,
+      "x" : 1292.7702225934604,
+      "y" : 387.69064616105726
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 33,
+      "x" : 1292.7718473032055,
+      "y" : 388.12821426326212
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 34,
+      "x" : 1292.7734717207115,
+      "y" : 388.56578317322311
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 35,
+      "x" : 1292.7750958462807,
+      "y" : 389.0033528910156
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 36,
+      "x" : 1292.7767196798122,
+      "y" : 389.4409234167403
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 37,
+      "x" : 1292.7783432211052,
+      "y" : 389.87849475022108
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 38,
+      "x" : 1292.7799664703603,
+      "y" : 390.31606689155853
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 39,
+      "x" : 1292.7815894275777,
+      "y" : 390.75363984080309
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 40,
+      "x" : 1292.7832120925566,
+      "y" : 391.19121359790427
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 41,
+      "x" : 1292.7848344654976,
+      "y" : 391.62878816283705
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 42,
+      "x" : 1292.7864565464013,
+      "y" : 392.0663635356517
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 43,
+      "x" : 1292.7880783350658,
+      "y" : 392.50393971639846
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 44,
+      "x" : 1292.7896998315923,
+      "y" : 392.94151670502708
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 45,
+      "x" : 1292.7913210360812,
+      "y" : 393.37909450148732
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 46,
+      "x" : 1292.7929419484319,
+      "y" : 393.81667310582935
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 47,
+      "x" : 1292.7945625686443,
+      "y" : 394.25425251817904
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 48,
+      "x" : 1292.7961828967186,
+      "y" : 394.6918327384106
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 49,
+      "x" : 1292.7978029325541,
+      "y" : 395.12941376649883
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 50,
+      "x" : 1292.7994226764527,
+      "y" : 395.56699560259466
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 51,
+      "x" : 1292.8010421281122,
+      "y" : 396.00457824662266
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 52,
+      "x" : 1292.8026612875331,
+      "y" : 396.4421616984319
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 53,
+      "x" : 1292.8042801548156,
+      "y" : 396.87974595837454
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 54,
+      "x" : 1292.8058987300608,
+      "y" : 397.31733102617386
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 55,
+      "x" : 1292.8075170130669,
+      "y" : 397.75491690198078
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 56,
+      "x" : 1292.8091350039349,
+      "y" : 398.19250358566956
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 57,
+      "x" : 1292.8107527025641,
+      "y" : 398.63009107751685
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 58,
+      "x" : 1292.8123701091556,
+      "y" : 399.06767937712027
+    },
+    {
+      "centerOutsideMap" : true,
+      "fullMarkerVisible" : false,
+      "second" : 59,
+      "x" : 1292.8139872235085,
+      "y" : 399.50526848493246
+    }
+  ],
+  "scenario" : "offscreen",
+  "usableBounds" : [
+    8,
+    80,
+    818,
+    652
+  ],
+  "userControlled" : false
+}

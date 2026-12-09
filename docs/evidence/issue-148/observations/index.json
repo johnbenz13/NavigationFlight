@@ -1,0 +1,734 @@
+[
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "148 landscape manual permission-loss actual renderer_0_70BCE171-1020-42DB-A7F0-C9CF4403BC4F.txt",
+    "file": "final-ipad-3EBC7599-F2E0-48A5-BE52-F69ECA5F7BA5.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "R2 retained MapLibre camera_0_2A0EBEC6-7922-4B74-9FF4-1DD157A9E933.txt",
+    "file": "final-ipad-54A90999-88C8-4969-8596-30ADDB26D173.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "148 landscape manual signal-loss actual renderer_0_DAC619BA-61AE-49FA-814D-19C303EB9443.txt",
+    "file": "final-ipad-0CF84572-4659-4DBA-92F5-15F2CB95B13F.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "R2 retained MapLibre camera_0_6C733727-5123-4DF8-B6C3-17604DE50111.txt",
+    "file": "final-ipad-22A86590-4E5C-442B-80FB-EFB6DB91D3BD.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "148 landscape manual expiry actual renderer_0_6E441DEC-AC46-4B70-A835-8A5ADB0002AC.txt",
+    "file": "final-ipad-B87AA01E-0BB9-418D-9CE2-CF8CD087C431.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "R2 retained MapLibre camera_0_EE13467D-F652-4B16-BB25-196A7B36F987.txt",
+    "file": "final-ipad-D776DDF2-627A-4088-9938-FA94303E6AE1.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "148 landscape manual tap actual renderer_0_5543C3EF-E996-4582-9683-FB3CCE13B670.txt",
+    "file": "final-ipad-D209E171-B578-4A3B-B88C-F4FBCC5F7CB2.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "R2 retained MapLibre camera_0_9B1F7482-4695-4CAC-813C-86D28912B45C.txt",
+    "file": "final-ipad-56E46C53-5FBC-456B-9E49-51E7DE2E8B3F.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "148 landscape automatic permission-loss actual renderer_0_D321414B-BF72-4B50-81FD-BE6C43E31371.txt",
+    "file": "final-ipad-798DE06C-4AD5-4F3A-AC6B-671E24C00B7C.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "R2 retained MapLibre camera_0_FE9AC3C6-D0C0-4EE7-AA2C-CB5936F3AD62.txt",
+    "file": "final-ipad-772B5618-36E6-4062-924F-6010471FA18B.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "148 landscape automatic signal-loss actual renderer_0_841FEEC4-5826-43C6-8900-C1F883532BA3.txt",
+    "file": "final-ipad-E997EDD6-5CF2-4049-8E52-5CE0E45DE253.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "R2 retained MapLibre camera_0_3FF50948-9FDA-4BB7-851C-61DF2F4FE06A.txt",
+    "file": "final-ipad-009B1818-2806-4828-AF2D-524414A64BD8.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "148 landscape automatic expiry actual renderer_0_D7D64FAF-C13E-44FC-9269-C221FE29600B.txt",
+    "file": "final-ipad-B61D996E-F3F5-4951-B691-880ADA8F9033.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "R2 retained MapLibre camera_0_62F28A85-D6A8-4FE7-8609-4DAAAADD500B.txt",
+    "file": "final-ipad-E9ED6A34-C665-493A-A80A-979FB7DC48DE.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "148 landscape automatic tap actual renderer_0_74165CF9-540A-4C3F-8DF8-9A67E3BCFC61.txt",
+    "file": "final-ipad-E6A947CD-A454-438C-A265-873193FF5782.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "R2 retained MapLibre camera_0_D5058180-CE06-469D-A293-2CCA0559E946.txt",
+    "file": "final-ipad-B93EBFD3-E2E3-4E17-A596-BEA70930ECA2.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait manual permission-loss actual renderer_0_2A33E91E-1757-47A2-8EC6-2F2B0B5EBCA4.txt",
+    "file": "final-ipad-38F62E05-DBA9-4128-A570-49B78A7556B0.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_6FEE0F6F-19D2-4F4A-9E60-283161B738C2.txt",
+    "file": "final-ipad-92F9DB55-1227-4386-8B1F-AEE79DA9E9AD.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait manual signal-loss actual renderer_0_33F66E56-33DF-4CC4-8F41-F3C415D8D0B8.txt",
+    "file": "final-ipad-CA4B07EC-ED91-4C65-84ED-6C0D0FED89F6.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_5F754B39-D601-421A-ACF8-3FBB03540565.txt",
+    "file": "final-ipad-999B6F1F-127E-4887-A16E-3577298F49E2.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait manual expiry actual renderer_0_C16D543B-D7CB-44BE-A2A3-10F8876F4EE9.txt",
+    "file": "final-ipad-527FEC47-259A-49B4-8DE3-26F47CDFF5A0.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_05E94399-5F33-4E29-B4F9-7260F3456B86.txt",
+    "file": "final-ipad-B0D8727A-24E9-4E9E-B73D-D20BD27FBA5D.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait manual tap actual renderer_0_65C93514-C3E5-418F-84B5-AE19404CB139.txt",
+    "file": "final-ipad-023423B8-BB9D-41C0-93C8-E09E8F0AA73B.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_218BF88D-49D0-4EFF-9934-1749FF90A50C.txt",
+    "file": "final-ipad-219F1DB2-DCDE-4831-8F6B-CA15CDBA74D9.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait automatic permission-loss actual renderer_0_354B9B00-228C-4D45-B50F-396AFF3449BC.txt",
+    "file": "final-ipad-95545519-5AD8-4AB9-AFE8-BFEDE285E451.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_7D010288-1A25-43E8-AAB0-A836303AE96D.txt",
+    "file": "final-ipad-FE0DD15C-E540-41CF-9AC7-D64162B9ABD2.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait automatic signal-loss actual renderer_0_DA248BDC-4FCD-4CCA-BE9A-EBDD503E26E4.txt",
+    "file": "final-ipad-D795BE5E-E806-41BE-BF91-B8449B098906.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_7E65393B-4953-4CAA-AE35-8354C005C9A8.txt",
+    "file": "final-ipad-712DF9A3-3B68-46D9-9B65-01623F07AF3C.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait automatic expiry actual renderer_0_30840675-61A7-47F9-9041-937C90720669.txt",
+    "file": "final-ipad-3A135C51-E2C3-4BC4-8528-196F96E3B047.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_E86AC28D-E16C-475E-AAC8-AD2B19622D96.txt",
+    "file": "final-ipad-3E8653EF-5134-4477-BA71-100647D17345.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait automatic tap actual renderer_0_1257E5DD-47B7-4402-B35E-34FAEE53794B.txt",
+    "file": "final-ipad-C0A3657A-36FE-44CF-945E-D888215EE00E.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_05C90314-3832-4357-BA19-BB6FEAE8D7C8.txt",
+    "file": "final-ipad-6AA11E1D-C447-45F1-9C43-CDC76F520A16.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "R2 retained MapLibre camera_0_C8832C68-F649-40A8-9A57-658800503B44.txt",
+    "file": "final-ipad-CB485268-716A-4583-A860-9F0BCA34E472.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "148 portrait callout expiry actual renderer_0_649B25D2-1272-4AB6-911E-BA5EDE7793AA.txt",
+    "file": "final-ipad-B65BF04F-D856-4FEF-9769-C1859DA8EA59.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "R2 retained MapLibre camera_0_E7DBD94C-D342-4E20-86C1-FF57C4341C4E.txt",
+    "file": "final-ipad-E3F93FD3-BDBC-4A8A-AF2A-55247A6A229A.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "148 portrait callout tap actual renderer_0_89E840D4-005E-423A-9BCB-3CCB1E2556B8.txt",
+    "file": "final-ipad-63307559-A19B-4337-B065-68119DE9F1A8.txt"
+  },
+  {
+    "run": "final-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "R2 retained MapLibre camera_0_AFD6FB75-7907-4769-B15D-811C38E97386.txt",
+    "file": "final-ipad-FDF5365F-D38E-4287-927C-2558CE1E36E0.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait manual permission-loss actual renderer_0_0B85B8A9-0A45-49F1-927B-E178082B8598.txt",
+    "file": "final-iphone-D943C14B-E951-4744-8384-FDF1898A1F0E.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_5D8DA33E-3889-476D-AD3A-4F2CE548D0EB.txt",
+    "file": "final-iphone-6C59D434-3C67-4E1A-81A7-9EDECB5E507B.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait manual signal-loss actual renderer_0_7E0130E3-DD7E-4ADD-8C0C-8DF7EF575418.txt",
+    "file": "final-iphone-7DCD0CA1-B4C0-4A91-9324-F64C0E48F44C.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_EB94DEAB-7503-4CF7-BA28-91FBAD80E9A1.txt",
+    "file": "final-iphone-E87C9EFA-17AF-487A-B7C8-FF7E0843593E.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait manual expiry actual renderer_0_7A95028D-D8F3-4431-9416-7C1B27FE53A9.txt",
+    "file": "final-iphone-D1655703-216B-4DB2-8B0D-9E31C69FFF5E.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_7113B161-CBB6-4B85-AA4C-436FB561BB41.txt",
+    "file": "final-iphone-9F6AEA40-AFE9-4227-8C29-C05CE73606A7.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait manual tap actual renderer_0_38D99C3E-2F87-42E6-BEE0-810733408BAB.txt",
+    "file": "final-iphone-CC6B6BA8-FFC2-4E8E-AEDE-7710EFE275C5.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_54BDC742-EE3E-4D0C-B037-3DC97E2FB23B.txt",
+    "file": "final-iphone-B5824959-C613-4CD0-A7D8-FF340E0129B4.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait automatic permission-loss actual renderer_0_8620970D-B9A6-46C1-8DFE-B790519B24EC.txt",
+    "file": "final-iphone-A5B5E0F8-2B5E-49A8-8206-FB0C5FC57EE2.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_107AFA95-AACA-42AC-8684-66038A690858.txt",
+    "file": "final-iphone-51709304-CED1-4AD5-8BCE-8020F4639AAA.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait automatic signal-loss actual renderer_0_FFD38D21-9523-4D9D-915B-1DCF374A48A5.txt",
+    "file": "final-iphone-63B01838-C22D-4F24-AE6E-11A27392058E.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_3C208C2A-0F08-49B9-B2E7-61DD32235BCE.txt",
+    "file": "final-iphone-002619CD-2B94-4886-888D-521ABA25755B.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait automatic expiry actual renderer_0_B407B1EE-D4C8-444F-A7CA-0767A712ADF9.txt",
+    "file": "final-iphone-0CEFAA13-17D0-482A-BDC2-ED0D84C4704A.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_F425E645-14CE-4596-852D-2F3C559DDD61.txt",
+    "file": "final-iphone-DCD61A60-7217-4300-B3D3-D1F3BABAE3D7.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait automatic tap actual renderer_0_BE25391A-1856-4505-B207-B01574065756.txt",
+    "file": "final-iphone-B0751096-821D-4C80-8549-61A856124B5A.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_64F57823-A89A-42D5-AE35-D9A45E7C04B3.txt",
+    "file": "final-iphone-753855C7-6185-408A-8831-75FAB863CB2B.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "R2 retained MapLibre camera_0_9F50D0CF-1FC7-4A6C-B702-3B55225C13A6.txt",
+    "file": "final-iphone-318CE01C-1A4D-4527-A26E-24B80DC5BDF8.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "148 portrait callout expiry actual renderer_0_D350DC9F-569B-46E4-850F-727725585A87.txt",
+    "file": "final-iphone-1ADED205-7C8D-4C6D-9206-6E742BF5C0E3.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "R2 retained MapLibre camera_0_39ECCC8A-31E9-49D3-9E14-5E3E63F2EEB1.txt",
+    "file": "final-iphone-7F149D5A-A47C-4E3E-A481-24C826F96317.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "148 portrait callout tap actual renderer_0_64BB2879-07BE-4F1D-9666-BB67D54CC026.txt",
+    "file": "final-iphone-A6B45ECB-505A-453C-AE73-20965B05AB38.txt"
+  },
+  {
+    "run": "final-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "R2 retained MapLibre camera_0_AA4D34C5-7DD3-4DC4-9B79-E63AFD36DBD1.txt",
+    "file": "final-iphone-FB59E007-E59D-426C-8821-6BE1907239AC.txt"
+  },
+  {
+    "run": "renderer-offset-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "148 portrait callout permission-loss actual renderer_0_9FBEDE7F-C545-4E6A-A538-1345E2AB149B.txt",
+    "file": "renderer-offset-ipad-69CA36C5-7143-4591-BF21-AAFA242C9613.txt"
+  },
+  {
+    "run": "renderer-offset-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "R2 retained MapLibre camera_0_5BC0782E-CBC1-43B0-8E2D-21285F823DDA.txt",
+    "file": "renderer-offset-ipad-4BB0A610-7A0E-4DEB-8838-D58177ECC89C.txt"
+  },
+  {
+    "run": "renderer-offset-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "148 portrait callout signal-loss actual renderer_0_0D7181AC-F4D3-4EB9-B649-01266F579E8C.txt",
+    "file": "renderer-offset-ipad-120A52FA-956D-4AA7-91D1-8D9805A4CCF2.txt"
+  },
+  {
+    "run": "renderer-offset-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "R2 retained MapLibre camera_0_B341DFD8-D12D-4113-BB42-AF0CBB829B4A.txt",
+    "file": "renderer-offset-ipad-25710407-F7F5-4628-890D-D5DF8B1FF025.txt"
+  },
+  {
+    "run": "renderer-offset-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "148 portrait callout expiry actual renderer_0_CB4C4D0D-B707-453A-992E-FA0E6ED2CEBE.txt",
+    "file": "renderer-offset-ipad-16474E01-218D-40AF-9F4A-E9DF16BF8796.txt"
+  },
+  {
+    "run": "renderer-offset-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "R2 retained MapLibre camera_0_0A383A00-14FC-4E53-949D-262AFD8DD386.txt",
+    "file": "renderer-offset-ipad-9AE6A03D-E2C2-4B14-ABEB-CC016E66D9BD.txt"
+  },
+  {
+    "run": "renderer-offset-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "148 portrait callout tap actual renderer_0_C7684549-2AC9-4379-98C6-AC62CEFE9567.txt",
+    "file": "renderer-offset-ipad-9AEEBF91-7C86-42D8-AC4A-1FE980BF0C85.txt"
+  },
+  {
+    "run": "renderer-offset-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "R2 retained MapLibre camera_0_D6FA81B8-189B-4658-B594-5B439E279529.txt",
+    "file": "renderer-offset-ipad-7662E464-41AC-4C4A-9060-0B012DC71F8B.txt"
+  },
+  {
+    "run": "renderer-offset-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "148 portrait callout permission-loss actual renderer_0_7E02692F-2077-42C0-A975-F8AC2AF31922.txt",
+    "file": "renderer-offset-iphone-168E866A-6916-400D-9D62-2CD5191B4022.txt"
+  },
+  {
+    "run": "renderer-offset-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "R2 retained MapLibre camera_0_53B26A47-EB2D-4AD4-87FC-7219FB2CC8C3.txt",
+    "file": "renderer-offset-iphone-1EF2A025-D846-494B-AF0C-C107F1624E3C.txt"
+  },
+  {
+    "run": "renderer-offset-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "148 portrait callout signal-loss actual renderer_0_417D2DC0-C085-4895-ABB2-E63B26A1FE26.txt",
+    "file": "renderer-offset-iphone-8A6BBBD6-38A8-4AF4-8083-3E786A5302E1.txt"
+  },
+  {
+    "run": "renderer-offset-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "R2 retained MapLibre camera_0_B03C634F-03FB-4731-8242-25FD0AEC50E6.txt",
+    "file": "renderer-offset-iphone-2C10A16C-4F4F-444A-8EF8-C9CFE8218757.txt"
+  },
+  {
+    "run": "renderer-offset-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "148 portrait callout expiry actual renderer_0_00CB3536-A2A0-469D-943A-BB110F9C8488.txt",
+    "file": "renderer-offset-iphone-B4F92A8F-26BF-4A5A-A69C-9160C0C0DCCF.txt"
+  },
+  {
+    "run": "renderer-offset-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "R2 retained MapLibre camera_0_4104A388-3264-4C00-A0F7-F8109316A6C0.txt",
+    "file": "renderer-offset-iphone-DD5FD68F-7474-4E30-9B2B-E70BA794F3F9.txt"
+  },
+  {
+    "run": "renderer-offset-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "148 portrait callout tap actual renderer_0_1A1B2290-77C0-48A1-BDE3-E98159F960FE.txt",
+    "file": "renderer-offset-iphone-1C2BF72A-FEF6-4207-A03B-0F0054DDA9BF.txt"
+  },
+  {
+    "run": "renderer-offset-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "attachment": "R2 retained MapLibre camera_0_2E127C98-6517-4F29-8607-3F578C370937.txt",
+    "file": "renderer-offset-iphone-F83427AF-D364-47A1-A9B6-0291307102B9.txt"
+  },
+  {
+    "run": "final-matrix-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait manual permission-loss actual renderer_0_ACFE87B9-1C73-4402-95FE-2FE62BF82A67.txt",
+    "file": "final-matrix-iphone-183FAB10-52DD-4917-A935-CE013AA2AD59.txt"
+  },
+  {
+    "run": "final-matrix-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_CE560EC8-9939-419A-ACA9-7CCFBC4909ED.txt",
+    "file": "final-matrix-iphone-B2842FDA-A59B-46DF-BBE6-B190996CED94.txt"
+  },
+  {
+    "run": "final-matrix-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait manual signal-loss actual renderer_0_0365253B-C81D-4FE6-ADBE-917141914A7F.txt",
+    "file": "final-matrix-iphone-E18B62D8-5762-4B2D-A295-0F6082D60EE4.txt"
+  },
+  {
+    "run": "final-matrix-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_D540CFDE-AB6C-487C-8DB4-57749C2BB85C.txt",
+    "file": "final-matrix-iphone-404B6114-AB50-4782-BD6F-E35DDFBA2CCA.txt"
+  },
+  {
+    "run": "final-matrix-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait manual expiry actual renderer_0_EB6B76F3-778C-4177-B18E-882EBDD6650F.txt",
+    "file": "final-matrix-iphone-3F0F6E29-2502-4F8D-8D33-0E24D8FFF25A.txt"
+  },
+  {
+    "run": "final-matrix-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_95D3CC34-52D0-4E89-9642-8226EF88990E.txt",
+    "file": "final-matrix-iphone-446E60C0-B16A-43B3-B96D-7D09D42BDDDA.txt"
+  },
+  {
+    "run": "final-matrix-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait manual tap actual renderer_0_FFD13DAE-8F58-46DA-88DB-15526D5ED4C6.txt",
+    "file": "final-matrix-iphone-50F73193-297F-4FC1-AED8-583561163D11.txt"
+  },
+  {
+    "run": "final-matrix-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_60FE59C4-73D1-49E5-89CD-D948D475836F.txt",
+    "file": "final-matrix-iphone-6A3EC7B3-7700-44AD-90BB-847E5F46EFFC.txt"
+  },
+  {
+    "run": "final-matrix-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait automatic permission-loss actual renderer_0_A5D92D67-108E-4F9A-BF5D-5C124BB7F661.txt",
+    "file": "final-matrix-iphone-8794BFF7-4F54-44CD-9AA1-FF0028B5CF5D.txt"
+  },
+  {
+    "run": "final-matrix-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_5D2409DA-9E78-4E82-AD8A-B53E14C88B28.txt",
+    "file": "final-matrix-iphone-DB510CB5-4568-4F87-928C-17DBDEC1569B.txt"
+  },
+  {
+    "run": "final-matrix-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait automatic signal-loss actual renderer_0_86604D8C-966A-4752-B566-D9CE2E2BF1F5.txt",
+    "file": "final-matrix-iphone-31CA878D-86A5-449E-BD97-858AD4177B5F.txt"
+  },
+  {
+    "run": "final-matrix-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_A2D9BF16-3B97-4C10-9E4F-0B5A032ADE04.txt",
+    "file": "final-matrix-iphone-CAA96827-E138-4667-9552-596F783B7DC5.txt"
+  },
+  {
+    "run": "final-matrix-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait automatic expiry actual renderer_0_056C4677-2AE8-4544-A224-330F3D100A27.txt",
+    "file": "final-matrix-iphone-0DB34DC0-9238-420F-92AB-A7934FD1BB17.txt"
+  },
+  {
+    "run": "final-matrix-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_91AD3481-52CC-44BE-B2A9-806C44CEB05D.txt",
+    "file": "final-matrix-iphone-6A0D11BA-8E8A-452C-B78E-DF52C60B9A1C.txt"
+  },
+  {
+    "run": "final-matrix-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait automatic tap actual renderer_0_E52BDE43-1D0F-4C20-8648-4D54022B93FE.txt",
+    "file": "final-matrix-iphone-0109E132-75F0-4D84-9198-CA06C82F7080.txt"
+  },
+  {
+    "run": "final-matrix-iphone",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_80A47813-AE42-4FCF-BBD4-B0B870E1D63D.txt",
+    "file": "final-matrix-iphone-01FC279D-6B15-47DA-A1D2-9C9A329E8746.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait manual permission-loss actual renderer_0_B0CB1CEA-52E4-4D14-A297-B5D1357BD739.txt",
+    "file": "final-matrix-ipad-36E12871-F1D8-4133-81A5-18E8047B888C.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_EB1EFFCA-804B-43ED-B151-53770BD32912.txt",
+    "file": "final-matrix-ipad-25BC9640-D088-4A58-9FD6-23705A036039.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait manual signal-loss actual renderer_0_030C9CD1-5BEC-42F1-9543-66812216B077.txt",
+    "file": "final-matrix-ipad-C4CFCE9F-95E2-4B51-BF07-4FED3DB09E42.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_078FBEDB-0DAB-42A2-A460-3808FFFEE3F3.txt",
+    "file": "final-matrix-ipad-9A66901E-02B8-4E9F-AD0B-78CB4A4FF342.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait manual expiry actual renderer_0_97258E40-82CE-4F2A-9F0D-400DA7DD18A9.txt",
+    "file": "final-matrix-ipad-0A49E125-D034-4310-9359-26CD24FABBF5.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_8E545D49-5DB5-44E8-A5B1-5A92B6C4A525.txt",
+    "file": "final-matrix-ipad-40383456-190E-4E8E-81BB-C341F5E251D3.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait manual tap actual renderer_0_88159DD4-A9B0-4482-BF96-2EB1B38BCE6D.txt",
+    "file": "final-matrix-ipad-46DDF564-A392-4FF6-904F-1F26E2761E3C.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_587764F3-6E95-4063-891C-5BF46A658EF8.txt",
+    "file": "final-matrix-ipad-BDBC364A-8459-43A1-A79D-9681D30C94CC.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait automatic permission-loss actual renderer_0_C517F7AF-7DE4-4F2E-B189-9261725B8F97.txt",
+    "file": "final-matrix-ipad-6FD30F8A-1001-4D9E-9818-A595C57E3A44.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_50ADAA99-3797-4371-B66B-BFF26AB9BC2A.txt",
+    "file": "final-matrix-ipad-3AAABB8C-ACD3-4477-9A8F-E43DAA9C9F3D.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait automatic signal-loss actual renderer_0_F99D9E25-4FB6-440E-A213-8ED3D5BDD314.txt",
+    "file": "final-matrix-ipad-ACE2FBBA-C36C-495A-A5E2-A8CC09DF375E.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_D07FAA13-514F-44CC-A45E-4686BD10F164.txt",
+    "file": "final-matrix-ipad-19050D8D-4D72-44D9-B239-E13AFF83B282.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait automatic expiry actual renderer_0_E6C37298-285F-4AF3-99EA-D58E2FFF6A43.txt",
+    "file": "final-matrix-ipad-DB14AEA4-180E-4449-AD13-6D89CFC992B8.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_842487E3-E40B-4ECF-9E3D-F985C90CBBAE.txt",
+    "file": "final-matrix-ipad-A95D848E-47DB-4EC4-9BF9-5229A6C08B12.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "148 portrait automatic tap actual renderer_0_A711DA8F-C1B7-48B1-AACA-6A19D906DED2.txt",
+    "file": "final-matrix-ipad-8C80F8C0-46D2-4AF1-B9AB-4A834FBF68EA.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "attachment": "R2 retained MapLibre camera_0_268064EB-C69C-4AF0-944F-29E8F26B8524.txt",
+    "file": "final-matrix-ipad-A268978C-8830-4ED8-BC9F-74231231113D.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "148 landscape manual permission-loss actual renderer_0_A560DF46-4F49-4BC0-92A5-EF4D9793ED5A.txt",
+    "file": "final-matrix-ipad-84DF5A0A-D0A8-4EB7-89DA-8263762D03A7.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "R2 retained MapLibre camera_0_7ACF1CE1-F900-4049-8794-8D0BAD767886.txt",
+    "file": "final-matrix-ipad-08D12241-5B00-48CD-B65A-6E2F77F539FA.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "148 landscape manual signal-loss actual renderer_0_2CA194FE-2E1D-43F7-B385-6017EF0FCA45.txt",
+    "file": "final-matrix-ipad-60E71AF0-E287-4DC2-8566-63367963923A.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "R2 retained MapLibre camera_0_985F9454-AE59-4991-98D2-6393504C4289.txt",
+    "file": "final-matrix-ipad-3A322113-E030-4013-B3ED-B4DE07187B13.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "148 landscape manual expiry actual renderer_0_6FDF0509-AD46-4618-9735-08E2C9D79820.txt",
+    "file": "final-matrix-ipad-9FF52987-9648-49E7-9F80-74972FEE570D.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "R2 retained MapLibre camera_0_A15B794D-308B-4715-85CB-C383D85CC9A2.txt",
+    "file": "final-matrix-ipad-1C42446F-6EAB-4038-A9CF-36FA5C249EE1.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "148 landscape manual tap actual renderer_0_C320283C-A05F-4697-A2D1-0214FC31A2F6.txt",
+    "file": "final-matrix-ipad-ED5DFC54-D36F-43F8-9685-B73CBB2BFAEC.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "R2 retained MapLibre camera_0_BA2C8DAC-003A-4561-BAED-274F1383BDB0.txt",
+    "file": "final-matrix-ipad-2D90965C-7E3E-456F-A4C0-1B5BDE21BA50.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "148 landscape automatic permission-loss actual renderer_0_29657926-C1D6-400C-B6AF-7CBA4D8EB8C4.txt",
+    "file": "final-matrix-ipad-8C60E7DF-DB00-4838-9608-DFDBDF8F1C5B.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "R2 retained MapLibre camera_0_3327C70A-BF69-4994-8419-44D728B496FE.txt",
+    "file": "final-matrix-ipad-840E97A8-4B44-42E2-8EA6-21F8E7340AFF.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "148 landscape automatic signal-loss actual renderer_0_58F5FF01-7434-44B1-9D16-2306DA58090B.txt",
+    "file": "final-matrix-ipad-17E3223D-839E-4BD3-83CB-8D2EB74A0B01.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "R2 retained MapLibre camera_0_0269C38C-A172-4DA1-994C-7F066E1F568A.txt",
+    "file": "final-matrix-ipad-6509A50C-91EA-4294-A4C3-E15D7A43CF05.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "148 landscape automatic expiry actual renderer_0_9F604B2F-77E9-4206-8051-3761A768D4E0.txt",
+    "file": "final-matrix-ipad-1188C643-7DAA-45A6-AC0A-DE7AA3BB9EEE.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "R2 retained MapLibre camera_0_F7D6FF1D-F6D3-4FB7-9B6A-0948DA7F9689.txt",
+    "file": "final-matrix-ipad-3AE7130A-DF3E-40FE-9A8D-8301185C696E.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "148 landscape automatic tap actual renderer_0_D179C4D9-B304-409C-AA0C-8AA0167F500E.txt",
+    "file": "final-matrix-ipad-CDE5666D-4326-4128-96BB-F16015F0CACA.txt"
+  },
+  {
+    "run": "final-matrix-ipad",
+    "test": "NavigationFlightUITests/testPositionCheckRestoresRealChartLandscape()",
+    "attachment": "R2 retained MapLibre camera_0_87D730B4-A0D2-4D32-BED9-6C5F5CCE9836.txt",
+    "file": "final-matrix-ipad-D06121E1-0F9B-4196-94BE-DD514C3A2881.txt"
+  }
+]

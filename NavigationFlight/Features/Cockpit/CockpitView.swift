@@ -159,6 +159,7 @@ struct CockpitRestoration: Equatable, Sendable {
     let isCameraUserControlled: Bool
     let selectedCallout: SelectedMapCallout?
     let focusRequest: AviationMapFocusRequest
+    var positionCheckCameraSessionID: UUID? = nil
 }
 
 extension CockpitRestoration {
@@ -233,7 +234,7 @@ struct CockpitView: View {
     @State private var restingLayoutSize: CGSize?
     @State private var amendmentMapWidth: CGFloat = 0
     var onRouteAmendment: (RouteAmendmentDraft.Intent) -> Void = { _ in }
-    var onPositionCheckAction: (PositionCheckControlAction, CockpitRestoration) async -> Void = { _, _ in }
+    var onPositionCheckAction: (PositionCheckControlAction, CockpitRestoration) async -> Bool = { _, _ in false }
     var onEndRecording: () -> Void = {}
     var onRecordingDisclosure: () -> Void = {}
     var onPresentationActivityChanged: (Bool) -> Void = { _ in }
@@ -281,6 +282,14 @@ struct CockpitView: View {
     @State private var isCompactChecklistPresented = false
     @State private var compactMapChromeVisibilityID = 0
     @State private var positionCheckRestoration: CockpitRestoration?
+    @State private var positionCheckCameraSession = PositionCheckMapCameraSession()
+    @State private var preparedPositionCheckRestoration: PositionCheckMapRestorationCommand?
+    @State private var mapRendererObservationForUITests = ""
+    @State private var positionCheckCalloutOffsets: (
+        timing: [NavigationTimingTargetKey: AviationMapCalloutOffset],
+        identification: [IdentificationPointKey: AviationMapCalloutOffset],
+        vor: [UUID: AviationMapCalloutOffset]
+    )?
     @State private var cockpitPresentationState = CockpitPresentationState()
     @State private var compactMapDetent: PresentationDetent = .large
     @State private var amendmentCenterRequest: UUID?
@@ -659,15 +668,30 @@ struct CockpitView: View {
             }
         }
         .onChange(of: positionCheckMapRestoration, initial: true) { _, command in
-            guard let command else { return }
+            guard let command else {
+                preparedPositionCheckRestoration = nil
+                return
+            }
             let restoration = command.restoration
             preservedMapCamera = restoration.camera
             isMapCameraUserControlled = restoration.isCameraUserControlled
             selectedMapCallout = restoration.selectedCallout
             mapFocusRequest = restoration.focusRequest
-            mapIdentity = UUID()
-            positionCheckRestoration = nil
-            onPositionCheckMapRestored(command.id)
+            if let offsets = positionCheckCalloutOffsets {
+                timingTargetCalloutOffsets = offsets.timing
+                identificationPointCalloutOffsets = offsets.identification
+                vorDMECalloutOffsets = offsets.vor
+            }
+            preparedPositionCheckRestoration = command
+        }
+        .onChange(of: positionCheck?.status) { _, status in
+            if status != .requesting, status != .active {
+                positionCheckCameraSession.discardTentativeCapture()
+                if !positionCheckCameraSession.hasDisclosed {
+                    positionCheckRestoration = nil
+                    positionCheckCalloutOffsets = nil
+                }
+            }
         }
     }
 
@@ -920,14 +944,25 @@ struct CockpitView: View {
                 onAmendmentPlot: { onRouteAmendment(.plot($0)) },
                 onAmendmentCorrection: onRouteAmendment,
                 onMapInteraction: mapInteractionOccurred,
-                styleReloadStatusForUITests: $mapStyleReloadStatusForUITests
+                styleReloadStatusForUITests: $mapStyleReloadStatusForUITests,
+                positionCheckCameraSession: positionCheckCameraSession,
+                positionCheckRestorationCommand: preparedPositionCheckRestoration,
+                onPositionCheckRestored: { id in
+                    guard preparedPositionCheckRestoration?.id == id else { return }
+                    preparedPositionCheckRestoration = nil
+                    positionCheckRestoration = nil
+                    positionCheckCalloutOffsets = nil
+                    onPositionCheckMapRestored(id)
+                },
+                rendererObservationForUITests: $mapRendererObservationForUITests
                 )
 #if DEBUG
                 .environment(\.mapRasterProof, rasterProof)
 #endif
                 .id(mapIdentity)
                 .accessibilityIdentifier("aviation-map")
-                .cameraObservationForUITests(preservedMapCamera, isUserControlled: isMapCameraUserControlled)
+                .cameraObservationForUITests(preservedMapCamera, isUserControlled: isMapCameraUserControlled,
+                                            rendererObservation: mapRendererObservationForUITests)
                 .accessibilitySortPriority(90)
             }
 #if DEBUG
@@ -3539,11 +3574,33 @@ struct CockpitView: View {
 
     private func handlePositionCheckAction(_ action: PositionCheckControlAction) {
         if action == .holdCompleted, positionCheckRestoration == nil {
-            positionCheckRestoration = cockpitRestoration
+            positionCheckCalloutOffsets = (timingTargetCalloutOffsets, identificationPointCalloutOffsets, vorDMECalloutOffsets)
+            positionCheckRestoration = positionCheckCameraSession.begin(cockpitRestoration)
+            if let snapshot = positionCheckCameraSession.snapshot {
+                // Capture rendered offsets as well as cached bindings: initial
+                // UIKit constraint/layout callbacks can precede publication.
+                if let offset = snapshot.etaCalloutOffset {
+                    positionCheckCalloutOffsets?.timing[mapPresentation.destinationTarget.id] = offset
+                }
+                if let offset = snapshot.vorDMECalloutOffset {
+                    positionCheckCalloutOffsets?.vor[mapPresentation.destinationTarget.id.targetID] = offset
+                }
+                for (key, offset) in snapshot.identificationCalloutOffsets {
+                    positionCheckCalloutOffsets?.identification[key] = offset
+                }
+            }
         }
         let restoration = positionCheckRestoration ?? cockpitRestoration
+        let revision = positionCheckCameraSession.revision
         Task {
-            await onPositionCheckAction(action, restoration)
+            let accepted = await onPositionCheckAction(action, restoration)
+            if action == .holdCompleted, !accepted, positionCheckCameraSession.revision == revision {
+                positionCheckCameraSession.discardTentativeCapture()
+                if !positionCheckCameraSession.hasDisclosed {
+                    positionCheckRestoration = nil
+                    positionCheckCalloutOffsets = nil
+                }
+            }
         }
     }
 
@@ -4508,7 +4565,8 @@ private struct CockpitTimeMetric: View {
 
 extension View {
     @ViewBuilder
-    func cameraObservationForUITests(_ camera: AviationMapCameraState?, isUserControlled: Bool) -> some View {
+    func cameraObservationForUITests(_ camera: AviationMapCameraState?, isUserControlled: Bool,
+                                    rendererObservation: String = "") -> some View {
 #if DEBUG
         if ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_CAMERA"] == "1" {
             // Read-only telemetry from the real MapLibre camera; no test-driven camera changes.
@@ -4516,7 +4574,7 @@ extension View {
                 [$0.center.latitude, $0.center.longitude, $0.zoomLevel, $0.direction, $0.pitch]
                     .map { String($0) }.joined(separator: "|") + "|\(isUserControlled ? 1 : 0)"
             } ?? "Camera not ready"
-            accessibilityValue(values)
+            accessibilityValue(values + "|" + rendererObservation)
         } else {
             self
         }

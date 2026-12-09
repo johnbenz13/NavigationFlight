@@ -1,0 +1,368 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "5BC3E8E7-DDDF-43B7-8148-CE902EB38906.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait manual permission-loss restored_0_375F4848-6C71-417D-BC0E-76C11BED20B0.png",
+        "timestamp" : 1796856850.139
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "36E12871-F1D8-4133-81A5-18E8047B888C.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait manual permission-loss actual renderer_0_B0CB1CEA-52E4-4D14-A297-B5D1357BD739.txt",
+        "timestamp" : 1796856848.747
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "25BC9640-D088-4A58-9FD6-23705A036039.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_EB1EFFCA-804B-43ED-B151-53770BD32912.txt",
+        "timestamp" : 1796856848.626
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "E091AE16-387E-4D89-8E46-065C11FB158D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait manual permission-loss active_0_02814335-4C8E-4992-901B-2ADD0D269506.png",
+        "timestamp" : 1796856844.239
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "3F38127F-05BD-4055-9048-875E56CE528C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait manual permission-loss before_0_6B8E3A6D-9DCC-4F6F-BF34-BEE991C0DA99.png",
+        "timestamp" : 1796856841.538
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "0E9CEAAE-D598-4CAF-83C8-26153B9BA76E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait manual signal-loss restored_0_56A19C1C-4413-4B3B-8F52-A596B48A6055.png",
+        "timestamp" : 1796856830.127
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "C4CFCE9F-95E2-4B51-BF07-4FED3DB09E42.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait manual signal-loss actual renderer_0_030C9CD1-5BEC-42F1-9543-66812216B077.txt",
+        "timestamp" : 1796856828.79
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "9A66901E-02B8-4E9F-AD0B-78CB4A4FF342.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_078FBEDB-0DAB-42A2-A460-3808FFFEE3F3.txt",
+        "timestamp" : 1796856828.667
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "48815E33-B4EF-4C3B-ADD5-549120E4F858.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait manual signal-loss active_0_79F32343-24AA-451C-82E9-E3A8EC4197DB.png",
+        "timestamp" : 1796856824.273
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "7ABDE6CA-478C-4479-8D2C-315D3C995E22.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait manual signal-loss before_0_A6659822-2A5D-4A28-B5DD-9BFA141C55E8.png",
+        "timestamp" : 1796856821.559
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "6D38B994-599C-4300-8C90-ECF329FBE190.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait manual expiry restored_0_C25F52E1-CAA7-4381-A847-85A0F312022B.png",
+        "timestamp" : 1796856810.117
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "0A49E125-D034-4310-9359-26CD24FABBF5.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait manual expiry actual renderer_0_97258E40-82CE-4F2A-9F0D-400DA7DD18A9.txt",
+        "timestamp" : 1796856808.717
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "40383456-190E-4E8E-81BB-C341F5E251D3.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_8E545D49-5DB5-44E8-A5B1-5A92B6C4A525.txt",
+        "timestamp" : 1796856808.596
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "BD60A5EF-E499-4078-8ED4-B23A8FD4C5E9.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait manual expiry active_0_F5A32BAD-31A5-4BB9-BBDC-68F44C213ED9.png",
+        "timestamp" : 1796856797.231
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "66D4FF2C-9ACB-4532-A99D-79FE663E0EF9.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait manual expiry before_0_8555244A-83E7-4439-AA55-A95C0ED02100.png",
+        "timestamp" : 1796856794.491
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "D9F78F67-46F1-4353-B3DA-1253ADEADDAE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait manual tap restored_0_90258634-CFF0-4594-A1B9-39D2D5AEA473.png",
+        "timestamp" : 1796856782.868
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "46DDF564-A392-4FF6-904F-1F26E2761E3C.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait manual tap actual renderer_0_88159DD4-A9B0-4482-BF96-2EB1B38BCE6D.txt",
+        "timestamp" : 1796856781.497
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "BDBC364A-8459-43A1-A79D-9681D30C94CC.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_587764F3-6E95-4063-891C-5BF46A658EF8.txt",
+        "timestamp" : 1796856781.367
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "56C4663B-7B83-4918-87A5-FCBFEBBD8EB7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait manual tap active_0_BF11AA6F-F0CF-49A5-9478-A8BB791D5A30.png",
+        "timestamp" : 1796856777.64
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "1C41E353-C438-4AEC-AB21-A0AAF13B639D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait manual tap before_0_60C7EA7E-41FB-4380-89F4-3FDB6C507930.png",
+        "timestamp" : 1796856772.654
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "5B658B31-1E45-4E5C-8C0F-EC0309F431F6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait automatic permission-loss restored_0_4ECF9231-053E-4B49-AB13-04455313D380.png",
+        "timestamp" : 1796856761.155
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "6FD30F8A-1001-4D9E-9818-A595C57E3A44.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait automatic permission-loss actual renderer_0_C517F7AF-7DE4-4F2E-B189-9261725B8F97.txt",
+        "timestamp" : 1796856759.769
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "3AAABB8C-ACD3-4477-9A8F-E43DAA9C9F3D.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_50ADAA99-3797-4371-B66B-BFF26AB9BC2A.txt",
+        "timestamp" : 1796856759.643
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "49124343-84FD-45D3-A9CB-0B2F5EEE3FE0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait automatic permission-loss active_0_33C1F367-0341-4B3E-97B9-26983787EFEA.png",
+        "timestamp" : 1796856755.246
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "F992CDDC-E1A3-4470-927B-20EF8FE73080.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait automatic permission-loss before_0_212480EA-57ED-4F5B-9166-8F421E6BBCC8.png",
+        "timestamp" : 1796856752.528
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "0AAE42C4-A721-4C4D-88CA-232CD267A347.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait automatic signal-loss restored_0_DD83B4F0-BDA4-47C0-A1E2-ED0D585782BB.png",
+        "timestamp" : 1796856742.874
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "ACE2FBBA-C36C-495A-A5E2-A8CC09DF375E.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait automatic signal-loss actual renderer_0_F99D9E25-4FB6-440E-A213-8ED3D5BDD314.txt",
+        "timestamp" : 1796856741.477
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "19050D8D-4D72-44D9-B239-E13AFF83B282.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_D07FAA13-514F-44CC-A45E-4686BD10F164.txt",
+        "timestamp" : 1796856741.358
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "10BB1D39-A07A-42E8-A24F-770022DF7AE5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait automatic signal-loss active_0_7D82D775-FF47-4903-963A-FC760D6DE244.png",
+        "timestamp" : 1796856737.035
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "62E94B04-FA5F-400C-A874-A6649F32BA60.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait automatic signal-loss before_0_885F0B79-307D-43FB-B910-2808B3476CD7.png",
+        "timestamp" : 1796856734.324
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "F8A6A8BD-9C76-467A-BE81-78751F625A8D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait automatic expiry restored_0_11609881-A8F6-490C-B461-323DAB7FC8C9.png",
+        "timestamp" : 1796856724.614
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "DB14AEA4-180E-4449-AD13-6D89CFC992B8.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait automatic expiry actual renderer_0_E6C37298-285F-4AF3-99EA-D58E2FFF6A43.txt",
+        "timestamp" : 1796856723.245
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "A95D848E-47DB-4EC4-9BF9-5229A6C08B12.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_842487E3-E40B-4ECF-9E3D-F985C90CBBAE.txt",
+        "timestamp" : 1796856723.113
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "25F3CAE4-A59C-40F3-92A9-19EBE94F4EDD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait automatic expiry active_0_DD10D306-2160-49F0-B92C-CA1AC96E26BE.png",
+        "timestamp" : 1796856711.781
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "607ADF6E-B391-4C6E-8CFC-22F6D5E06D01.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait automatic expiry before_0_EA06CCC0-3C26-4D24-9C84-06FEA1D79C9A.png",
+        "timestamp" : 1796856709.059
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "98BB621D-C320-4A84-9F5D-9B2F0DAC33A7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait automatic tap restored_0_83F9EA82-4E06-4B88-A973-A0AD43D12269.png",
+        "timestamp" : 1796856699.306
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "8C80F8C0-46D2-4AF1-B9AB-4A834FBF68EA.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait automatic tap actual renderer_0_A711DA8F-C1B7-48B1-AACA-6A19D906DED2.txt",
+        "timestamp" : 1796856697.962
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "A268978C-8830-4ED8-BC9F-74231231113D.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_268064EB-C69C-4AF0-944F-29E8F26B8524.txt",
+        "timestamp" : 1796856697.841
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "AF6165C7-A658-4797-9A89-C243001C70E8.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait automatic tap active_0_D81AE47F-6AC7-46F2-A4D0-02358E5CCB46.png",
+        "timestamp" : 1796856694.136
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "2B02DD16-457C-42CE-8D4B-D94E3BA6D8CB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait automatic tap before_0_EA21CD53-E3F2-43F9-8796-514378A568BD.png",
+        "timestamp" : 1796856689.214
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait"
+  }
+]

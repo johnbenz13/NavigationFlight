@@ -1,0 +1,80 @@
+Before: ["camera": <__NSArrayI 0x10a5fe9c0>(
+32.11027778000001,
+34.76249999999996,
+10.5,
+200.6960432387475,
+0,
+38528.30750848616
+)
+, "annotations": <__NSArrayI 0x10a5ff040>(
+DestinationCalloutAnnotation/32.11027777999999/34.7625,
+EndpointAnnotation/32.11027777999999/34.7625,
+EndpointAnnotation/32.21055555999999/34.80722222,
+MinuteLabelAnnotation/32.116910940544734/34.76545827914397,
+MinuteLabelAnnotation/32.163733250272365/34.786340249571985
+)
+, "userControlled": 0, "cameraEdgeInsets": <__NSArrayI 0x10a6730c0>(
+0,
+0,
+0,
+0
+)
+, "contentInset": <__NSArrayI 0x10a673cc0>(
+0,
+0,
+0,
+0
+)
+, "calloutFrames": <__NSSingleObjectArrayI 0x1076ceb30>(
+<__NSArrayI 0x10a673060>(
+12,
+12,
+344,
+330
+)
+
+)
+, "renderer": 7A91FA6D-F5D9-485F-A9B0-D1E0B062A001, "gpsSources": <__NSArray0 0x2222a37a0>(
+
+)
+]
+Restored: ["camera": <__NSArrayI 0x1138790c0>(
+32.11027778000001,
+34.76249999999996,
+10.5,
+200.6960432387475,
+0,
+38528.30750848616
+)
+, "renderer": 7A91FA6D-F5D9-485F-A9B0-D1E0B062A001, "userControlled": 0, "contentInset": <__NSArrayI 0x115560690>(
+0,
+0,
+0,
+0
+)
+, "gpsSources": <__NSArray0 0x2222a37a0>(
+
+)
+, "cameraEdgeInsets": <__NSArrayI 0x115560480>(
+0,
+0,
+0,
+0
+)
+, "calloutFrames": <__NSSingleObjectArrayI 0x1076ce9b0>(
+<__NSArrayI 0x115560660>(
+12.00000000008811,
+11.83333333335537,
+344,
+330
+)
+
+)
+, "annotations": <__NSArrayI 0x11387a980>(
+DestinationCalloutAnnotation/32.11027777999999/34.7625,
+EndpointAnnotation/32.11027777999999/34.7625,
+EndpointAnnotation/32.21055555999999/34.80722222,
+MinuteLabelAnnotation/32.116910940544734/34.76545827914397,
+MinuteLabelAnnotation/32.163733250272365/34.786340249571985
+)
+]

@@ -9,6 +9,121 @@ import XCTest
 
 final class NavigationFlightUITests: ScopedUITestCase {
     @MainActor
+    func testPositionCheckRestoresRealChartPortrait() throws {
+        XCUIDevice.shared.orientation = .portrait
+        try verifyPositionCheckRestoration()
+    }
+
+    @MainActor
+    func testPositionCheckRestoresRealChartLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        try verifyPositionCheckRestoration()
+    }
+
+    @MainActor
+    func testPositionCheckRestoresSelectedCallout() throws {
+        XCUIDevice.shared.orientation = .portrait
+        try verifyPositionCheckRestoration(selectedCallout: true)
+    }
+
+    @MainActor
+    private func rendererObservation(of map: XCUIElement) throws -> [String: Any] {
+        let value = try XCTUnwrap(map.value as? String)
+        let start = try XCTUnwrap(value.firstIndex(of: "{"))
+        let data = try XCTUnwrap(String(value[start...]).data(using: .utf8))
+        return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
+
+    @MainActor
+    private func verifyPositionCheckRestoration(selectedCallout: Bool = false) throws {
+        let plan = try fixtureData(named: "llhz-llib-via-jerusalem-v7", directory: "V7/Official")
+        let orientation = XCUIDevice.shared.orientation.isLandscape ? "landscape" : "portrait"
+        for manual in selectedCallout ? [false] : [false, true] {
+            for exit in ["tap", "expiry", "signal-loss", "permission-loss"] {
+                let app = XCUIApplication()
+                app.launchEnvironment = [
+                    "NAVIGATION_FLIGHT_POSITION_CHECK_FIXTURE": "offscreen",
+                    "NAVIGATION_FLIGHT_UI_TEST_PLAN": plan.base64EncodedString(),
+                    "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1",
+                    "NAVIGATION_FLIGHT_UI_TEST_POSITION_CHECK_CAMERA": manual ? "1" : "0",
+                    "NAVIGATION_FLIGHT_UI_TEST_POSITION_CHECK_EXIT": exit
+                ]
+                app.launchForTesting()
+                let control = app.descendants(matching: .any)["position-check-control"]
+                let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS 'Ready'"), object: control)
+                XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed)
+                let map = app.descendants(matching: .any)["aviation-map"].firstMatch
+                _ = try settledCameraValues(of: map)
+                if manual {
+                    let start = map.coordinate(withNormalizedOffset: .init(dx: 0.4, dy: 0.55))
+                    let end = map.coordinate(withNormalizedOffset: .init(dx: 0.44, dy: 0.57))
+                    start.press(forDuration: 0.1, thenDragTo: end)
+                }
+                if selectedCallout {
+                    app.buttons["cockpit-eta"].tap()
+                    let commit = app.buttons["commit-eta"]
+                    XCTAssertTrue(commit.waitForExistence(timeout: 3))
+                    commit.tap() // Establish a selected committed target before capture.
+                }
+                let originalCamera = try settledCameraValues(of: map)
+                let original = try rendererObservation(of: map)
+                let heading = app.buttons["cockpit-heading"].label
+                let eta = app.buttons["cockpit-eta"].label
+                if selectedCallout {
+                    XCTAssertTrue((original["annotations"] as? [String] ?? []).contains { $0.contains("DestinationCallout") })
+                }
+                let context = selectedCallout ? "callout" : manual ? "manual" : "automatic"
+                let label = "148 \(orientation) \(context) \(exit)"
+                captureEvidence(label + " before")
+                control.press(forDuration: 1.1)
+                XCTAssertTrue(control.label.contains("Active"))
+                if exit == "tap" {
+                    // Restart must retain A, including after a check-time gesture.
+                    let from = map.coordinate(withNormalizedOffset: .init(dx: 0.4, dy: 0.55))
+                    from.press(forDuration: 0.1, thenDragTo: map.coordinate(withNormalizedOffset: .init(dx: 0.48, dy: 0.6)))
+                    control.press(forDuration: 1.1)
+                    XCTAssertTrue(control.label.contains("Active"))
+                }
+                captureEvidence(label + " active")
+                if exit == "tap" { control.tap() }
+                let ended = XCTNSPredicateExpectation(predicate: NSPredicate(format: "NOT (label CONTAINS 'Active')"), object: control)
+                XCTAssertEqual(XCTWaiter.wait(for: [ended], timeout: 12), .completed)
+                _ = try settledCameraValues(of: map)
+                assertCamera(originalCamera, remainsOn: map)
+                let restored = try rendererObservation(of: map)
+                XCTAssertEqual(original["renderer"] as? String, restored["renderer"] as? String, "Restore in the same map")
+                for key in ["camera", "contentInset", "cameraEdgeInsets"] {
+                    let before = try XCTUnwrap(original[key] as? [Double])
+                    let after = try XCTUnwrap(restored[key] as? [Double])
+                    XCTAssertEqual(before.count, after.count)
+                    for (a, b) in zip(before, after) { XCTAssertEqual(a, b, accuracy: 0.000001, key) }
+                }
+                XCTAssertEqual(original["annotations"] as? [String], restored["annotations"] as? [String])
+                let beforeFrames = try XCTUnwrap(original["calloutFrames"] as? [[Double]])
+                let afterFrames = try XCTUnwrap(restored["calloutFrames"] as? [[Double]])
+                XCTAssertEqual(beforeFrames.count, afterFrames.count)
+                for (before, after) in zip(beforeFrames, afterFrames) {
+                    for (a, b) in zip(before, after) { XCTAssertEqual(a, b, accuracy: 1, "Callout geometry within one point") }
+                }
+                XCTAssertEqual(app.buttons["cockpit-heading"].label, heading)
+                XCTAssertEqual(app.buttons["cockpit-eta"].label, eta)
+                XCTAssertEqual(restored["gpsSources"] as? [String], [])
+                XCTAssertFalse(app.descendants(matching: .any)["position-check-recovery"].exists)
+                XCTAssertTrue(app.buttons["waypoint-identified"].exists)
+                XCTAssertEqual(original["userControlled"] as? Bool, restored["userControlled"] as? Bool)
+                let attachment = XCTAttachment(string: "Before: \(original)\nRestored: \(restored)")
+                attachment.name = label + " actual renderer"
+                attachment.lifetime = .keepAlways
+                add(attachment)
+                captureEvidence(label + " restored")
+                app.terminate()
+            }
+        }
+    }
+
+    @MainActor
     func testPositionCheckNavigationSchemesPortrait() throws {
         XCUIDevice.shared.orientation = .portrait
         try verifyPositionCheckNavigationSchemes()

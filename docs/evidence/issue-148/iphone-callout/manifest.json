@@ -1,0 +1,188 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "6A734BF1-7E15-4264-B865-071B9E055029.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait callout permission-loss restored_0_115126E2-4A1D-4B56-B105-211C98A8DE09.png",
+        "timestamp" : 1796856121.123
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "168E866A-6916-400D-9D62-2CD5191B4022.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait callout permission-loss actual renderer_0_7E02692F-2077-42C0-A975-F8AC2AF31922.txt",
+        "timestamp" : 1796856119.799
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "1EF2A025-D846-494B-AF0C-C107F1624E3C.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_53B26A47-EB2D-4AD4-87FC-7219FB2CC8C3.txt",
+        "timestamp" : 1796856119.701
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "CC887276-89F1-4215-95BC-58D16C4C588D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait callout permission-loss active_0_2E72F0AB-9B6F-42B6-9E9D-0D6DBABA44AD.png",
+        "timestamp" : 1796856115.487
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "89C20BE1-88F1-4047-A169-2AEF122B91F3.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait callout permission-loss before_0_EF596BAF-CE28-46D0-A4F8-8BF54E69B1A4.png",
+        "timestamp" : 1796856112.825
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "58E50803-2ABE-45CC-8788-E2D9B72D00CF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait callout signal-loss restored_0_4DFA738F-1583-4672-B447-BCAD1416E514.png",
+        "timestamp" : 1796856096.397
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "8A6BBBD6-38A8-4AF4-8083-3E786A5302E1.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait callout signal-loss actual renderer_0_417D2DC0-C085-4895-ABB2-E63B26A1FE26.txt",
+        "timestamp" : 1796856095.097
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "2C10A16C-4F4F-444A-8EF8-C9CFE8218757.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_B03C634F-03FB-4731-8242-25FD0AEC50E6.txt",
+        "timestamp" : 1796856094.997
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "417D3C2E-B459-4012-90B1-ADA37C71334D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait callout signal-loss active_0_5FDD0E25-7E6B-49B2-ADEF-AFAE8839FBC0.png",
+        "timestamp" : 1796856090.692
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "60884618-3077-4DD5-B077-8A669E020FDC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait callout signal-loss before_0_62FE86CE-EE79-409C-BF78-19968AD399F1.png",
+        "timestamp" : 1796856088.087
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "A2AA1CDF-F532-4A7A-A3AD-DD80A35B0EA7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait callout expiry restored_0_84BD2A51-9CC5-4D2A-8E35-300A8C073808.png",
+        "timestamp" : 1796856071.411
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B4F92A8F-26BF-4A5A-A69C-9160C0C0DCCF.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait callout expiry actual renderer_0_00CB3536-A2A0-469D-943A-BB110F9C8488.txt",
+        "timestamp" : 1796856070.126
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "DD5FD68F-7474-4E30-9B2B-E70BA794F3F9.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_4104A388-3264-4C00-A0F7-F8109316A6C0.txt",
+        "timestamp" : 1796856070.029
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "314B104E-9DD9-415C-88EC-20BA83E92914.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait callout expiry active_0_E8A1079F-9BD7-4547-AF6F-04FD5F0B4B17.png",
+        "timestamp" : 1796856058.711
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "8CD99951-172E-4E3B-B08E-D5078EB7396D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait callout expiry before_0_64B4CC06-48C3-40D0-8E01-617D3AB54AB3.png",
+        "timestamp" : 1796856056.073
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "518F9A70-A196-4010-9897-C2EE7CFF1784.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait callout tap restored_0_9E267E82-CBF3-4516-8F04-C01B20105AE7.png",
+        "timestamp" : 1796856039.282
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "1C2BF72A-FEF6-4207-A03B-0F0054DDA9BF.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait callout tap actual renderer_0_1A1B2290-77C0-48A1-BDE3-E98159F960FE.txt",
+        "timestamp" : 1796856037.991
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "F83427AF-D364-47A1-A9B6-0291307102B9.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_2E127C98-6517-4F29-8607-3F578C370937.txt",
+        "timestamp" : 1796856037.897
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "AC7428E8-CF20-4287-8665-720CED027019.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait callout tap active_0_A8B25C0A-7BC2-40CC-9B79-3BDBB157CE35.png",
+        "timestamp" : 1796856034.293
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "D95F2D86-66E7-4A93-ACCE-B244F60CCC24.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait callout tap before_0_9558C505-1AB3-4254-BAD9-D73B38B0DE55.png",
+        "timestamp" : 1796856029.676
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPositionCheckRestoresSelectedCallout"
+  }
+]

@@ -4,6 +4,11 @@ Navigation Flight is a SwiftUI application for iPhone and iPad. The project is c
 
 ## Build with offline AIP charts
 
+For repeatable active-flight Position Check scenarios, use the three shared
+**NavigationFlight — Position Check …** simulator schemes. See the
+[fixture runbook](docs/technical/POSITION-CHECK-FIXTURE-RUNBOOK.md) for launch,
+reset, scenario expectations and verification.
+
 From a fresh NavigationFlight checkout with the supported Xcode, the iOS
 Simulator platform, and [Git LFS](https://git-lfs.com/) installed, run:
 

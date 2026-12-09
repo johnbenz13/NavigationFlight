@@ -232,6 +232,8 @@ enum UITestInventory {
         "NavigationFlightUITests/testPositionCheckBackgroundAndTabExitRequireANewHold()",
         "NavigationFlightUITests/testPositionCheckDisclosureAndAcquisitionExpireWithoutRetainingGPS()",
         "NavigationFlightUITests/testPositionCheckEndsWhenActiveFlightCompletes()",
+        "NavigationFlightUITests/testPositionCheckNavigationSchemesLandscape()",
+        "NavigationFlightUITests/testPositionCheckNavigationSchemesPortrait()",
         "NavigationFlightUITests/testPositionCheckPermissionEducationCanContinueManually()",
         "NavigationFlightUITests/testPositionCheckPermissionRevocationFailsClosed()",
         "NavigationFlightUITests/testPositionCheckReadinessFixturesPreserveManualNavigationAndHideGPSValues()",

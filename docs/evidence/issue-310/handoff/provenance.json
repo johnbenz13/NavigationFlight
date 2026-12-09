@@ -1,0 +1,60 @@
+{
+  "device": "AP01-iPad-11-Reference",
+  "deviceID": "07C2B017-8241-45BD-B859-E82C930C634F",
+  "session": "Issue310-Final-Handoff",
+  "sourceBase": "9d58acc1837e80d4ec6a5df846bbba7dc1e1af1a plus final branch changes",
+  "capture": "Full-screen DeviceInteractionSynthesize screenshot and corresponding hierarchy; manual real hold/end interaction",
+  "reduceMotion": "OFF initially, ON for check, restored OFF",
+  "artifacts": [
+    {
+      "file": "motion-before.png",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F8CB605C-2A95-4C76-96DC-22097B448291/DeviceInteractionSynthesize/Issue310-Final-Handoff-23_38_00_679-screenshot.png",
+      "sha256": "fe78d23a0c0405ead90ae6f34b695a5cc831df987376ec721ed3002bba473227"
+    },
+    {
+      "file": "motion-before.txt",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F8CB605C-2A95-4C76-96DC-22097B448291/DeviceInteractionSynthesize/Issue310-Final-Handoff-23_38_00_679-hierarchy.txt",
+      "sha256": "717e267fac4f905e6e6b45927db34c48157f41f70301e014d064691d7acba7f0"
+    },
+    {
+      "file": "motion-on.png",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F8CB605C-2A95-4C76-96DC-22097B448291/DeviceInteractionSynthesize/Issue310-Final-Handoff-23_38_10_420-screenshot.png",
+      "sha256": "34f76514ddf2efc3ce26b7b217fc201f3361215babd086dab5bafcc25bb75404"
+    },
+    {
+      "file": "motion-on.txt",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F8CB605C-2A95-4C76-96DC-22097B448291/DeviceInteractionSynthesize/Issue310-Final-Handoff-23_38_10_420-hierarchy.txt",
+      "sha256": "dc156216a00cdc7767c3ecdbccbae7dfbacee088032fdf219114c6d86e6eba2c"
+    },
+    {
+      "file": "motion-active.png",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F8CB605C-2A95-4C76-96DC-22097B448291/DeviceInteractionSynthesize/Issue310-Final-Handoff-23_38_20_736-screenshot.png",
+      "sha256": "f7e322f23afcbc3251a8d146686c02207f6f44be956c93e109b95b097dbcfb5c"
+    },
+    {
+      "file": "motion-active.txt",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F8CB605C-2A95-4C76-96DC-22097B448291/DeviceInteractionSynthesize/Issue310-Final-Handoff-23_38_20_736-hierarchy.txt",
+      "sha256": "f01cf6988da9ca158a050bef211051417b7fb72fb8180672ab0a345c7ce14e9d"
+    },
+    {
+      "file": "motion-ended.png",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F8CB605C-2A95-4C76-96DC-22097B448291/DeviceInteractionSynthesize/Issue310-Final-Handoff-23_38_26_903-screenshot.png",
+      "sha256": "84ca7834f68aa3f3b072ba4c54e46d7497380179c6e2995a5fe3eee306f7459e"
+    },
+    {
+      "file": "motion-ended.txt",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F8CB605C-2A95-4C76-96DC-22097B448291/DeviceInteractionSynthesize/Issue310-Final-Handoff-23_38_26_903-hierarchy.txt",
+      "sha256": "61476eac1f2d9ad6fe8e830f1841d0764dd436e1cc3d3278686d97be783b85a0"
+    },
+    {
+      "file": "owner-ready.png",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F8CB605C-2A95-4C76-96DC-22097B448291/DeviceInteractionSynthesize/Issue310-Final-Handoff-23_38_37_387-screenshot.png",
+      "sha256": "33fe283603291ccec96c0c023d6e6ffa56dc89923d8641d0224e03aa72063a47"
+    },
+    {
+      "file": "owner-ready.txt",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F8CB605C-2A95-4C76-96DC-22097B448291/DeviceInteractionSynthesize/Issue310-Final-Handoff-23_38_37_387-hierarchy.txt",
+      "sha256": "50281e8a1556610a9bdb19d9438ebe7f529e2fbffeac43a2761c6b4ec1f7bf1d"
+    }
+  ]
+}

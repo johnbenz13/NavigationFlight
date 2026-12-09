@@ -20,7 +20,7 @@ final class NavigationFlightAppDelegate: NSObject, UIApplicationDelegate {
         }
 #endif
 #if DEBUG
-        guard ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] == nil else {
+        guard NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] == nil else {
             return true
         }
 #endif
@@ -51,8 +51,8 @@ struct NavigationFlightApp: App {
     static let navigationMaps: NavigationMapLibrary = {
         let catalog = (try? NavigationMapCatalog.bundled()) ?? NavigationMapCatalog(offers: [])
 #if DEBUG && targetEnvironment(simulator)
-        if let testID = ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] {
-            if let scenario = ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_MAP_SELECTION"],
+        if let testID = NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] {
+            if let scenario = NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_MAP_SELECTION"],
                let fixture = try? NavigationMapSelectionFixture(catalog: catalog, testID: testID, scenario: scenario) {
                 return fixture.library
             }
@@ -88,7 +88,7 @@ struct NavigationFlightApp: App {
 
     private static var holdsChartVerificationForReview: Bool {
 #if DEBUG && targetEnvironment(simulator)
-        let environment = ProcessInfo.processInfo.environment
+        let environment = NavigationFlightLaunch.environment
         return environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] != nil
             && environment["NAVIGATION_FLIGHT_UI_TEST_DOWNLOADS"] == "held"
 #else
@@ -98,7 +98,7 @@ struct NavigationFlightApp: App {
 
     private static func bundledCharts(in directory: URL) -> ChartResources {
 #if DEBUG && targetEnvironment(simulator)
-        let environment = ProcessInfo.processInfo.environment
+        let environment = NavigationFlightLaunch.environment
         if environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] != nil,
            environment["NAVIGATION_FLIGHT_UI_TEST_NO_BUNDLED_CHARTS"] == "1" {
             return ChartResources(bundleRoot: directory.appending(path: "missing-chart-bundle"))
@@ -116,7 +116,7 @@ struct NavigationFlightApp: App {
 
     private static var chartSnapshotDirectory: URL {
 #if DEBUG
-        if let id = ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] {
+        if let id = NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] {
             return URL.temporaryDirectory.appending(path: "\(id)-charts", directoryHint: .isDirectory)
         }
 #endif
@@ -127,13 +127,13 @@ struct NavigationFlightApp: App {
     private static func settingsStore() -> any SettingsStore {
         let directory: URL
 #if DEBUG
-        if let id = ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] {
+        if let id = NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] {
             directory = URL.temporaryDirectory.appending(path: "\(id)-settings", directoryHint: .isDirectory)
         } else {
             directory = settingsDirectory
         }
-        return DiskSettingsStore(directory: directory, failNextSaves: ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_SETTINGS_FAILURE_ONCE"] == "1" ? 1 : 0, beforeWrite: { _ in
-            if ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_SETTINGS_FAILURE"] == "1" {
+        return DiskSettingsStore(directory: directory, failNextSaves: NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_SETTINGS_FAILURE_ONCE"] == "1" ? 1 : 0, beforeWrite: { _ in
+            if NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_SETTINGS_FAILURE"] == "1" {
                 throw CocoaError(.fileWriteNoPermission)
             }
         })

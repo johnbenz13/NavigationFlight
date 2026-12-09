@@ -1,0 +1,170 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "741FE5DD-5557-47AD-9F88-DCC8AE2C02A5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "310 offscreen ended portrait_0_AE83440D-7B21-450B-816D-7E3A44DE592B.png",
+        "timestamp" : 1796852002.679
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "3627FB4E-0FF0-472A-8405-66F3D9EB4C9A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "310 offscreen active portrait_0_FF3948A5-EBD2-4992-8A62-63981A409732.png",
+        "timestamp" : 1796852000.782
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "7320F3E5-7E76-4BB2-9AB1-2B510980DC89.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "310 offscreen before portrait_0_C7C47BFC-DB83-4BE1-B4E9-1ECCA240C18D.png",
+        "timestamp" : 1796851998.059
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "A5B61F86-6353-46B0-82E3-BB39AF46FB40.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "310 off-track-visible ended portrait_0_4B72C184-ED14-4642-9FC9-62F40C4310C9.png",
+        "timestamp" : 1796851989.337
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "EE421DE7-F22C-44C5-8C67-FA60A26E9B67.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "310 off-track-visible active portrait_0_0647BABC-20E1-4CE9-AC36-1243AEC2D939.png",
+        "timestamp" : 1796851987.411
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "C41711C6-A325-40E7-A950-B401B162DD54.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "310 off-track-visible before portrait_0_8C8AE817-82E6-45B4-98AE-11E29D150E26.png",
+        "timestamp" : 1796851984.642
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "63DAC990-E943-455A-80EB-220FCD0D8D99.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "310 on-track ended portrait_0_F2512A7C-0CD0-4A48-A82F-481637FB7BA5.png",
+        "timestamp" : 1796851968.604
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "DFBEECD1-FC3C-475D-BEAF-6897BA0F9BB4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "310 on-track active portrait_0_17CE369C-B1B1-4AF8-A509-B50AFB5BA9DB.png",
+        "timestamp" : 1796851966.71
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "06F3B89A-B76B-404A-BBFD-348A68E349B5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "310 on-track before portrait_0_234B7C35-0FEC-4EA9-80BB-5A75134CF003.png",
+        "timestamp" : 1796851962.902
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B4FA493C-7122-4AED-834D-40C8940A2B7F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "310 offscreen ended portrait_0_882769ED-6277-42E5-AB7A-CBC3BB843C9A.png",
+        "timestamp" : 1796851950.6
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "734F1100-7D2C-480A-9E21-2DE58A63FF01.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "310 offscreen active portrait_0_AEF4E012-59E2-4D62-BAC2-7586C22E0007.png",
+        "timestamp" : 1796851948.811
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "E85A1D8C-210D-43E3-BEA0-2163B68B510E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "310 offscreen before portrait_0_61FE567D-09A1-41BB-8725-D508379F90E3.png",
+        "timestamp" : 1796851946.191
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "2B76EC2B-0491-45F4-AD25-2AC5BDC61933.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "310 off-track-visible ended portrait_0_1C116D9E-E511-458F-B05D-9E56A03E8597.png",
+        "timestamp" : 1796851937.747
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "EDABA4FE-15D1-44E0-812C-3B5AD5AFCFBE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "310 off-track-visible active portrait_0_C97238D8-7486-4F8A-A1B5-66D8CCE2057B.png",
+        "timestamp" : 1796851936.003
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B8D596F5-25CD-4F82-9BF4-4E914E2C085F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "310 off-track-visible before portrait_0_D3F69529-5EDC-4884-B5ED-7D822C41DE1A.png",
+        "timestamp" : 1796851933.296
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "AA1BB53A-1036-4254-852B-FBD793192C6B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "310 on-track ended portrait_0_D3688C95-3885-4F4B-8AF7-4CA99AFEAA80.png",
+        "timestamp" : 1796851917.196
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "76208946-9362-43AC-8A8D-68D9DA2D598B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "310 on-track active portrait_0_326B4B4B-119F-41E4-963F-403A181BA93A.png",
+        "timestamp" : 1796851915.427
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "39B6B090-3AB9-4E7C-B7D3-4C9691134E0C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "310 on-track before portrait_0_0051E0D9-E35D-4C05-AF87-8D291AD36FAA.png",
+        "timestamp" : 1796851911.661
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPositionCheckNavigationSchemesPortrait()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPositionCheckNavigationSchemesPortrait"
+  }
+]

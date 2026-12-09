@@ -9,6 +9,74 @@ import XCTest
 
 final class NavigationFlightUITests: ScopedUITestCase {
     @MainActor
+    func testPositionCheckNavigationSchemesPortrait() throws {
+        XCUIDevice.shared.orientation = .portrait
+        try verifyPositionCheckNavigationSchemes()
+    }
+
+    @MainActor
+    func testPositionCheckNavigationSchemesLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        try verifyPositionCheckNavigationSchemes()
+    }
+
+    @MainActor
+    private func verifyPositionCheckNavigationSchemes() throws {
+        let plan = try fixtureData(named: "llhz-llib-via-jerusalem-v7", directory: "V7/Official")
+        var commonCamera: [Double]?
+        for scenario in ["on-track", "off-track-visible", "offscreen"] {
+            let app = XCUIApplication()
+            app.launchEnvironment = [
+                "NAVIGATION_FLIGHT_POSITION_CHECK_FIXTURE": scenario,
+                "NAVIGATION_FLIGHT_UI_TEST_PLAN": plan.base64EncodedString(),
+                "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1"
+            ]
+            app.launchForTesting()
+            let control = app.descendants(matching: .any)["position-check-control"]
+            let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS 'Ready'"), object: control)
+            XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed)
+            XCTAssertFalse(app.buttons["start-leg"].exists)
+            XCTAssertFalse(control.label.contains("Active"))
+            XCTAssertTrue(app.buttons["waypoint-identified"].exists)
+            let map = app.descendants(matching: .any)["aviation-map"]
+            let camera = try settledCameraValues(of: map)
+            XCTAssertEqual(camera[2], 10.5, accuracy: 0.001)
+            XCTAssertEqual(camera[5], 0, "Fixture camera remains automatically owned")
+            if let commonCamera {
+                for index in 0..<5 { XCTAssertEqual(camera[index], commonCamera[index], accuracy: 0.00001) }
+            } else { commonCamera = camera }
+            let orientation = UIDevice.current.userInterfaceIdiom == .pad && XCUIDevice.shared.orientation.isLandscape ? "landscape" : "portrait"
+            captureEvidence("310 \(scenario) before \(orientation)")
+            control.press(forDuration: 1.1) // Existing threshold; shorter hold belongs to a later ticket.
+            XCTAssertTrue(control.label.contains("Active"))
+            if scenario == "on-track" {
+                XCTAssertTrue(app.staticTexts["ON TRACK"].waitForExistence(timeout: 3))
+            }
+            captureEvidence("310 \(scenario) active \(orientation)")
+            control.tap()
+            XCTAssertFalse(control.label.contains("Active"))
+            captureEvidence("310 \(scenario) ended \(orientation)")
+            if scenario == "on-track" {
+                app.buttons["waypoint-identified"].tap()
+                XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 3))
+                app.terminate()
+                app.launchForTesting()
+                let resetControl = app.descendants(matching: .any)["position-check-control"]
+                let resetReady = XCTNSPredicateExpectation(
+                    predicate: NSPredicate(format: "label CONTAINS 'Ready'"), object: resetControl
+                )
+                XCTAssertEqual(XCTWaiter.wait(for: [resetReady], timeout: 15), .completed)
+                XCTAssertTrue(app.buttons["waypoint-identified"].exists, "Relaunch discards the previous flight's identified state")
+                XCTAssertFalse(app.buttons["start-leg"].exists)
+                XCTAssertFalse(resetControl.label.contains("Active"))
+            }
+            app.terminate()
+        }
+    }
+
+    @MainActor
     func testContinuationReviewSummaryReturnAndRetry() throws {
         try verifyContinuationReviewRetry(fromSummary: true)
     }

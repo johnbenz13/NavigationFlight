@@ -63,7 +63,7 @@ struct RootView: View {
         let libraryDirectory: URL
         let recordingDirectory: URL
 #if DEBUG
-        let environment = ProcessInfo.processInfo.environment
+        let environment = NavigationFlightLaunch.environment
         if let libraryID = environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] {
             libraryDirectory = URL.temporaryDirectory.appending(path: libraryID, directoryHint: .isDirectory)
             recordingDirectory = URL.temporaryDirectory.appending(
@@ -105,7 +105,19 @@ struct RootView: View {
         } else {
             positionCheckTiming = .standard
         }
-        if let fixtureName = environment["NAVIGATION_FLIGHT_UI_TEST_POSITION_CHECK_STATE"],
+#if targetEnvironment(simulator)
+        let navigationFixture = PositionCheckNavigationFixture.current
+        let navigationSource: (any AircraftLocationSource)? = navigationFixture.flatMap { fixture in
+            fixture.plan.legs.first.map { leg in PositionCheckNavigationSource(
+                scenario: fixture.scenario, start: leg.departure.position, end: leg.arrival.position
+            ) }
+        }
+#else
+        let navigationSource: (any AircraftLocationSource)? = nil
+#endif
+        if let navigationSource {
+            locationService = AircraftLocationService(source: navigationSource)
+        } else if let fixtureName = environment["NAVIGATION_FLIGHT_UI_TEST_POSITION_CHECK_STATE"],
            let fixture = PositionCheckFixtureScenario(rawValue: fixtureName) {
             let delay = environment["NAVIGATION_FLIGHT_UI_TEST_POSITION_CHECK_FIXTURE_DELAY"]
                 .flatMap(Double.init)
@@ -153,7 +165,7 @@ struct RootView: View {
         let progressionPolicy: Flight.ProgressionPolicy
         var selectedAppSection = AppFeatureState.AppSection.flightPlans
 #if DEBUG
-        progressionPolicy = ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_PROGRESSION_POLICY"] == "manual"
+        progressionPolicy = NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_PROGRESSION_POLICY"] == "manual"
             ? .manualNextLeg
             : .automaticNextLeg
 #else
@@ -161,17 +173,17 @@ struct RootView: View {
 #endif
         var cockpit = CockpitFeatureState(progressionPolicy: progressionPolicy)
 #if DEBUG
-        if let encoded = ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_PLAN"],
+        if let encoded = NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_PLAN"],
            let data = Data(base64Encoded: encoded),
            let flightPlan = try? FPLNavDecoder().decode(data) {
             try? cockpit.accept(flightPlan, sourceData: data)
             selectedAppSection = .cockpit
         }
-        if let encoded = ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_LOADED_PLAN"],
+        if let encoded = NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_LOADED_PLAN"],
            let data = Data(base64Encoded: encoded),
            let flightPlan = try? FPLNavDecoder().decode(data) {
             try? cockpit.accept(flightPlan, sourceData: data)
-            if ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_PROTECTED_FLIGHT"] == "1" {
+            if NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_PROTECTED_FLIGHT"] == "1" {
                 try? cockpit.startLeg(at: Date(timeIntervalSince1970: 1_000))
             }
             selectedAppSection = .flightPlans
@@ -343,7 +355,7 @@ struct RootView: View {
                 }) {
                     throw FlightRecordingStoreError.operationFailed(id: nil)
                 }
-                if ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_PRESENTATION_FAILURE"] == "1",
+                if NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_PRESENTATION_FAILURE"] == "1",
                    event.payload == .cockpitPresentationChanged {
                     throw FlightRecordingStoreError.operationFailed(id: nil)
                 }
@@ -388,7 +400,7 @@ struct RootView: View {
             initialValue: FlightRecordingCoordinator(
                 store: recordingStore,
                 supplementalSensorSource: CoreMotionSupplementalSensorSource.shared,
-                arrivalShadowDirectory: ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"].map {
+                arrivalShadowDirectory: NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"].map {
                     URL.temporaryDirectory.appending(path: "\($0)-arrival-shadow", directoryHint: .isDirectory)
                 }
             )
@@ -484,7 +496,7 @@ struct RootView: View {
 #if DEBUG
             if let debugDebriefStore, !hasLoadedDebugDebrief {
                 do {
-                    let environment = ProcessInfo.processInfo.environment
+                    let environment = NavigationFlightLaunch.environment
                     guard let encoded = environment["NAVIGATION_FLIGHT_UI_TEST_PLAN"],
                           let template = Data(base64Encoded: encoded) else { throw DebriefAmendmentFixture.Failure.invalidTemplate }
                     try await DebriefAmendmentFixture.populate(store: debugDebriefStore, template: template,
@@ -496,7 +508,7 @@ struct RootView: View {
 #endif
             await settingsController.bootstrap()
 #if DEBUG
-            let environment = ProcessInfo.processInfo.environment
+            let environment = NavigationFlightLaunch.environment
             if environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] != nil,
                let scenario = environment["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_RECOVERY"],
                let encoded = environment["NAVIGATION_FLIGHT_UI_TEST_PLAN"], let data = Data(base64Encoded: encoded),
@@ -510,6 +522,7 @@ struct RootView: View {
             if flightRecoveryCoordinator.state == .loading {
                 await flightRecoveryCoordinator.bootstrap()
             }
+
         }
     }
 
@@ -569,17 +582,17 @@ struct RootView: View {
                     library: flightRecordingLibrary,
                     activeRecordingID: flightRecordingCoordinator.activeRecordingID ?? debugFlightsActiveRecordingID,
                     onContinue: continueFlightFromLibrary,
-                    exporter: ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_EXPORT_FAILURE"] == "1"
+                    exporter: NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_EXPORT_FAILURE"] == "1"
                         ? GPXExporter(temporaryDirectory: URL(fileURLWithPath: "/dev/null"))
                         : GPXExporter(
-                            preparationDelay: ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_EXPORT_DELAY"] == "1"
+                            preparationDelay: NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_EXPORT_DELAY"] == "1"
                                 ? .seconds(5)
                                 : .zero
                         ),
-                    diagnosticExporter: ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_EXPORT_FAILURE"] == "1"
+                    diagnosticExporter: NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_EXPORT_FAILURE"] == "1"
                         ? DiagnosticBundleExporter(temporaryDirectory: URL(fileURLWithPath: "/dev/null"))
                         : DiagnosticBundleExporter(
-                            preparationDelay: ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_EXPORT_DELAY"] == "1"
+                            preparationDelay: NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_EXPORT_DELAY"] == "1"
                                 ? .seconds(5)
                                 : .zero
                         )
@@ -687,6 +700,32 @@ struct RootView: View {
                 locationHub: locationService,
                 context: appState.cockpit.recordingCockpitContext
             )
+#if DEBUG && targetEnvironment(simulator)
+            if PositionCheckNavigationFixture.current != nil {
+                guard let flight = appState.cockpit.flight,
+                      let plan = appState.cockpit.flightPlan,
+                      flight.legState == .ready else { return }
+                do {
+                    let transition = try await flightRecordingCoordinator.startLeg(
+                        flight: flight,
+                        flightPlanSnapshot: RecordedFlightPlanSnapshot(
+                            id: plan.id, title: plan.title, legIDs: plan.legs.map(\.id),
+                            sourceData: appState.cockpit.flightPlanSourceData
+                        ),
+                        at: .now, recordingID: UUID(), eventIDs: [UUID(), UUID()],
+                        context: appState.cockpit.recordingCockpitContext,
+                        checklistSelection: settingsController.preferences.startChecklist
+                    )
+                    var cockpit = appState.cockpit
+                    cockpit.installCommittedFlight(transition.flight)
+                    cockpit.installCockpitContext(transition.cockpitContext)
+                    cockpit.collapseLegStartChecklist()
+                    appState.updateCockpit(cockpit)
+                } catch {
+                    preconditionFailure("Position Check fixture could not start its first leg: \(error)")
+                }
+            }
+#endif
 #if DEBUG
             if let debugRecordingStatus {
                 flightRecordingCoordinator.overrideStatusForTesting(debugRecordingStatus)
@@ -805,13 +844,13 @@ struct RootView: View {
             return ([], nil)
         }
         let baseDate = Date(timeIntervalSince1970: 1_794_000_000)
-        let debriefHasNoPosition = ProcessInfo.processInfo.environment[
+        let debriefHasNoPosition = NavigationFlightLaunch.environment[
             "NAVIGATION_FLIGHT_UI_TEST_DEBRIEF_NO_POSITION"
         ] == "1"
-        let usesShortDebrief = ProcessInfo.processInfo.environment[
+        let usesShortDebrief = NavigationFlightLaunch.environment[
             "NAVIGATION_FLIGHT_UI_TEST_SHORT_DEBRIEF"
         ] == "1"
-        let usesUnreliableCourse = ProcessInfo.processInfo.environment[
+        let usesUnreliableCourse = NavigationFlightLaunch.environment[
             "NAVIGATION_FLIGHT_UI_TEST_UNRELIABLE_COURSE"
         ] == "1"
         let completedFlightDuration = usesShortDebrief
@@ -1140,7 +1179,7 @@ struct RootView: View {
             return
         }
 #if DEBUG
-        let environment = ProcessInfo.processInfo.environment
+        let environment = NavigationFlightLaunch.environment
         let chartCatalog = environment["NAVIGATION_FLIGHT_UI_TEST_EMPTY_CHART_AERODROME"]
             .map { snapshot.catalog.fixtureWithoutCharts(for: $0) } ?? snapshot.catalog
         let resources = ChartResources(

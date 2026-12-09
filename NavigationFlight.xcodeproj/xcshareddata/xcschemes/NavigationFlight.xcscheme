@@ -28,8 +28,13 @@
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
       shouldUseLaunchSchemeArgsEnv = "YES">
       <TestPlans>
-         <TestPlanReference reference = "container:Routine.xctestplan" default = "YES"/>
-         <TestPlanReference reference = "container:Deferred.xctestplan"/>
+         <TestPlanReference
+            reference = "container:Routine.xctestplan"
+            default = "YES">
+         </TestPlanReference>
+         <TestPlanReference
+            reference = "container:Deferred.xctestplan">
+         </TestPlanReference>
       </TestPlans>
    </TestAction>
    <LaunchAction

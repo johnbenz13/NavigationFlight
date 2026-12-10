@@ -234,3 +234,28 @@ phone landscape skip**. Normal Xcode build passed. [Current acceptance mapping,
 original screenshots and live evidence](DISMISSAL.md) supersede the prior no-fit
 blocker and selected-callout-preservation claims. No behavior decision remains;
 human visual acceptance and delivery decisions remain separate.
+
+## Address review — Finding 1 (2026-12-10)
+
+Scope record: review comment 7576422462 on PR #317, reviewed/current head
+228bc7e75da4183bb63d22b955514198e593bf3f. One P2 finding: native SDK marker
+footprint disagrees by about five screen points at pitch0; retain full-marker,
+12-point margin, minimality and less-than-one-point assertions. Determine whether
+projection math, render settling or query oracle is responsible, then rerun all
+three pitches/asymmetric insets. Same default-size cockpit/Reduce Motion scope;
+no Larger Text, screen-reader audits or iPhone landscape. No UI redesign or
+behavior decision authorized. Tests-only fix requires focused native SDK tests
+and build; production geometry change additionally requires affected viewport
+fixtures on baseline layouts and new captures. Preserve the existing modified
+Off Track Visible shared scheme. Standing address-review authorization covers
+scoped fixes, verification, commit/push and mapped PR response; no merge/closure.
+Finding 1 initially open; human visual/product acceptance remains pending.
+
+Finding 1 final disposition: fixed and verified by correcting the directional
+sample, waiting for native idle and measuring actual icon+halo pixels rather
+than padded collision boxes. Production code unchanged. All four original edge
+assertions remain <1 point, with added exact 12-point native-margin and tighter-zoom
+rejection checks. Final 57 executions / 3 iterations pass (all 9 pitch cases), no failures
+or skips, no exclusions. Normal Xcode build passes. [Mapped remediation evidence](review-317/README.md)
+supersedes earlier feature-query-based one-point proof claims; original historical
+results remain retained. Existing Off Track Visible scheme edit is preserved.

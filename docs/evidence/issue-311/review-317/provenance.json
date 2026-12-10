@@ -1,0 +1,89 @@
+{
+  "result": "/private/tmp/NavigationFlight-317-verified.xcresult",
+  "resultInfoSHA256": "416d755ce7597f0bf4c987cc4ef8b2b059e95155e357445276bee77ef7c97ec5",
+  "device": "AP01-iPad-11-Reference, iPad Pro11-inch 4th generation, iOS27.2",
+  "scheme": "NavigationFlight \u2014 Position Check Offscreen",
+  "plan": "Routine",
+  "capture": "Original isolated native MLNMapView render after SDK idle;834x790 points/1668x1580 pixels;synthetic40-point square+51-point halo;map-only, not full-screen cockpit. No crop/postprocessing. Latest repetition selected; manifest retains all18 original captures.",
+  "selected": {
+    "tighter-pitch-0.0.png": {
+      "arguments": [
+        "0.0"
+      ],
+      "configurationName": "Routine",
+      "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+      "deviceName": "AP01-iPad-11-Reference",
+      "exportedFileName": "69762CE7-7B58-44F6-B5DB-743E4DBA60AF.png",
+      "isAssociatedWithFailure": false,
+      "repetitionNumber": 3,
+      "suggestedHumanReadableName": "SDK tighter marker pitch 0.0_0_5953952D-8E76-4E1B-8D08-D046ED4F5FDD.png",
+      "timestamp": 1796883724.775
+    },
+    "fitting-pitch-0.0.png": {
+      "arguments": [
+        "0.0"
+      ],
+      "configurationName": "Routine",
+      "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+      "deviceName": "AP01-iPad-11-Reference",
+      "exportedFileName": "E1065B77-EB06-4D1C-99D0-40538D034136.png",
+      "isAssociatedWithFailure": false,
+      "repetitionNumber": 3,
+      "suggestedHumanReadableName": "SDK full marker pitch 0.0_0_71FE4622-5E72-4DB5-9A03-8F5868E80599.png",
+      "timestamp": 1796883724.525
+    },
+    "tighter-pitch-24.0.png": {
+      "arguments": [
+        "24.0"
+      ],
+      "configurationName": "Routine",
+      "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+      "deviceName": "AP01-iPad-11-Reference",
+      "exportedFileName": "0F777D82-6457-43DF-89A5-D36C0223C3F4.png",
+      "isAssociatedWithFailure": false,
+      "repetitionNumber": 3,
+      "suggestedHumanReadableName": "SDK tighter marker pitch 24.0_0_FBFB5C3D-7C2D-454C-889E-BDB5B358DF8F.png",
+      "timestamp": 1796883727.939
+    },
+    "fitting-pitch-24.0.png": {
+      "arguments": [
+        "24.0"
+      ],
+      "configurationName": "Routine",
+      "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+      "deviceName": "AP01-iPad-11-Reference",
+      "exportedFileName": "6C5D576F-52DE-498A-9D11-459261EA6321.png",
+      "isAssociatedWithFailure": false,
+      "repetitionNumber": 3,
+      "suggestedHumanReadableName": "SDK full marker pitch 24.0_0_F90E70AF-1C24-45CB-9B38-C7A84C268468.png",
+      "timestamp": 1796883727.634
+    },
+    "tighter-pitch-45.0.png": {
+      "arguments": [
+        "45.0"
+      ],
+      "configurationName": "Routine",
+      "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+      "deviceName": "AP01-iPad-11-Reference",
+      "exportedFileName": "81DA1A24-358C-4438-A9CA-CF0B9CA0670B.png",
+      "isAssociatedWithFailure": false,
+      "repetitionNumber": 3,
+      "suggestedHumanReadableName": "SDK tighter marker pitch 45.0_0_9A10B706-F305-4A2C-9EE7-63582C70D6CF.png",
+      "timestamp": 1796883731.133
+    },
+    "fitting-pitch-45.0.png": {
+      "arguments": [
+        "45.0"
+      ],
+      "configurationName": "Routine",
+      "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+      "deviceName": "AP01-iPad-11-Reference",
+      "exportedFileName": "90AB2E14-7D7A-4C60-AE91-A877F159DBC6.png",
+      "isAssociatedWithFailure": false,
+      "repetitionNumber": 3,
+      "suggestedHumanReadableName": "SDK full marker pitch 45.0_0_4B01AB54-4390-4D17-ABCE-13AD132C4E2A.png",
+      "timestamp": 1796883730.872
+    }
+  },
+  "sourceInputs": "test-inputs.json"
+}

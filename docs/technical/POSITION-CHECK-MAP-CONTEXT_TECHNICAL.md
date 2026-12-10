@@ -330,8 +330,13 @@ The marker footprint projects the current packaged icon corners with GPS-course
 rotation, map pitch and the SDK symbol perspective compensation. The existing
 24-point halo plus 1.5-point stroke scales with apparent distance under pitch.
 The adapter derives screen camera distance from public SDK altitude,
-meters-per-point and pitch, preserving asymmetric insets. Native rendered-feature
-envelope integration checks constrain the result to one screen point.
+meters-per-point and pitch, preserving asymmetric insets. Native rendered-pixel envelope integration checks constrain the result to one
+screen point. The proof uses an eligible directional sample and asserts its
+40-point icon is the same type/size as the rendered fixture. It waits for SDK
+idle (including symbol fade), then measures both icon and halo pixels on an
+isolated native map. Feature-query/collision boxes are not a pixel oracle: they
+include symbol padding and use collision geometry. The full 12-point margin and
+rejection of a 0.01 tighter camera are also checked against native pixels.
 A 12-point margin surrounds this footprint; geographic uncertainty and the
 recovery intercept are absent from the search. The UI reports actual recovery,
 header, quick-focus, chooser, disclosure-strip and map-panel bounds through a

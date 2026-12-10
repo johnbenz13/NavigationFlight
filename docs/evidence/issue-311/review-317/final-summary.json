@@ -1,0 +1,52 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "modelName" : "iPad Pro (11-inch) (4th generation)",
+        "osBuildNumber" : "24B8117",
+        "osVersion" : "27.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 0,
+      "passedTests" : 57,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Routine"
+      }
+    }
+  ],
+  "environmentDescription" : "Routine · Built with macOS 27.2.1",
+  "expectedFailures" : 0,
+  "failedTests" : 0,
+  "finishTime" : 1796883731.577,
+  "passedTests" : 17,
+  "result" : "Passed",
+  "runtimeWarnings" : [
+
+  ],
+  "skippedTests" : 0,
+  "startTime" : 1796883713.571,
+  "statistics" : [
+    {
+      "subtitle" : "57 test runs",
+      "title" : "1 configuration ran with test repetitions"
+    },
+    {
+      "subtitle" : "9 test runs",
+      "title" : "1 test ran with dynamic parameters"
+    }
+  ],
+  "testFailures" : [
+
+  ],
+  "title" : "Test - NavigationFlight — Position Check Offscreen",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 17
+}

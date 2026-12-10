@@ -1,0 +1,23 @@
+{
+  "revision": "6c3ef54fad8f0921c11e1444e9c86545b7dc5e8b",
+  "device": "iPad Pro 11-inch portrait",
+  "fixture": "Shared Offscreen scheme real-chart active leg, default text size",
+  "sequence": "Before, active, tap-ended framing collapse",
+  "artifacts": [
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/DDAAF564-F318-475A-BE82-30AA1520CD48/DeviceInteractionSynthesize/issue148-23_59_04_644-screenshot.png",
+      "file": "issue148-23_59_04_644-screenshot.png",
+      "sha256": "9e98ed92e77deaf5f83c2b935542f9b9a9ecc6e0fd87d3e88734514df7d352f4"
+    },
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/DDAAF564-F318-475A-BE82-30AA1520CD48/DeviceInteractionSynthesize/issue148-23_59_14_951-screenshot.png",
+      "file": "issue148-23_59_14_951-screenshot.png",
+      "sha256": "c5a67b07ced06415b37f9fff2fdb85c61019bbf7018a44768782a547914b2884"
+    },
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/DDAAF564-F318-475A-BE82-30AA1520CD48/DeviceInteractionSynthesize/issue148-23_59_23_307-screenshot.png",
+      "file": "issue148-23_59_23_307-screenshot.png",
+      "sha256": "e82d40a003d90c0c079a32188e941eca32359cbad6693e02ca1571393d8382f6"
+    }
+  ]
+}

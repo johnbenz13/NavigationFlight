@@ -4,6 +4,36 @@ import Testing
 
 @Suite("Position Check state")
 struct PositionCheckStateTests {
+    @Test("Restart and every terminal exit retain A; recovered GPS never rediscloses")
+    func everyExitRetainsOriginal() throws {
+        let original = CockpitRestoration(camera: .init(center: .init(latitude: 32, longitude: 35),
+                                                       zoomLevel: 11, direction: 79, pitch: 24),
+                                          isCameraUserControlled: true, selectedCallout: nil,
+                                          focusRequest: .init(mode: .waypoint))
+        let active = PositionCheckState.idle.transition(
+            .holdCompleted(availability: .ready(sample()), restoration: original), now: .zero
+        ).state
+        let restarted = active.transition(
+            .restartHoldCompleted(availability: .ready(sample()), restoration: .empty), now: .seconds(2)
+        ).state
+        let session = try #require(restarted.activeSession)
+        #expect(session.restoration == original)
+        let exits: [PositionCheckIntent] = [
+            .end, .deadlineReached(session.generation),
+            .locationAvailabilityChanged(.unavailable(.signalLost)),
+            .locationAvailabilityChanged(.permissionRequired(.denied)),
+            .sceneBecameInactive, .cockpitDismissed, .activeFlightLost, .activeLegChanged
+        ]
+        for exit in exits {
+            let ended = restarted.transition(exit, now: .seconds(12))
+            #expect(ended.effect == .endDisclosure(restoration: original))
+            #expect(ended.state.activeSession == nil)
+            let recovered = ended.state.transition(.locationAvailabilityChanged(.ready(sample())), now: .seconds(13))
+            #expect(recovered.state.activeSession == nil)
+            #expect(recovered.effect == .none)
+        }
+    }
+
     @Test("A completed hold with a usable fix starts one disclosure session")
     func completedHoldStartsDisclosure() throws {
         let sample = sample()

@@ -83,7 +83,9 @@ nonisolated enum PositionCheckState: Equatable, Sendable {
         switch intent {
         case .holdCompleted(let availability, let restoration),
              .restartHoldCompleted(let availability, let restoration):
-            return start(availability: availability, restoration: restoration, now: now, timing: timing)
+            return start(availability: availability,
+                         restoration: activeSession?.restoration ?? acquisitionRequest?.restoration ?? restoration,
+                         now: now, timing: timing)
         case .cancel:
             guard case .acquiring = self else { return .unchanged(self) }
             return PositionCheckTransition(state: .idle, effect: .cancelDeadline)

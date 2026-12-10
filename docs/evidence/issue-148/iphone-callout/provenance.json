@@ -1,0 +1,130 @@
+{
+  "exportedAt": "2026-12-09T22:43:10.263221+00:00",
+  "originalResultBundle": "/private/tmp/NavigationFlight-148-renderer-offset-iphone.xcresult",
+  "resultInfoSHA256": "51fe426352c318cfbeb2364cb4f3ffc3a45d2c3ee02402cb5634a884cdbad3cc",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+          "deviceName": "AP01-iPhone-16-Pro",
+          "modelName": "iPhone 16 Pro",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 3,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796856122.642,
+    "passedTests": 3,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796855968.708,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 3
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "6c3ef54fad8f0921c11e1444e9c86545b7dc5e8b",
+    "status": " M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Cockpit/PositionCheck/PositionCheckCoordinator.swift\n M NavigationFlight/Features/Cockpit/PositionCheck/PositionCheckState.swift\n M NavigationFlight/Map/OfflineAviationMapView.swift\nAM NavigationFlight/Map/PositionCheckMapCameraSession.swift\n M NavigationFlightTests/PositionCheckCoordinatorTests.swift\nAM NavigationFlightTests/PositionCheckMapCameraSessionTests.swift\n M NavigationFlightTests/PositionCheckStateTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M NavigationFlightUITests/UITestInventory.swift\n M Routine.xctestplan\nAM docs/evidence/issue-148/README.md\n M scripts/ui-test-inventory.json\n?? docs/evidence/issue-148/SCREENSHOTS.md\n?? docs/evidence/issue-148/corrected-source.json\n?? docs/evidence/issue-148/corrected-source.patch\n?? docs/evidence/issue-148/final-source.json\n?? docs/evidence/issue-148/ipad-landscape/\n?? docs/evidence/issue-148/ipad-portrait/\n?? docs/evidence/issue-148/iphone-portrait/\n?? docs/evidence/issue-148/ui-candidate.patch\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "D95F2D86-66E7-4A93-ACCE-B244F60CCC24.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "148 portrait callout tap before_0_9558C505-1AB3-4254-BAD9-D73B38B0DE55.png",
+        "timestamp": 1796856029.676
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "670955f0d8501e5a909957758852d95b4170b02369ee70bc450818ea73683d43"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "AC7428E8-CF20-4287-8665-720CED027019.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "148 portrait callout tap active_0_A8B25C0A-7BC2-40CC-9B79-3BDBB157CE35.png",
+        "timestamp": 1796856034.293
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "61859a15b5e973e14d0979b8e2938a1fd9558658ddd161515850b59623593e3a"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "518F9A70-A196-4010-9897-C2EE7CFF1784.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "148 portrait callout tap restored_0_9E267E82-CBF3-4516-8F04-C01B20105AE7.png",
+        "timestamp": 1796856039.282
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "b0f55d5127d414e4df5b2db5a8ad0d9d7235871bbd21ddf3d32f04e4884ba801"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "58E50803-2ABE-45CC-8788-E2D9B72D00CF.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "148 portrait callout signal-loss restored_0_4DFA738F-1583-4672-B447-BCAD1416E514.png",
+        "timestamp": 1796856096.397
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "0b002f3654dec3f6281761773792665e2abf9dd5de5ff87411dda6e62bc4b5c7"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "6A734BF1-7E15-4264-B865-071B9E055029.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "148 portrait callout permission-loss restored_0_115126E2-4A1D-4B56-B105-211C98A8DE09.png",
+        "timestamp": 1796856121.123
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "043a4268e060def2504311dca25dbaccaa99e6d59fe5f257ed7876e85a32bc29"
+    }
+  ]
+}

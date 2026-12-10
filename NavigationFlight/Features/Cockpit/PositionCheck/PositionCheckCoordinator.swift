@@ -12,6 +12,7 @@ final class PositionCheckCoordinator {
     private(set) var state: PositionCheckState = .idle
     private(set) var remainingSeconds: Int?
     private(set) var pendingMapRestoration: PositionCheckMapRestorationCommand?
+    private(set) var contextRevision = UUID()
 
     private let now: @MainActor () -> Duration
     private let sleepUntil: @Sendable (Duration) async throws -> Void
@@ -45,11 +46,29 @@ final class PositionCheckCoordinator {
 
     @discardableResult
     func send(_ intent: PositionCheckIntent) -> PositionCheckEffect {
+        switch intent {
+        case .activeLegChanged, .activeFlightLost, .sceneBecameInactive, .cockpitDismissed:
+            contextRevision = UUID()
+        default:
+            break
+        }
+        let hadRequest = state.activeSession != nil || state.acquisitionRequest != nil
         let transition = state.transition(intent, now: now(), timing: timing)
         state = transition.state
+        if hadRequest, state.activeSession == nil, state.acquisitionRequest == nil {
+            // Tap, expiry, cancellation and source loss also invalidate an
+            // outstanding restart's asynchronous recording acknowledgement.
+            contextRevision = UUID()
+        }
         remainingSeconds = state.activeSession.map { remainingSeconds(until: $0.deadline) }
         apply(transition.effect)
         return transition.effect
+    }
+
+    @discardableResult
+    func acceptHold(_ intent: PositionCheckIntent, capturedContextRevision: UUID) -> PositionCheckEffect {
+        guard contextRevision == capturedContextRevision else { return .none }
+        return send(intent)
     }
 
     func recoveryOutcome(

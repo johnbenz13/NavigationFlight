@@ -1,0 +1,15 @@
+{
+  "NavigationFlight/Features/Cockpit/CockpitFeatureView.swift": "ace05a7eed6e81772cb100ca98c5213edcfd5a1a9641af03c356edec12988c32",
+  "NavigationFlight/Features/Cockpit/CockpitView.swift": "e30685a425597c03c90db6e89ca3d88739485d6ec25556a4dab9c60716997f45",
+  "NavigationFlight/Features/Cockpit/PositionCheck/PositionCheckCoordinator.swift": "57fa53c3d0e63436567b2e3c4790d197034b5ea927742df2cf30c53713850720",
+  "NavigationFlight/Features/Cockpit/PositionCheck/PositionCheckState.swift": "21a7d4fa6a2ae81dc46df7d4d6291ba8f8815e56a731997fef61916ffd2cc62c",
+  "NavigationFlight/Map/OfflineAviationMapView.swift": "fdda883790503991e4fc6ec10e0e76a7e804291625036d13de6db22bcab039e3",
+  "NavigationFlight/Map/PositionCheckMapCameraSession.swift": "abdcfefdb6ae73e8f5267b19b526284866bc5ebf6bedbf5aba8ef538112e19b7",
+  "NavigationFlightTests/PositionCheckCoordinatorTests.swift": "e829c0440dfb36c6c0e3944c777b3c86baf7276a982b77bb993985613d1508f9",
+  "NavigationFlightTests/PositionCheckMapCameraSessionTests.swift": "4cfd2cbc48f7d9999322bb500d0a16530b0da2a5eecea8b9681b2b0c3ddd9b90",
+  "NavigationFlightTests/PositionCheckStateTests.swift": "ea315809d35e77ccbcb9ee5ade4aced5e4547d369fd9bff1661a430de9663889",
+  "NavigationFlightUITests/NavigationFlightUITests.swift": "7dd9645b91e51b3aae36143a5914aa113591b18f54e8e451ca9f81addbb94a83",
+  "NavigationFlightUITests/UITestInventory.swift": "10d5780c18608d33025d32da16980800ee499a33ad91cb8f63efe4ffb6d18ecd",
+  "Routine.xctestplan": "1854bdff232ef51a843b2d2f48d0765b0fc692fd11d2d34aad958834f7804d88",
+  "scripts/ui-test-inventory.json": "5d8fb7a62fe7462c9b9f95eeb16ddf5942a634eab28dbfe539c705c2048cc7bb"
+}

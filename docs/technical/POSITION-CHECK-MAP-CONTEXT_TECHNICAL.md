@@ -1,6 +1,9 @@
 # Position Check map context — technical proposal
 
-Status: technical approach approved by John, 2026-12-09 ("Approved"). No implementation is included.
+Status: technical approach approved by John, 2026-12-09 ("Approved").
+Story #148 restoration is implemented for human acceptance; see the
+[implementation and verification record](../evidence/issue-148/README.md).
+The remaining visibility, hold-control and marker proposals below remain separate tickets.
 Inputs: [approved product](../features/POSITION-CHECK-MAP-CONTEXT_PLAN.md),
 [approved feature design](../features/POSITION-CHECK-MAP-CONTEXT_DESIGN.md),
 and [#148](https://github.com/johnbenz13/NavigationFlight/issues/148).

@@ -153,6 +153,21 @@ struct CockpitFeatureView: View {
                 }
                 recordPositionCheckEnd(sample: sample)
             }
+#if DEBUG && targetEnvironment(simulator)
+            .task(id: positionCheckCoordinator.state.activeSession?.generation) {
+                // Real-chart restoration automation: inject only after accepted
+                // disclosure, never relative to a variable launch/checklist delay.
+                guard PositionCheckNavigationFixture.current != nil,
+                      let generation = positionCheckCoordinator.state.activeSession?.generation,
+                      let exit = ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_POSITION_CHECK_EXIT"],
+                      exit == "signal-loss" || exit == "permission-loss" else { return }
+                do { try await Task.sleep(for: .seconds(3)) } catch { return }
+                guard positionCheckCoordinator.state.activeSession?.generation == generation else { return }
+                positionCheckCoordinator.send(.locationAvailabilityChanged(
+                    exit == "signal-loss" ? .unavailable(.signalLost) : .permissionRequired(.denied)
+                ))
+            }
+#endif
             .onChange(of: scenePhase) { _, phase in
                 if phase != .active {
                     endPositionCheck(.sceneBecameInactive)
@@ -1318,10 +1333,11 @@ struct CockpitFeatureView: View {
     private func handlePositionCheckAction(
         _ action: PositionCheckControlAction,
         restoration: CockpitRestoration
-    ) async {
+    ) async -> Bool {
         switch action {
         case .holdCompleted:
             let activeSession = positionCheckCoordinator.state.activeSession
+            let capturedContextRevision = positionCheckCoordinator.contextRevision
             do {
                 if let activeSession {
                     try await recordPositionCheckRestart(sample: PositionCheckRecordedSample(
@@ -1334,12 +1350,12 @@ struct CockpitFeatureView: View {
                 }
             } catch {
                 presentNavigationCommitFailure(activeSession == nil ? "Start Position Check" : "Restart Position Check")
-                return
+                return false
             }
             let intent: PositionCheckIntent = activeSession == nil
                 ? .holdCompleted(availability: locationAvailability, restoration: restoration)
                 : .restartHoldCompleted(availability: locationAvailability, restoration: restoration)
-            let effect = positionCheckCoordinator.send(intent)
+            let effect = positionCheckCoordinator.acceptHold(intent, capturedContextRevision: capturedContextRevision)
             if case .scheduleDeadline = effect {
                 pendingPositionCheckAcceptanceFeedback = true
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -1362,6 +1378,7 @@ struct CockpitFeatureView: View {
         case .dismiss:
             positionCheckCoordinator.send(.dismissFailure)
         }
+        return positionCheckCoordinator.state.activeSession != nil || positionCheckCoordinator.state.acquisitionRequest != nil
     }
 
     private func addingGPSDisclosure(

@@ -5,6 +5,48 @@ import Testing
 @MainActor
 @Suite("Position Check coordinator")
 struct PositionCheckCoordinatorTests {
+    @Test("An outstanding restart cannot redisclose after tap, expiry or source loss")
+    func delayedRestartCannotSurviveTerminalExit() throws {
+        for exit in 0..<4 {
+            let coordinator = makeCoordinator(clock: ManualPositionCheckClock())
+            coordinator.send(.holdCompleted(availability: .ready(sample()), restoration: .empty))
+            let captured = coordinator.contextRevision
+            let session = try #require(coordinator.state.activeSession)
+            let intents: [PositionCheckIntent] = [
+                .end, .deadlineReached(session.generation),
+                .locationAvailabilityChanged(.unavailable(.signalLost)),
+                .locationAvailabilityChanged(.permissionRequired(.denied))
+            ]
+            coordinator.send(intents[exit])
+            let command = coordinator.pendingMapRestoration
+            let effect = coordinator.acceptHold(
+                .restartHoldCompleted(availability: .ready(sample()), restoration: .empty),
+                capturedContextRevision: captured
+            )
+            #expect(effect == .none)
+            #expect(coordinator.state.activeSession == nil)
+            #expect(coordinator.remainingSeconds == nil)
+            #expect(coordinator.pendingMapRestoration == command)
+        }
+    }
+
+    @Test("A recording acknowledgement cannot start disclosure after the cockpit context exits")
+    func delayedHoldCannotSurviveContextExit() {
+        let coordinator = makeCoordinator(clock: ManualPositionCheckClock())
+        let captured = coordinator.contextRevision
+        coordinator.send(.cockpitDismissed)
+        let effect = coordinator.acceptHold(
+            .holdCompleted(availability: .ready(sample()), restoration: .empty), capturedContextRevision: captured
+        )
+        #expect(effect == .none)
+        #expect(coordinator.state.activeSession == nil)
+        #expect(coordinator.remainingSeconds == nil)
+        #expect(coordinator.pendingMapRestoration == nil)
+        coordinator.acceptHold(.holdCompleted(availability: .ready(sample()), restoration: .empty),
+                               capturedContextRevision: coordinator.contextRevision)
+        #expect(coordinator.state.activeSession != nil)
+    }
+
     @Test("Disclosure expires at exactly ten elapsed seconds")
     func disclosureDeadline() async throws {
         let clock = ManualPositionCheckClock()

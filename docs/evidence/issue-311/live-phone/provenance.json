@@ -1,0 +1,23 @@
+{
+  "sourceDirectory": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F1E0ED54-0420-4CEA-A26E-EF4CEDD47B42/DeviceInteractionSynthesize",
+  "captures": {
+    "offscreen-before": "02_59_36_548",
+    "offscreen-active": "02_59_38_110",
+    "offscreen-ended": "02_59_48_799",
+    "visible-before": "03_00_06_921",
+    "visible-active": "03_00_08_666",
+    "visible-ended": "03_00_20_289",
+    "on-track-before": "03_00_31_704",
+    "on-track-active": "03_00_33_417",
+    "on-track-ended": "03_00_40_881",
+    "motion-off-original": "03_00_42_146",
+    "motion-on": "03_01_09_943",
+    "motion-before": "03_01_17_899",
+    "motion-active": "03_01_19_547",
+    "motion-ended": "03_01_29_676",
+    "motion-off-restored": "03_01_41_310"
+  },
+  "device": "AP01-iPhone-16-Pro",
+  "settings": "default text size; portrait; Reduce Motion original OFF \u2192 ON \u2192 restored OFF",
+  "sourceInputs": "../final-inputs.json"
+}

@@ -1,0 +1,6 @@
+{
+  "originalExportName": "source.patch",
+  "storedName": "source.patch.gz",
+  "originalSHA256": "3c629235f49c9742523e281368796f6bf699f5a507e3af4826cf66fa1997ec2a",
+  "reason": "Lossless storage preserves original diff context whitespace; decompress before inspecting/applying."
+}

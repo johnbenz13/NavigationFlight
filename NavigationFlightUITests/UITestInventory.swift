@@ -243,6 +243,8 @@ enum UITestInventory {
         "NavigationFlightUITests/testPositionCheckRestoresRealChartPortrait()",
         "NavigationFlightUITests/testPositionCheckRestoresSelectedCallout()",
         "NavigationFlightUITests/testPositionCheckSignalLossClearsDisclosureAndPreservesManualControls()",
+        "NavigationFlightUITests/testPositionCheckViewportLandscape()",
+        "NavigationFlightUITests/testPositionCheckViewportPortrait()",
         "NavigationFlightUITests/testPreparedGapAndResumedRecordingStatesHidePosition()",
         "NavigationFlightUITests/testPreparedPhaseDisclosureBeforeStartLeg()",
         "NavigationFlightUITests/testPreparedPhaseDisclosureBeforeStartLegLandscape()",

@@ -302,3 +302,55 @@ Exact fixture constants, SDK projection behavior under pitch/insets and in-place
 annotation restoration require implementation-time checks. These are identified
 risks, not verified results. No app build, application test, simulator session,
 resource/project change, commit or push has occurred in this planning stage.
+
+## Story 2 implementation — #311
+
+`PositionCheckViewportPolicy` is a pure geometry search. It checks the current
+full marker first and returns `unchanged` without searching or setting a camera.
+Its candidate adapter, `PositionCheckCandidateProjection`, snapshots the live
+MapLibre camera, effective edge insets and map frame for one synchronous
+calculation. It changes only candidate altitude on `MLNMapProjection`; the visible
+map remains untouched until one chosen camera is applied immediately. Altitude
+scales by `2^(currentZoom - candidateZoom)` at the fixed latitude/pitch/frame.
+SDK integration tests verify actual projected positions and zoom at 0°, 24° and
+45° pitch with asymmetric content/camera insets.
+
+The marker footprint projects the current packaged icon corners with GPS-course
+rotation, map pitch and the SDK symbol perspective compensation. The existing
+24-point halo plus 1.5-point stroke scales with apparent distance under pitch.
+The adapter derives screen camera distance from public SDK altitude,
+meters-per-point and pitch, preserving asymmetric insets. Native rendered-feature
+envelope integration checks constrain the result to one screen point.
+A 12-point margin surrounds this footprint; geographic uncertainty and the
+recovery intercept are absent from the search. The UI reports actual recovery,
+header, quick-focus, chooser, disclosure-strip and map-panel bounds through a
+named map-coordinate preference. The adapter adds visible native map chrome and
+projects native callout rectangles at each candidate camera. The map bounds
+already exclude the adjacent cockpit console.
+
+The search scans from the tightest camera toward the SDK minimum zoom in 0.005
+zoom increments, isolating the first feasible interval before twelve refinement
+steps. This avoids assuming visibility is monotonic across occlusions. Feasible
+intervals narrower than the sampling resolution remain a precision limit; tests
+require both a fitting candidate and rejection of a 0.01 tighter candidate.
+`deferredLayout` never fits a zero-sized viewport; `cannotFit` never pans,
+rotates or changes padding. Supported-layout conflicts must be recorded for the
+owner before accepting a fallback.
+
+The existing scene-owned camera session now holds a synchronous sticky manual
+override. Actual map gestures set it before queued ownership publication; explicit
+pilot focus commands also set it. Restart retains it and original A; restoration
+clears it for the next check. Visible disclosure no longer clears selected
+callouts or camera ownership. Settled capture avoids reapplying the camera;
+in-flight transitions still freeze at their live viewpoint. Other focus modes
+retain their established implementation.
+
+Runtime verification and acceptance status: [issue 311 evidence](../evidence/issue-311/README.md).
+
+The pinned SDK's [circle shader](https://github.com/maplibre/maplibre-native/blob/ios-v6.31.0/shaders/circle.vertex.glsl)
+and [symbol shader](https://github.com/maplibre/maplibre-native/blob/ios-v6.31.0/shaders/symbol_icon.vertex.glsl)
+(and matching Metal implementations) define the perspective rules used here.
+Do not replace these with a constant-size screen rectangle for pitched maps.
+The [transform](https://github.com/maplibre/maplibre-native/blob/ios-v6.31.0/src/mln/map/transform_state.cpp)
+defines camera-to-center distance; the adapter uses public camera values rather
+than hard-coding its field of view.

@@ -1,0 +1,78 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "modelName" : "iPad Pro (11-inch) (4th generation)",
+        "osBuildNumber" : "24B8117",
+        "osVersion" : "27.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 0,
+      "passedTests" : 28,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Routine"
+      }
+    },
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "modelName" : "iPhone 16 Pro",
+        "osBuildNumber" : "24B8117",
+        "osVersion" : "27.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 1,
+      "passedTests" : 25,
+      "skippedTests" : 2,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Routine"
+      }
+    }
+  ],
+  "environmentDescription" : "NavigationFlight · Built with macOS 27.2.1",
+  "expectedFailures" : 0,
+  "failedTests" : 1,
+  "finishTime" : 1796863291.104,
+  "passedTests" : 25,
+  "result" : "Failed",
+  "runtimeWarnings" : [
+
+  ],
+  "skippedTests" : 0,
+  "startTime" : 1796863267.388,
+  "statistics" : [
+    {
+      "subtitle" : "56 test runs",
+      "title" : "26 tests ran on 2 devices"
+    },
+    {
+      "subtitle" : "6 test runs",
+      "title" : "1 test ran with dynamic parameters"
+    }
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertEqual failed: (\"Optional(\"cannotFit\")\") is not equal to (\"Optional(\"unchanged\")\") - Stationary fresh fixes must settle without churn",
+      "targetName" : "NavigationFlightUITests",
+      "testIdentifier" : 26,
+      "testIdentifierString" : "NavigationFlightUITests/testPositionCheckViewportPortrait()",
+      "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPositionCheckViewportPortrait",
+      "testName" : "testPositionCheckViewportPortrait()"
+    }
+  ],
+  "title" : "Test - NavigationFlight",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 26
+}

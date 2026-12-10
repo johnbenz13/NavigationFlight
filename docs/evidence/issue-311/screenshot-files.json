@@ -1,0 +1,44 @@
+{
+  "ipad-portrait": {
+    "311 offscreen portrait restored": "A0C57957-445D-41DF-9C28-3D5E537B983C.png",
+    "311 offscreen portrait manual restarted": "50648070-AE6C-49D8-A60C-99EAC9D82AEC.png",
+    "311 offscreen portrait active": "60C94609-A87B-4CE3-B593-55704E73AAC7.png",
+    "311 offscreen portrait before": "5EA6EC2C-5033-45D5-8865-2AAF6D3CACCE.png",
+    "311 off-track-visible portrait restored": "8C909C73-1A05-4B43-AD73-24B99BE393E9.png",
+    "311 off-track-visible portrait manual restarted": "9D744DE6-6C96-427F-B33B-8B71B00019FA.png",
+    "311 off-track-visible portrait active": "BF20C18A-D650-4FB7-BDC3-C05390E1290B.png",
+    "311 off-track-visible portrait before": "922C73F8-76B0-47F9-8FC6-6D27A95E0192.png",
+    "311 on-track portrait restored": "605831C2-E4F8-4329-896A-A1F68D5FF63F.png",
+    "311 on-track portrait manual restarted": "83DB3CF0-B635-45BF-8F8B-6D4A66249D48.png",
+    "311 on-track portrait active": "E43C5921-AEC0-41C6-B203-4CE7F6FEE305.png",
+    "311 on-track portrait before": "58BE70CA-3FCE-406B-B2ED-846079C99A25.png"
+  },
+  "ipad-landscape": {
+    "311 offscreen landscape restored": "16804DB2-0DEC-417F-9D91-53C041B41C3C.png",
+    "311 offscreen landscape manual restarted": "919CAB9D-17EB-410A-905D-45A3C3674557.png",
+    "311 offscreen landscape active": "41F6D733-5C06-4966-B779-2E5692EAB4B1.png",
+    "311 offscreen landscape before": "82AF90CF-D197-47A0-9197-45C16B6CD169.png",
+    "311 off-track-visible landscape restored": "7436C6CE-C676-40C8-A715-8500E85C3096.png",
+    "311 off-track-visible landscape manual restarted": "27A9B5BD-5746-4747-AEFA-75D026AE2612.png",
+    "311 off-track-visible landscape active": "2ECCBF44-3FB2-497A-A78B-0FC7F24EF6DE.png",
+    "311 off-track-visible landscape before": "469D93F8-3F9F-43EA-93DC-F8C6F18D0F65.png",
+    "311 on-track landscape restored": "60FC1B4C-3517-4C88-AE42-06618E9F0B65.png",
+    "311 on-track landscape manual restarted": "CEA5876A-EEE2-4133-B7D4-4D15B7A1FF7D.png",
+    "311 on-track landscape active": "19D3EE5C-DF22-4AB8-9CE2-695EC7AB6DE9.png",
+    "311 on-track landscape before": "C1E3A710-8DB0-48E7-827A-7F3D59DF074C.png"
+  },
+  "iphone-portrait": {
+    "311 offscreen portrait restored": "8F3F3A3A-89F6-4BC9-B6FD-6E96575B33A9.png",
+    "311 offscreen portrait manual restarted": "B8750DFB-C6F9-4145-824D-8CE7739951CA.png",
+    "311 offscreen portrait active": "929429AA-1E24-4CBA-ACDB-A2F554B2470B.png",
+    "311 offscreen portrait before": "6562E080-928A-4F97-93F5-A52C277AEEF0.png",
+    "311 off-track-visible portrait restored": "2AB990AC-6486-4CED-80FD-C3234F90224F.png",
+    "311 off-track-visible portrait manual restarted": "7F31ADA5-631E-4914-8C17-6B9D336AC84B.png",
+    "311 off-track-visible portrait active": "24214F9C-3DBE-4629-AA69-50C6D5E70912.png",
+    "311 off-track-visible portrait before": "E0847F01-E39B-4EE2-AD65-E04B4BC4D0D1.png",
+    "311 on-track portrait restored": "F60D538A-322C-40D0-A04D-B7DA7E8A48F7.png",
+    "311 on-track portrait manual restarted": "7C7C2CE1-6BF7-44E1-8B95-0F27A36E3DBF.png",
+    "311 on-track portrait active": "F7CC466B-03B4-4445-98B2-1EF0DE2E71FE.png",
+    "311 on-track portrait before": "18767E9B-B9C6-4ECB-A3DF-AE34484BFC37.png"
+  }
+}

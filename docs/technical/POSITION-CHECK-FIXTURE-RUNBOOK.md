@@ -1,8 +1,8 @@
 # Position Check simulator flights
 
 These shared schemes are the reusable fixture delivery for [#310](https://github.com/johnbenz13/NavigationFlight/issues/310).
-They exercise the existing Position Check implementation. Restoration (#148),
-minimal zoom-out, shorter hold and the new aircraft marker have separate tickets.
+Restoration (#148) and minimum zoom-out (#311) use these fixtures. Shorter hold
+and the new aircraft marker remain separate tickets (#312/#313).
 
 ## Run and reset
 
@@ -26,15 +26,20 @@ minimal zoom-out, shorter hold and the new aircraft marker have separate tickets
 
 | Scheme suffix | Before activation | After holding, under current behavior |
 | --- | --- | --- |
-| On Track | Undisclosed sample lies on the active leg, inside the map | ON TRACK; no corrective vector |
-| Off Track Visible | Sample is 1.5 km laterally off-leg; complete marker envelope fits the original map | Position/recovery appears; legacy automatic fitting may still move the camera |
-| Offscreen | Sample is 40 km laterally off-leg, outside the original map | Position appears after legacy fitting; extreme displacement may suppress recovery guidance |
+| On Track | Undisclosed sample lies on the active leg, inside the map | ON TRACK; no corrective vector; camera stays unchanged |
+| Off Track Visible | Sample is 1.5 km laterally off-leg; complete marker envelope fits the original map | Position/recovery appears without changing the camera, ownership or selected callout |
+| Offscreen | Sample is 40 km laterally off-leg, outside the original map | Minimum zoom-out with fixed center/bearing/pitch; extreme displacement may suppress recovery guidance |
 
-The visible/offscreen predicates concern the **pre-check** map. The current
-implementation automatically fits aircraft/recovery and may recreate/refit the
-map on exit. Those known behavior defects are not fixture acceptance failures.
-Do not interpret these schemes as proof that #148 or the later behavior stories
-are fixed. Camera equality and the new marker need their own later evidence.
+The visible/offscreen predicates concern the **pre-check** map. After disclosure,
+only the complete marker (including its existing halo) plus a 12-point margin must
+fit outside measured card/chrome/callout occlusion. Neither the accuracy circle
+nor recovery endpoint controls the fit. Fresh fixes may zoom out further; no
+fix zooms in. Manually pan/zoom during a check, then hold again to restart: GPS
+continues updating but automatic camera adjustment stays disabled. Tap to end or
+wait for expiry: original camera A returns, discarding temporary B/C. Relaunch
+resets the fixture for another attempt. See [#311 evidence](../evidence/issue-311/README.md)
+for exact observations, screenshots and remaining acceptance; the new marker and
+0.5-second activation are outside this increment.
 
 ## Source of truth
 

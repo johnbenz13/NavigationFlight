@@ -1,0 +1,122 @@
+{
+  "active": {
+    "annotations": [
+      "DestinationCalloutAnnotation/32.11027777999999/34.7625",
+      "EndpointAnnotation/32.11027777999999/34.7625",
+      "EndpointAnnotation/32.21055555999999/34.80722222",
+      "MinuteLabelAnnotation/32.116910940544734/34.76545827914397",
+      "MinuteLabelAnnotation/32.163733250272365/34.786340249571985"
+    ],
+    "calloutFrames": [
+      [
+        65,
+        158,
+        344,
+        330
+      ]
+    ],
+    "camera": [
+      32.11027778000001,
+      34.76249999999996,
+      10.5,
+      200.69604323874748,
+      0,
+      67488.60960466531
+    ],
+    "cameraEdgeInsets": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "contentInset": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "gpsSources": [],
+    "manualOverride": false,
+    "renderer": "F822AFE0-857E-46FF-AF5E-AC2F257BEA07",
+    "userControlled": false,
+    "viewportExclusions": [
+      [
+        20,
+        20,
+        794,
+        60
+      ],
+      [
+        20,
+        80,
+        284,
+        118
+      ],
+      [
+        0,
+        730,
+        834,
+        48
+      ]
+    ],
+    "viewportResult": "unchanged",
+    "viewportSetters": 0
+  },
+  "original": {
+    "annotations": [
+      "DestinationCalloutAnnotation/32.11027777999999/34.7625",
+      "EndpointAnnotation/32.11027777999999/34.7625",
+      "EndpointAnnotation/32.21055555999999/34.80722222",
+      "MinuteLabelAnnotation/32.116910940544734/34.76545827914397",
+      "MinuteLabelAnnotation/32.163733250272365/34.786340249571985"
+    ],
+    "calloutFrames": [
+      [
+        64.99999999989939,
+        158,
+        344,
+        330
+      ]
+    ],
+    "camera": [
+      32.11027778000001,
+      34.76249999999996,
+      10.5,
+      200.69604323874748,
+      0,
+      67488.60960466531
+    ],
+    "cameraEdgeInsets": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "contentInset": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "gpsSources": [],
+    "manualOverride": false,
+    "renderer": "F822AFE0-857E-46FF-AF5E-AC2F257BEA07",
+    "userControlled": false,
+    "viewportExclusions": [
+      [
+        20,
+        20,
+        794,
+        60
+      ],
+      [
+        0,
+        730,
+        834,
+        48
+      ]
+    ],
+    "viewportResult": "none",
+    "viewportSetters": 0
+  }
+}

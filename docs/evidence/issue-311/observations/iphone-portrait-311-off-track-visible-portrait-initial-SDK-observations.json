@@ -1,0 +1,94 @@
+{
+  "active": {
+    "annotations": [
+      "EndpointAnnotation/32.11027777999999/34.7625",
+      "EndpointAnnotation/32.21055555999999/34.80722222",
+      "MinuteLabelAnnotation/32.116910940544734/34.76545827914397",
+      "MinuteLabelAnnotation/32.163733250272365/34.786340249571985"
+    ],
+    "calloutFrames": [],
+    "camera": [
+      32.16041863626415,
+      34.78484880626888,
+      10.5,
+      200.69604323874748,
+      0,
+      38507.13368874988
+    ],
+    "cameraEdgeInsets": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "contentInset": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "gpsSources": [],
+    "manualOverride": false,
+    "renderer": "E6FB4EAB-DB62-4976-A9A6-BFEFBC7DB93A",
+    "userControlled": false,
+    "viewportExclusions": [
+      [
+        12,
+        58,
+        284,
+        118
+      ],
+      [
+        0,
+        391,
+        402,
+        48
+      ]
+    ],
+    "viewportResult": "unchanged",
+    "viewportSetters": 0
+  },
+  "original": {
+    "annotations": [
+      "EndpointAnnotation/32.11027777999999/34.7625",
+      "EndpointAnnotation/32.21055555999999/34.80722222",
+      "MinuteLabelAnnotation/32.116910940544734/34.76545827914397",
+      "MinuteLabelAnnotation/32.163733250272365/34.786340249571985"
+    ],
+    "calloutFrames": [],
+    "camera": [
+      32.16041863626415,
+      34.78484880626888,
+      10.5,
+      200.69604323874748,
+      0,
+      38507.13368874988
+    ],
+    "cameraEdgeInsets": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "contentInset": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "gpsSources": [],
+    "manualOverride": false,
+    "renderer": "E6FB4EAB-DB62-4976-A9A6-BFEFBC7DB93A",
+    "userControlled": false,
+    "viewportExclusions": [
+      [
+        0,
+        391,
+        402,
+        48
+      ]
+    ],
+    "viewportResult": "none",
+    "viewportSetters": 0
+  }
+}

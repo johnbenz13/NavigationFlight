@@ -1,0 +1,7 @@
+{
+  "result": "/private/tmp/NavigationFlight-311-final-matrix.xcresult",
+  "attachment": "29EFF6DF-AEBB-45C3-B7A2-514A9F91E176.png",
+  "state": "before activation; failing test stopped before active screenshot",
+  "inputs": "../matrix-inputs.json",
+  "difference": "Predates final pitch footprint refinement and explicit Next-leg override hooks; not final-source acceptance"
+}

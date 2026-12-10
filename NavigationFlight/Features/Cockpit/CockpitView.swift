@@ -306,6 +306,7 @@ struct CockpitView: View {
         return pendingAmendmentConfirmation.map(PendingAmendmentDialog.Content.confirm)
     }
     @State private var mapHeaderHeight: CGFloat = 0
+    @State private var positionCheckMapExclusions: [CGRect] = []
     @State private var mapStyleReloadStatusForUITests = "Not reloaded"
 #if DEBUG
     @State private var rasterProof = MapRasterProof.launchFixture()
@@ -652,19 +653,8 @@ struct CockpitView: View {
         }
         .onChange(of: cockpitPresentationState.mapFocusRequest) { _, request in
             if let request {
+                positionCheckCameraSession.manualCameraInput()
                 mapFocusRequest = request
-            }
-        }
-        .onChange(of: mapPresentation.gpsDisclosureOverlay) { oldValue, newValue in
-            if !isEditingRouteAmendment, let newValue, oldValue == nil {
-                selectedMapCallout = nil
-                isMapCameraUserControlled = false
-                mapFocusRequest = AviationMapFocusRequest(
-                    mode: .positionCheck(
-                        aircraft: newValue.coordinate,
-                        intercept: newValue.interceptCoordinate
-                    )
-                )
             }
         }
         .onChange(of: positionCheckMapRestoration, initial: true) { _, command in
@@ -946,6 +936,7 @@ struct CockpitView: View {
                 onMapInteraction: mapInteractionOccurred,
                 styleReloadStatusForUITests: $mapStyleReloadStatusForUITests,
                 positionCheckCameraSession: positionCheckCameraSession,
+                positionCheckMapExclusions: positionCheckMapExclusions,
                 positionCheckRestorationCommand: preparedPositionCheckRestoration,
                 onPositionCheckRestored: { id in
                     guard preparedPositionCheckRestoration?.id == id else { return }
@@ -1008,6 +999,7 @@ struct CockpitView: View {
             navigationMapOverlays(mapWidth: mapWidth)
             if !isEditingRouteAmendment, let recovery = positionCheck?.recovery {
                 PositionCheckRecoveryGuidanceView(recovery: recovery)
+                    .positionCheckMapOcclusion()
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .padding(.leading, horizontalSizeClass == .compact ? 12 : 20)
                     .padding(.top, horizontalSizeClass == .compact ? 58 : 80)
@@ -1039,6 +1031,7 @@ struct CockpitView: View {
                     },
                     onNextLeg: { cockpitPresentationState.setNextLegPresented(true) }
                 )
+                .positionCheckMapOcclusion()
                 .padding(.bottom, 12)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             }
@@ -1048,12 +1041,15 @@ struct CockpitView: View {
                     .frame(maxHeight: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: 20))
                     .shadow(color: .black.opacity(0.18), radius: 12, y: 8)
+                    .positionCheckMapOcclusion()
                     .padding(.vertical, 18)
                     .padding(.trailing, 18)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .accessibilitySortPriority(95)
             }
         }
+        .coordinateSpace(.named("position-check-map"))
+        .onPreferenceChange(PositionCheckMapOcclusion.self) { positionCheckMapExclusions = $0 }
         .clipped()
 #if DEBUG
         .overlay(alignment: .bottomTrailing) {
@@ -1083,6 +1079,7 @@ struct CockpitView: View {
                             .fill(Color(.systemBackground))
                             .shadow(color: .black.opacity(0.18), radius: 6, y: 3)
                     }
+                    .positionCheckMapOcclusion()
                     .padding(.bottom, 12)
                     .padding(.top, 195)
                     .padding(.trailing, 72)
@@ -1096,6 +1093,7 @@ struct CockpitView: View {
                     showsNavigationMapLayers: navigationMaps != nil,
                     onShowMapChooser: { toggleNavigationMapChooser() }
                 )
+                .positionCheckMapOcclusion()
                 .padding(.top, horizontalSizeClass == .compact ? 72 : 100)
                 .padding(.trailing, horizontalSizeClass == .compact ? 12 : 20)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
@@ -1109,6 +1107,7 @@ struct CockpitView: View {
         return VStack(spacing: 8) {
             if let progressionNotice, !progressionNotice.supportsUndo {
                 ProgressionNoticeBanner(notice: progressionNotice, expiresAt: nil, now: .now, onUndo: {})
+                    .positionCheckMapOcclusion()
                     .padding(.horizontal, 18)
             }
             if let mapNotice {
@@ -1116,6 +1115,7 @@ struct CockpitView: View {
                     notice: mapNotice, onDismiss: { navigationMaps?.dismissSelectionNotice() },
                     canOpenDownloads: onOpenDownloads != nil, onOpenDownloads: { onOpenDownloads?() }
                 )
+                .positionCheckMapOcclusion()
                 .padding(.horizontal, 12)
             }
         }
@@ -1247,6 +1247,7 @@ struct CockpitView: View {
     }
 
     private func focusMap(_ mode: AviationMapFocusMode) {
+        positionCheckCameraSession.manualCameraInput()
         isMapCameraUserControlled = false
         mapFocusRequest = AviationMapFocusRequest(mode: mode)
     }
@@ -1336,6 +1337,7 @@ struct CockpitView: View {
     }
 
     private func showNextLegOnMap() {
+        positionCheckCameraSession.manualCameraInput()
         cockpitPresentationState.setNextLegMapPreviewPresented(true)
         if let request = cockpitPresentationState.mapFocusRequest {
             mapFocusRequest = request
@@ -1402,6 +1404,7 @@ struct CockpitView: View {
             .padding(.vertical, 5)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
             .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(.primary.opacity(0.08)) }
+            .positionCheckMapOcclusion()
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                 mapHeaderHeight = height + 12
             }
@@ -1425,6 +1428,7 @@ struct CockpitView: View {
                     .strokeBorder(.primary.opacity(0.08))
                     .allowsHitTesting(false)
             }
+            .positionCheckMapOcclusion()
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { mapHeaderHeight = $0 + 20 }
             .frame(maxHeight: .infinity, alignment: .top).padding(20)
         }
@@ -3547,6 +3551,7 @@ struct CockpitView: View {
             }?.coordinate
         }
         if let coordinate {
+            positionCheckCameraSession.manualCameraInput()
             mapFocusRequest = AviationMapFocusRequest(mode: .timingTarget(coordinate))
         }
     }
@@ -3856,6 +3861,7 @@ private struct LegStartChecklistOverlay: View {
                                 onCollapse: onCollapse,
                                 onNoted: onNoted
                             )
+                            .positionCheckMapOcclusion()
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                         }
                     }

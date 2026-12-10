@@ -1,0 +1,142 @@
+{
+  "exportedAt": "2026-12-10T05:29:10.031326+00:00",
+  "originalResultBundle": "/private/tmp/NavigationFlight-311-dismiss-v2.xcresult",
+  "resultInfoSHA256": "fb85e7ed805cd627d871f4c5de397c574ec59b33722954ca10146349ba04e3a0",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 40,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      },
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+          "deviceName": "AP01-iPhone-16-Pro",
+          "modelName": "iPhone 16 Pro",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 39,
+        "skippedTests": 1,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "NavigationFlight \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796880136.215,
+    "passedTests": 30,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796880107.893,
+    "statistics": [
+      {
+        "subtitle": "80 test runs",
+        "title": "30 tests ran on 2 devices"
+      },
+      {
+        "subtitle": "26 test runs",
+        "title": "3 tests ran with dynamic parameters"
+      }
+    ],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 30
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "e921f46b625c6c4262eec0ce9234dc24d0de5a3b",
+    "status": " M NavigationFlight/Features/Cockpit/CockpitPresentationState.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Cockpit/PositionCheck/PositionCheckControl.swift\nA  NavigationFlight/Features/Cockpit/PositionCheck/PositionCheckControlHitRegion.swift\n M NavigationFlightTests/CockpitPresentationStateTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M NavigationFlightUITests/UITestInventory.swift\n M Routine.xctestplan\n M docs/evidence/issue-311/README.md\n M docs/technical/POSITION-CHECK-FIXTURE-RUNBOOK.md\n M docs/technical/POSITION-CHECK-MAP-CONTEXT_TECHNICAL.md\n M scripts/ui-test-inventory.json\n?? docs/evidence/issue-311/dismiss-callout/\n?? docs/evidence/issue-311/dismiss-final-inputs.json\n?? docs/evidence/issue-311/dismiss-final-summary.json\n?? docs/evidence/issue-311/dismiss-initial-failure-summary.json\n?? docs/evidence/issue-311/dismiss-inputs.json\n?? docs/evidence/issue-311/dismiss-landscape/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckCancelsSelectedCallout()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "B1C99580-90BE-4648-9BF6-C7AAEB7649BB.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "148 portrait canceled-callout expiry active_0_ED8DBAE5-40A6-4381-A47A-5F5DB5769851.png",
+        "timestamp": 1796880193.238
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "cbadc617cccc22b5fa4e0f91738e5aaaf849d913eda16f61af87302fd4307df3"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckCancelsSelectedCallout()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "A1B517AF-E156-416A-90D5-EE0E5A7BEF9C.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "148 portrait canceled-callout expiry restored_0_D962C89E-D8C5-4F39-B5D6-DD2019D41CB9.png",
+        "timestamp": 1796880202.338
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "a829f15ac333731ab82e5f5844280116ebac785b50c40be85507c629f0e74c39"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckCancelsSelectedCallout()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "0DB2D5B8-D865-4BB9-9FB1-B46EC75F64F2.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "148 portrait canceled-callout expiry active_0_F7EDB9A1-FAE4-45C2-BEAC-2C053B2D61F1.png",
+        "timestamp": 1796880189.718
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "49e9a7fa98f2f26605fc27374dd70e30345a99d7186d3e09f4b5be3c0532de92"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckCancelsSelectedCallout()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "BBCBD8FE-7701-4975-85DE-6065B24F4703.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "148 portrait canceled-callout expiry before_0_EF35D803-19CC-4042-9C76-71CC730A93F3.png",
+        "timestamp": 1796880186.999
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "7ffa60ffab86be11b7e012e42a7ea8bd54f317077bb48ea77fa0079525fb0c51"
+    }
+  ]
+}

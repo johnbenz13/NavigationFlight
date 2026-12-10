@@ -1,5 +1,10 @@
 # Issue 311 — aircraft visibility
 
+**Current owner update (2026-12-10):** open presentations/callouts are canceled
+before Position Check and stay closed on End. The previously recorded phone
+no-fit decision is resolved by this instruction; historical evidence below is
+retained with its original limitations. See the final cancellation follow-up.
+
 ## Validation scope record
 
 - Task/revision: #311 only, base `34b6391ebef7473fed689890304f33ac287a207a`; this file is the scope/verification ledger.
@@ -192,3 +197,40 @@ Capture of an in-flight original remains immediate. [Follow-up validation and
 six original endpoint screenshots](ANIMATION.md) supersede the original immediate
 camera application evidence for the changed transition behavior. Build passes;
 38 test executions pass, zero failures, two expected phone landscape skips.
+
+## Owner follow-up: cancel open presentations (2026-12-10)
+
+Authorization: “when clicking on Check Position it should cancel/close every
+opened modal on the screen.” This resolves the selected ETA-callout conflict and
+supersedes the original requirement to retain selected callouts through a check.
+Cancel open cockpit presentations and uncommitted heading/ETA editors before the
+Position Check action/capture; canceled presentations remain closed after End.
+Preserve original camera A and committed navigation values. Closing a Next-leg
+preview must not itself issue an active-leg camera command. Reuse default-size
+baseline layout scope; build, presentation unit tests, all three viewport
+scenarios with a selected ETA callout on both devices, selected-callout four-exit
+regressions, and live cancellation walkthrough. No new modal, hold or marker
+redesign. Human visual acceptance remains pending.
+
+Cancellation verification, first run retained at
+`/private/tmp/NavigationFlight-311-dismiss.xcresult` (74 passed executions,
+three failing device executions, one expected skip). Two failures exposed a real
+input obstruction: ETA editing's invisible console backdrop intercepted the
+Position Check hold before the cancellation action could run. Fixed with a
+scene-local measured control rectangle and an even-odd hit-test shape on modal
+backdrops; other console touches remain blocked. No duplicate control or layout
+change. Pure hit-region tests and real editor activation cover this seam.
+The phone visible-fixture failure was a fixture assumption: selecting ETA first
+refocuses the camera, and the recovery card then requires a small 0.0316 zoom-out.
+The authored visible phone fixture is retained for no-op proof; the dedicated
+selected-callout test covers cancellation and feasible zoom-out at the refocused
+camera. Assertions remain on actual no-op and full-marker feasibility for their
+respective inputs. A transient Xcode build did not see the new filesystem file;
+registering it via XcodeWrite resolved the missing-type errors. Final source
+hashes and rerun results are separate from this initial failure.
+
+Final cancellation result: **79 passed executions, zero failures, one expected
+phone landscape skip**. Normal Xcode build passed. [Current acceptance mapping,
+original screenshots and live evidence](DISMISSAL.md) supersede the prior no-fit
+blocker and selected-callout-preservation claims. No behavior decision remains;
+human visual acceptance and delivery decisions remain separate.

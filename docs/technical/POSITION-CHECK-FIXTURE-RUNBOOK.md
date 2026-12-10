@@ -27,8 +27,12 @@ and the new aircraft marker remain separate tickets (#312/#313).
 | Scheme suffix | Before activation | After holding, under current behavior |
 | --- | --- | --- |
 | On Track | Undisclosed sample lies on the active leg, inside the map | ON TRACK; no corrective vector; camera stays unchanged |
-| Off Track Visible | Sample is 1.5 km laterally off-leg; complete marker envelope fits the original map | Position/recovery appears without changing the camera, ownership or selected callout |
+| Off Track Visible | Sample is 1.5 km laterally off-leg; complete marker envelope fits the original map | Position/recovery appears without changing camera or ownership; open callouts/presentations are canceled |
 | Offscreen | Sample is 40 km laterally off-leg, outside the original map | Minimum zoom-out with fixed center/bearing/pitch; extreme displacement may suppress recovery guidance |
+
+Owner update (2026-12-10): activating Position Check cancels every open cockpit
+presentation, including selected ETA callouts and uncommitted editors. They stay
+closed after End; committed values and original camera framing are preserved.
 
 The visible/offscreen predicates concern the **pre-check** map. After disclosure,
 only the complete marker (including its existing halo) plus a 12-point margin must

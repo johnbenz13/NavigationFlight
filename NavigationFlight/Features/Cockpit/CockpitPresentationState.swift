@@ -213,6 +213,15 @@ struct CockpitPresentationState: Equatable, Sendable {
         }
     }
 
+    /// Cancel presentations without refocusing the map: Position Check owns
+    /// the current viewpoint and may need to restore it after disclosure.
+    mutating func dismissForPositionCheck() {
+        activeDisclosure = nil
+        chartTransition = nil
+        chartReturnFocus = nil
+        isNextLegMapPreviewPresented = false
+    }
+
     mutating func activeLegDidChange() {
         setNextLegPresented(false)
         setPreviousLegPresented(false)

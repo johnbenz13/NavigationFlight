@@ -1,0 +1,8 @@
+{
+  "NavigationFlight/Features/Cockpit/CockpitPresentationState.swift": "bb39c93e597bf8c07116f9f4e7f73a398246db79cabe39ba487d0fe967001963",
+  "NavigationFlight/Features/Cockpit/CockpitView.swift": "6e41dcdd69d3e5d10e65d304b8ea1a0583c579deae43c6b3e13d11d36a8c0706",
+  "NavigationFlightTests/CockpitPresentationStateTests.swift": "f25fb8c75bce6b27042c434f88754d6a70234a471290651084768b189b1c060f",
+  "NavigationFlightUITests/NavigationFlightUITests.swift": "db6b7fc7964ca03bad850433cea349e5ca554442aa26f8290ef78fd5b5e56fdd",
+  "NavigationFlight/Features/Cockpit/PositionCheck/PositionCheckControl.swift": "8f732eeec5ba6bd668ad648d038ad73821fd24d4ada6672373d32ecac2b7d439",
+  "NavigationFlight/Features/Cockpit/PositionCheck/PositionCheckControlHitRegion.swift": "1291c7f606f9b6569d6cb709e920b03b27fbc79fb7e70fa7ca3a0772c933030e"
+}

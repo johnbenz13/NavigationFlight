@@ -63,6 +63,12 @@ struct PositionCheckControl: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { performAccessibilityAction() }
         .accessibilityIdentifier("position-check-control")
+        .background {
+            GeometryReader { geometry in
+                Color.clear.preference(key: PositionCheckControlBounds.self,
+                                       value: geometry.frame(in: .global))
+            }
+        }
     }
 
     private var content: some View {

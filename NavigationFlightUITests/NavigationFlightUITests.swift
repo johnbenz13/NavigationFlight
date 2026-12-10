@@ -39,8 +39,8 @@ final class NavigationFlightUITests: ScopedUITestCase {
             XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed)
             let map = app.descendants(matching: .any)["aviation-map"].firstMatch
             _ = try settledCameraValues(of: map)
-            // Phone's full-chart selected callout is the separately recorded
-            // cannot-fit conflict; retain the unobscured shared-scheme baseline.
+            // Retain the authored phone fixture camera here; selecting ETA
+            // refocuses it. The dedicated cancellation test covers that camera.
             if scenario == "off-track-visible", UIDevice.current.userInterfaceIdiom == .pad {
                 app.buttons["cockpit-eta"].tap()
                 XCTAssertTrue(app.buttons["commit-eta"].waitForExistence(timeout: 3))
@@ -49,6 +49,9 @@ final class NavigationFlightUITests: ScopedUITestCase {
             _ = try settledCameraValues(of: map)
             let original = try rendererObservation(of: map)
             let before = try XCTUnwrap(original["camera"] as? [Double])
+            let expectedAnnotations = (original["annotations"] as? [String])?.filter {
+                !$0.contains("DestinationCallout")
+            }
             let label = "311 \(scenario) \(orientation)"
             captureEvidence(label + " before")
             control.press(forDuration: 1.1)
@@ -71,9 +74,13 @@ final class NavigationFlightUITests: ScopedUITestCase {
             } else {
                 XCTAssertEqual(before, during, "Visible marker must preserve every camera value")
                 XCTAssertEqual(active["viewportSetters"] as? Int, 0)
-                XCTAssertEqual(original["annotations"] as? [String], active["annotations"] as? [String])
+                XCTAssertEqual(expectedAnnotations, active["annotations"] as? [String])
             }
             XCTAssertEqual(active["viewportResult"] as? String, "unchanged", "Stationary fresh fixes must settle without churn")
+            XCTAssertEqual(active["calloutFrames"] as? [[Double]], [])
+            if scenario == "off-track-visible", UIDevice.current.userInterfaceIdiom == .pad {
+                XCTAssertTrue((original["annotations"] as? [String] ?? []).contains { $0.contains("DestinationCallout") })
+            }
             if scenario == "on-track" {
                 let next = app.buttons["next-leg-preview"]
                 XCTAssertTrue(next.waitForExistence(timeout: 2))
@@ -103,7 +110,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
             let restored = try rendererObservation(of: map)
             let after = try XCTUnwrap(restored["camera"] as? [Double])
             for (a, b) in zip(before, after) { XCTAssertEqual(a, b, accuracy: 0.000001) }
-            XCTAssertEqual(original["annotations"] as? [String], restored["annotations"] as? [String])
+            XCTAssertEqual(expectedAnnotations, restored["annotations"] as? [String])
             XCTAssertEqual(restored["gpsSources"] as? [String], [])
             captureEvidence(label + " restored")
             let observations = try JSONSerialization.data(withJSONObject: ["original": original, "active": active,
@@ -131,7 +138,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
     }
 
     @MainActor
-    func testPositionCheckRestoresSelectedCallout() throws {
+    func testPositionCheckCancelsSelectedCallout() throws {
         XCUIDevice.shared.orientation = .portrait
         try verifyPositionCheckRestoration(selectedCallout: true)
     }
@@ -173,7 +180,9 @@ final class NavigationFlightUITests: ScopedUITestCase {
                     app.buttons["cockpit-eta"].tap()
                     let commit = app.buttons["commit-eta"]
                     XCTAssertTrue(commit.waitForExistence(timeout: 3))
-                    commit.tap() // Establish a selected committed target before capture.
+                    // Cover both an uncommitted editor and a committed callout.
+                    // Position Check must cancel either without changing committed ETA.
+                    if exit == "expiry" || exit == "permission-loss" { commit.tap() }
                 }
                 let originalCamera = try settledCameraValues(of: map)
                 let original = try rendererObservation(of: map)
@@ -182,7 +191,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
                 if selectedCallout {
                     XCTAssertTrue((original["annotations"] as? [String] ?? []).contains { $0.contains("DestinationCallout") })
                 }
-                let context = selectedCallout ? "callout" : manual ? "manual" : "automatic"
+                let context = selectedCallout ? "canceled-callout" : manual ? "manual" : "automatic"
                 let label = "148 \(orientation) \(context) \(exit)"
                 captureEvidence(label + " before")
                 control.press(forDuration: 1.1)
@@ -193,6 +202,12 @@ final class NavigationFlightUITests: ScopedUITestCase {
                     from.press(forDuration: 0.1, thenDragTo: map.coordinate(withNormalizedOffset: .init(dx: 0.48, dy: 0.6)))
                     control.press(forDuration: 1.1)
                     XCTAssertTrue(control.label.contains("Active"))
+                }
+                if selectedCallout {
+                    let active = try rendererObservation(of: map)
+                    XCTAssertFalse((active["annotations"] as? [String] ?? []).contains { $0.contains("DestinationCallout") })
+                    XCTAssertEqual(active["calloutFrames"] as? [[Double]], [])
+                    XCTAssertNotEqual(active["viewportResult"] as? String, "cannotFit")
                 }
                 captureEvidence(label + " active")
                 if exit == "tap" { control.tap() }
@@ -208,12 +223,20 @@ final class NavigationFlightUITests: ScopedUITestCase {
                     XCTAssertEqual(before.count, after.count)
                     for (a, b) in zip(before, after) { XCTAssertEqual(a, b, accuracy: 0.000001, key) }
                 }
-                XCTAssertEqual(original["annotations"] as? [String], restored["annotations"] as? [String])
+                let originalAnnotations = original["annotations"] as? [String]
+                let expectedAnnotations = selectedCallout
+                    ? originalAnnotations?.filter { !$0.contains("DestinationCallout") } : originalAnnotations
+                XCTAssertEqual(expectedAnnotations, restored["annotations"] as? [String])
                 let beforeFrames = try XCTUnwrap(original["calloutFrames"] as? [[Double]])
                 let afterFrames = try XCTUnwrap(restored["calloutFrames"] as? [[Double]])
-                XCTAssertEqual(beforeFrames.count, afterFrames.count)
-                for (before, after) in zip(beforeFrames, afterFrames) {
-                    for (a, b) in zip(before, after) { XCTAssertEqual(a, b, accuracy: 1, "Callout geometry within one point") }
+                if selectedCallout {
+                    XCTAssertFalse(beforeFrames.isEmpty)
+                    XCTAssertTrue(afterFrames.isEmpty, "Canceled callouts must not reopen on any exit")
+                } else {
+                    XCTAssertEqual(beforeFrames.count, afterFrames.count)
+                    for (before, after) in zip(beforeFrames, afterFrames) {
+                        for (a, b) in zip(before, after) { XCTAssertEqual(a, b, accuracy: 1, "Callout geometry within one point") }
+                    }
                 }
                 XCTAssertEqual(app.buttons["cockpit-heading"].label, heading)
                 XCTAssertEqual(app.buttons["cockpit-eta"].label, eta)

@@ -1,0 +1,368 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "06E76B30-E752-4AA6-8EEE-D7F5D8F33B6A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout permission-loss restored_0_1DEECB5F-C29B-483A-8478-3B5863BC6404.png",
+        "timestamp" : 1796880260.498
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "A8EAA391-DEC8-4F60-A1F3-7FCA15BA3482.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout permission-loss actual renderer_0_4DEEA594-E6A8-405E-A268-4447AC99E737.txt",
+        "timestamp" : 1796880259.155
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "2AABCDF0-7920-41D7-B930-E8BE0C85171D.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_53532815-0609-44CD-9990-8227E61F1AA2.txt",
+        "timestamp" : 1796880259.007
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "E7940797-B9A7-45A4-86A3-9A3EBB67DFF2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout permission-loss active_0_3B566A64-A234-4677-BA8D-B83D6951A0AD.png",
+        "timestamp" : 1796880254.676
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "C6C758A9-0A20-45CE-AA7A-8F0B9366DF22.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout permission-loss before_0_457D64E7-8F75-43EB-AC15-5BE0474A3CD1.png",
+        "timestamp" : 1796880251.803
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "371EAE22-3CFF-4FC8-B439-74ACADD691CD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout signal-loss restored_0_F713A7BF-2509-4A50-970C-A7C80383B6DF.png",
+        "timestamp" : 1796880233.532
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "DE62D922-4F55-4D05-9C20-C11EA63A4224.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout signal-loss actual renderer_0_8BF604CC-4A13-4199-B89A-4B6EE2ECF06C.txt",
+        "timestamp" : 1796880232.164
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "076B5C3C-AAA5-4423-9211-37ABA2F02D49.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_6BC40CA4-4822-4788-A1C9-4C66887667E4.txt",
+        "timestamp" : 1796880232.012
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "3075E8C1-8725-46C9-A10A-7F6BF6AA47FF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout signal-loss active_0_D9DC96D3-D212-4506-B5C1-F32100EB5A8B.png",
+        "timestamp" : 1796880227.678
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "884DA7B7-A44C-484C-BD62-64C6C903EB39.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout signal-loss before_0_9A4C05B9-FBCE-4984-982F-510B4F84B2E7.png",
+        "timestamp" : 1796880223.938
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "7406F489-64A5-4024-BA86-B647714067BD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout expiry restored_0_3A05A451-FF3D-4767-B317-4BC18257C531.png",
+        "timestamp" : 1796880206.079
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "38EB02A1-02F7-444C-876C-EDB7193D316E.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout expiry actual renderer_0_BCA4BC07-6003-468D-B75E-4028D6912EBD.txt",
+        "timestamp" : 1796880204.71
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "20CD3FF5-E41B-405E-84C8-9AC53A2D9FCB.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_0FF04F4E-4D86-428D-91AA-2B268CD86280.txt",
+        "timestamp" : 1796880204.567
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "B1C99580-90BE-4648-9BF6-C7AAEB7649BB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout expiry active_0_ED8DBAE5-40A6-4381-A47A-5F5DB5769851.png",
+        "timestamp" : 1796880193.238
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "350652DB-6BBA-44D8-B2DC-C0D5F838526A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout expiry before_0_2AA066B4-9229-4A40-B7C3-F450AD98B9E2.png",
+        "timestamp" : 1796880190.37
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "E83156C7-3059-49BA-A13C-1463855166EC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout tap restored_0_0C9167A4-E96D-4698-BEB8-C2F991F54057.png",
+        "timestamp" : 1796880170.904
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "693A9ACE-20D9-4C8A-95F3-6FA42237E4C0.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout tap actual renderer_0_62CB2AAC-F7F7-4473-BE39-6966525F5524.txt",
+        "timestamp" : 1796880169.537
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "077C2B30-091E-4E50-AE5B-3EE80EB925A5.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_BA86BBAA-5EF9-4D7B-B01D-BEB274224C83.txt",
+        "timestamp" : 1796880169.401
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "81C44334-BFC3-4E0C-B3AB-E2DD3402797A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout tap active_0_82766869-1048-4365-931D-2B08EEEAED45.png",
+        "timestamp" : 1796880165.706
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "F963AC0F-619F-49F4-97EA-AFD15D0D524D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout tap before_0_D094BF1B-71CC-435C-986A-6E1B0F79E57E.png",
+        "timestamp" : 1796880159.647
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "310BC773-31C2-413A-A173-B198A03F9D2E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout permission-loss restored_0_45A21D54-56EA-4830-8D73-10EE50F14A56.png",
+        "timestamp" : 1796880254.533
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "A8E150CE-2A8D-4116-8972-0C6308EC9C3A.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout permission-loss actual renderer_0_95DB12D3-C01C-4BD6-A60A-09D8EAFDEE55.txt",
+        "timestamp" : 1796880253.247
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "4D4ED8DC-68EC-4965-9844-37B9F1BC2BC8.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_2E00608E-8B2C-4564-9D7F-2D68402D216B.txt",
+        "timestamp" : 1796880253.147
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "29667115-CD1F-4A59-8338-F9F8F63B0308.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout permission-loss active_0_91A952C7-EA17-49DA-B93D-D981B6148699.png",
+        "timestamp" : 1796880248.884
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "0F06900A-AA2F-4C55-BE6F-ED68F16C9C97.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout permission-loss before_0_82F2A3B3-6C01-486D-9BDD-3C78131261F6.png",
+        "timestamp" : 1796880246.137
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "22F2612A-E239-4057-9DC1-16A85FA72693.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout signal-loss restored_0_4734C929-9A88-4777-BA27-30ED7AD7E969.png",
+        "timestamp" : 1796880228.486
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "C78D5060-50E0-4875-8904-624F21710B0F.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout signal-loss actual renderer_0_10114258-9E56-4143-9EE7-C5310B62BC81.txt",
+        "timestamp" : 1796880227.205
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "3E7D6500-8CC1-4AA5-AA1B-687EE53DC64D.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_C61BDFDB-9AEB-4946-834C-D780D465DFC9.txt",
+        "timestamp" : 1796880227.112
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "4F983E66-01B2-492B-9527-FE0EDC47B9BE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout signal-loss active_0_39171AFC-DE73-4260-8ED5-0FA4E6AFE5AC.png",
+        "timestamp" : 1796880222.901
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "9DEDB4C9-7021-48C0-A7C4-5DCCCD06D077.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout signal-loss before_0_A25960A0-6E98-4067-8BF5-BD694A498E96.png",
+        "timestamp" : 1796880219.284
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "A1B517AF-E156-416A-90D5-EE0E5A7BEF9C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout expiry restored_0_D962C89E-D8C5-4F39-B5D6-DD2019D41CB9.png",
+        "timestamp" : 1796880202.338
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "30D95E6B-EA24-4A0B-9AE9-2EC9A1420BD8.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout expiry actual renderer_0_90F61B80-34CF-49AF-BB93-A2DB50AEB298.txt",
+        "timestamp" : 1796880201.073
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "238ED7D6-AC7E-4301-862E-FA030FEDFFC2.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_F45B18D8-6609-4CB8-92F8-CEE5BEFC05DE.txt",
+        "timestamp" : 1796880200.981
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "0DB2D5B8-D865-4BB9-9FB1-B46EC75F64F2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout expiry active_0_F7EDB9A1-FAE4-45C2-BEAC-2C053B2D61F1.png",
+        "timestamp" : 1796880189.718
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "BBCBD8FE-7701-4975-85DE-6065B24F4703.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout expiry before_0_EF35D803-19CC-4042-9C76-71CC730A93F3.png",
+        "timestamp" : 1796880186.999
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "1D677BB8-107F-44F6-A52A-280AD165348D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout tap restored_0_E11749AD-772A-44C8-8DBE-31FF7A077AAB.png",
+        "timestamp" : 1796880169.245
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "8144D8CE-1F8C-407C-92B8-4E1D1BD2D93C.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout tap actual renderer_0_47D8D372-8611-40C6-888F-051AB93274DE.txt",
+        "timestamp" : 1796880167.961
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "FF7A0F1B-E4A8-4114-A40C-8280C016CD1C.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_16D97252-A16B-4A83-A458-51BE673FB905.txt",
+        "timestamp" : 1796880167.868
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "263ADD74-7E4A-4A07-81F7-26E116BB68E8.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout tap active_0_D812CE23-8F45-4F70-8F78-8FAB88273AFB.png",
+        "timestamp" : 1796880164.269
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "3E739D2E-AB8D-47F8-B3BA-3A07832AB55E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "148 portrait canceled-callout tap before_0_F935EF1C-0063-4505-BEDC-8E3B75C0CA67.png",
+        "timestamp" : 1796880158.524
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPositionCheckCancelsSelectedCallout()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPositionCheckCancelsSelectedCallout"
+  }
+]

@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import NavigationFlight
 
@@ -181,6 +182,58 @@ struct CockpitPresentationStateTests {
         #expect(state.activeDisclosure == .nextLeg)
         #expect(!state.isPreviousLegPresented)
         #expect(state.isNextLegPresented)
+    }
+
+    @Test("Modal backdrops pass Position Check touches while blocking other controls")
+    func positionCheckBackdropHitRegion() {
+        let control = CGRect(x: 12, y: 718, width: 185, height: 52)
+        let path = PositionCheckBackdropShape(controlBounds: control)
+            .path(in: CGRect(x: 0, y: 500, width: 402, height: 300))
+        #expect(!path.contains(CGPoint(x: 100, y: 740), eoFill: true))
+        #expect(path.contains(CGPoint(x: 250, y: 740), eoFill: true))
+        #expect(path.contains(CGPoint(x: 100, y: 600), eoFill: true))
+        #expect(!path.contains(CGPoint(x: 100, y: 400), eoFill: true))
+    }
+
+    @Test("Position Check cancels disclosures without refocusing the map",
+          arguments: [CockpitDisclosure.mapTools, .navigationMap, .charts, .frequencyPlan, .checklist, .previousLeg, .nextLeg])
+    func positionCheckCancelsDisclosure(_ disclosure: CockpitDisclosure) {
+        var state = CockpitPresentationState()
+        switch disclosure {
+        case .mapTools: state.setMapToolsPresented(true)
+        case .navigationMap: state.setNavigationMapPresented(true)
+        case .charts:
+            state.setMapToolsPresented(true)
+            state.showCharts()
+        case .frequencyPlan: state.setFrequencyPlanPresented(true)
+        case .checklist: state.setChecklistPresented(true)
+        case .previousLeg: state.setPreviousLegPresented(true)
+        case .nextLeg:
+            state.setNextLegPresented(true)
+            state.setNextLegMapPreviewPresented(true)
+        }
+        let focus = state.mapFocusRequest
+        state.dismissForPositionCheck()
+        #expect(state.activeDisclosure == nil)
+        #expect(!state.isNextLegMapPreviewPresented)
+        #expect(state.mapFocusRequest == focus)
+    }
+
+    @Test("Position Check cancels pending chart transitions without reopening a viewer or list",
+          arguments: [true, false])
+    func positionCheckCancelsChartTransition(pendingOpen: Bool) {
+        var state = CockpitPresentationState()
+        state.setMapToolsPresented(true)
+        state.showCharts()
+        state.openChart("chart", fromCompactSheet: pendingOpen)
+        if !pendingOpen { state.dismissChartViewer(returnToCharts: true) }
+        state.dismissForPositionCheck()
+        state.mapSheetDidDismiss()
+        state.chartViewerDidDismiss()
+        #expect(state.activeDisclosure == nil)
+        #expect(state.chartTransition == nil)
+        #expect(state.chartReturnFocus == nil)
+        #expect(state.viewerChartID == nil)
     }
 
     @Test("Closing the Next Leg map preview restores active-leg map focus")

@@ -307,6 +307,7 @@ struct CockpitView: View {
     }
     @State private var mapHeaderHeight: CGFloat = 0
     @State private var positionCheckMapExclusions: [CGRect] = []
+    @State private var positionCheckControlBounds: CGRect = .zero
     @State private var mapStyleReloadStatusForUITests = "Not reloaded"
 #if DEBUG
     @State private var rasterProof = MapRasterProof.launchFixture()
@@ -381,6 +382,8 @@ struct CockpitView: View {
                     }
                 }
             }
+            .environment(\.positionCheckControlBounds, positionCheckControlBounds)
+            .onPreferenceChange(PositionCheckControlBounds.self) { positionCheckControlBounds = $0 }
     }
 
     private var operationalContent: some View {
@@ -3577,7 +3580,28 @@ struct CockpitView: View {
         )
     }
 
+    private func dismissPositionCheckObstructions() {
+        dismissMapCallout() // Cancel ETA edits/check results without committing.
+        if activeHeadingState?.isEditing == true { onCancelPilotHeading() }
+        cockpitPresentationState.dismissForPositionCheck()
+        onCollapseChecklist()
+        showsHeadingCommitConfirmation = false
+        showsCompactFrequencies = false
+        isRecordingStatusPresented = false
+        isCompactChecklistPresented = false
+        identificationPointReportError = nil
+        amendmentDiscardConfirmation = false
+        isDisarmDiscardConfirmationPresented = false
+        isPendingAmendmentMenuPresented = false
+        isPendingDraftRecoveryErrorPresented = false
+        isAmendmentPointPickerPresented = false
+        dismissPendingAmendmentDialog()
+    }
+
     private func handlePositionCheckAction(_ action: PositionCheckControlAction) {
+        // Owner decision: presentations are canceled, not hidden temporarily.
+        // Capture the camera after semantic dismissal so End cannot reopen them.
+        dismissPositionCheckObstructions()
         if action == .holdCompleted, positionCheckRestoration == nil {
             positionCheckCalloutOffsets = (timingTargetCalloutOffsets, identificationPointCalloutOffsets, vorDMECalloutOffsets)
             positionCheckRestoration = positionCheckCameraSession.begin(cockpitRestoration)
@@ -3901,17 +3925,24 @@ private struct LegStartChecklistOverlay: View {
 }
 
 private struct ModalDismissBackdrop: View {
+    @Environment(\.positionCheckControlBounds) private var positionCheckControlBounds
     var isDimmed = false
     let onDismiss: () -> Void
 
     var body: some View {
-        Button(action: onDismiss) {
-            Color.black.opacity(isDimmed ? 0.22 : 0.001)
-                .ignoresSafeArea()
-                .contentShape(Rectangle())
-        }
+        GeometryReader { geometry in
+            let origin = geometry.frame(in: .global).origin
+            let shape = PositionCheckBackdropShape(controlBounds:
+                positionCheckControlBounds.offsetBy(dx: -origin.x, dy: -origin.y))
+            Button(action: onDismiss) {
+                Color.black.opacity(isDimmed ? 0.22 : 0.001)
+                    .ignoresSafeArea()
+                    .contentShape(shape, eoFill: true)
+            }
             .buttonStyle(.plain)
+            .contentShape(shape, eoFill: true)
             .accessibilityHidden(true)
+        }
     }
 }
 

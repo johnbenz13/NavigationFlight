@@ -10,6 +10,13 @@ and [#148](https://github.com/johnbenz13/NavigationFlight/issues/148).
 Reuse the product plan's validation scope and its exclusion of surrounding
 cockpit/map design from the visual approval.
 
+Owner update, 2026-12-10 (#311): Position Check cancels all open cockpit
+presentations before activation/capture. Heading/ETA drafts are canceled through
+their existing commands, committed values remain, and canceled presentations do
+not reopen on End. This supersedes selected-callout preservation below and in the
+immutable approved baseline; camera A/ownership restoration remains required.
+The same update requires animated zoom-out and return (Reduce Motion immediate).
+
 ## Inspected baseline
 
 Repository revision: `f71186d0660fda7761e5a236d48e587382419559`.
@@ -87,9 +94,10 @@ coordinator remains responsible for when disclosure starts and ends.
    or fabricate a camera. If the check ends before readiness, clear the pending
    work without ever displaying GPS layers.
 3. On every usable disclosure update, evaluate the actual aircraft footprint
-   against map bounds and measured occlusion. Do not clear an existing callout or
-   change camera ownership merely to initiate a visible-aircraft check. Preserve
-   semantic context; temporary callout changes remain restorable.
+   against map bounds and measured occlusion. Under the 2026-12-10 owner update,
+   cancel open callouts/presentations before capturing original semantic context;
+   do not change camera ownership merely to initiate a visible-aircraft check.
+   Canceled presentations stay closed through acquisition, restart and End.
 4. Before any pilot camera input, apply only the least necessary zoom-out. On
    manual camera input, set the sticky override before asynchronous SwiftUI
    binding publication. Position updates continue but camera adjustment stops.
@@ -343,8 +351,16 @@ owner before accepting a fallback.
 The existing scene-owned camera session now holds a synchronous sticky manual
 override. Actual map gestures set it before queued ownership publication; explicit
 pilot focus commands also set it. Restart retains it and original A; restoration
-clears it for the next check. Visible disclosure no longer clears selected
-callouts or camera ownership. Settled capture avoids reapplying the camera;
+clears it for the next check. The viewport policy does not clear callouts or
+camera ownership. Instead, the owner-approved action boundary cancels open
+presentations and uncommitted heading/ETA editors before capture, including
+selected callouts. `CockpitPresentationState.dismissForPositionCheck()` clears
+chart transitions and Next-leg preview without generating a refocus request;
+late sheet/viewer callbacks cannot reopen canceled presentations. Scene-local
+control geometry gives modal dismissal backdrops a hit-test exclusion for the
+existing Position Check control, allowing the same hold to cancel an ETA editor
+and activate without exposing other controls. Saved routes,
+amendments and committed values remain intact. Settled capture avoids reapplying the camera;
 in-flight transitions still freeze at their live viewpoint. Other focus modes
 retain their established implementation.
 

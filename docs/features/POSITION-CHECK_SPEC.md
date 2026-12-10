@@ -159,7 +159,9 @@ iPhone landscape is intentionally unsupported by this design baseline.
 12. When permission is denied or restricted, the explanation offers a route to
     system Settings and does not repeatedly show permission prompts during flight.
 
-13. Activation requires an approximately one-second press and hold. The control
+13. Initial activation and restart require a 0.5-second press and hold, accepted
+    at the threshold without requiring release. One continuous contact accepts
+    once. The control
     visibly communicates hold progress and gives haptic confirmation when the
     request is accepted. Sound is not required.
 

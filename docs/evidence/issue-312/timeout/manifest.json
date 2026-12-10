@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "725882BF-DC4E-442F-8FC6-BDFBA2979C4E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "312 acquisition timed out_0_07A895B8-7502-4128-8486-3C82DB64D8B8.png",
+        "timestamp" : 1796889358.654
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPositionCheckDisclosureAndAcquisitionExpireWithoutRetainingGPS()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPositionCheckDisclosureAndAcquisitionExpireWithoutRetainingGPS"
+  }
+]

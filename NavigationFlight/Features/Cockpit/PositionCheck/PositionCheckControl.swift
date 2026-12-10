@@ -13,7 +13,10 @@ enum PositionCheckControlAction: Equatable, Sendable {
 struct PositionCheckControl: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
+    @ScaledMetric(relativeTo: .subheadline) private var titleSize = 14
+    @ScaledMetric(relativeTo: .caption2) private var detailSize = 11
     @State private var isHolding = false
+    @State private var holdPolicy = PositionCheckHoldPolicy()
 
     let presentation: PositionCheckPresentation
     let onAction: (PositionCheckControlAction) -> Void
@@ -21,7 +24,9 @@ struct PositionCheckControl: View {
 
     var body: some View {
         Group {
-            if presentation.status == .ready || presentation.status == .acquiring {
+            // Keep the same recognizer alive as readiness becomes disclosure.
+            // A recognized hold consumes its contact, including the release tap.
+            if presentation.status == .ready || presentation.status == .acquiring || presentation.status == .active {
                 content
                     .overlay(alignment: .bottomLeading) {
                         GeometryReader { geometry in
@@ -29,26 +34,27 @@ struct PositionCheckControl: View {
                                 .fill(holdColor)
                                 .frame(width: isHolding ? geometry.size.width : 0, height: 4)
                                 .animation(
-                                    accessibilityReduceMotion ? nil : .linear(duration: 1),
+                                    accessibilityReduceMotion || !isHolding ? nil : .linear(duration: PositionCheckHoldPolicy.durationSeconds),
                                     value: isHolding
                                 )
                         }
                         .frame(height: 4)
                     }
-                    .onLongPressGesture(minimumDuration: 1, maximumDistance: 20) {
+                    .onLongPressGesture(
+                        minimumDuration: PositionCheckHoldPolicy.durationSeconds,
+                        maximumDistance: 20
+                    ) {
+                        guard holdPolicy.acceptContact() else { return }
                         onAction(.holdCompleted)
                     } onPressingChanged: { pressing in
+                        if pressing { holdPolicy.contactBegan() }
                         isHolding = pressing
                     }
-            } else if presentation.status == .active {
-                Button { onAction(.end) } label: { content }
-                    .buttonStyle(.plain)
-                    .highPriorityGesture(
-                        LongPressGesture(minimumDuration: 1, maximumDistance: 20)
-                            .onEnded { _ in
-                                onAction(.holdCompleted)
-                            }
-                    )
+                    .simultaneousGesture(TapGesture().onEnded {
+                        if !holdPolicy.hasAcceptedContact, presentation.status == .active {
+                            onAction(.end)
+                        }
+                    })
             } else if let action {
                 Button { onAction(action) } label: { content }
                     .buttonStyle(.plain)
@@ -77,10 +83,10 @@ struct PositionCheckControl: View {
                 PositionCheckStatus(presentation: presentation)
             }
             Text(presentation.title)
-                .font((dynamicTypeSize.isAccessibilitySize ? Font.title3 : .subheadline).weight(.bold))
+                .font((dynamicTypeSize.isAccessibilitySize ? Font.title3 : .system(size: titleSize)).weight(.bold))
                 .foregroundStyle(.primary)
             Text(presentation.detail)
-                .font(dynamicTypeSize.isAccessibilitySize ? .footnote : .caption2)
+                .font(dynamicTypeSize.isAccessibilitySize ? .footnote : .system(size: detailSize, weight: .medium))
                 .foregroundStyle(statusColor)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -132,7 +138,7 @@ struct PositionCheckControl: View {
     private var statusColor: Color {
         switch presentation.status {
         case .ready:
-            Color(red: 22 / 255, green: 143 / 255, blue: 71 / 255)
+            Color(red: 18 / 255, green: 119 / 255, blue: 58 / 255)
         case .acquiring, .requesting:
             Color(red: 10 / 255, green: 102 / 255, blue: 232 / 255)
         case .unavailable, .permissionRequired, .signalLost:
@@ -149,9 +155,7 @@ struct PositionCheckControl: View {
     }
 
     private var backgroundColor: Color {
-        presentation.status == .ready
-            ? Color(red: 1, green: 244 / 255, blue: 229 / 255)
-            : Color(.systemBackground)
+        Color(.systemBackground)
     }
 
     private var holdColor: Color {

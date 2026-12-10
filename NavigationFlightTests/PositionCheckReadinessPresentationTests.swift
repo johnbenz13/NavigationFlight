@@ -4,6 +4,32 @@ import Testing
 
 @Suite("Position Check readiness presentation")
 struct PositionCheckReadinessPresentationTests {
+    @Test("A recognized contact accepts once and consumes its release tap until a new contact")
+    func oneAcceptancePerContact() {
+        var policy = PositionCheckHoldPolicy()
+        policy.contactBegan()
+        #expect(!policy.hasAcceptedContact)
+        let accepted = policy.acceptContact()
+        #expect(accepted)
+        #expect(policy.hasAcceptedContact)
+        let repeated = policy.acceptContact()
+        #expect(!repeated)
+        // Presentation/countdown changes do not begin a new physical contact.
+        let stillHeld = policy.acceptContact()
+        #expect(!stillHeld)
+        policy.contactBegan()
+        #expect(!policy.hasAcceptedContact)
+        let next = policy.acceptContact()
+        #expect(next)
+    }
+
+    @Test("Recognition and copy share the approved half-second policy")
+    func holdPolicy() {
+        #expect(PositionCheckHoldPolicy.durationSeconds == 0.5)
+        #expect(PositionCheckHoldPolicy.durationLabel == "0.5s")
+        #expect(PositionCheckHoldPolicy.accessibilityInstruction == "Hold for half a second")
+    }
+
     @Test("Ready presentation is hold eligible and uses text plus a symbol")
     func readyPresentation() {
         let sample = AircraftLocationSample(
@@ -20,7 +46,7 @@ struct PositionCheckReadinessPresentationTests {
 
         #expect(presentation.status == .ready)
         #expect(presentation.statusLabel == "READY")
-        #expect(presentation.detail == "GPS Ready · Hold 1 sec")
+        #expect(presentation.detail == "GPS Ready · Hold 0.5s")
         #expect(presentation.isHoldEligible)
         #expect(!presentation.systemImage.isEmpty)
     }
@@ -57,7 +83,10 @@ struct PositionCheckReadinessPresentationTests {
         #expect(denied.statusLabel == "PERMISSION REQUIRED")
         #expect(denied.remedy == "Open Settings")
         #expect(denied.explanation != restricted.explanation)
-        #expect(denied.detail.contains("manual navigation remains available"))
+        #expect(denied.detail == "Permission required · Open Settings")
+        let initial = CockpitPresentationAdapter().makePositionCheckPresentation(for: .permissionRequired(.notDetermined))
+        #expect(initial.remedy == "Allow Location")
+        #expect(initial.detail == "Permission required · Allow Location")
     }
 
     @Test("Signal loss presentation contains no disclosed values and offers dismissal")
@@ -71,7 +100,7 @@ struct PositionCheckReadinessPresentationTests {
         #expect(presentation.status == .signalLost)
         #expect(presentation.statusLabel == "GPS LOST")
         #expect(presentation.title == "GPS signal lost")
-        #expect(presentation.detail == "Position and guidance cleared; cockpit context restored")
+        #expect(presentation.detail == "Map restored · Dismiss")
         #expect(presentation.remedy == "Dismiss")
         #expect(presentation.disclosedPosition == nil)
         #expect(presentation.recovery == nil)

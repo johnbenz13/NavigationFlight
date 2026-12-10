@@ -314,10 +314,14 @@ revealing position. During disclosure, the same console location carries the
 countdown and explicit end action, so activation does not add another floating
 map button.
 
-The hold gesture uses a zero-distance long press with an approximately one-second
-minimum duration and visible progress driven by gesture state. Only successful
-completion sends `holdCompleted`. Haptics run after the state machine accepts the
-request.
+Initial and restart holds share `PositionCheckHoldPolicy` (0.5 seconds) and the
+existing 20-point movement tolerance. One stable native long-press recognizer
+accepts at the threshold, before release; simultaneous tap recognition avoids
+swallowing short taps. A per-contact acceptance guard prevents an accepted restart from
+also ending disclosure on release. Native pressing state drives visible
+progress, with immediate feedback under Reduce Motion. Animation never drives
+recognition or the disclosure deadline. Only successful recognition sends
+`holdCompleted`. Haptics run after the state machine accepts the request.
 
 The active overlay and guidance card follow the approved Figma hierarchy. They
 must use semantic colors and SF Symbols, retain text labels, support Dynamic Type,

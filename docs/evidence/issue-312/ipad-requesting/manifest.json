@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "9B405F88-1929-4348-A38F-F424AD0B39D1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 Position Check requesting_0_75E9896A-A380-41D1-A7CB-F542668EA3A1.png",
+        "timestamp" : 1796888597.641
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPositionCheckAcquisitionCanBeCancelled()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPositionCheckAcquisitionCanBeCancelled"
+  }
+]

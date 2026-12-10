@@ -233,6 +233,7 @@ enum UITestInventory {
         "NavigationFlightUITests/testPositionCheckCancelsSelectedCallout()",
         "NavigationFlightUITests/testPositionCheckDisclosureAndAcquisitionExpireWithoutRetainingGPS()",
         "NavigationFlightUITests/testPositionCheckEndsWhenActiveFlightCompletes()",
+        "NavigationFlightUITests/testPositionCheckHalfSecondHoldLandscape()",
         "NavigationFlightUITests/testPositionCheckNavigationSchemesLandscape()",
         "NavigationFlightUITests/testPositionCheckNavigationSchemesPortrait()",
         "NavigationFlightUITests/testPositionCheckPermissionEducationCanContinueManually()",

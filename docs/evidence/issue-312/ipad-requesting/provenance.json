@@ -1,0 +1,71 @@
+{
+  "exportedAt": "2026-12-10T07:51:50.318688+00:00",
+  "originalResultBundle": "/private/tmp/NavigationFlight-312-final-v2-ipad.xcresult",
+  "resultInfoSHA256": "a566710760c31fc5769d4d477332c40f971b57ef94a0a0951b9f0f58db5703cf",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 65,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796888992.866,
+    "passedTests": 54,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796888554.809,
+    "statistics": [
+      {
+        "subtitle": "13 test runs",
+        "title": "2 tests ran with dynamic parameters"
+      }
+    ],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 54
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "3c4533a983b003dde3646e2bd3f39a5c1a4a6591",
+    "status": " M NavigationFlight/Features/Cockpit/CockpitPresentationAdapter.swift\n M NavigationFlight/Features/Cockpit/PositionCheck/PositionCheckControl.swift\n M NavigationFlightTests/PositionCheckCoordinatorTests.swift\n M NavigationFlightTests/PositionCheckFeedbackPolicyTests.swift\n M NavigationFlightTests/PositionCheckReadinessPresentationTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M NavigationFlightUITests/UITestInventory.swift\n M Routine.xctestplan\nAM docs/evidence/issue-312/README.md\n M docs/features/POSITION-CHECK_SPEC.md\n M docs/technical/POSITION-CHECK-TECHNICAL-DESIGN.md\n M scripts/ui-test-inventory.json\n?? NavigationFlight/Features/Cockpit/PositionCheck/PositionCheckHoldPolicy.swift\n?? docs/evidence/issue-312/baseline/\n?? docs/evidence/issue-312/timing/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckAcquisitionCanBeCancelled()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "9B405F88-1929-4348-A38F-F424AD0B39D1.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "262 revision04 Position Check requesting_0_75E9896A-A380-41D1-A7CB-F542668EA3A1.png",
+        "timestamp": 1796888597.641
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "4a361991f0c2f22ccbf0c4e95b12746262aead88fd5876ac990769db33d21ab7"
+    }
+  ]
+}

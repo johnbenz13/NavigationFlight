@@ -6,6 +6,26 @@ import UIKit
 @MainActor
 @Suite("Position Check map camera transaction")
 struct PositionCheckMapCameraSessionTests {
+    @Test("Manual override is synchronous and sticky through restart, but resets after exit")
+    func manualOverride() throws {
+        let renderer = CameraRenderer()
+        let session = PositionCheckMapCameraSession()
+        session.attach(renderer)
+        session.manualCameraInput()
+        #expect(!session.hasManualOverride)
+        let context = session.begin(.empty)
+        session.disclosureBegan()
+        session.manualCameraInput()
+        #expect(session.hasManualOverride)
+        #expect(session.begin(.empty) == context)
+        session.disclosureBegan()
+        #expect(session.hasManualOverride)
+        #expect(session.restore(.init(id: UUID(), restoration: context)))
+        #expect(!session.hasManualOverride)
+        session.begin(.empty)
+        #expect(!session.hasManualOverride)
+    }
+
     @Test("Captures the live camera once and restores A through restart and renderer replacement")
     func restoresOriginalAcrossAttachments() throws {
         let renderer = CameraRenderer()

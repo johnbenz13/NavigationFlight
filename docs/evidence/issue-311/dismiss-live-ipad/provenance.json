@@ -1,0 +1,13 @@
+{
+  "session": "issue311-dismiss-ipad",
+  "artifactDirectory": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F1E0ED54-0420-4CEA-A26E-EF4CEDD47B42/DeviceInteractionSynthesize",
+  "timestamps": {
+    "before": "07_29_52_246",
+    "editor": "07_30_01_263",
+    "active": "07_30_11_116",
+    "ready": "07_30_20_001"
+  },
+  "sourceInputs": "../dismiss-final-inputs.json",
+  "device": "AP01-iPad-11-Reference",
+  "scheme": "NavigationFlight \u2014 Position Check Off Track Visible"
+}

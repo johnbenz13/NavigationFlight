@@ -26,6 +26,7 @@ final class PositionCheckMapCameraSession {
     private(set) var original: CockpitRestoration?
     private(set) var snapshot: PositionCheckMapCameraSnapshot?
     private(set) var hasDisclosed = false
+    private(set) var hasManualOverride = false
     private(set) var revision = UUID()
     private var pendingCommandID: UUID?
 
@@ -64,6 +65,12 @@ final class PositionCheckMapCameraSession {
         hasDisclosed = true
     }
 
+    /// Set before asynchronous camera binding publication; restart retains it.
+    func manualCameraInput() {
+        guard original != nil else { return }
+        hasManualOverride = true
+    }
+
     func discardTentativeCapture() {
         guard !hasDisclosed else { return }
         clear()
@@ -89,6 +96,7 @@ final class PositionCheckMapCameraSession {
         original = nil
         snapshot = nil
         hasDisclosed = false
+        hasManualOverride = false
         pendingCommandID = nil
         revision = UUID()
     }

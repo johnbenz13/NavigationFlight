@@ -1,0 +1,15 @@
+{
+  "session": "issue311-dismiss-phone",
+  "artifactDirectory": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F1E0ED54-0420-4CEA-A26E-EF4CEDD47B42/DeviceInteractionSynthesize",
+  "timestamps": {
+    "baseline": "07_28_19_005",
+    "eta-editor": "07_28_25_335",
+    "eta-active": "07_28_40_027",
+    "eta-ended": "07_28_41_563",
+    "heading-editor": "07_28_48_518",
+    "heading-active": "07_28_58_441",
+    "heading-ended": "07_28_59_963"
+  },
+  "sourceInputs": "../dismiss-final-inputs.json",
+  "device": "AP01-iPhone-16-Pro"
+}

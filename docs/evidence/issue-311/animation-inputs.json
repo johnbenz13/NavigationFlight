@@ -1,0 +1,7 @@
+{
+  "NavigationFlight/Map/OfflineAviationMapView.swift": "b81415df062395768822e2f5ac7eda614a8c413acbbb67282a0c1903aa38bff1",
+  "NavigationFlight/Map/PositionCheckCandidateProjection.swift": "bed8762c00ed8335ddee32f584352d3af507641d7733357e72fcead44ffd9a64",
+  "NavigationFlight/Map/PositionCheckViewportPolicy.swift": "4b8d2be8d60acd96fa66cbf4d14633ad6b6caa0f7695ad8012deeb173ed41122",
+  "NavigationFlight/Map/PositionCheckMapCameraSession.swift": "5c47424e7d82b6cbe16f9da01f7fa9f9bb001a5d185af7d2b111b3b69b0322c3",
+  "NavigationFlightUITests/NavigationFlightUITests.swift": "e6440a34348ad17d87d0584bbb18a88b1ab9141a4903f89199ceee9f09dc9966"
+}

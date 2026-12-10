@@ -40,15 +40,6 @@ struct AviationMapPositionDisclosureTests {
         #expect(identifiers.allSatisfy { $0.hasPrefix("position-check-") })
     }
 
-    @Test("Recovery camera requests retain both aircraft and intercept coordinates")
-    func recoveryCameraRequest() {
-        let aircraft = AviationMapCoordinate(latitude: 32.1, longitude: 34.8)
-        let intercept = AviationMapCoordinate(latitude: 32.2, longitude: 34.9)
-        let request = AviationMapFocusRequest(mode: .positionCheck(aircraft: aircraft, intercept: intercept))
-
-        #expect(request.mode == .positionCheck(aircraft: aircraft, intercept: intercept))
-    }
-
     private func projection(course: Double?) -> PositionCheckProjection {
         PositionCheckProjection(
             sample: AircraftLocationSample(

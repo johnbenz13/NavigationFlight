@@ -10,6 +10,13 @@ and [#148](https://github.com/johnbenz13/NavigationFlight/issues/148).
 Reuse the product plan's validation scope and its exclusion of surrounding
 cockpit/map design from the visual approval.
 
+Owner update, 2026-12-10 (#311): Position Check cancels all open cockpit
+presentations before activation/capture. Heading/ETA drafts are canceled through
+their existing commands, committed values remain, and canceled presentations do
+not reopen on End. This supersedes selected-callout preservation below and in the
+immutable approved baseline; camera A/ownership restoration remains required.
+The same update requires animated zoom-out and return (Reduce Motion immediate).
+
 ## Inspected baseline
 
 Repository revision: `f71186d0660fda7761e5a236d48e587382419559`.
@@ -87,9 +94,10 @@ coordinator remains responsible for when disclosure starts and ends.
    or fabricate a camera. If the check ends before readiness, clear the pending
    work without ever displaying GPS layers.
 3. On every usable disclosure update, evaluate the actual aircraft footprint
-   against map bounds and measured occlusion. Do not clear an existing callout or
-   change camera ownership merely to initiate a visible-aircraft check. Preserve
-   semantic context; temporary callout changes remain restorable.
+   against map bounds and measured occlusion. Under the 2026-12-10 owner update,
+   cancel open callouts/presentations before capturing original semantic context;
+   do not change camera ownership merely to initiate a visible-aircraft check.
+   Canceled presentations stay closed through acquisition, restart and End.
 4. Before any pilot camera input, apply only the least necessary zoom-out. On
    manual camera input, set the sticky override before asynchronous SwiftUI
    binding publication. Position updates continue but camera adjustment stops.
@@ -141,8 +149,9 @@ not mutate a live map. Keep geographic recovery calculations out of this module.
   cockpit layouts and fixtures. If valid supported inputs cannot satisfy both
   visibility and fixed-center requirements, return to the owner with that
   concrete conflict before accepting a fallback or marking PCMC-04 complete.
-- Camera application can be immediate; no camera flight is required. Honor
-  Reduce Motion and keep cleanup independent of animation completion.
+- Owner follow-up (2026-12-10): animate disclosure zoom-out and restoration
+  over 0.45 seconds with ease-in/ease-out so the pilot can follow the change.
+  Reduce Motion applies immediately. Keep cleanup independent of completion.
 
 ## Hold, copy and marker resources
 
@@ -302,3 +311,70 @@ Exact fixture constants, SDK projection behavior under pitch/insets and in-place
 annotation restoration require implementation-time checks. These are identified
 risks, not verified results. No app build, application test, simulator session,
 resource/project change, commit or push has occurred in this planning stage.
+
+## Story 2 implementation — #311
+
+`PositionCheckViewportPolicy` is a pure geometry search. It checks the current
+full marker first and returns `unchanged` without searching or setting a camera.
+Its candidate adapter, `PositionCheckCandidateProjection`, snapshots the live
+MapLibre camera, effective edge insets and map frame for one synchronous
+calculation. It changes only candidate altitude on `MLNMapProjection`; the visible
+map remains untouched until one chosen camera is applied (animated unless Reduce
+Motion is enabled). An in-flight token prevents repeated retargeting; completion
+rechecks the latest fix/layout unless manual override intervened. Altitude
+scales by `2^(currentZoom - candidateZoom)` at the fixed latitude/pitch/frame.
+SDK integration tests verify actual projected positions and zoom at 0°, 24° and
+45° pitch with asymmetric content/camera insets.
+
+The marker footprint projects the current packaged icon corners with GPS-course
+rotation, map pitch and the SDK symbol perspective compensation. The existing
+24-point halo plus 1.5-point stroke scales with apparent distance under pitch.
+The adapter derives screen camera distance from public SDK altitude,
+meters-per-point and pitch, preserving asymmetric insets. Native rendered-pixel envelope integration checks constrain the result to one
+screen point. The proof uses an eligible directional sample and asserts its
+40-point icon is the same type/size as the rendered fixture. It waits for SDK
+idle (including symbol fade), then measures both icon and halo pixels on an
+isolated native map. Feature-query/collision boxes are not a pixel oracle: they
+include symbol padding and use collision geometry. The full 12-point margin and
+rejection of a 0.01 tighter camera are also checked against native pixels.
+A 12-point margin surrounds this footprint; geographic uncertainty and the
+recovery intercept are absent from the search. The UI reports actual recovery,
+header, quick-focus, chooser, disclosure-strip and map-panel bounds through a
+named map-coordinate preference. The adapter adds visible native map chrome and
+projects native callout rectangles at each candidate camera. The map bounds
+already exclude the adjacent cockpit console.
+
+The search scans from the tightest camera toward the SDK minimum zoom in 0.005
+zoom increments, isolating the first feasible interval before twelve refinement
+steps. This avoids assuming visibility is monotonic across occlusions. Feasible
+intervals narrower than the sampling resolution remain a precision limit; tests
+require both a fitting candidate and rejection of a 0.01 tighter candidate.
+`deferredLayout` never fits a zero-sized viewport; `cannotFit` never pans,
+rotates or changes padding. Supported-layout conflicts must be recorded for the
+owner before accepting a fallback.
+
+The existing scene-owned camera session now holds a synchronous sticky manual
+override. Actual map gestures set it before queued ownership publication; explicit
+pilot focus commands also set it. Restart retains it and original A; restoration
+clears it for the next check. The viewport policy does not clear callouts or
+camera ownership. Instead, the owner-approved action boundary cancels open
+presentations and uncommitted heading/ETA editors before capture, including
+selected callouts. `CockpitPresentationState.dismissForPositionCheck()` clears
+chart transitions and Next-leg preview without generating a refocus request;
+late sheet/viewer callbacks cannot reopen canceled presentations. Scene-local
+control geometry gives modal dismissal backdrops a hit-test exclusion for the
+existing Position Check control, allowing the same hold to cancel an ETA editor
+and activate without exposing other controls. Saved routes,
+amendments and committed values remain intact. Settled capture avoids reapplying the camera;
+in-flight transitions still freeze at their live viewpoint. Other focus modes
+retain their established implementation.
+
+Runtime verification and acceptance status: [issue 311 evidence](../evidence/issue-311/README.md).
+
+The pinned SDK's [circle shader](https://github.com/maplibre/maplibre-native/blob/ios-v6.31.0/shaders/circle.vertex.glsl)
+and [symbol shader](https://github.com/maplibre/maplibre-native/blob/ios-v6.31.0/shaders/symbol_icon.vertex.glsl)
+(and matching Metal implementations) define the perspective rules used here.
+Do not replace these with a constant-size screen rectangle for pitched maps.
+The [transform](https://github.com/maplibre/maplibre-native/blob/ios-v6.31.0/src/mln/map/transform_state.cpp)
+defines camera-to-center distance; the adapter uses public camera values rather
+than hard-coding its field of view.

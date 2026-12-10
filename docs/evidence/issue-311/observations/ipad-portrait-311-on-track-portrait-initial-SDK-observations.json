@@ -1,0 +1,106 @@
+{
+  "active": {
+    "annotations": [
+      "EndpointAnnotation/32.11027777999999/34.7625",
+      "EndpointAnnotation/32.21055555999999/34.80722222",
+      "MinuteLabelAnnotation/32.116910940544734/34.76545827914397",
+      "MinuteLabelAnnotation/32.163733250272365/34.786340249571985"
+    ],
+    "calloutFrames": [],
+    "camera": [
+      32.16041863626415,
+      34.78484880626888,
+      10.5,
+      200.69604323874748,
+      0,
+      67451.52020867496
+    ],
+    "cameraEdgeInsets": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "contentInset": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "gpsSources": [],
+    "manualOverride": false,
+    "renderer": "9C3C7817-9407-4EF4-BD64-260CD089B79C",
+    "userControlled": false,
+    "viewportExclusions": [
+      [
+        20,
+        20,
+        794,
+        60
+      ],
+      [
+        20,
+        80,
+        360,
+        56
+      ],
+      [
+        0,
+        730,
+        834,
+        48
+      ]
+    ],
+    "viewportResult": "unchanged",
+    "viewportSetters": 0
+  },
+  "original": {
+    "annotations": [
+      "EndpointAnnotation/32.11027777999999/34.7625",
+      "EndpointAnnotation/32.21055555999999/34.80722222",
+      "MinuteLabelAnnotation/32.116910940544734/34.76545827914397",
+      "MinuteLabelAnnotation/32.163733250272365/34.786340249571985"
+    ],
+    "calloutFrames": [],
+    "camera": [
+      32.16041863626415,
+      34.78484880626888,
+      10.5,
+      200.69604323874748,
+      0,
+      67451.52020867496
+    ],
+    "cameraEdgeInsets": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "contentInset": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "gpsSources": [],
+    "manualOverride": false,
+    "renderer": "9C3C7817-9407-4EF4-BD64-260CD089B79C",
+    "userControlled": false,
+    "viewportExclusions": [
+      [
+        20,
+        20,
+        794,
+        60
+      ],
+      [
+        0,
+        730,
+        834,
+        48
+      ]
+    ],
+    "viewportResult": "none",
+    "viewportSetters": 0
+  }
+}

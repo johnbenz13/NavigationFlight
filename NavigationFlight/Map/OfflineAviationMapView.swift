@@ -86,6 +86,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
     let onMapInteraction: () -> Void
     let styleReloadStatusForUITests: Binding<String>?
     let positionCheckCameraSession: PositionCheckMapCameraSession?
+    let positionCheckMapExclusions: [CGRect]
     let positionCheckRestorationCommand: PositionCheckMapRestorationCommand?
     let onPositionCheckRestored: (UUID) -> Void
     let rendererObservationForUITests: Binding<String>?
@@ -123,6 +124,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
         onMapInteraction: @escaping () -> Void = {},
         styleReloadStatusForUITests: Binding<String>? = nil,
         positionCheckCameraSession: PositionCheckMapCameraSession? = nil,
+        positionCheckMapExclusions: [CGRect] = [],
         positionCheckRestorationCommand: PositionCheckMapRestorationCommand? = nil,
         onPositionCheckRestored: @escaping (UUID) -> Void = { _ in },
         rendererObservationForUITests: Binding<String>? = nil
@@ -159,6 +161,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
         self.onMapInteraction = onMapInteraction
         self.styleReloadStatusForUITests = styleReloadStatusForUITests
         self.positionCheckCameraSession = positionCheckCameraSession
+        self.positionCheckMapExclusions = positionCheckMapExclusions
         self.positionCheckRestorationCommand = positionCheckRestorationCommand
         self.onPositionCheckRestored = onPositionCheckRestored
         self.rendererObservationForUITests = rendererObservationForUITests
@@ -238,6 +241,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
     }
 
     func updateUIView(_ mapView: MLNMapView, context: Context) {
+        context.coordinator.positionCheckMapExclusions = positionCheckMapExclusions
         context.coordinator.positionCheckRestorationCommand = positionCheckRestorationCommand
         context.coordinator.onPositionCheckRestored = onPositionCheckRestored
         context.coordinator.rendererObservationForUITests = rendererObservationForUITests
@@ -279,6 +283,8 @@ struct OfflineAviationMapView: UIViewRepresentable {
     final class Coordinator: NSObject, MLNMapViewDelegate, UIGestureRecognizerDelegate, PositionCheckMapCameraRendering {
         private weak var positionCheckMap: MLNMapView?
         private var positionCheckSession: PositionCheckMapCameraSession?
+        var positionCheckMapExclusions: [CGRect] = []
+        private(set) var positionCheckViewportResult: PositionCheckViewportPolicy.Result?
         var positionCheckRestorationCommand: PositionCheckMapRestorationCommand?
         var onPositionCheckRestored: (UUID) -> Void = { _ in }
         private var appliedPositionCheckCommand: UUID?
@@ -337,7 +343,11 @@ struct OfflineAviationMapView: UIViewRepresentable {
                 "contentInset": edges(map.contentInset), "cameraEdgeInsets": edges(map.cameraEdgeInsets),
                 "annotations": annotations, "gpsSources": populatedGPS,
                 "calloutFrames": calloutFrames,
-                "userControlled": isCameraUserControlled.wrappedValue
+                "userControlled": isCameraUserControlled.wrappedValue,
+                "viewportResult": positionCheckViewportResult.map { String(describing: $0) } ?? "none",
+                "viewportSetters": positionCheckCameraSetterCount,
+                "manualOverride": positionCheckSession?.hasManualOverride ?? false,
+                "viewportExclusions": positionCheckMapExclusions.map { [$0.minX, $0.minY, $0.width, $0.height] }
             ]
             guard let data = try? JSONSerialization.data(withJSONObject: value, options: [.sortedKeys]),
                   let json = String(data: data, encoding: .utf8), json != lastRendererObservation else { return }
@@ -384,7 +394,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
             )
             // Reapply the live camera immediately, cancelling any in-flight flight
             // at its current viewpoint rather than at its old destination.
-            applyPositionCheckSnapshot(snapshot, on: map)
+            if cameraTransitionInFlight { applyPositionCheckSnapshot(snapshot, on: map) }
             return snapshot
         }
 
@@ -393,7 +403,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
                   !map.bounds.isEmpty else { return false }
             cameraRevision = UUID()
             needsInitialFocus = false
-            applyPositionCheckSnapshot(snapshot, on: map)
+            applyPositionCheckSnapshot(snapshot, on: map, animated: !reducesMotion)
             // Annotation views can be created against temporary camera B before
             // the SDK applies A. Invalidating their queued binding writes alone
             // does not undo the centerOffset already installed in UIKit.
@@ -409,7 +419,11 @@ struct OfflineAviationMapView: UIViewRepresentable {
             return true
         }
 
-        private func applyPositionCheckSnapshot(_ snapshot: PositionCheckMapCameraSnapshot, on map: MLNMapView) {
+        private func applyPositionCheckSnapshot(
+            _ snapshot: PositionCheckMapCameraSnapshot, on map: MLNMapView, animated: Bool = false
+        ) {
+            // Invalidate any disclosure completion before cancelling its animation.
+            positionCheckViewportTransition = nil
             map.contentInset = snapshot.contentInset
             let camera = MLNMapCamera(
                 lookingAtCenter: coordinate(snapshot.camera.center), altitude: snapshot.altitude,
@@ -422,7 +436,8 @@ struct OfflineAviationMapView: UIViewRepresentable {
                 bottom: snapshot.cameraEdgeInsets.bottom - snapshot.contentInset.bottom,
                 right: snapshot.cameraEdgeInsets.right - snapshot.contentInset.right
             )
-            map.setCamera(camera, withDuration: 0, animationTimingFunction: nil,
+            map.setCamera(camera, withDuration: animated ? Self.positionCheckCameraDuration : 0,
+                          animationTimingFunction: CAMediaTimingFunction(name: .easeInEaseOut),
                           edgePadding: padding, completionHandler: nil)
         }
 
@@ -575,6 +590,10 @@ struct OfflineAviationMapView: UIViewRepresentable {
         var rasterProof: MapRasterProof?
         private var loadedStyleCount = 0
 #endif
+        private var cameraTransitionInFlight = false
+        private var positionCheckCameraSetterCount = 0
+        private var positionCheckViewportTransition: UUID?
+        private static let positionCheckCameraDuration: TimeInterval = 0.45
         private var needsInitialFocus = true
         private var endpointAnnotations: [MLNPointAnnotation] = []
         private weak var etaCalloutView: DestinationCalloutAnnotationView?
@@ -834,10 +853,12 @@ struct OfflineAviationMapView: UIViewRepresentable {
 #endif
 
         func mapView(_ mapView: MLNMapView, regionWillChangeAnimated animated: Bool) {
+            cameraTransitionInFlight = animated
             let hasActiveGesture = mapView.gestureRecognizers?.contains {
                 $0.state == .began || $0.state == .changed
             } ?? false
             if hasActiveGesture {
+                positionCheckSession?.manualCameraInput()
                 cameraRevision = UUID()
                 let revision = cameraRevision
                 DispatchQueue.main.async { [weak self] in
@@ -946,6 +967,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
         }
 
         func mapView(_ mapView: MLNMapView, regionDidChangeAnimated animated: Bool) {
+            cameraTransitionInFlight = false
             if amendmentOverlay?.isHidden == false { amendmentOverlay?.setNeedsDisplay() }
             guard styleIsReady else { return }
             let camera = AviationMapCameraState(
@@ -1169,7 +1191,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
                 case .replacementReview:
                     break // Fit after MapLibre has laid out the resized review viewport.
                 case .positionCheck(let aircraft, let intercept):
-                    focusPositionCheck(aircraft: aircraft, intercept: intercept, on: mapView)
+                    _ = (aircraft, intercept) // Legacy request consumed; disclosure policy runs below.
 #if DEBUG
                 case .styleReloadFixture:
                     DispatchQueue.main.async { [weak self, weak mapView] in
@@ -1178,6 +1200,9 @@ struct OfflineAviationMapView: UIViewRepresentable {
                     }
 #endif
                 }
+            }
+            if let overlay = presentation.gpsDisclosureOverlay {
+                considerPositionCheckViewport(overlay, on: mapView)
             }
             lastFocusRequest = focusRequest
             scheduleReplacementReviewFit(on: mapView)
@@ -1660,18 +1685,41 @@ struct OfflineAviationMapView: UIViewRepresentable {
             )
         }
 
-        private func focusPositionCheck(
-            aircraft: AviationMapCoordinate,
-            intercept: AviationMapCoordinate?,
-            on mapView: MLNMapView
-        ) {
-            publishCameraOwnership(isUserControlled: false)
-            fit(
-                [aircraft, intercept].compactMap { $0 },
-                on: mapView,
-                padding: UIEdgeInsets(top: 150, left: 90, bottom: 130, right: 110),
-                animated: !reducesMotion
-            )
+        private func considerPositionCheckViewport(_ overlay: GPSDisclosureOverlay, on map: MLNMapView) {
+            guard positionCheckSession?.hasManualOverride != true,
+                  positionCheckViewportTransition == nil, !map.bounds.isEmpty else { return }
+            let adapter = PositionCheckCandidateProjection(map: map, overlay: overlay,
+                exclusions: positionCheckMapExclusions,
+                callouts: [etaCalloutView as UIView?, vorDMECalloutView as UIView?].compactMap { $0 }
+                    + endpointAnnotations.compactMap { annotation in
+                        annotation is IdentificationPointLabelAnnotation ? map.view(for: annotation) : nil
+                    })
+            guard adapter.markerSize.width > 0 else { return }
+            let currentZoom = map.zoomLevel
+            let insets = map.cameraEdgeInsets
+            let result = PositionCheckViewportPolicy.evaluate(currentZoom: currentZoom,
+                minimumZoom: map.minimumZoomLevel, viewport: map.bounds, project: adapter.project)
+            positionCheckViewportResult = result
+            if case .zoomOut(let zoom) = result {
+                positionCheckCameraSetterCount += 1
+                let padding = UIEdgeInsets(top: insets.top - map.contentInset.top,
+                    left: insets.left - map.contentInset.left, bottom: insets.bottom - map.contentInset.bottom,
+                    right: insets.right - map.contentInset.right)
+                // Updates during the flight must not repeatedly retarget the same zoom.
+                // Completion rechecks the latest fix/layout unless pilot input took over.
+                let transition = UUID()
+                positionCheckViewportTransition = transition
+                map.setCamera(adapter.camera(at: zoom),
+                              withDuration: reducesMotion ? 0 : Self.positionCheckCameraDuration,
+                              animationTimingFunction: CAMediaTimingFunction(name: .easeInEaseOut),
+                              edgePadding: padding) { [weak self, weak map] in
+                    guard let self, let map, self.positionCheckViewportTransition == transition else { return }
+                    self.positionCheckViewportTransition = nil
+                    if let latest = self.presentation.gpsDisclosureOverlay {
+                        self.considerPositionCheckViewport(latest, on: map)
+                    }
+                }
+            }
         }
 
         private func fit(

@@ -1,0 +1,10 @@
+{
+  "NavigationFlight/Features/Cockpit/CockpitView.swift": "7f6bff3e587b6c61393efac245504b49eb6459099c0339ad50da17a9f6625e0b",
+  "NavigationFlight/Map/OfflineAviationMapView.swift": "ba1d2deec5d9843918148645b75a1ee7550f02f473ca1ce2aa89bf5c0baca0b6",
+  "NavigationFlight/Map/PositionCheckMapCameraSession.swift": "5c47424e7d82b6cbe16f9da01f7fa9f9bb001a5d185af7d2b111b3b69b0322c3",
+  "NavigationFlight/Map/PositionCheckViewportPolicy.swift": "4b8d2be8d60acd96fa66cbf4d14633ad6b6caa0f7695ad8012deeb173ed41122",
+  "NavigationFlight/Map/PositionCheckCandidateProjection.swift": "bed8762c00ed8335ddee32f584352d3af507641d7733357e72fcead44ffd9a64",
+  "NavigationFlight/Map/PositionCheckMapOcclusion.swift": "e8a9d8d92ac476bd260fb0e90e19d623550807854c436feee9b1701e4d4b80a9",
+  "NavigationFlightUITests/NavigationFlightUITests.swift": "e6440a34348ad17d87d0584bbb18a88b1ab9141a4903f89199ceee9f09dc9966",
+  "NavigationFlightTests/PositionCheckCandidateProjectionTests.swift": "8722118f4c3a3b8e44454fa9c7caf315b37a4014131e68b5a06117070fcfb7ba"
+}

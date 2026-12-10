@@ -1,0 +1,17 @@
+{
+  "baseRevision": "3c4533a983b003dde3646e2bd3f39a5c1a4a6591",
+  "sha256": {
+    "NavigationFlight/Features/Cockpit/PositionCheck/PositionCheckControl.swift": "a8ce9d12b977e466c5efe6379fb754b5347d305df1aa0d44372a87d31bddf2a4",
+    "NavigationFlight/Features/Cockpit/PositionCheck/PositionCheckHoldPolicy.swift": "5d08d9e31d7b0e046c31af15a69ccf89a19db278b75f26e6a9543bf12115567f",
+    "NavigationFlight/Features/Cockpit/CockpitPresentationAdapter.swift": "556560c20f9e68edde4e89a1e601738b9700a21f2a1aff1b6db5acb59ec7d2b4",
+    "NavigationFlightTests/PositionCheckCoordinatorTests.swift": "f2279e2b5c9835872e7c5bb7d7c2b743c9ca88b9ea5fb1da6e3efcda0a34c425",
+    "NavigationFlightTests/PositionCheckReadinessPresentationTests.swift": "124ba2fb2abf163d090639d9ffe07876096349ce8e55ede706a8779d6bca72f8",
+    "NavigationFlightTests/PositionCheckFeedbackPolicyTests.swift": "1698c868fc580f624aacf8f0bb22f4f8016bee9223fda0209944f3acdcc52e13",
+    "NavigationFlightUITests/NavigationFlightUITests.swift": "6b6d97fba50c759177b17e592b92e0dae7a36701d515ba4de86c77aabbf3f739",
+    "NavigationFlightUITests/UITestInventory.swift": "1e8084b17fc86f26b31dc68431953f2eff78394280da52a8f616389fddbd8ecf",
+    "Routine.xctestplan": "2f7cfb1aaf9bc796b40598bbf37657f6a2c5fd029c7d82fcc03ee2740ad880c5",
+    "scripts/ui-test-inventory.json": "d7f48283c4e620ad159e4e5768b1a7b12cc41d89e9b3e2a11f8580010e1791d8"
+  },
+  "broadMatrixUISourceSHA256": "f285c6c161888f5e60fbb39fffe7f13eb47faf8b8a9091a0eb3a562c824d7e18",
+  "laterUIChange": "One screenshot capture after existing timeout assertions only; focused timeout result verifies this final source. Production source unchanged after the 09:41:47 Xcode build."
+}

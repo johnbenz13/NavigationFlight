@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "3A2F7804-78A9-49D3-BE36-9425C443ADD7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 Position Check lost_0_6C6664BE-9560-4D2A-B3EE-D63877AEE8D9.png",
+        "timestamp" : 1796888821.949
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPositionCheckSignalLossClearsDisclosureAndPreservesManualControls()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPositionCheckSignalLossClearsDisclosureAndPreservesManualControls"
+  }
+]

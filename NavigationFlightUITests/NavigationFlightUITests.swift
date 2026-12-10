@@ -9867,33 +9867,58 @@ final class NavigationFlightUITests: ScopedUITestCase {
 
     @MainActor
     func testPositionCheckRequiresCompletedHoldAndCanEndEarly() throws {
+        XCUIDevice.shared.orientation = .portrait
+        try verifyPositionCheckHalfSecondHold()
+    }
+
+    @MainActor
+    func testPositionCheckHalfSecondHoldLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        try verifyPositionCheckHalfSecondHold()
+    }
+
+    @MainActor
+    private func verifyPositionCheckHalfSecondHold() throws {
         let app = launchCockpit(planData: try oneLegPlanData(), positionCheckState: "ready")
         startAmendmentFixture(in: app)
         let control = app.descendants(matching: .any)["position-check-control"]
         XCTAssertTrue(control.waitForExistence(timeout: 3))
+        XCTAssertGreaterThanOrEqual(control.frame.height, 44)
+        XCTAssertTrue(control.isHittable)
+        captureEvidence("312 ready")
 
         control.tap()
         XCTAssertTrue(control.label.contains("Ready"))
-        XCTAssertFalse(control.label.contains("Active"))
+        control.press(forDuration: 0.25)
+        XCTAssertTrue(control.label.contains("Ready"), "An incomplete hold must not disclose position")
+        XCTAssertFalse(app.descendants(matching: .any)["position-check-recovery"].exists)
 
-        control.press(forDuration: 1.1)
-        XCTAssertTrue(
-            NSPredicate(format: "label CONTAINS 'Active'").evaluate(with: control),
-            "Completed hold should start the bounded disclosure"
-        )
-        XCTAssertTrue(control.label.contains("Position Check"))
+        control.press(forDuration: 0.65)
+        XCTAssertTrue(control.label.contains("Active"), "Half-second hold must accept without a one-second wait")
         XCTAssertEqual(control.value as? String, "Tap to end")
         assertPhoneActionAlignment(in: app, actionIdentifier: "waypoint-identified")
-        captureEvidence("262 revision04 Position Check active")
+        captureEvidence("312 active")
         XCTAssertTrue(app.buttons["waypoint-identified"].exists)
 
+        control.press(forDuration: 0.65)
+        XCTAssertTrue(control.label.contains("Active"), "Restart release must not also tap to end")
+        captureEvidence("312 restarted")
         control.tap()
-        let ended = NSPredicate(format: "NOT (label CONTAINS 'Active')")
-        expectation(for: ended, evaluatedWith: control)
-        waitForExpectations(timeout: 2)
+        let ended = XCTNSPredicateExpectation(predicate: NSPredicate(format: "NOT (label CONTAINS 'Active')"), object: control)
+        XCTAssertEqual(XCTWaiter.wait(for: [ended], timeout: 2), .completed)
 
-        control.press(forDuration: 1.1)
-        XCTAssertTrue(NSPredicate(format: "label CONTAINS 'Active'").evaluate(with: control))
+        control.press(forDuration: 2)
+        XCTAssertTrue(control.label.contains("Active"), "A continuous hold must not end disclosure on release")
+        control.press(forDuration: 2)
+        XCTAssertTrue(control.label.contains("Active"), "A continuous restart must retain disclosure")
+        control.tap()
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS 'Ready'"), object: control)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 2), .completed)
+        captureEvidence("312 ended")
+        control.press(forDuration: 0.25)
+        XCTAssertTrue(control.label.contains("Ready"), "The next contact still requires a completed hold")
     }
 
     @MainActor
@@ -9931,12 +9956,12 @@ final class NavigationFlightUITests: ScopedUITestCase {
 
         control.press(forDuration: 1.1)
         XCTAssertTrue(control.label.contains("Acquiring"))
-        XCTAssertEqual(control.value as? String, "Disclosure timer has not started")
+        XCTAssertEqual(control.value as? String, "Tap to cancel")
         assertPhoneActionAlignment(in: app, actionIdentifier: "waypoint-identified")
         captureEvidence("262 revision04 Position Check requesting")
 
         control.tap()
-        let cancelled = NSPredicate(format: "NOT (value CONTAINS 'timer has not started')")
+        let cancelled = NSPredicate(format: "NOT (value CONTAINS 'Tap to cancel')")
         expectation(for: cancelled, evaluatedWith: control)
         waitForExpectations(timeout: 2)
         XCTAssertTrue(app.buttons["waypoint-identified"].exists)
@@ -9987,7 +10012,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
         expectation(for: NSPredicate(format: "label CONTAINS 'Permission Required'"), evaluatedWith: control)
         waitForExpectations(timeout: 12)
         XCTAssertFalse(app.descendants(matching: .any)["position-check-recovery"].exists)
-        XCTAssertTrue((control.value as? String)?.contains("manual navigation remains available") == true)
+        XCTAssertEqual(control.value as? String, "Permission required")
         XCTAssertTrue(app.buttons["waypoint-identified"].exists)
     }
 
@@ -10040,7 +10065,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
         closeStartChecklist(in: activeApp)
         let activeControl = activeApp.descendants(matching: .any)["position-check-control"]
         XCTAssertTrue(activeControl.waitForExistence(timeout: 3))
-        activeControl.press(forDuration: 1.1)
+        activeControl.press(forDuration: 0.65)
         XCTAssertTrue(activeControl.label.contains("Active"))
         XCTAssertTrue(
             activeControl.waitForNonExistence(timeout: 2)
@@ -10058,13 +10083,14 @@ final class NavigationFlightUITests: ScopedUITestCase {
         closeStartChecklist(in: acquiringApp)
         let acquiringControl = acquiringApp.descendants(matching: .any)["position-check-control"]
         XCTAssertTrue(acquiringControl.waitForExistence(timeout: 3))
-        acquiringControl.press(forDuration: 1.1)
-        XCTAssertEqual(acquiringControl.value as? String, "Disclosure timer has not started")
+        acquiringControl.press(forDuration: 0.65)
+        XCTAssertEqual(acquiringControl.value as? String, "Tap to cancel")
         let timedOut = NSPredicate(format: "value CONTAINS 'timed out'")
         expectation(for: timedOut, evaluatedWith: acquiringControl)
         waitForExpectations(timeout: 2)
         XCTAssertFalse(acquiringControl.label.localizedCaseInsensitiveContains("latitude"))
         XCTAssertTrue(acquiringApp.buttons["waypoint-identified"].exists)
+        captureEvidence("312 acquisition timed out")
     }
 
     @MainActor

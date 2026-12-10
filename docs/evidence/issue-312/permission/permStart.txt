@@ -1,0 +1,46 @@
+Device orientation: Portrait
+------------------------
+Application bundle identifier: com.apple.springboard
+Application UI orientation: Portrait
+Application, pid: 66638, label: ' '
+ Window, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+  Other, {{0.0, 0.0}, {834.0, 1210.0}}, hitPoint: {417.0, 605.0}
+   Alert, {{257.0, 389.5}, {320.0, 406.0}}, label: 'Allow “Navigation Flight” to use your location?', hitPoint: {417.0, 592.5}
+    Other, {{257.0, 389.5}, {320.0, 406.0}}, hitPoint: {417.0, 592.5}
+     Other, {{257.0, 389.5}, {320.0, 406.0}}, hitPoint: {417.0, 592.5}
+      Other, {{257.0, 389.5}, {320.0, 406.0}}, hitPoint: {417.0, 592.5}
+      Other, {{257.0, 389.5}, {320.0, 406.0}}, hitPoint: {417.0, 592.5}
+       ScrollView, {{257.0, 389.5}, {320.0, 214.0}}, hitPoint: {417.0, 496.5}
+        Other, {{257.0, 389.5}, {320.0, 214.0}}, hitPoint: {417.0, 496.5}
+         StaticText, {{287.0, 411.5}, {260.0, 42.5}}, label: 'Allow “Navigation Flight” to use your location?', hitPoint: {417.0, 432.8}
+         StaticText, {{287.0, 461.0}, {260.0, 138.0}}, label: 'NavigationFlight records the aircraft track for a loaded Flight, including while the app is in the background. Recordings stay on this device and are exported only when you choose. Position remains hidden unless you request Position Check.', hitPoint: {417.0, 530.0}
+        Other, {{544.0, 389.5}, {30.0, 214.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {559.0, 496.5}
+         Other, {{571.0, 350.5}, {3.0, 36.0}}, hitPoint: {572.5, 368.5}
+        Other, {{257.0, 570.5}, {320.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%, hitPoint: {417.0, 585.5}
+         Other, {{218.0, 597.5}, {36.0, 3.0}}, hitPoint: {236.0, 599.0}
+        Other, {{544.0, 389.5}, {30.0, 214.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {559.0, 496.5}
+         Other, {{571.0, 350.5}, {3.0, 36.0}}, hitPoint: {572.5, 368.5}
+        Other, {{257.0, 570.5}, {320.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%, hitPoint: {417.0, 585.5}
+         Other, {{218.0, 597.5}, {36.0, 3.0}}, hitPoint: {236.0, 599.0}
+       ScrollView, {{257.0, 603.5}, {320.0, 192.0}}, hitPoint: {417.0, 699.5}
+        Other, {{257.0, 603.5}, {320.0, 192.0}}, hitPoint: {417.0, 699.5}
+         Other, {{273.0, 619.5}, {288.0, 160.0}}, hitPoint: {417.0, 699.5}
+          Button, {{273.0, 619.5}, {288.0, 48.0}}, label: 'Allow Once', hitPoint: {417.0, 643.5}
+          Button, {{273.0, 675.5}, {288.0, 48.0}}, label: 'Allow While Using App', hitPoint: {417.0, 699.5}
+          Button, {{273.0, 731.5}, {288.0, 48.0}}, label: 'Don’t Allow', hitPoint: {417.0, 755.5}
+        Other, {{544.0, 603.5}, {30.0, 192.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {559.0, 699.5}
+         Other, {{571.0, 693.5}, {3.0, 7.0}}, hitPoint: {572.5, 697.0}
+        Other, {{257.0, 762.5}, {320.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%, hitPoint: {417.0, 777.5}
+         Other, {{347.0, 789.5}, {7.0, 3.0}}, hitPoint: {350.5, 791.0}
+        Other, {{544.0, 603.5}, {30.0, 192.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {559.0, 699.5}
+         Other, {{571.0, 693.5}, {3.0, 7.0}}, hitPoint: {572.5, 697.0}
+        Other, {{257.0, 762.5}, {320.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%, hitPoint: {417.0, 777.5}
+         Other, {{347.0, 789.5}, {7.0, 3.0}}, hitPoint: {350.5, 791.0}
+    Other, {{257.0, 389.5}, {320.0, 406.0}}, hitPoint: {417.0, 592.5}
+     Other, {{257.0, 389.5}, {320.0, 406.0}}, hitPoint: {417.0, 592.5}
+      Other, {{257.0, 389.5}, {320.0, 406.0}}, hitPoint: {417.0, 592.5}
+       Other, {{257.0, 389.5}, {320.0, 406.0}}, hitPoint: {417.0, 592.5}
+        Other, {{257.0, 389.5}, {320.0, 406.0}}, hitPoint: {417.0, 592.5}
+         Other, {{257.0, 389.5}, {834.0, 1210.0}}, hitPoint: {545.5, 799.8}
+       Other, {{257.0, 389.5}, {320.0, 406.0}}, hitPoint: {417.0, 592.5}
+        Other, {{257.0, 389.5}, {834.0, 1210.0}}, hitPoint: {545.5, 799.8}

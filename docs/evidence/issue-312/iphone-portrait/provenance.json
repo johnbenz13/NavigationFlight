@@ -1,0 +1,114 @@
+{
+  "exportedAt": "2026-12-10T07:55:46.903786+00:00",
+  "originalResultBundle": "/private/tmp/NavigationFlight-312-final-v2-iphone.xcresult",
+  "resultInfoSHA256": "5a27e31db6b353a76cc36e2b32f06bb2cbfb46c2b42b28d8dac9b3926a3e0893",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+          "deviceName": "AP01-iPhone-16-Pro",
+          "modelName": "iPhone 16 Pro",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 10,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796889292.901,
+    "passedTests": 10,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796888994.624,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 10
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "3c4533a983b003dde3646e2bd3f39a5c1a4a6591",
+    "status": " M NavigationFlight/Features/Cockpit/CockpitPresentationAdapter.swift\n M NavigationFlight/Features/Cockpit/PositionCheck/PositionCheckControl.swift\n M NavigationFlightTests/PositionCheckCoordinatorTests.swift\n M NavigationFlightTests/PositionCheckFeedbackPolicyTests.swift\n M NavigationFlightTests/PositionCheckReadinessPresentationTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M NavigationFlightUITests/UITestInventory.swift\n M Routine.xctestplan\nAM docs/evidence/issue-312/README.md\n M docs/features/POSITION-CHECK_SPEC.md\n M docs/technical/POSITION-CHECK-TECHNICAL-DESIGN.md\n M scripts/ui-test-inventory.json\n?? NavigationFlight/Features/Cockpit/PositionCheck/PositionCheckHoldPolicy.swift\n?? docs/evidence/issue-312/baseline/\n?? docs/evidence/issue-312/ipad-landscape/\n?? docs/evidence/issue-312/ipad-portrait/\n?? docs/evidence/issue-312/ipad-readiness/\n?? docs/evidence/issue-312/ipad-requesting/\n?? docs/evidence/issue-312/ipad-signal-lost/\n?? docs/evidence/issue-312/permission/\n?? docs/evidence/issue-312/timing/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckRequiresCompletedHoldAndCanEndEarly()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "ACD879C5-1AC1-49F4-A665-D685CCC13953.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "312 ready_0_61E65020-26A8-4E2B-9F99-10A41C668009.png",
+        "timestamp": 1796889186.359
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "5866b17f7b7052da33d2e0a44fa5ad2d9fbbf3535ce8519aa0a7a58ea013eb74"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckRequiresCompletedHoldAndCanEndEarly()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "E4DBEBB6-58F6-42C8-B1FA-3EEA2683B9B2.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "312 active_0_2F2544F8-EC1B-4B0C-9700-B5C877A24BF1.png",
+        "timestamp": 1796889190.078
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "70ac1401a9651d59b05a2654cc3ff4d7990f266513106c2796af5190731150fd"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckRequiresCompletedHoldAndCanEndEarly()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "099A9C12-BB65-4AFB-840E-5BEC069986A1.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "312 restarted_0_CB8F3F45-3FC6-4A9C-99C3-957257AB1399.png",
+        "timestamp": 1796889192.255
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "551fbb1491520d82a6ef874b0798b67bd1ccedacd27dfad444d12175aa8d684c"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckRequiresCompletedHoldAndCanEndEarly()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "7EA5F8CA-6C18-4CCC-AD5D-A4DA853B0078.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "312 ended_0_73042FF5-6EDF-4E19-A6BA-1D9469227404.png",
+        "timestamp": 1796889200.924
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "ed9316545f505c0180b8854b30e4998987e1d2528870fa39e1b886a52004612c"
+    }
+  ]
+}

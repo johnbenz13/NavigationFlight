@@ -66,7 +66,7 @@ struct PositionCheckFeedbackPolicyTests {
         let ready = presentation(status: .ready)
         #expect(ready.accessibilityLabel == "Position Check, Ready")
         #expect(ready.accessibilityValue == "GPS Ready")
-        #expect(ready.accessibilityHint.contains("Hold for approximately one second"))
+        #expect(ready.accessibilityHint.contains("Hold for half a second"))
         #expect(ready.accessibilityHint.contains("temporary GPS disclosure"))
     }
 
@@ -81,7 +81,7 @@ struct PositionCheckFeedbackPolicyTests {
             title: "Position Check",
             detail: status == .ready ? "GPS Ready" : "Tap to end",
             explanation: "",
-            remedy: status == .ready ? "Hold for approximately one second" : "Tap to end",
+            remedy: status == .ready ? "Hold for half a second" : "Tap to end",
             systemImage: "location.fill",
             isHoldEligible: true,
             recovery: recovery,

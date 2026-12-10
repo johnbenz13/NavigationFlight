@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "F94DA0BC-47EF-4AE8-80E7-06A3E918E540.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 Position Check permission-required_0_57CB08A1-3050-497B-8197-C0ECD2C29DD7.png",
+        "timestamp" : 1796888775.14
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "274FF2F9-55BC-4089-8109-EA76DDEF8908.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 Position Check unavailable_0_8BE2094F-C5EE-469F-AFDB-10200C593F4B.png",
+        "timestamp" : 1796888761.325
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "BA588F1F-9ED9-4D31-B892-6331FA49870D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 Position Check acquiring_0_9CF88449-50C0-40F5-83A6-61EF2A4D0179.png",
+        "timestamp" : 1796888747.657
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "DB030D65-5E6E-4310-B6C5-5A7C70B95470.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "262 revision04 Position Check ready_0_8D612FEB-C95B-484F-AB73-D6486465E318.png",
+        "timestamp" : 1796888734.07
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPositionCheckReadinessFixturesPreserveManualNavigationAndHideGPSValues()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPositionCheckReadinessFixturesPreserveManualNavigationAndHideGPSValues"
+  }
+]

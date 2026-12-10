@@ -1,0 +1,151 @@
+{
+  "exportedAt": "2026-12-10T08:42:54.087988+00:00",
+  "originalResultBundle": "/private/tmp/issue313-stable-ipad.xcresult",
+  "resultInfoSHA256": "7e90dff45f63929a843ba9aab8dda5d7fb924ae04147b625dfa6a17da2a1ae68",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 11,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796892155.835,
+    "passedTests": 9,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1796891977.136,
+    "statistics": [
+      {
+        "subtitle": "3 test runs",
+        "title": "1 test ran with dynamic parameters"
+      }
+    ],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 9
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "76bd98f3aa189e5533329e4bd99446f624bd9f6f",
+    "status": " M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Location/PositionCheckNavigationSource.swift\n M NavigationFlight/Features/Cockpit/PositionCheck/PositionCheckRecoveryGuidanceView.swift\n M NavigationFlight/Map/AviationMapPresentation.swift\n M NavigationFlight/Map/OfflineAviationMapView.swift\n M NavigationFlight/Map/PositionCheckCandidateProjection.swift\n M NavigationFlightTests/AviationMapPositionDisclosureTests.swift\n M NavigationFlightTests/PositionCheckCandidateProjectionTests.swift\n M NavigationFlightTests/PositionCheckNavigationFixtureTests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M NavigationFlightUITests/UITestInventory.swift\n M Routine.xctestplan\n M scripts/ui-test-inventory.json\n?? NavigationFlight/Assets.xcassets/PositionCheckAircraft.imageset/\n?? NavigationFlight/Assets.xcassets/PositionCheckNeutral.imageset/\n?? docs/evidence/issue-313/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckApprovedMarkersPortrait()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "D4734341-1D89-45B5-A46F-AE9E0739784D.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "313 recovery portrait active_0_A462D763-D9B7-4E5D-8D10-B24F54A22AAC.png",
+        "timestamp": 1796892083.237
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "a2cda75d8b9c23e5c0ebeb7bd16662cb18169776d3cc223974cf1f70714698e5"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckApprovedMarkersPortrait()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "90A1B05D-C319-473B-8F90-5BECF9085287.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "313 on-track portrait active_0_CC979E1B-0291-4FF1-93D6-82BBF3B35BD1.png",
+        "timestamp": 1796892099.862
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "e393745055d3de313bb90c4c0327429e1f0fe12a73cff730a6f6f1d9aa49dc11"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckApprovedMarkersPortrait()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "5194F11C-8452-4F52-BAF2-06EB95955672.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "313 neutral portrait active_0_EA25B087-98D7-4D3D-962E-B666CDFB2C6E.png",
+        "timestamp": 1796892116.385
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "9192406aace1d49b58ebfe513a2a34ce89da9ee200e48ddc169deac62781e2cc"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckApprovedMarkersPortrait()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "DC987418-AF11-4264-B7B6-12A4AC28B419.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "313 no-intercept portrait active_0_46DFE349-705A-4A3A-8E5C-04E783916869.png",
+        "timestamp": 1796892133.164
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "a4e496bfff32f50a715f9d3d874a24d48c611a00c1463e5cadd4b3aa6e9623aa"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckApprovedMarkersPortrait()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "CE6AE0A2-9864-4A63-97E3-E0C276E70210.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "313 extreme portrait active_0_61394756-7145-45D1-B013-9E899FEBD195.png",
+        "timestamp": 1796892149.796
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "43b32725d16fe9f294d46d2e526f9f7e970d4930090bac827d83bf40d50cb18c"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckApprovedMarkersPortrait()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "315A3EE6-5E10-49E5-A61C-B300D61CD917.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "313 neutral portrait ended_0_E54BD317-7622-4952-92CB-C7790AE574DA.png",
+        "timestamp": 1796892119.358
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "a9906e6607228e5a623dfe5483223161e74c1c3e41c056d73afc08f4452622df"
+    }
+  ]
+}

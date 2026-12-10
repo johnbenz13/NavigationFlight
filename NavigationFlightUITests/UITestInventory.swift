@@ -229,6 +229,8 @@ enum UITestInventory {
         "NavigationFlightUITests/testPointCorrectionInLandscape()",
         "NavigationFlightUITests/testPopulatedFlightPlansShowsRowHierarchyAndLoadedRevisionBadge()",
         "NavigationFlightUITests/testPositionCheckAcquisitionCanBeCancelled()",
+        "NavigationFlightUITests/testPositionCheckApprovedMarkersLandscape()",
+        "NavigationFlightUITests/testPositionCheckApprovedMarkersPortrait()",
         "NavigationFlightUITests/testPositionCheckBackgroundAndTabExitRequireANewHold()",
         "NavigationFlightUITests/testPositionCheckCancelsSelectedCallout()",
         "NavigationFlightUITests/testPositionCheckDisclosureAndAcquisitionExpireWithoutRetainingGPS()",

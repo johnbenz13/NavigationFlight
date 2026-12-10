@@ -1,0 +1,22 @@
+{
+  "base": "76bd98f3aa189e5533329e4bd99446f624bd9f6f",
+  "files": {
+    "NavigationFlight/App/RootView.swift": "fb8b323176d6aa58a381343623c0219150ac5d22774afa769030eb966b8d4b10",
+    "NavigationFlight/Data/Location/PositionCheckNavigationSource.swift": "c9266f3a14fdc9e6d1f554d94cf46af0e280384bddccfeed7278ee025daf26d0",
+    "NavigationFlight/Features/Cockpit/PositionCheck/PositionCheckRecoveryGuidanceView.swift": "66e83a409be7f427bba70014bc7e5749716fc1a4210d9786e4e2ab7fde43d3c1",
+    "NavigationFlight/Map/AviationMapPresentation.swift": "133169295eaeea71bf9d7b418f405588563703f1b4de6b2d6accc2063c03f86a",
+    "NavigationFlight/Map/OfflineAviationMapView.swift": "2c23d50c0bcdd2dc4ae34bbe89f6048109918cb9c791979c0b70102c5e32dedb",
+    "NavigationFlight/Map/PositionCheckCandidateProjection.swift": "280ae13c08e9c5a55a7f986b94603c75591c1fb5c9c23f7a646278ecd4ad0b8f",
+    "NavigationFlightTests/AviationMapPositionDisclosureTests.swift": "ef80937895d34beaf3395bebfe47078a63271af5133a71fa5715f2b7329fb272",
+    "NavigationFlightTests/PositionCheckCandidateProjectionTests.swift": "bbfdd182be50ccf9ab4771001a6eb963da47dc1d4d4b5f848028f8cfecfb256d",
+    "NavigationFlightTests/PositionCheckNavigationFixtureTests.swift": "89b570361a9ea0e226425561abf389271248cb8309e2ac79940f6c5b4dafc5b6",
+    "NavigationFlightUITests/NavigationFlightUITests.swift": "d23decb49394a1b86b080a0fd68fba8c6c0ed81c34ce39f9c21318de36352dc8",
+    "NavigationFlightUITests/UITestInventory.swift": "4f4c45cec818ee919e9725645d59602d0e3d0d2fbdacbecceb8f78f3120c944d",
+    "Routine.xctestplan": "32e72c2e0b183e7421faea2c3babc44d50e6acb4e7d391509fa921b4bc6a960d",
+    "scripts/ui-test-inventory.json": "9b2084cecd582218a1f4f568943b5f01e7e1a3ae6571db91e0deb3bf87550777",
+    "NavigationFlight/Assets.xcassets/PositionCheckNeutral.imageset/PositionCheckNeutral.pdf": "22a9259339eb16f294be3a97d733cf5fa8780ed25bdcc99d19484c6a8e1dcc3b",
+    "NavigationFlight/Assets.xcassets/PositionCheckNeutral.imageset/Contents.json": "b269d9c865247e433e71743fbd80b377d31fc3a931d3ebea15ec9381d2ee997c",
+    "NavigationFlight/Assets.xcassets/PositionCheckAircraft.imageset/PositionCheckAircraft.pdf": "d4075f53d3d9d924479f838b143490608de570b387e482dc89090ae51dcf7b25",
+    "NavigationFlight/Assets.xcassets/PositionCheckAircraft.imageset/Contents.json": "159a5f361c39f7364367d9537b2c01f2eff8a74ec872fe6f41cdd0e3931e9582"
+  }
+}

@@ -56,8 +56,8 @@ struct PositionCheckCandidateProjectionTests {
         let halo = MLNCircleStyleLayer(identifier: "sdk-halo", source: source)
         halo.circleColor = NSExpression(forConstantValue: UIColor.red)
         halo.circleStrokeColor = NSExpression(forConstantValue: UIColor.red)
-        halo.circleRadius = NSExpression(forConstantValue: 24)
-        halo.circleStrokeWidth = NSExpression(forConstantValue: 1.5)
+        halo.circleRadius = NSExpression(forConstantValue: GPSDisclosureMapContract.visualHaloRadius)
+        halo.circleStrokeWidth = NSExpression(forConstantValue: 0)
         style.addLayer(halo)
         let symbol = MLNSymbolStyleLayer(identifier: "sdk-symbol", source: source)
         symbol.iconImageName = NSExpression(forConstantValue: "position-check-aircraft")
@@ -120,6 +120,77 @@ struct PositionCheckCandidateProjectionTests {
         #expect(!map.bounds.contains(tighter.bounds.insetBy(dx: -12, dy: -12)))
     }
 
+    @Test("Packaged nose follows true course relative to a rotated map", arguments: [0.0, 90.0, 180.0, 270.0])
+    func packagedSpriteRotation(course: Double) async throws {
+        let map = MLNMapView(frame: CGRect(x: 0, y: 0, width: 300, height: 300),
+            styleURL: BundledAviationMapResourceProvider().styleURL())
+        let observer = SDKMarkerRenderingObserver()
+        map.delegate = observer
+        map.automaticallyAdjustsContentInset = false
+        for _ in 0..<100 where map.style == nil { try await Task.sleep(for: .milliseconds(20)) }
+        let style = try #require(map.style)
+        for layer in style.layers { style.removeLayer(layer) }
+        let background = MLNBackgroundStyleLayer(identifier: "white")
+        background.backgroundColor = NSExpression(forConstantValue: UIColor.white)
+        style.addLayer(background)
+        let aircraft = try #require(UIImage(named: "PositionCheckAircraft"))
+        style.setImage(aircraft, forName: "approved")
+        let fix = CLLocationCoordinate2D(latitude: 32.1, longitude: 34.8)
+        map.setCenter(fix, zoomLevel: 10, animated: false)
+        map.direction = 37
+        let feature = MLNPointFeature()
+        feature.coordinate = fix
+        let source = MLNShapeSource(identifier: "fix", shape: feature, options: nil)
+        style.addSource(source)
+        let layer = MLNSymbolStyleLayer(identifier: "plane", source: source)
+        layer.iconImageName = NSExpression(forConstantValue: "approved")
+        layer.iconRotation = NSExpression(forConstantValue: course)
+        layer.iconRotationAlignment = NSExpression(forConstantValue: "map")
+        layer.iconAllowsOverlap = NSExpression(forConstantValue: true)
+        style.addLayer(layer)
+        let host = UIViewController()
+        host.view.addSubview(map)
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.frame = map.bounds
+        window.rootViewController = host
+        window.isHidden = false
+        defer { window.isHidden = true }
+        for _ in 0..<150 where !observer.isIdle { try await Task.sleep(for: .milliseconds(20)) }
+        try #require(observer.isIdle)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 2
+        let actual = UIGraphicsImageRenderer(bounds: map.bounds, format: format).image { _ in
+            map.drawHierarchy(in: map.bounds, afterScreenUpdates: true)
+        }
+        let expected = UIGraphicsImageRenderer(bounds: map.bounds, format: format).image { context in
+            UIColor.white.setFill()
+            context.fill(map.bounds)
+            context.cgContext.translateBy(x: 150, y: 150)
+            context.cgContext.rotate(by: (course - map.direction) * .pi / 180)
+            aircraft.draw(in: CGRect(x: -20, y: -20, width: 40, height: 40))
+        }
+        func pinkMask(_ image: UIImage) throws -> Set<Int> {
+            let cg = try #require(image.cgImage)
+            var bytes = [UInt8](repeating: 0, count: cg.width * cg.height * 4)
+            try bytes.withUnsafeMutableBytes { buffer in
+                let context = try #require(CGContext(data: buffer.baseAddress, width: cg.width, height: cg.height,
+                    bitsPerComponent: 8, bytesPerRow: cg.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+                context.draw(cg, in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height))
+            }
+            return Set(stride(from: 0, to: bytes.count, by: 4).filter {
+                bytes[$0] > 200 && bytes[$0 + 1] < 90 && bytes[$0 + 2] > 50 && bytes[$0 + 2] < 140
+            }.map { $0 / 4 })
+        }
+        let actualMask = try pinkMask(actual)
+        let expectedMask = try pinkMask(expected)
+        let overlap = Double(actualMask.intersection(expectedMask).count) / Double(max(1, actualMask.union(expectedMask).count))
+        Attachment.record(actual, named: "Actual course \(course) bearing 37")
+        Attachment.record(expected, named: "Expected course \(course) bearing 37")
+        #expect(overlap > 0.75, "Native map rotation must match the nose-up vector rotated by true course minus map bearing: \(overlap)")
+    }
+
     private func renderedMarkerBounds(
         on map: MLNMapView, around center: CGPoint, rendering: SDKMarkerRenderingObserver
     ) async throws -> (bounds: CGRect, image: UIImage) {
@@ -146,7 +217,7 @@ struct PositionCheckCandidateProjectionTests {
         var bounds = CGRect.null
         var iconPixels = 0
         var haloPixels = 0
-        // The isolated fixture has a 40-point icon and 51-point halo. Restrict
+        // The isolated fixture has a 40-point icon and 64-point halo. Restrict
         // sampling around its actual SDK anchor to exclude native map chrome.
         for y in max(0, Int((center.y - 100) * scale))..<min(cgImage.height, Int((center.y + 100) * scale)) {
             for x in max(0, Int((center.x - 100) * scale))..<min(cgImage.width, Int((center.x + 100) * scale)) {

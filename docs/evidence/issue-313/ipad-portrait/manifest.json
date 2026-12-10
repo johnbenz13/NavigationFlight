@@ -1,0 +1,143 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "A2DD6D30-47AB-4588-A2C9-01A8C9F6E192.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "313 extreme portrait ended_0_94529102-D97D-4170-9C09-8ED807034A58.png",
+        "timestamp" : 1796892152.825
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "A6EE81A9-98A9-4F1D-A042-4F85F3EA6C0F.json",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "313 extreme portrait SDK_0_1486C9E2-502E-4A5C-9676-9394B7721632.json",
+        "timestamp" : 1796892149.797
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "CE6AE0A2-9864-4A63-97E3-E0C276E70210.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "313 extreme portrait active_0_61394756-7145-45D1-B013-9E899FEBD195.png",
+        "timestamp" : 1796892149.796
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "C24187B2-9308-4DBB-8565-5D4856EBAF6F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "313 no-intercept portrait ended_0_7D104C15-5409-40F0-9685-8B9D36FFBF24.png",
+        "timestamp" : 1796892136.194
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "7698A19E-C9FD-497C-9E02-F0469826A5BB.json",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "313 no-intercept portrait SDK_0_C14B52D0-41E9-42D3-8968-86C94D1EDD9B.json",
+        "timestamp" : 1796892133.165
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "DC987418-AF11-4264-B7B6-12A4AC28B419.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "313 no-intercept portrait active_0_46DFE349-705A-4A3A-8E5C-04E783916869.png",
+        "timestamp" : 1796892133.164
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "315A3EE6-5E10-49E5-A61C-B300D61CD917.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "313 neutral portrait ended_0_E54BD317-7622-4952-92CB-C7790AE574DA.png",
+        "timestamp" : 1796892119.358
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "1EFE6DB0-894A-4386-B77D-C40461FD1887.json",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "313 neutral portrait SDK_0_E5897FE5-42FE-4C5A-949D-742C7F5BD687.json",
+        "timestamp" : 1796892116.386
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "5194F11C-8452-4F52-BAF2-06EB95955672.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "313 neutral portrait active_0_EA25B087-98D7-4D3D-962E-B666CDFB2C6E.png",
+        "timestamp" : 1796892116.385
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "BA8D7215-8056-4798-A9F9-F33E73B7EA42.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "313 on-track portrait ended_0_7262693D-22C2-42AC-A271-8755EE73A3C6.png",
+        "timestamp" : 1796892102.826
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "8F7BED82-DAA3-4F4F-BC36-DEDA08F0B315.json",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "313 on-track portrait SDK_0_93AE46AB-7B10-45B8-8749-747305FC8155.json",
+        "timestamp" : 1796892099.863
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "90A1B05D-C319-473B-8F90-5BECF9085287.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "313 on-track portrait active_0_CC979E1B-0291-4FF1-93D6-82BBF3B35BD1.png",
+        "timestamp" : 1796892099.862
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "164C556D-7ED7-48E5-A532-CA8CECD76945.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "313 recovery portrait ended_0_A09C05C5-3580-4A55-B912-4FF87D79E2CD.png",
+        "timestamp" : 1796892086.241
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "D1118CBC-8570-4BB9-B58A-788FF486C332.json",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "313 recovery portrait SDK_0_177F7D54-CE5B-44C2-BB06-F6868DE7DC63.json",
+        "timestamp" : 1796892083.238
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "D4734341-1D89-45B5-A46F-AE9E0739784D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "313 recovery portrait active_0_A462D763-D9B7-4E5D-8D10-B24F54A22AAC.png",
+        "timestamp" : 1796892083.237
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testPositionCheckApprovedMarkersPortrait()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testPositionCheckApprovedMarkersPortrait"
+  }
+]

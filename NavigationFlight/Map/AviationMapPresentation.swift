@@ -54,6 +54,9 @@ nonisolated struct GPSDisclosureOverlay: Equatable, Sendable {
 }
 
 nonisolated enum GPSDisclosureMapContract {
+    /// Decorative halo; independent of geographic accuracy and the 40-point sprite.
+    static let visualHaloRadius = 32.0
+
     static let accuracySourceID = "position-check-accuracy-source"
     static let accuracyLayerID = "position-check-accuracy-layer"
     static let markerSourceID = "position-check-marker-source"

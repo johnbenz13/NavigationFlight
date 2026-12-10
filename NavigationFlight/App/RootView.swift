@@ -109,7 +109,9 @@ struct RootView: View {
         let navigationFixture = PositionCheckNavigationFixture.current
         let navigationSource: (any AircraftLocationSource)? = navigationFixture.flatMap { fixture in
             fixture.plan.legs.first.map { leg in PositionCheckNavigationSource(
-                scenario: fixture.scenario, start: leg.departure.position, end: leg.arrival.position
+                scenario: fixture.scenario, start: leg.departure.position, end: leg.arrival.position,
+                evidenceSample: environment["NAVIGATION_FLIGHT_UI_TEST_POSITION_CHECK_SAMPLE"]
+                    .flatMap(PositionCheckNavigationSource.EvidenceSample.init(rawValue:))
             ) }
         }
 #else

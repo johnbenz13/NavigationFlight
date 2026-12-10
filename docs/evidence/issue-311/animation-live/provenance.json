@@ -1,0 +1,17 @@
+{
+  "sourceArtifactDirectory": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/F1E0ED54-0420-4CEA-A26E-EF4CEDD47B42/DeviceInteractionSynthesize",
+  "timestamps": {
+    "off-mid-transition": "06_58_28_525",
+    "off-restored": "06_58_35_336",
+    "motion-on-setting": "06_58_59_008",
+    "on-active": "06_59_02_939",
+    "on-ended": "06_59_11_892",
+    "motion-off-restored": "06_59_14_592",
+    "off-active-settled": "06_59_18_691",
+    "off-ended-settled": "06_59_27_610"
+  },
+  "session": "issue311-animation-handoff",
+  "device": "AP01-iPad-11-Reference",
+  "sourceInputs": "../animation-inputs.json",
+  "settings": "Reduce Motion original OFF; ON verified; OFF restored"
+}

@@ -88,3 +88,11 @@ screenshots, verification results and remaining human acceptance. Later stories
 should reuse these schemes and retain their own incremental evidence. Final
 integrated restoration/framing/hold/marker proof belongs to the last behavior
 story, not this fixture prerequisite.
+
+### Camera motion follow-up (#311)
+
+With Reduce Motion off, Offscreen zoom-out and End/expiry/loss restoration use a
+0.45-second eased camera transition. Watch both directions; visible-marker
+activation still makes no camera change. Pan/restart retains pilot control.
+With Reduce Motion on, the same endpoints apply immediately. Owner requested
+these transitions on 2026-12-10; hold and marker redesign remain #312/#313 scope.

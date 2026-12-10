@@ -174,3 +174,21 @@ Original exported source patches are losslessly stored as `source.patch.gz`;
 per-directory `patch-storage.json` records the original filename and SHA-256.
 This preserves diff context whitespace without introducing Markdown/Git whitespace
 violations into the checkpoint. `git diff --check` and local link/hash checks pass.
+
+## Owner follow-up: animated camera changes (2026-12-10)
+
+Authorization: owner requested animated zoom-out and return zoom-in so pilots can
+follow the camera change. Reuse the same validation scope and branch/PR. Add a
+short eased transition for disclosure zoom-out and restoration; Reduce Motion
+remains immediate. Capture of an in-flight camera remains immediate. Revalidate
+viewport/restore on all baseline layouts, manual interruption/restart, build and
+live motion ON/OFF behavior. The phone selected-callout decision remains pending;
+this follow-up does not authorize changing callout visibility or panning.
+
+Animation implementation uses 0.45-second ease-in/ease-out with a transition token
+to defer retargeting until completion; the latest fix/layout is then rechecked.
+Restore invalidates pending disclosure completion before applying original A.
+Capture of an in-flight original remains immediate. [Follow-up validation and
+six original endpoint screenshots](ANIMATION.md) supersede the original immediate
+camera application evidence for the changed transition behavior. Build passes;
+38 test executions pass, zero failures, two expected phone landscape skips.

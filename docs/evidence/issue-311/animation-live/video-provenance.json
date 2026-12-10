@@ -1,0 +1,10 @@
+{
+  "file": "/private/tmp/issue311-animation-live.mp4",
+  "sha256": "7c7ed094ca160941ce9b3b3959f2d380b14d691eb43b386c970a0a5349c28552",
+  "device": "07C2B017-8241-45BD-B859-E82C930C634F",
+  "motionOnActivationWallTime": "06:59:02.939",
+  "motionOnEndWallTime": "06:59:11.892",
+  "motionOffActivationWallTime": "06:59:18.691",
+  "motionOffEndWallTime": "06:59:27.610",
+  "note": "Original simctl recording retained locally; 112MB, not committed. Screenshot endpoints and original test evidence committed."
+}

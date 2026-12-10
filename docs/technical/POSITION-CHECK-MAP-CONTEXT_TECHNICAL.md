@@ -141,8 +141,9 @@ not mutate a live map. Keep geographic recovery calculations out of this module.
   cockpit layouts and fixtures. If valid supported inputs cannot satisfy both
   visibility and fixed-center requirements, return to the owner with that
   concrete conflict before accepting a fallback or marking PCMC-04 complete.
-- Camera application can be immediate; no camera flight is required. Honor
-  Reduce Motion and keep cleanup independent of animation completion.
+- Owner follow-up (2026-12-10): animate disclosure zoom-out and restoration
+  over 0.45 seconds with ease-in/ease-out so the pilot can follow the change.
+  Reduce Motion applies immediately. Keep cleanup independent of completion.
 
 ## Hold, copy and marker resources
 
@@ -310,7 +311,9 @@ full marker first and returns `unchanged` without searching or setting a camera.
 Its candidate adapter, `PositionCheckCandidateProjection`, snapshots the live
 MapLibre camera, effective edge insets and map frame for one synchronous
 calculation. It changes only candidate altitude on `MLNMapProjection`; the visible
-map remains untouched until one chosen camera is applied immediately. Altitude
+map remains untouched until one chosen camera is applied (animated unless Reduce
+Motion is enabled). An in-flight token prevents repeated retargeting; completion
+rechecks the latest fix/layout unless manual override intervened. Altitude
 scales by `2^(currentZoom - candidateZoom)` at the fixed latitude/pitch/frame.
 SDK integration tests verify actual projected positions and zoom at 0°, 24° and
 45° pitch with asymmetric content/camera insets.

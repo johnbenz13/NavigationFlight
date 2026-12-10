@@ -63,7 +63,7 @@ final class PositionCheckCandidateProjection {
         // circle and symbol shaders; asymmetric padding shifts the center above.
         let distance = camera(at: candidateZoom).altitude / (projection.metersPerPoint * cos(pitch))
         let scale = max(0.000001, 1 + (point.y - center.y) * tan(pitch) / distance)
-        let haloDiameter = 51 * scale
+        let haloDiameter = GPSDisclosureMapContract.visualHaloRadius * 2 * scale
         var bounds = CGRect(x: point.x - haloDiameter / 2, y: point.y - haloDiameter / 2,
                             width: haloDiameter, height: haloDiameter)
         if let trueCourse {

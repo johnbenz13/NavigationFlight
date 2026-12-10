@@ -40,6 +40,24 @@ struct PositionCheckNavigationFixtureTests {
         }
     }
 
+    @Test("Evidence samples exercise real quality and guidance decisions")
+    func markerEvidenceSamples() throws {
+        let leg = try #require(try FPLNavDecoder().decode(planData()).legs.first)
+        func source(_ sample: PositionCheckNavigationSource.EvidenceSample) -> PositionCheckNavigationSource {
+            PositionCheckNavigationSource(scenario: .offTrackVisible,
+                start: leg.departure.position, end: leg.arrival.position, evidenceSample: sample)
+        }
+        let unknown = source(.unknownCourse).sample(at: 0)
+        #expect(PositionCheckProjection(sample: unknown).trueCourseDegrees == nil)
+        #expect(PositionCheckQualityPolicy().classify(unknown, receivedAt: unknown.observedAt,
+            lastAcceptedObservation: nil).position == .eligible)
+        let passed = source(.noIntercept).sample(at: 0)
+        #expect(ActiveLegRecoveryCalculator().calculate(sample: passed, legStart: leg.departure.position,
+            legEnd: leg.arrival.position, importedMagneticCourseDegrees: 196) == .unavailable(.activeLegPassed))
+        let turning = source(.turning)
+        #expect([0.0, 2, 4, 6].map { turning.sample(at: $0).trueCourseDegrees } == [0, 90, 180, 270])
+    }
+
     @Test("Repeated midleg samples stay fresh, move consistently and classify On track")
     func replayGeometry() throws {
         let plan = try FPLNavDecoder().decode(planData())

@@ -9,6 +9,82 @@ import XCTest
 
 final class NavigationFlightUITests: ScopedUITestCase {
     @MainActor
+    func testPositionCheckApprovedMarkersPortrait() throws {
+        XCUIDevice.shared.orientation = .portrait
+        try verifyPositionCheckApprovedMarkers()
+    }
+
+    @MainActor
+    func testPositionCheckApprovedMarkersLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        try verifyPositionCheckApprovedMarkers()
+    }
+
+    @MainActor
+    private func verifyPositionCheckApprovedMarkers() throws {
+        let plan = try fixtureData(named: "llhz-llib-via-jerusalem-v7", directory: "V7/Official")
+        let orientation = XCUIDevice.shared.orientation.isLandscape ? "landscape" : "portrait"
+        let cases = [
+            ("recovery", "off-track-visible", "", "Rejoin active leg"),
+            ("on-track", "on-track", "", "ON TRACK"),
+            ("neutral", "off-track-visible", "unknown-course", "POSITION ONLY"),
+            ("no-intercept", "off-track-visible", "no-intercept", "NO SENSIBLE INTERCEPT"),
+            ("extreme", "offscreen", "", "OUTSIDE RECOVERY RANGE")
+        ]
+        for (name, scenario, sample, expected) in cases {
+            let app = XCUIApplication()
+            app.launchEnvironment = [
+                "NAVIGATION_FLIGHT_POSITION_CHECK_FIXTURE": scenario,
+                "NAVIGATION_FLIGHT_UI_TEST_PLAN": plan.base64EncodedString(),
+                "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1",
+                "NAVIGATION_FLIGHT_UI_TEST_POSITION_CHECK_SAMPLE": sample
+            ]
+            app.launchForTesting()
+            let control = app.descendants(matching: .any)["position-check-control"]
+            let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS 'Ready'"), object: control)
+            XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed)
+            let map = app.descendants(matching: .any)["aviation-map"].firstMatch
+            _ = try settledCameraValues(of: map)
+            control.press(forDuration: 0.65)
+            let recovery = app.descendants(matching: .any)["position-check-recovery"]
+            XCTAssertTrue(recovery.waitForExistence(timeout: 3))
+            XCTAssertTrue(recovery.label.contains(expected), recovery.label)
+            _ = try settledCameraValues(of: map)
+            let active = try rendererObservation(of: map)
+            let marker = try XCTUnwrap(active["gpsMarker"] as? [String: Any])
+            XCTAssertEqual(marker["kind"] as? String, name == "neutral" ? "neutral" : "directional")
+            if name != "neutral" {
+                XCTAssertEqual(marker["size"] as? [Double], [40, 40])
+                XCTAssertEqual(marker["alignment"] as? String, "map")
+            } else {
+                XCTAssertNil(marker["trueCourse"])
+            }
+            XCTAssertEqual(recovery.frame.width, 285.5, accuracy: 2)
+            if name == "recovery" { XCTAssertEqual(recovery.frame.height, 123.5, accuracy: 2) }
+            captureEvidence("313 \(name) \(orientation) active")
+            let attachment = XCTAttachment(data: try JSONSerialization.data(withJSONObject: active,
+                options: [.prettyPrinted, .sortedKeys]), uniformTypeIdentifier: "public.json")
+            attachment.name = "313 \(name) \(orientation) SDK"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            control.tap()
+            XCTAssertFalse(control.label.contains("Active"))
+            _ = try settledCameraValues(of: map)
+            let ended = try rendererObservation(of: map)
+            XCTAssertEqual(ended["gpsSources"] as? [String], [])
+            XCTAssertTrue((ended["gpsMarker"] as? [String: Any] ?? [:]).isEmpty)
+            XCTAssertFalse(recovery.exists)
+            captureEvidence("313 \(name) \(orientation) ended")
+            app.buttons["waypoint-identified"].tap()
+            XCTAssertTrue(app.buttons["waypoint-reached"].waitForExistence(timeout: 3))
+            app.terminate()
+        }
+    }
+
+
+    @MainActor
     func testPositionCheckViewportPortrait() throws {
         XCUIDevice.shared.orientation = .portrait
         try verifyPositionCheckViewport()

@@ -336,8 +336,27 @@ struct OfflineAviationMapView: UIViewRepresentable {
             let populatedGPS = gpsSources.filter {
                 (map.style?.source(withIdentifier: $0) as? MLNShapeSource)?.shape != nil
             }
+            var marker: [String: Any] = [:]
+            if let overlay = presentation.gpsDisclosureOverlay {
+                let point = map.convert(coordinate(overlay.coordinate), toPointTo: map)
+                let imageName: String
+                switch overlay.marker {
+                case .neutral:
+                    marker["kind"] = "neutral"
+                    imageName = "position-check-neutral"
+                case .directional(let course):
+                    marker["kind"] = "directional"
+                    marker["trueCourse"] = course
+                    imageName = "position-check-aircraft"
+                }
+                let size = map.style?.image(forName: imageName)?.size ?? .zero
+                marker["size"] = [size.width, size.height]
+                marker["point"] = [point.x, point.y]
+                marker["alignment"] = (map.style?.layer(withIdentifier: Identifier.gpsMarkerLayer) as? MLNSymbolStyleLayer)?
+                    .iconRotationAlignment.constantValue as? String
+            }
             let value: [String: Any] = [
-                "renderer": rendererID.uuidString,
+                "renderer": rendererID.uuidString, "gpsMarker": marker,
                 "camera": [map.centerCoordinate.latitude, map.centerCoordinate.longitude,
                            map.zoomLevel, map.direction, map.camera.pitch, map.camera.altitude],
                 "contentInset": edges(map.contentInset), "cameraEdgeInsets": edges(map.cameraEdgeInsets),
@@ -1432,15 +1451,15 @@ struct OfflineAviationMapView: UIViewRepresentable {
             )
             style.addSource(markerSource)
             let visualHalo = MLNCircleStyleLayer(identifier: Identifier.gpsVisualHaloLayer, source: markerSource)
-            visualHalo.circleRadius = NSExpression(forConstantValue: 24)
-            visualHalo.circleColor = NSExpression(forConstantValue: UIColor.systemBlue)
-            visualHalo.circleOpacity = NSExpression(forConstantValue: 0.1)
+            visualHalo.circleRadius = NSExpression(forConstantValue: GPSDisclosureMapContract.visualHaloRadius)
+            visualHalo.circleColor = NSExpression(forConstantValue: UIColor(red: 1, green: 45 / 255, blue: 85 / 255, alpha: 1))
+            visualHalo.circleOpacity = NSExpression(forConstantValue: 0.12)
             visualHalo.circleStrokeColor = NSExpression(forConstantValue: UIColor.systemBlue)
-            visualHalo.circleStrokeOpacity = NSExpression(forConstantValue: 0.45)
-            visualHalo.circleStrokeWidth = NSExpression(forConstantValue: 1.5)
+            visualHalo.circleStrokeOpacity = NSExpression(forConstantValue: 0)
+            visualHalo.circleStrokeWidth = NSExpression(forConstantValue: 0)
             style.addLayer(visualHalo)
-            if let aircraft = UIImage(systemName: "airplane")?.withTintColor(.systemBlue, renderingMode: .alwaysOriginal),
-               let neutral = UIImage(systemName: "location.fill")?.withTintColor(.systemBlue, renderingMode: .alwaysOriginal) {
+            if let aircraft = UIImage(named: "PositionCheckAircraft")?.withRenderingMode(.alwaysOriginal),
+               let neutral = UIImage(named: "PositionCheckNeutral")?.withRenderingMode(.alwaysOriginal) {
                 style.setImage(aircraft, forName: "position-check-aircraft")
                 style.setImage(neutral, forName: "position-check-neutral")
             }

@@ -1,0 +1,160 @@
+{
+  "originalResultBundle": "/private/tmp/issue313-final-phone.xcresult",
+  "note": "Native image/pixel tests passed; unrelated UI fixture failure in this same original bundle is retained separately. These 300-point native map renders are supplemental, not full-screen UI captures.",
+  "records": [
+    {
+      "test": "AviationMapPositionDisclosureTests/packagedMarkers()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "5C049DB9-A67B-4126-8669-3A91A3A34293.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Approved packaged neutral_0_5D1C9E36-245D-4DB9-A57E-4ACD94A7401E.png",
+        "timestamp": 1796891854.382
+      },
+      "sha256": "24d483555a3c848a07a66827718db918e22808879a474439fd6ea1706c95d159"
+    },
+    {
+      "test": "AviationMapPositionDisclosureTests/packagedMarkers()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "C663D80E-6812-4075-83E7-EA09CF1C17DF.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Approved packaged aircraft_0_7D21A964-BEC6-4348-856C-96AE577B79B4.png",
+        "timestamp": 1796891854.381
+      },
+      "sha256": "3d5d4e40ec9f0a13656984c87837d4499abe30f4e1fdad4adc28fbb85bc7e2f2"
+    },
+    {
+      "test": "PositionCheckCandidateProjectionTests/packagedSpriteRotation(course:)",
+      "attachment": {
+        "arguments": [
+          "0.0"
+        ],
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "BFAEF641-C2B0-42C5-8667-C5DAC4FC4688.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Expected course 0.0 bearing 37_0_FDA4E12D-6C32-4D28-9FCC-179E9D07FFE3.png",
+        "timestamp": 1796891858.376
+      },
+      "sha256": "afe847da819cf7c7764ce9766c008b7fd3eeb0946949ec4e7442274b150973df"
+    },
+    {
+      "test": "PositionCheckCandidateProjectionTests/packagedSpriteRotation(course:)",
+      "attachment": {
+        "arguments": [
+          "0.0"
+        ],
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "80F20CDC-FC1E-497B-9671-516739C059AC.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Actual course 0.0 bearing 37_0_878E6586-54C1-41CC-B5BA-5CA1680295B0.png",
+        "timestamp": 1796891858.376
+      },
+      "sha256": "897629497fe9cf219f602a2a6990d5a49ce2f1501c15ed6d3d40b9e1ac3e6e12"
+    },
+    {
+      "test": "PositionCheckCandidateProjectionTests/packagedSpriteRotation(course:)",
+      "attachment": {
+        "arguments": [
+          "90.0"
+        ],
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "6E78AE0B-3D23-4571-A84C-6DE31AB63F8C.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Expected course 90.0 bearing 37_0_330B440E-6626-4EFF-BA5B-FE45BF749556.png",
+        "timestamp": 1796891859.113
+      },
+      "sha256": "f41c6d97582c051b5e3163f0b6005ee68d587ac25af2b8cd92430a6ee095aac6"
+    },
+    {
+      "test": "PositionCheckCandidateProjectionTests/packagedSpriteRotation(course:)",
+      "attachment": {
+        "arguments": [
+          "90.0"
+        ],
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "9155FAF2-33F1-48FE-9DEE-F405427050BE.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Actual course 90.0 bearing 37_0_E85FCE66-991E-4165-8D42-5956FBF6F99C.png",
+        "timestamp": 1796891859.113
+      },
+      "sha256": "7433af255c5c541156161102bc2012a9b32ac92fa3496e45cca371c3a262e33d"
+    },
+    {
+      "test": "PositionCheckCandidateProjectionTests/packagedSpriteRotation(course:)",
+      "attachment": {
+        "arguments": [
+          "180.0"
+        ],
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "EBD5E129-FF5A-4E4D-8646-48C6E0DB4622.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Expected course 180.0 bearing 37_0_E50609B0-0E76-426C-BCC8-478B92D832BD.png",
+        "timestamp": 1796891859.856
+      },
+      "sha256": "dd674dadd44939d2d1a566dd0b63fd88604bb7162156317f6faa1509b2e3de34"
+    },
+    {
+      "test": "PositionCheckCandidateProjectionTests/packagedSpriteRotation(course:)",
+      "attachment": {
+        "arguments": [
+          "180.0"
+        ],
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "839870EF-9A53-4BA7-BAD1-D6B8C77CE827.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Actual course 180.0 bearing 37_0_2D167E8E-F8F8-48E5-8116-F33131741318.png",
+        "timestamp": 1796891859.856
+      },
+      "sha256": "6d4e2f611466650240a08564b4f3d2dde4f8824ac5c11202003ad8d5b210c95b"
+    },
+    {
+      "test": "PositionCheckCandidateProjectionTests/packagedSpriteRotation(course:)",
+      "attachment": {
+        "arguments": [
+          "270.0"
+        ],
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "D5D206B2-8B44-44A9-9EA7-94DC5CA7D454.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Expected course 270.0 bearing 37_0_09C78608-869B-4216-8B52-FD1995FC4F2D.png",
+        "timestamp": 1796891860.611
+      },
+      "sha256": "30350d0d114ced3692d2f275db8213fe8ebeb5790df3a56c16b740da07b11c56"
+    },
+    {
+      "test": "PositionCheckCandidateProjectionTests/packagedSpriteRotation(course:)",
+      "attachment": {
+        "arguments": [
+          "270.0"
+        ],
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "8AAB525A-691C-44B6-AD53-AC9310218DA9.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "Actual course 270.0 bearing 37_0_19667E66-B434-4C57-A9AC-2D9050A8F85C.png",
+        "timestamp": 1796891860.61
+      },
+      "sha256": "c488ca230d83ea93df14c5c69ea65186f08e9b4951887406912ff62e5312b7e8"
+    }
+  ]
+}

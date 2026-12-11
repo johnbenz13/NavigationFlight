@@ -11,7 +11,7 @@
         "enhancement",
         "ready-for-agent"
       ],
-      "bodySha256": "1d1e641b2ebaea71b8c226b14578099c5435ddb9b285288337f202a3d6e4f811"
+      "bodySha256": "40aede433d9a03574005e73d498dd69b7896494519f6c8eeca6a17b9241808e8"
     },
     {
       "story": 2,
@@ -76,5 +76,11 @@
     "node": "350:1996",
     "specificationCommit": "f85b77fee2952ebeda0c543bd2f22c4a3b817680",
     "updated": "2026-12-12"
+  },
+  "iphoneClarification": {
+    "date": "2026-12-12",
+    "issue": 320,
+    "scope": "Explicit iPhone Pro portrait coverage, approved B06 inline preview and Ready/long-route/hidden-toolbar links; collapse remains #321",
+    "readback": "matched submitted body"
   }
 }

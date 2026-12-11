@@ -20,6 +20,21 @@ starts timing, reports a target or commits an amendment.
 Target design, not a runtime screenshot. This story changes the map toolbar and
 console header; Story 3 separately extends the map behind native iPad tabs.
 
+## iPhone toolbar design
+
+This story covers **iPhone Pro portrait as well as iPad**: remove the map header,
+place leg identity in the existing console header, and use the vertical toolbar.
+Preserve the approved original console body. Console collapse belongs to #321.
+
+![Approved B06 iPhone portrait: vertical toolbar and existing expanded console](../assets/restored-phone-expanded.png)
+
+Target design, not a runtime screenshot. [Open the approved iPhone frame](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=322-859).
+Also verify [Ready](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=331-978),
+[long Hebrew route](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=331-1264)
+and [hidden toolbar](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=331-1346).
+The Ready specimen shows pre-first-start pencil eligibility; preserve existing
+amendment access on later Ready legs while a Flight is underway.
+
 ## Behavior, design and reuse
 
 Requirements: CT-01/02/03/04/05/07/11/12/14; technical T-01/02/03/09.

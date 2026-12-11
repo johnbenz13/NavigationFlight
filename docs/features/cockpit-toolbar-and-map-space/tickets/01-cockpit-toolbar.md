@@ -35,6 +35,17 @@ and [hidden toolbar](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id
 The Ready specimen shows pre-first-start pencil eligibility; preserve existing
 amendment access on later Ready legs while a Flight is underway.
 
+## iPad landscape toolbar design
+
+This story covers iPad portrait and landscape. Preserve the existing landscape
+side rail while moving map controls to the vertical toolbar and leg identity into
+the console header. Native tab underlap remains #322's separate implementation.
+
+![Approved iPad landscape: toolbar, map and existing side rail](../assets/adaptive-ipad-landscape.png)
+
+Target design, not a runtime screenshot. [Open the approved landscape frame](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=314-297).
+Keep Recording red and Frequency Plan blue/aligned; preserve source console spacing.
+
 ## Behavior, design and reuse
 
 Requirements: CT-01/02/03/04/05/07/11/12/14; technical T-01/02/03/09.

@@ -16,6 +16,29 @@ not restore departure charts. An open PDF remains unchanged.
 
 ![Target: departure defaults from actual role tags](../assets/panel-337-234.png)
 
+## iPad chart designs
+
+This story covers iPad portrait/landscape as well as iPhone portrait. The approved
+iPad designs keep charts in a panel over the map and retain the existing console.
+
+![Approved iPad: arrival procedures and circuit](../assets/ipad-charts-arrival.png)
+
+[Open arrival list frame 341:1943](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=341-1943).
+
+![Approved iPad: only saved cockpit charts](../assets/ipad-charts-selected.png)
+
+[Open selected-only list frame 341:2117](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=341-2117).
+
+![Approved iPad: chart-selection draft with Save and Cancel](../assets/ipad-charts-chooser.png)
+
+[Open chart chooser frame 345:1972](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=345-1972).
+
+These are approved Figma renders, not runtime captures. For landscape, preserve
+[the approved landscape map/side-rail composition](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=314-297)
+and the same iPad panel contents and behavior. There is no separately approved
+landscape chart-panel frame; native placement, clear controls and rotation must be
+verified at implementation. Do not treat the phone sheets as the iPad layout.
+
 ## Behavior, design and reuse
 
 Requirements: CT-07/08/10/12; technical T-03/04.

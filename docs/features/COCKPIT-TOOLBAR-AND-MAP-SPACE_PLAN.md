@@ -673,3 +673,16 @@ native dependency verified by readback. Evidence:
 Publication supersedes earlier pending-publication notes. These issues are not
 implementation authorization or scheduled work. No application changes, tests,
 builds, PR or merge performed. Unrelated Xcode user-scheme changes preserved.
+
+
+## Ticket design-reference acceptance · 2026-12-12
+
+John approved the updated device design coverage in #320 and #323 after their
+inline iPhone/iPad previews and explicit landscape references were added. The
+absence of a separate landscape chart-panel frame is explicitly documented in
+#323; approved landscape composition and native placement/rotation checks remain
+its contract. The four implementation stories are published; application work
+remains unimplemented. John subsequently authorized committing/pushing remaining
+planning changes, creating and merging the planning PR, and updating local main.
+This delivery authorization does not authorize implementing the four stories or
+closing them as completed.

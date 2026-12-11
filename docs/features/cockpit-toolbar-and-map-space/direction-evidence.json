@@ -1,0 +1,207 @@
+{
+  "date": "2026-12-11",
+  "status": "Reviewed Figma set approved by John, 2026-12-11; earlier rejected phone iterations remain superseded",
+  "fileKey": "yvLXb8bUFBiZHqsag4hq6I",
+  "iteration": "01 · Cockpit toolbar and map space · Main-screen comparison",
+  "device": "iPad Pro 11-inch portrait",
+  "framePoints": [
+    834,
+    1194
+  ],
+  "baselineRevision": "2bbeefcf7d100282f87de14534a541e7a3bc9c53",
+  "kind": "Figma design exports; not runtime captures",
+  "assets": [
+    {
+      "option": "A",
+      "figmaNode": "306:52",
+      "path": "assets/option-a-ipad-portrait.png",
+      "sha256": "29951ed699db69edcc12494e0d8e44e688c5163e6e1c73a1784175155211a373"
+    },
+    {
+      "option": "B",
+      "figmaNode": "306:190",
+      "path": "assets/option-b-ipad-portrait.png",
+      "sha256": "6a344b2c91efa02390a8d62e6b01dfc96e9d6054ec31b21db6cd783c6062efc8"
+    },
+    {
+      "option": "B02",
+      "figmaNode": "309:135",
+      "path": "assets/option-b02-ipad-portrait.png",
+      "sha256": "dcd105ca9a2f7465a659b7449a42b50c053e6d0460bad0a0a8aae88e0a90a656",
+      "checks": [
+        "SF Pro",
+        "record.circle.fill + label + chevron.down bound to system red",
+        "Frequency Plan bound to system blue",
+        "Frequency Plan trailing edge aligns to second frequency card"
+      ]
+    }
+  ],
+  "adaptiveDesigns": [
+    {
+      "name": "phone-expanded",
+      "figmaNode": "312:80",
+      "path": "assets/adaptive-phone-expanded.png",
+      "sha256": "b4040d3a33b23eac786bbc23c310902fbbc47919425322357f1ad4f08b6198f9"
+    },
+    {
+      "name": "phone-collapsed",
+      "figmaNode": "312:213",
+      "path": "assets/adaptive-phone-collapsed.png",
+      "sha256": "f24cc70e9122e0f109109d0e3d548cf791c3a35c7b878cf84ebb3ae4b269270d"
+    },
+    {
+      "name": "phone-ready-collapsed",
+      "figmaNode": "312:314",
+      "path": "assets/adaptive-phone-ready-collapsed.png",
+      "sha256": "bbd3e6531e194344c318a55f6421f028f4d524e3cbf118c3691d91224148fe94"
+    },
+    {
+      "name": "phone-hebrew-expanded",
+      "figmaNode": "312:415",
+      "path": "assets/adaptive-phone-hebrew-expanded.png",
+      "sha256": "d9104eb023c48914580b810fe0824bb6973e58290509ec25060e9d0b7694b46d"
+    },
+    {
+      "name": "ipad-landscape",
+      "figmaNode": "314:297",
+      "path": "assets/adaptive-ipad-landscape.png",
+      "sha256": "6c2cba7f1a006145416d25e377bf0f784784226e5223ff0e815cdd2ac4208719"
+    }
+  ],
+  "adaptiveEvidenceKind": "Figma design exports; source-informed proposals, not runtime captures",
+  "spacingCorrection": {
+    "iteration": "05 · iPhone console · Content-fit spacing correction",
+    "status": "in review",
+    "expandedConsolePoints": 248,
+    "collapsedConsolePoints": 68,
+    "bottomContentPaddingPoints": 8,
+    "assets": [
+      {
+        "name": "phone-expanded",
+        "figmaNode": "318:365",
+        "path": "assets/spacing-phone-expanded.png",
+        "sha256": "a7a60f7cf59bc1eba33774d96e4d3b58ee0fee12b78f35e0f0957f9bcac30ccd"
+      },
+      {
+        "name": "phone-collapsed",
+        "figmaNode": "318:497",
+        "path": "assets/spacing-phone-collapsed.png",
+        "sha256": "f79ad4493277473a3f7c50096eea58c90cc38fd0b698f7959d74e30aab9d80ff"
+      },
+      {
+        "name": "phone-ready-collapsed",
+        "figmaNode": "318:598",
+        "path": "assets/spacing-phone-ready-collapsed.png",
+        "sha256": "00592132852783e6b6f2d69d565a55984b0b1f8a5d7188f5b73174accf12c814"
+      },
+      {
+        "name": "phone-hebrew-expanded",
+        "figmaNode": "318:694",
+        "path": "assets/spacing-phone-hebrew-expanded.png",
+        "sha256": "6163048e4326d8d28e28694a6f06d7e8bb8705cd5eb76d415bcc37079fb06361"
+      }
+    ]
+  },
+  "originalConsoleRestoration": {
+    "iteration": "06",
+    "status": "in review",
+    "sharedBodyComponent": "322:675",
+    "expandedConsolePoints": 268,
+    "sourceScreenshot": {
+      "path": "assets/owner-iphone-console-2026-12-11.png",
+      "sha256": "2e8bb48eb999412a9b1b470b51c1e674d97878958defe9b08f6edf97fb9dbdc8"
+    },
+    "assets": [
+      {
+        "name": "existing-console-reference",
+        "figmaNode": "322:714",
+        "path": "assets/restored-existing-console-reference.png",
+        "sha256": "6f3952a845b235c0e189281a4b2e111ba7b1a85461289b738eadcabc855f6181"
+      },
+      {
+        "name": "proposed-console-detail",
+        "figmaNode": "322:786",
+        "path": "assets/restored-proposed-console-detail.png",
+        "sha256": "979ef6967e51f8698ea236930d41793de86ada2f3c850c2856fb41937e9c3c14"
+      },
+      {
+        "name": "phone-expanded",
+        "figmaNode": "322:859",
+        "path": "assets/restored-phone-expanded.png",
+        "sha256": "cc5617347babb4fd14a6b2f5e6a0007df1a8fa2045e396844a4df292378bba02"
+      }
+    ],
+    "state": {
+      "runId": "cockpit-original-console-2026-12-11",
+      "scope": "single component / source reconciliation",
+      "pageId": "311:358",
+      "bodyComponentId": "322:675",
+      "collectionId": "VariableCollectionId:322:657",
+      "variableIds": [
+        "VariableID:322:658",
+        "VariableID:322:659",
+        "VariableID:322:660",
+        "VariableID:322:661",
+        "VariableID:322:662",
+        "VariableID:322:663",
+        "VariableID:322:664",
+        "VariableID:322:665",
+        "VariableID:322:666",
+        "VariableID:322:667",
+        "VariableID:322:668",
+        "VariableID:322:669",
+        "VariableID:322:670",
+        "VariableID:322:671",
+        "VariableID:322:672",
+        "VariableID:322:673",
+        "VariableID:322:674"
+      ],
+      "boardId": "322:708",
+      "phoneId": "322:859",
+      "comparison": [
+        {
+          "kind": "baseline",
+          "frameId": "322:714",
+          "bodyInstanceId": "322:721"
+        },
+        {
+          "kind": "proposed",
+          "frameId": "322:786",
+          "bodyInstanceId": "322:795"
+        }
+      ],
+      "completedSteps": [
+        "source inspection",
+        "owner screenshot review",
+        "component construction",
+        "same-body instance validation",
+        "render review"
+      ],
+      "pendingValidations": [
+        "owner visual acceptance",
+        "later runtime comparison"
+      ]
+    }
+  },
+  "latestApproval": {
+    "approver": "John",
+    "date": "2026-12-11",
+    "statement": "I approve",
+    "scope": [
+      "B06 restored original iPhone console",
+      "322:859",
+      "322:714",
+      "322:786"
+    ],
+    "excludes": "Newly prepared remaining states and panels"
+  },
+  "remainingDesignReview": "DESIGN-REVIEW.md",
+  "reviewedSetApproval": {
+    "approver": "John",
+    "date": "2026-12-11",
+    "statement": "Ok, so I approve all the figma I've reviewed",
+    "index": "350:1996",
+    "clarification": "Route input only in amendment mode, after Discard and before Arm",
+    "nextStage": "Technical planning; no implementation or publication authorization"
+  }
+}

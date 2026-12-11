@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-12",
+  "planningCommit": "f85b77fee2952ebeda0c543bd2f22c4a3b817680",
+  "issues": [
+    {
+      "story": 1,
+      "number": 320,
+      "title": "Story 1: Clear the map header and provide direct cockpit tools",
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/320",
+      "labels": [
+        "enhancement",
+        "ready-for-agent"
+      ],
+      "bodySha256": "372603cc8b751164664027435c5f80265536ce5fe0e013bab16ead56a9ee97c1"
+    },
+    {
+      "story": 2,
+      "number": 321,
+      "title": "Story 2: Collapse the iPhone console while retaining the timer and primary action",
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/321",
+      "labels": [
+        "enhancement",
+        "ready-for-agent"
+      ],
+      "bodySha256": "acf69215cc15cee7e2694774b0010483571e23e904bf4cfbe567cbc46d5a3346"
+    },
+    {
+      "story": 3,
+      "number": 322,
+      "title": "Story 3: Extend the iPad cockpit map behind the native tab bar",
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/322",
+      "labels": [
+        "enhancement",
+        "ready-for-agent"
+      ],
+      "bodySha256": "bba8715f7b35f3a0b8727d155cc372550d4443ca4213a45ac51906029f225133"
+    },
+    {
+      "story": 4,
+      "number": 323,
+      "title": "Story 4: Provide phase-aware cockpit charts and remembered selections",
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/323",
+      "labels": [
+        "enhancement",
+        "backlog"
+      ],
+      "bodySha256": "33fa9c7d237cd042db4a9d6d7e724bcda97f16d477543f72740dd90cf51ceecd"
+    }
+  ],
+  "nativeDependencies": {
+    "323": [
+      320
+    ]
+  },
+  "checks": [
+    "titles and complete bodies read back and matched",
+    "no local relative links",
+    "all acceptance checkboxes unchecked",
+    "immutable planning reference present",
+    "native blocked-by relationship verified"
+  ],
+  "implementationAuthorized": false,
+  "remoteReferenceChecks": {
+    "commit": "f85b77fee2952ebeda0c543bd2f22c4a3b817680",
+    "pathsVerified": [
+      "docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md",
+      "docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md",
+      "docs/features/cockpit-toolbar-and-map-space/assets/option-b02-ipad-portrait.png",
+      "docs/features/cockpit-toolbar-and-map-space/assets/restored-phone-expanded.png",
+      "docs/features/cockpit-toolbar-and-map-space/assets/panel-338-1025.png"
+    ],
+    "result": "GitHub contents blob IDs match committed documents and representative previews",
+    "method": "JSON metadata; raw binary transfer of large preview failed, so content identity verified by Git blob ID instead"
+  },
+  "figmaReverseReference": {
+    "node": "350:1996",
+    "specificationCommit": "f85b77fee2952ebeda0c543bd2f22c4a3b817680",
+    "updated": "2026-12-12"
+  },
+  "iphoneClarification": {
+    "date": "2026-12-12",
+    "issue": 320,
+    "scope": "Explicit iPhone Pro portrait coverage, approved B06 inline preview and Ready/long-route/hidden-toolbar links; collapse remains #321",
+    "readback": "matched submitted body"
+  },
+  "ipadClarification": {
+    "date": "2026-12-12",
+    "commit": "6ab14e3481cfc56781a1d5ea2a804436329e6a23",
+    "issues": [
+      320,
+      323
+    ],
+    "readback": "both complete bodies matched",
+    "320": "Approved iPad landscape preview 314:297",
+    "323": [
+      "arrival list 341:1943",
+      "selected list 341:2117",
+      "chooser 345:1972"
+    ],
+    "landscapeLimit": "No separate landscape chart-panel frame; approved landscape composition and native placement/rotation validation explicitly identified"
+  },
+  "ipadPreviewAssets": [
+    {
+      "path": "assets/ipad-charts-selected.png",
+      "sha256": "e1afdba16bbf57d9fad3f1e350c58eb50e57d7817ab0109ade76f560c1e87495"
+    },
+    {
+      "path": "assets/ipad-charts-arrival.png",
+      "sha256": "3f2ca570b6824348cb027992021eda3b0499e80e6428464e383075f1c8daff14"
+    },
+    {
+      "path": "assets/ipad-charts-chooser.png",
+      "sha256": "adf5ca874ca3c6299f9ec3f97edac2d79e155d8a17512dd1c6b36da08028dfc5"
+    }
+  ]
+}

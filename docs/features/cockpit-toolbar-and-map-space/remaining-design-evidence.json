@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-11",
+  "status": "Reviewed Figma set approved by John, 2026-12-11; earlier rejected phone iterations remain superseded",
+  "fileKey": "yvLXb8bUFBiZHqsag4hq6I",
+  "reviewIndex": "350:1996",
+  "baselineRevision": "2bbeefcf7d100282f87de14534a541e7a3bc9c53",
+  "assets": [
+    {
+      "figmaNode": "334:64",
+      "path": "assets/panel-334-64.png",
+      "sha256": "659e02e0c0ba91bd29aef21f69d0ec5e3c3cb3a981b9bed55b6a857b1a42c4f8",
+      "kind": "Figma in-file design render, not runtime capture"
+    },
+    {
+      "figmaNode": "337:234",
+      "path": "assets/panel-337-234.png",
+      "sha256": "8001788cffe44aebcce58b396216a37586a34966d07e8703c79ac5ca303e8674",
+      "kind": "Figma in-file design render, not runtime capture"
+    },
+    {
+      "figmaNode": "337:576",
+      "path": "assets/panel-337-576.png",
+      "sha256": "4d3e53956b779db2b4e84c200e1fff76f42bff3c0ade0681d55c920aa4e3c615",
+      "kind": "Figma in-file design render, not runtime capture"
+    },
+    {
+      "figmaNode": "337:664",
+      "path": "assets/panel-337-664.png",
+      "sha256": "e3c53f2d570ee139b88d9468fdc0b0864dde29a2640de7a1cb66d60ade22a965",
+      "kind": "Figma in-file design render, not runtime capture"
+    },
+    {
+      "figmaNode": "337:777",
+      "path": "assets/panel-337-777.png",
+      "sha256": "73dc765217449d7233fe757cf481d1d57ee068b302aa67ae58fda0e3a7b2c0de",
+      "kind": "Figma in-file design render, not runtime capture"
+    },
+    {
+      "figmaNode": "338:1025",
+      "path": "assets/panel-338-1025.png",
+      "sha256": "16ba508a77efe728ab273a983cab6fa3d8fcdd07ecb1dd6b08ea7c2a29e6ea87",
+      "kind": "Figma in-file design render, not runtime capture"
+    },
+    {
+      "figmaNode": "338:1148",
+      "path": "assets/panel-338-1148.png",
+      "sha256": "3c69c42ba16e3e30b3f2b4cb23f4c7cffa27259abafeed9d7c0970b2e74a6098",
+      "kind": "Figma in-file design render, not runtime capture"
+    },
+    {
+      "figmaNode": "338:1271",
+      "path": "assets/panel-338-1271.png",
+      "sha256": "1f8737cda357da5e6869b37ffaa811e40a94e26726ddb7da03e75cc0a03513a1",
+      "kind": "Figma in-file design render, not runtime capture"
+    },
+    {
+      "figmaNode": "338:1398",
+      "path": "assets/panel-338-1398.png",
+      "sha256": "121aaeaaea19126665be2b70beeaa57850f0b8dd86092328abeb7e71774ec199",
+      "kind": "Figma in-file design render, not runtime capture"
+    },
+    {
+      "figmaNode": "338:1658",
+      "path": "assets/panel-338-1658.png",
+      "sha256": "c450ff783aa2a7ed7206b8d1a5bc218face488fcd685045977f176e4946ef886",
+      "kind": "Figma in-file design render, not runtime capture"
+    },
+    {
+      "figmaNode": "338:1755",
+      "path": "assets/panel-338-1755.png",
+      "sha256": "a72c91b8193740995068486ebb4039b653b4623473f58bb20339c531829c8276",
+      "kind": "Figma in-file design render, not runtime capture"
+    },
+    {
+      "figmaNode": "338:1760",
+      "path": "assets/panel-338-1760.png",
+      "sha256": "d5ed76cf72c2017f26ee4ff36469a2e87a1a38566dff757c811e7db35d3ae761",
+      "kind": "Figma in-file design render, not runtime capture"
+    },
+    {
+      "figmaNode": "339:1716",
+      "path": "assets/panel-339-1716.png",
+      "sha256": "2aa50689db96aed9e756267118802d1f144480db2cd111bba2cf5ec3d61d0037",
+      "kind": "Figma in-file design render, not runtime capture"
+    },
+    {
+      "figmaNode": "339:1727",
+      "path": "assets/panel-339-1727.png",
+      "sha256": "809f7821c6bd5e81c4f4b75b4de8c3fd781a0dc56fd2981c8dde5e433b8ad4d0",
+      "kind": "Figma in-file design render, not runtime capture"
+    },
+    {
+      "figmaNode": "339:1738",
+      "path": "assets/panel-339-1738.png",
+      "sha256": "6f124e4d029b7ddc349dd714b9b64dd1c8111a46a3e857ebed387418a3d93625",
+      "kind": "Figma in-file design render, not runtime capture"
+    },
+    {
+      "figmaNode": "339:1751",
+      "path": "assets/panel-339-1751.png",
+      "sha256": "ac4c7f8e599d69e9e5b3e452eb671987ddc10a4e7c3d925707cbe67b23ac74eb",
+      "kind": "Figma in-file design render, not runtime capture"
+    },
+    {
+      "figmaNode": "339:1758",
+      "path": "assets/panel-339-1758.png",
+      "sha256": "f26f0e824f7a430ca09be7702f8e4114c330e2ba672f8e102c742891d3e17441",
+      "kind": "Figma in-file design render, not runtime capture"
+    },
+    {
+      "figmaNode": "345:1856",
+      "path": "assets/panel-345-1856.png",
+      "sha256": "1876b3e0b563e876f476f03eb1620435cb36b143454b4853a25c8cc867030cb4",
+      "kind": "Figma in-file design render, not runtime capture"
+    }
+  ],
+  "renderLimit": "Standalone get_screenshot exports intermittently omitted text; retained previews use in-file screenshot renders. No runtime checks.",
+  "reviewedSetApproval": {
+    "approver": "John",
+    "date": "2026-12-11",
+    "statement": "Ok, so I approve all the figma I've reviewed",
+    "index": "350:1996",
+    "clarification": "Route input only in amendment mode, after Discard and before Arm",
+    "nextStage": "Technical planning; no implementation or publication authorization"
+  }
+}

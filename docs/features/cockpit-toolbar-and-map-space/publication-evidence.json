@@ -11,7 +11,7 @@
         "enhancement",
         "ready-for-agent"
       ],
-      "bodySha256": "40aede433d9a03574005e73d498dd69b7896494519f6c8eeca6a17b9241808e8"
+      "bodySha256": "372603cc8b751164664027435c5f80265536ce5fe0e013bab16ead56a9ee97c1"
     },
     {
       "story": 2,
@@ -44,7 +44,7 @@
         "enhancement",
         "backlog"
       ],
-      "bodySha256": "3e0cd6605c2b2c638539023a17ce4066ae4a6f0527878de6f441fa9396de1c08"
+      "bodySha256": "33fa9c7d237cd042db4a9d6d7e724bcda97f16d477543f72740dd90cf51ceecd"
     }
   ],
   "nativeDependencies": {
@@ -82,5 +82,35 @@
     "issue": 320,
     "scope": "Explicit iPhone Pro portrait coverage, approved B06 inline preview and Ready/long-route/hidden-toolbar links; collapse remains #321",
     "readback": "matched submitted body"
-  }
+  },
+  "ipadClarification": {
+    "date": "2026-12-12",
+    "commit": "6ab14e3481cfc56781a1d5ea2a804436329e6a23",
+    "issues": [
+      320,
+      323
+    ],
+    "readback": "both complete bodies matched",
+    "320": "Approved iPad landscape preview 314:297",
+    "323": [
+      "arrival list 341:1943",
+      "selected list 341:2117",
+      "chooser 345:1972"
+    ],
+    "landscapeLimit": "No separate landscape chart-panel frame; approved landscape composition and native placement/rotation validation explicitly identified"
+  },
+  "ipadPreviewAssets": [
+    {
+      "path": "assets/ipad-charts-selected.png",
+      "sha256": "e1afdba16bbf57d9fad3f1e350c58eb50e57d7817ab0109ade76f560c1e87495"
+    },
+    {
+      "path": "assets/ipad-charts-arrival.png",
+      "sha256": "3f2ca570b6824348cb027992021eda3b0499e80e6428464e383075f1c8daff14"
+    },
+    {
+      "path": "assets/ipad-charts-chooser.png",
+      "sha256": "adf5ca874ca3c6299f9ec3f97edac2d79e155d8a17512dd1c6b36da08028dfc5"
+    }
+  ]
 }

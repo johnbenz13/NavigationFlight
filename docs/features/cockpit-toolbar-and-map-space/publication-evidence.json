@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-12",
+  "planningCommit": "f85b77fee2952ebeda0c543bd2f22c4a3b817680",
+  "issues": [
+    {
+      "story": 1,
+      "number": 320,
+      "title": "Story 1: Clear the map header and provide direct cockpit tools",
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/320",
+      "labels": [
+        "enhancement",
+        "ready-for-agent"
+      ],
+      "bodySha256": "1d1e641b2ebaea71b8c226b14578099c5435ddb9b285288337f202a3d6e4f811"
+    },
+    {
+      "story": 2,
+      "number": 321,
+      "title": "Story 2: Collapse the iPhone console while retaining the timer and primary action",
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/321",
+      "labels": [
+        "enhancement",
+        "ready-for-agent"
+      ],
+      "bodySha256": "acf69215cc15cee7e2694774b0010483571e23e904bf4cfbe567cbc46d5a3346"
+    },
+    {
+      "story": 3,
+      "number": 322,
+      "title": "Story 3: Extend the iPad cockpit map behind the native tab bar",
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/322",
+      "labels": [
+        "enhancement",
+        "ready-for-agent"
+      ],
+      "bodySha256": "bba8715f7b35f3a0b8727d155cc372550d4443ca4213a45ac51906029f225133"
+    },
+    {
+      "story": 4,
+      "number": 323,
+      "title": "Story 4: Provide phase-aware cockpit charts and remembered selections",
+      "url": "https://github.com/johnbenz13/NavigationFlight/issues/323",
+      "labels": [
+        "enhancement",
+        "backlog"
+      ],
+      "bodySha256": "3e0cd6605c2b2c638539023a17ce4066ae4a6f0527878de6f441fa9396de1c08"
+    }
+  ],
+  "nativeDependencies": {
+    "323": [
+      320
+    ]
+  },
+  "checks": [
+    "titles and complete bodies read back and matched",
+    "no local relative links",
+    "all acceptance checkboxes unchecked",
+    "immutable planning reference present",
+    "native blocked-by relationship verified"
+  ],
+  "implementationAuthorized": false
+}

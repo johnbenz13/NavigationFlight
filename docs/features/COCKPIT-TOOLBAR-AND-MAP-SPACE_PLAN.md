@@ -1,7 +1,7 @@
 # Cockpit toolbar and map space
 
 Status: product and reviewed Figma design set approved by John, 2026-12-11.
-Technical approach and four-story breakdown approved; publication pending. Earlier rejected phone adaptations remain superseded.
+Technical approach and four-story breakdown approved; published as #320–#323. Earlier rejected phone adaptations remain superseded.
 Planning only. John authorized committing/pushing the planning documents and
 publishing the approved four issues on 2026-12-12. Application implementation
 and PR creation remain unauthorized. Earlier restrictive statements are historical.
@@ -651,3 +651,25 @@ publishing the four approved GitHub stories. Branch:
 design evidence and ticket contracts; preserve unrelated Xcode user-scheme changes.
 Implementation, application tests/builds, PR creation and merge remain separate.
 Issue links and immutable specification references will be recorded after readback.
+
+
+## Published planning handoff · 2026-12-12
+
+Planning revision: [`f85b77fee2952ebeda0c543bd2f22c4a3b817680`](https://github.com/johnbenz13/NavigationFlight/commit/f85b77fee2952ebeda0c543bd2f22c4a3b817680).
+Immutable [product plan](https://github.com/johnbenz13/NavigationFlight/blob/f85b77fee2952ebeda0c543bd2f22c4a3b817680/docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md)
+and [technical contract](https://github.com/johnbenz13/NavigationFlight/blob/f85b77fee2952ebeda0c543bd2f22c4a3b817680/docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md).
+The approved [Figma review index](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=350-1996)
+now points back to that product revision, replacing the local-only reference.
+This records publication of the reviewed contracts; no new design behavior added.
+
+- Story 1: [#320](https://github.com/johnbenz13/NavigationFlight/issues/320).
+- Story 2: [#321](https://github.com/johnbenz13/NavigationFlight/issues/321).
+- Story 3: [#322](https://github.com/johnbenz13/NavigationFlight/issues/322).
+- Story 4: [#323](https://github.com/johnbenz13/NavigationFlight/issues/323), natively blocked by #320.
+
+Titles, complete issue bodies, unchecked acceptance criteria, immutable links and
+native dependency verified by readback. Evidence:
+[publication-evidence.json](cockpit-toolbar-and-map-space/publication-evidence.json).
+Publication supersedes earlier pending-publication notes. These issues are not
+implementation authorization or scheduled work. No application changes, tests,
+builds, PR or merge performed. Unrelated Xcode user-scheme changes preserved.

@@ -1,6 +1,6 @@
 # Story 1: Clear the map header and provide direct cockpit tools
 
-Status: breakdown approved by John, 2026-12-12; not published. Blocked by: no other story.
+Status: approved and published as [#320](https://github.com/johnbenz13/NavigationFlight/issues/320), 2026-12-12. Blocked by: no other story.
 
 With a Flight loaded, pilots can reach map focus, map display, charts and amendment
 controls without the full-width header covering the chart.

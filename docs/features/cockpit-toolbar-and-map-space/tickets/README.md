@@ -2,7 +2,8 @@
 
 Status: breakdown approved by John, 2026-12-12: “I approve the breakdown”.
 Product, reviewed Figma and technical approach approvals remain recorded.
-Four stories and the Story 4 → Story 1 blocking edge approved; not published.
+Four stories and the Story 4 → Story 1 blocking edge approved; published as
+#320–#323 on 2026-12-12. Story 4 is natively blocked by #320.
 
 [Continuing plan](../../COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md) ·
 [Technical contract](../../../technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md) ·
@@ -52,21 +53,29 @@ The individual drafts contain direct node URLs and slice-specific test contracts
 
 ## Readiness and publication
 
-- Owner approvals: product, reviewed design and technical approach recorded.
-- Approved: four-story granularity and Story 4 blocked by Story 1, John, 2026-12-12.
-- Authorized: commit/push planning documents and publish the four issues, John,
-  2026-12-12. Shareable revision and issue readback pending. Destination is GitHub
-  `johnbenz13/NavigationFlight`, one issue per story.
-  No source parent issue has been identified; do not invent one.
-- Use native blocked-by relationships where supported, otherwise explicit issue
-  links. Read back published bodies and dependencies before declaring publication
-  complete. Issue numbers and labels are not yet assigned.
-- Implementation remains unauthorized. Readiness labels are separate from permission
-  to code; apply repository policy only after publication and blocker resolution.
-- Each implementation begins with ticket-workflow preflight and current runtime
-  visual baseline. Figma approval is not runtime verification.
-- Acceptance remains unchecked until evidence and required human judgment exist.
-  Merge/closure decisions remain separate; no PR is requested.
+Published on 2026-12-12 after John's explicit commit/push/publication authorization:
 
-Validation for these local drafts: documentation/link review and `git diff --check`
-only. No app tests, build or simulator run has been performed.
+| Story | GitHub issue | Status |
+| --- | --- | --- |
+| 1 | [#320](https://github.com/johnbenz13/NavigationFlight/issues/320) | Specified, unblocked; implementation request still required |
+| 2 | [#321](https://github.com/johnbenz13/NavigationFlight/issues/321) | Specified, unblocked; implementation request still required |
+| 3 | [#322](https://github.com/johnbenz13/NavigationFlight/issues/322) | Specified, unblocked; implementation request still required |
+| 4 | [#323](https://github.com/johnbenz13/NavigationFlight/issues/323) | Native blocked-by #320; backlog |
+
+Published bodies pin product, technical and preview links to planning commit
+`f85b77fee2952ebeda0c543bd2f22c4a3b817680`. GitHub repository access is required to open these references;
+inline image behavior can vary by client, so exact image and Figma links remain.
+Titles and complete bodies were read back and compared to submitted text; native
+dependency #323 → #320 verified. No parent issue supplied or invented.
+
+[Publication evidence](../publication-evidence.json) records labels, body hashes
+and the checked dependency. Local story files preserve the approved pre-publication
+contracts; the issue bodies carry immutable web links and actual issue dependency.
+
+No story is implemented, scheduled, assigned or accepted by this publication.
+Readiness labels mean specified, not permission to code. Implementation begins
+with ticket-workflow preflight and current runtime visual baseline. Human visual
+acceptance, PR creation, merge and issue closure remain separate.
+
+Documentation links, evidence hashes and `git diff --check` passed. No app tests,
+build or simulator run performed for this documentation-only publication.

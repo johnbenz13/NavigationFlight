@@ -1,6 +1,6 @@
 # Story 4: Provide phase-aware cockpit charts and remembered selections
 
-Status: breakdown approved by John, 2026-12-12; not published. Blocked by: Story 1's direct chart entry
+Status: approved and published as [#323](https://github.com/johnbenz13/NavigationFlight/issues/323), 2026-12-12. Blocked by: Story 1's direct chart entry
 and presentation integration. No external chart-producer dependency. Phase defaults and saved choices stay in
 one story so no intermediate dead selector or substitute navigation is shipped.
 

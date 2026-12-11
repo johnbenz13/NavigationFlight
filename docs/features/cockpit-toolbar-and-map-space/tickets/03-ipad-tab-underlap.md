@@ -1,6 +1,6 @@
 # Story 3: Extend the iPad cockpit map behind the native tab bar
 
-Status: breakdown approved by John, 2026-12-12; not published. Blocked by: no other story.
+Status: approved and published as [#322](https://github.com/johnbenz13/NavigationFlight/issues/322), 2026-12-12. Blocked by: no other story.
 
 Starting condition: iPad Pro 11-inch Cockpit in portrait.
 

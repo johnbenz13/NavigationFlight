@@ -166,7 +166,7 @@ authoritative for those unchanged regions.
 | Phone defaults, selected, partial/empty/unavailable |337:234/348/469/576/664/777; native large sheet and row336:229 |Matched component hierarchy/treatment; counts and endpoint copy depend on fixture |
 | Draft/default/failure/catalog error |338:1025/1148/1271/1658; retained draft visible, Retry reloads before Save |Matched state treatment; Retry copy explicitly explains the technical resubmission contract |
 | Review before/during load |338:1755/1760;16 pt insertion inset,12 pt gaps, white background,44 pt action; Load/Continue unchanged |Matched changed section; native review sheet placement is adaptive |
-| Catalog root |338:1398; actual installed Airports/Airfields and native List |**Native variation awaiting visual acceptance:** explicit Back to choices row, native section casing/spacing and disclosures; sample Figma omits that Back row. Full catalog contents/names are dynamic. No claim of pixel identity. |
+| Catalog root, initial candidate |338:1398; initial native List |Historical discrepancy, superseded by [PR329 Finding1 remediation](review-fix-1/README.md): approved compact hierarchy/footer restored and extra Back row removed. Full catalog contents/names remain dynamic. |
 
 Fixed panel geometry uses a0.5 pt measurement tolerance; semantic colors,
 font rendering, Hebrew line breaks and native sheet/list chrome receive a bounded
@@ -188,7 +188,7 @@ human visual acceptance, not closed or accepted.
 | A4: stable open PDF; Back/Close and canceled transitions |Passed: pinnedViewerKeepsOldSelectionAndResourcesWhenListChanges, pendingPresentationsAreInvalidatedWithoutReopeningChooser, active viewer/rotation UI regressions |
 | A5: route/timing/recording evidence unchanged |Passed: byte/journal assertions and existing recording/recovery regressions; no preference writes enter navigation stores |
 | A6: resolver/lifecycle/recovery tests and UI checks |Passed with the documented non-batch test invocation; Xcode app build passes |
-| A7: human chart list/default/error comparison |Pending John, including native catalog variation above |
+| A7: human chart list/default/error comparison |Pending John; corrected catalog evidence is linked in the remediation record |
 | B1: override both phases; persist/future loads; matching active plan |Passed: explicit phase override, disk reload/isolation and shared-controller tests; active phase/relaunch UI; direct pre-load Save→Load |
 | B2: Cancel, clear, duplicates and endpoint/full-catalog draft |Passed: Cancel/empty/unique tests and phase-selection UI; saves LLHZ circuit plus nonendpoint Haifa chart through same draft |
 | B3: unavailable explicit choices retained/removable, no fallback |Passed: retained metadata resolver and UI remove→defaults; Retry and replacement chooser remain available |
@@ -229,7 +229,8 @@ The user explicitly authorized implementation, commit, push, PR and issue eviden
 John retains human visual/acceptance approval, merge and issue closure. After
 acceptance/merge, the **Figma closeout owner is John**: record the accepted merged
 revision and screenshot set in the feature's named delivered iteration, preserving
-approved history and reconciling any accepted native catalog variation. No Figma
+approved history. The earlier catalog variation was corrected during PR review;
+see the remediation record for the current captures. No Figma
 write, merge or issue closure is claimed here.
 
 Approximate active effort: exploration/design10 min, implementation15 min,
@@ -241,3 +242,9 @@ required direct comparisons. Original result bundles were reused for exports;
 no screenshot-export failure caused a test rerun. Normal batch test compilation
 remains a documented toolchain limitation; no unrelated test source or project
 setting was changed to hide it.
+
+## PR329 Finding1 remediation
+
+[Scoped fix, current catalog captures and verification](review-fix-1/README.md)
+supersede the initial catalog variation above. Original implementation evidence
+remains historical. Human A7/B8 acceptance and Figma closeout remain pending.

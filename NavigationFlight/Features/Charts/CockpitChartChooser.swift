@@ -138,23 +138,36 @@ struct CockpitChartChooser: View {
     }
 
     private var catalogContent: some View {
-        List {
-            Button("Back to choices") { path.removeLast() }
-            ForEach(ChartCatalog.Group.allCases, id: \.self) { group in
-                Section(group.title) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(ChartCatalog.Group.allCases, id: \.self) { group in
+                    sectionHeading(group.title.uppercased())
                     ForEach(orderedAerodromes.filter { $0.group == group }) { aerodrome in
                         NavigationLink(value: aerodrome.id) {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text("\(aerodrome.name) · \(aerodrome.code)")
-                                Text("\(aerodrome.charts.count) charts").font(.subheadline).foregroundStyle(.secondary)
+                            VStack(alignment: .leading, spacing: 0) {
+                                Divider()
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("\(aerodrome.name) · \(aerodrome.code)")
+                                        .font(.body).foregroundStyle(.primary)
+                                    Text("\(aerodrome.charts.count) charts")
+                                        .font(.subheadline).foregroundStyle(.secondary)
+                                }
+                                .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
                             }
+                            .padding(.horizontal, 16)
+                            .contentShape(.rect)
                         }
+                        .buttonStyle(.plain)
                         .accessibilityIdentifier("choose-chart-aerodrome-\(aerodrome.id)")
                     }
                 }
+                Text("Open an aerodrome to select any chart. Keep the same draft selection while browsing.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("cockpit-chart-catalog-guidance")
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .listStyle(.plain)
+        .accessibilityIdentifier("cockpit-chart-catalog-scroll")
         .toolbar(.hidden, for: .navigationBar)
     }
 

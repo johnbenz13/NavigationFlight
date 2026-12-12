@@ -1,0 +1,61 @@
+Device orientation: Portrait
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Portrait
+Application, pid: 7632, label: 'Navigation Flight'
+ Window, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+  Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+   Other, {{-402.0, -874.0}, {1206.0, 2622.0}}, hitPoint: {201.0, 437.0}
+   Other, {{0.0, 62.0}, {402.0, 812.0}}, hitPoint: {201.0, 468.0}
+    Button, {{151.0, 58.0}, {100.0, 24.0}}, label: 'Sheet Grabber', value: Expanded, hitPoint: {201.0, 70.0}
+    Other, {{0.0, 62.0}, {402.0, 812.0}}, hitPoint: {201.0, 468.0}
+     Other, {{0.0, 62.0}, {402.0, 812.0}}, hitPoint: {201.0, 468.0}
+      Other, {{0.0, 62.0}, {402.0, 812.0}}, hitPoint: {201.0, 468.0}
+       Button, {{22.0, 84.0}, {64.0, 48.0}}, identifier: 'cancel-cockpit-chart-selection', label: 'Cancel', hitPoint: {54.0, 108.0}
+       Button, {{316.0, 84.0}, {64.0, 48.0}}, identifier: 'save-cockpit-chart-selection', label: 'Save', hitPoint: {348.0, 108.0}
+       StaticText, {{152.5, 99.0}, {97.0, 18.0}}, label: 'Chart catalog', hitPoint: {201.0, 108.0}
+       StaticText, {{22.0, 144.0}, {347.7, 15.7}}, label: 'Saved for this Flight Plan before loading and during flight.', hitPoint: {195.8, 151.8}
+       Other, {{22.0, 171.7}, {358.0, 646.3}}, hitPoint: {201.0, 494.8}
+        Other, {{22.0, 171.7}, {358.0, 646.3}}, hitPoint: {201.0, 494.8}
+         Other, {{22.0, 171.7}, {358.0, 646.3}}, hitPoint: {201.0, 494.8}
+          Other, {{22.0, 171.7}, {358.0, 646.3}}, hitPoint: {201.0, 494.8}
+           Other, {{22.0, 171.7}, {358.0, 646.3}}, hitPoint: {201.0, 494.8}
+            ScrollView, {{22.0, 171.7}, {358.0, 646.3}}, identifier: 'cockpit-chart-catalog-scroll', hitPoint: {201.0, 494.8}
+             Other, {{22.0, -312.7}, {358.0, 1130.7}}, hitPoint: {201.0, 409.0}
+              Button, {{22.0, -19.0}, {358.0, 68.3}}, identifier: 'choose-chart-aerodrome-llbs', label: '⁨באר שבע⁩ · ⁨LLBS⁩, 4 charts', hitPoint: {201.0, 24.7}
+               StaticText, {{38.0, -4.8}, {118.7, 20.3}}, label: '⁨באר שבע⁩ · ⁨LLBS⁩', hitPoint: {97.3, 7.7}
+               StaticText, {{38.0, 17.5}, {56.7, 18.0}}, label: '4 charts', hitPoint: {66.3, 26.5}
+              Button, {{22.0, 61.3}, {358.0, 68.3}}, identifier: 'choose-chart-aerodrome-llbo', label: '⁨הבונים⁩ · ⁨LLBO⁩, 2 charts', hitPoint: {201.0, 95.5}
+               StaticText, {{38.0, 75.5}, {100.7, 20.3}}, label: '⁨הבונים⁩ · ⁨LLBO⁩', hitPoint: {88.3, 85.7}
+               StaticText, {{38.0, 97.8}, {56.0, 18.0}}, label: '2 charts', hitPoint: {66.0, 106.8}
+              Button, {{22.0, 141.7}, {358.0, 68.3}}, identifier: 'choose-chart-aerodrome-llmg', label: '⁨מגידו⁩ · ⁨LLMG⁩, 5 charts', hitPoint: {201.0, 175.8}
+               StaticText, {{38.0, 155.8}, {94.0, 20.3}}, label: '⁨מגידו⁩ · ⁨LLMG⁩', hitPoint: {85.0, 166.0}
+               StaticText, {{38.0, 178.2}, {56.3, 18.0}}, label: '5 charts', hitPoint: {66.2, 187.2}
+              Button, {{22.0, 222.0}, {358.0, 68.3}}, identifier: 'choose-chart-aerodrome-llmz', label: '⁨מצדה⁩ · ⁨LLMZ⁩, 3 charts', hitPoint: {201.0, 256.2}
+               StaticText, {{38.0, 236.2}, {97.7, 20.3}}, label: '⁨מצדה⁩ · ⁨LLMZ⁩', hitPoint: {86.8, 246.3}
+               StaticText, {{38.0, 258.5}, {56.3, 18.0}}, label: '3 charts', hitPoint: {66.2, 267.5}
+              Button, {{22.0, 302.3}, {358.0, 68.3}}, identifier: 'choose-chart-aerodrome-lley', label: '⁨עין יהב⁩ · ⁨LLEY⁩, 3 charts', hitPoint: {201.0, 336.5}
+               StaticText, {{38.0, 316.5}, {98.0, 20.3}}, label: '⁨עין יהב⁩ · ⁨LLEY⁩', hitPoint: {87.0, 326.7}
+               StaticText, {{38.0, 338.8}, {56.3, 18.0}}, label: '3 charts', hitPoint: {66.2, 347.8}
+              Button, {{22.0, 382.7}, {358.0, 68.3}}, identifier: 'choose-chart-aerodrome-lles', label: '⁨עין שמר⁩ · ⁨LLES⁩, 1 charts', hitPoint: {201.0, 416.8}
+               StaticText, {{38.0, 396.8}, {106.7, 20.3}}, label: '⁨עין שמר⁩ · ⁨LLES⁩', hitPoint: {91.3, 407.0}
+               StaticText, {{38.0, 419.2}, {54.0, 18.0}}, label: '1 charts', hitPoint: {65.0, 428.2}
+              Button, {{22.0, 463.0}, {358.0, 68.3}}, identifier: 'choose-chart-aerodrome-llfk', label: '⁨פיק⁩ · ⁨LLFK⁩, 4 charts', hitPoint: {201.0, 497.2}
+               StaticText, {{38.0, 477.2}, {76.7, 20.3}}, label: '⁨פיק⁩ · ⁨LLFK⁩', hitPoint: {76.3, 487.3}
+               StaticText, {{38.0, 499.5}, {56.7, 18.0}}, label: '4 charts', hitPoint: {66.3, 508.5}
+              Button, {{22.0, 543.3}, {358.0, 68.3}}, identifier: 'choose-chart-aerodrome-llkz', label: '⁨קציעות⁩ · ⁨LLKZ⁩, 2 charts', hitPoint: {201.0, 577.5}
+               StaticText, {{38.0, 557.5}, {103.0, 20.3}}, label: '⁨קציעות⁩ · ⁨LLKZ⁩', hitPoint: {89.5, 567.7}
+               StaticText, {{38.0, 579.8}, {56.0, 18.0}}, label: '2 charts', hitPoint: {66.0, 588.8}
+              Button, {{22.0, 623.7}, {358.0, 68.3}}, identifier: 'choose-chart-aerodrome-llks', label: '⁨קרית שמונה⁩ · ⁨LLKS⁩, 2 charts', hitPoint: {201.0, 657.8}
+               StaticText, {{38.0, 637.8}, {136.7, 20.3}}, label: '⁨קרית שמונה⁩ · ⁨LLKS⁩', hitPoint: {106.3, 648.0}
+               StaticText, {{38.0, 660.2}, {56.0, 18.0}}, label: '2 charts', hitPoint: {66.0, 669.2}
+              Button, {{22.0, 704.0}, {358.0, 68.3}}, identifier: 'choose-chart-aerodrome-llrs', label: '⁨ראשון לציון⁩ · ⁨LLRS⁩, 5 charts', hitPoint: {201.0, 738.2}
+               StaticText, {{38.0, 718.2}, {127.7, 20.3}}, label: '⁨ראשון לציון⁩ · ⁨LLRS⁩', hitPoint: {101.8, 728.3}
+               StaticText, {{38.0, 740.5}, {56.3, 18.0}}, label: '5 charts', hitPoint: {66.2, 749.5}
+              StaticText, {{22.0, 784.3}, {336.7, 33.7}}, identifier: 'cockpit-chart-catalog-guidance', label: 'Open an aerodrome to select any chart. Keep the same draft selection while browsing.', hitPoint: {190.3, 801.2}
+             Other, {{347.0, 171.7}, {30.0, 640.3}}, label: 'Vertical scroll bar, 2 pages', value: 100%, hitPoint: {362.0, 491.8}
+              Other, {{374.0, 446.3}, {3.0, 362.7}}, hitPoint: {375.5, 627.7}
+             Other, {{347.0, 171.7}, {30.0, 640.3}}, label: 'Vertical scroll bar, 2 pages', value: 100%, hitPoint: {362.0, 491.8}
+              Other, {{374.0, 446.3}, {3.0, 362.7}}, hitPoint: {375.5, 627.7}
+        Toolbar, {{22.0, 171.7}, {358.0, 646.3}}, identifier: 'Toolbar', label: 'Toolbar', hitPoint: {201.0, 494.8}
+         Other, {{22.0, 171.7}, {358.0, 646.3}}, hitPoint: {201.0, 494.8}

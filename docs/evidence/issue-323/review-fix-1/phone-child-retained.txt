@@ -1,0 +1,70 @@
+Device orientation: Portrait
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Portrait
+Application, pid: 7632, label: 'Navigation Flight'
+ Window, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+  Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+   Other, {{-402.0, -874.0}, {1206.0, 2622.0}}, hitPoint: {201.0, 437.0}
+   Other, {{0.0, 62.0}, {402.0, 812.0}}, hitPoint: {201.0, 468.0}
+    Button, {{151.0, 58.0}, {100.0, 24.0}}, label: 'Sheet Grabber', value: Expanded, hitPoint: {201.0, 70.0}
+    Other, {{0.0, 62.0}, {402.0, 812.0}}, hitPoint: {201.0, 468.0}
+     Other, {{0.0, 62.0}, {402.0, 812.0}}, hitPoint: {201.0, 468.0}
+      Other, {{0.0, 62.0}, {402.0, 812.0}}, hitPoint: {201.0, 468.0}
+       Button, {{22.0, 84.0}, {64.0, 48.0}}, identifier: 'cancel-cockpit-chart-selection', label: 'Cancel', hitPoint: {54.0, 108.0}
+       Button, {{316.0, 84.0}, {64.0, 48.0}}, identifier: 'save-cockpit-chart-selection', label: 'Save', hitPoint: {348.0, 108.0}
+       StaticText, {{152.5, 99.0}, {97.0, 18.0}}, label: 'Chart catalog', hitPoint: {201.0, 108.0}
+       StaticText, {{22.0, 144.0}, {347.7, 15.7}}, label: 'Saved for this Flight Plan before loading and during flight.', hitPoint: {195.8, 151.8}
+       Other, {{22.0, 171.7}, {358.0, 646.3}}, hitPoint: {201.0, 494.8}
+        Other, {{22.0, 171.7}, {358.0, 646.3}}, hitPoint: {201.0, 494.8}
+         Other, {{22.0, 171.7}, {358.0, 646.3}}, hitPoint: {201.0, 494.8}
+          Other, {{22.0, 171.7}, {358.0, 646.3}}, hitPoint: {201.0, 494.8}
+           Other, {{22.0, 171.7}, {358.0, 646.3}}, hitPoint: {201.0, 494.8}
+            ScrollView, {{22.0, 171.7}, {358.0, 646.3}}, hitPoint: {201.0, 494.8}
+             Other, {{22.0, 171.7}, {358.0, 810.7}}, hitPoint: {201.0, 522.8}
+              Button, {{22.0, 171.7}, {358.0, 44.0}}, label: 'Back to aerodromes', hitPoint: {201.0, 193.7}
+              StaticText, {{22.0, 227.7}, {69.7, 14.3}}, label: 'חיפה · LLHA', hitPoint: {56.8, 234.8}
+              Button, {{22.0, 254.0}, {358.0, 51.7}}, identifier: 'choose-cockpit-chart-aip-llha-chart-01', label: 'תרשים השדה, LLHA', value: Selected, hitPoint: {201.0, 279.8}
+               StaticText, {{63.7, 262.0}, {89.0, 18.0}}, label: 'תרשים השדה', hitPoint: {108.2, 271.0}
+               Image, {{35.3, 271.3}, {17.0, 17.0}}, identifier: 'checkmark.circle.fill', label: 'Selected', Selected, hitPoint: {43.8, 279.8}
+               StaticText, {{63.7, 282.0}, {33.0, 15.7}}, label: 'LLHA', hitPoint: {80.2, 289.8}
+              Button, {{22.0, 317.7}, {358.0, 51.7}}, identifier: 'choose-cockpit-chart-aip-llha-chart-02', label: 'תרשים החניה, LLHA', value: Not selected, hitPoint: {201.0, 343.5}
+               StaticText, {{63.7, 325.7}, {87.7, 18.0}}, label: 'תרשים החניה', hitPoint: {107.5, 334.7}
+               Image, {{35.3, 335.0}, {17.0, 17.0}}, identifier: 'circle', label: 'Circle', hitPoint: {43.8, 343.5}
+               StaticText, {{63.7, 345.7}, {33.0, 15.7}}, label: 'LLHA', hitPoint: {80.2, 353.5}
+              Button, {{22.0, 381.3}, {358.0, 51.7}}, identifier: 'choose-cockpit-chart-aip-llha-chart-03', label: 'תרשים החניה - רחבה G, LLHA', value: Not selected, hitPoint: {201.0, 407.2}
+               StaticText, {{63.7, 389.3}, {153.3, 18.0}}, label: 'תרשים החניה - רחבה G', hitPoint: {140.3, 398.3}
+               Image, {{35.3, 398.7}, {17.0, 17.0}}, identifier: 'circle', label: 'Circle', hitPoint: {43.8, 407.2}
+               StaticText, {{63.7, 409.3}, {33.0, 15.7}}, label: 'LLHA', hitPoint: {80.2, 417.2}
+              Button, {{22.0, 445.0}, {358.0, 51.7}}, identifier: 'choose-cockpit-chart-aip-llha-chart-04', label: 'תרשים החניה - רחבה N, LLHA', value: Not selected, hitPoint: {201.0, 470.8}
+               StaticText, {{63.7, 453.0}, {153.3, 18.0}}, label: 'תרשים החניה - רחבה N', hitPoint: {140.3, 462.0}
+               Image, {{35.3, 462.3}, {17.0, 17.0}}, identifier: 'circle', label: 'Circle', hitPoint: {43.8, 470.8}
+               StaticText, {{63.7, 473.0}, {33.0, 15.7}}, label: 'LLHA', hitPoint: {80.2, 480.8}
+              Button, {{22.0, 508.7}, {358.0, 51.7}}, identifier: 'choose-cockpit-chart-aip-llha-chart-05', label: 'חיפה - נספח ב'-3 – תרשים חניה – רחבה Z, LLHA', value: Not selected, hitPoint: {201.0, 534.5}
+               StaticText, {{63.7, 516.7}, {277.0, 18.0}}, label: 'חיפה - נספח ב'-3 – תרשים חניה – רחבה Z', hitPoint: {202.2, 525.7}
+               Image, {{35.3, 526.0}, {17.0, 17.0}}, identifier: 'circle', label: 'Circle', hitPoint: {43.8, 534.5}
+               StaticText, {{63.7, 536.7}, {33.0, 15.7}}, label: 'LLHA', hitPoint: {80.2, 544.5}
+              Button, {{22.0, 572.3}, {358.0, 51.7}}, identifier: 'choose-cockpit-chart-aip-llha-chart-06', label: 'חיפה - נספח ג' נתיבי כניסה-יציאה (CVFR), LLHA · departure / arrival', value: Not selected, hitPoint: {201.0, 598.2}
+               StaticText, {{63.7, 580.3}, {272.0, 18.0}}, label: 'חיפה - נספח ג' נתיבי כניסה-יציאה (CVFR)', hitPoint: {199.7, 589.3}
+               Image, {{35.3, 589.7}, {17.0, 17.0}}, identifier: 'circle', label: 'Circle', hitPoint: {43.8, 598.2}
+               StaticText, {{63.7, 600.3}, {151.7, 15.7}}, label: 'LLHA · departure / arrival', hitPoint: {139.5, 608.2}
+              Button, {{22.0, 636.0}, {358.0, 71.7}}, identifier: 'choose-cockpit-chart-aip-llha-chart-07', label: 'חיפה - נספח ד' - נתיבי כניסה ויציאה בגובה נמוך, LLHA · departure / arrival', value: Not selected, hitPoint: {201.0, 671.8}
+               StaticText, {{63.7, 644.0}, {232.0, 38.0}}, label: 'חיפה - נספח ד' - נתיבי כניסה ויציאה בגובה נמוך', hitPoint: {179.7, 663.0}
+               Image, {{35.3, 663.3}, {17.0, 17.0}}, identifier: 'circle', label: 'Circle', hitPoint: {43.8, 671.8}
+               StaticText, {{63.7, 684.0}, {151.7, 15.7}}, label: 'LLHA · departure / arrival', hitPoint: {139.5, 691.8}
+              Button, {{22.0, 719.7}, {358.0, 51.7}}, identifier: 'choose-cockpit-chart-aip-llha-chart-08', label: 'חיפה - נספח ה' - אזורי האימון, LLHA', value: Not selected, hitPoint: {201.0, 745.5}
+               StaticText, {{63.7, 727.7}, {192.3, 18.0}}, label: 'חיפה - נספח ה' - אזורי האימון', hitPoint: {159.8, 736.7}
+               Image, {{35.3, 737.0}, {17.0, 17.0}}, identifier: 'circle', label: 'Circle', hitPoint: {43.8, 745.5}
+               StaticText, {{63.7, 747.7}, {33.0, 15.7}}, label: 'LLHA', hitPoint: {80.2, 755.5}
+              Button, {{22.0, 783.3}, {358.0, 51.7}}, identifier: 'choose-cockpit-chart-aip-llha-chart-09', label: 'חיפה - נספח ז' - תרשים ההקפה, LLHA · circuit', value: Not selected, hitPoint: {201.0, 809.2}
+               StaticText, {{63.7, 791.3}, {209.3, 18.0}}, label: 'חיפה - נספח ז' - תרשים ההקפה', hitPoint: {168.3, 800.3}
+               Image, {{35.3, 800.7}, {17.0, 17.0}}, identifier: 'circle', label: 'Circle', hitPoint: {43.8, 809.2}
+               StaticText, {{63.7, 811.3}, {81.3, 15.7}}, label: 'LLHA · circuit', hitPoint: {104.3, 819.2}
+              Button, {{22.0, 847.0}, {358.0, 71.7}}, identifier: 'choose-cockpit-chart-aip-llha-chart-10', label: 'חיפה - נספח ח' - הצטרפות בתקלת קשר מנתיבי CVFR, LLHA · arrival', value: Not selected, hitPoint: {201.0, 860.5}
+               StaticText, {{63.7, 855.0}, {262.0, 38.0}}, label: 'חיפה - נספח ח' - הצטרפות בתקלת קשר מנתיבי CVFR', hitPoint: {194.7, 864.5}
+             Other, {{347.0, 171.7}, {30.0, 640.3}}, label: 'Vertical scroll bar, 2 pages', value: 0%, hitPoint: {362.0, 491.8}
+              Other, {{374.0, 802.0}, {3.0, 7.0}}, hitPoint: {375.5, 805.5}
+             Other, {{347.0, 171.7}, {30.0, 640.3}}, label: 'Vertical scroll bar, 2 pages', value: 0%, hitPoint: {362.0, 491.8}
+              Other, {{374.0, 802.0}, {3.0, 7.0}}, hitPoint: {375.5, 805.5}
+        Toolbar, {{22.0, 171.7}, {358.0, 646.3}}, identifier: 'Toolbar', label: 'Toolbar', hitPoint: {201.0, 494.8}
+         Other, {{22.0, 171.7}, {358.0, 646.3}}, hitPoint: {201.0, 494.8}

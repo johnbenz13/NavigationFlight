@@ -46,4 +46,14 @@ Original test bundles, attachment metadata, dimensions and hashes are retained i
 
 Landscape compares panel contents with the cited portrait component and retains [314:297](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=314-297) map/side-rail composition. The issue authorizes native landscape placement; no separate landscape chart-panel frame exists. Viewer captures verify the unchanged existing PDF viewer and are not a new Figma matching claim. Catalog child-aerodrome capture uses row336:229 with selector glyphs; direct catalog-root capture compares338:1398.
 
-Visual approval remains with John. See the README for the bounded comparison, native catalog variation and acceptance status.
+Visual approval remains with John. See the README for the bounded comparison and acceptance status. The initial catalog variation is historical and superseded by the [Finding1 remediation captures](review-fix-1/README.md).
+
+## PR329 Finding1 corrected catalog
+
+Fresh phone catalog [top](review-fix-1/phone-catalog-top.png) and
+[guidance footer](review-fix-1/phone-catalog-bottom.png) compare with exact
+[338:1398](https://www.figma.com/design/yvLXb8bUFBiZHqsag4hq6I?node-id=338-1398),
+including content340:2010 and tall Row340:2020.
+[Provenance, baseline variants and interaction evidence](review-fix-1/README.md).
+These captures supersede the earlier extra Back row/native section variation;
+human visual approval remains pending.

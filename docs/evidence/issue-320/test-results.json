@@ -1,0 +1,1098 @@
+[
+  {
+    "originalResult": "/private/tmp/issue-320-ipad-r3.xcresult",
+    "summary": {
+      "devicesAndConfigurations": [
+        {
+          "device": {
+            "architecture": "arm64",
+            "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+            "deviceName": "AP01-iPad-11-Reference",
+            "modelName": "iPad Pro (11-inch) (4th generation)",
+            "osBuildNumber": "24B8117",
+            "osVersion": "27.2",
+            "platform": "iOS Simulator"
+          },
+          "expectedFailures": 0,
+          "failedTests": 1,
+          "passedTests": 4,
+          "skippedTests": 0,
+          "testPlanConfiguration": {
+            "configurationId": "1",
+            "configurationName": "Routine"
+          }
+        }
+      ],
+      "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+      "expectedFailures": 0,
+      "failedTests": 1,
+      "finishTime": 1797030122.265,
+      "passedTests": 4,
+      "result": "Failed",
+      "runtimeWarnings": [],
+      "skippedTests": 0,
+      "startTime": 1797029911.839,
+      "statistics": [],
+      "testFailures": [
+        {
+          "failureText": "XCTAssertGreaterThanOrEqual failed: (\"18.0\") is less than (\"43.99\")",
+          "targetName": "NavigationFlightUITests",
+          "testIdentifier": 2,
+          "testIdentifierString": "NavigationFlightUITests/testCockpitToolbarControlsAndLaterReadyAmendment()",
+          "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCockpitToolbarControlsAndLaterReadyAmendment",
+          "testName": "testCockpitToolbarControlsAndLaterReadyAmendment()"
+        }
+      ],
+      "title": "Test - NavigationFlight",
+      "topInsights": [],
+      "totalTestCount": 5
+    },
+    "cases": [
+      {
+        "name": "testChartsViewerReturnsToListAndMapDuringAnActiveLeg()",
+        "result": "Passed"
+      },
+      {
+        "name": "testCockpitToolbarControlsAndLaterReadyAmendment()",
+        "result": "Failed"
+      },
+      {
+        "name": "testCockpitToolbarPreferenceLifecycleAndRetry()",
+        "result": "Passed"
+      },
+      {
+        "name": "testDriftLineVisibilityPersistsAcrossPlanInspection()",
+        "result": "Passed"
+      },
+      {
+        "name": "testOfflineMapChooserInPortrait()",
+        "result": "Passed"
+      }
+    ]
+  },
+  {
+    "originalResult": "/private/tmp/issue-320-ipad-r4.xcresult",
+    "summary": {
+      "devicesAndConfigurations": [
+        {
+          "device": {
+            "architecture": "arm64",
+            "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+            "deviceName": "AP01-iPad-11-Reference",
+            "modelName": "iPad Pro (11-inch) (4th generation)",
+            "osBuildNumber": "24B8117",
+            "osVersion": "27.2",
+            "platform": "iOS Simulator"
+          },
+          "expectedFailures": 0,
+          "failedTests": 1,
+          "passedTests": 5,
+          "skippedTests": 0,
+          "testPlanConfiguration": {
+            "configurationId": "1",
+            "configurationName": "Routine"
+          }
+        }
+      ],
+      "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+      "expectedFailures": 0,
+      "failedTests": 1,
+      "finishTime": 1797032047.958,
+      "passedTests": 5,
+      "result": "Failed",
+      "runtimeWarnings": [],
+      "skippedTests": 0,
+      "startTime": 1797031712.008,
+      "statistics": [],
+      "testFailures": [
+        {
+          "failureText": "Failed to tap \"Cancel\" Button: No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate '\"Cancel\" IN identifiers'`, given input App element pid: 44866\nPossibly caused by runtime issues:\nAutomation type mismatch: computed Button from legacy attributes vs Other from modern attribute. Input attributes and values: {\n    \"XC_kAXXCAttributeAutomationType\" = 0;\n    \"XC_kAXXCAttributeElementBaseType\" = \"_UIFloatingTabBarItemView\";\n    \"XC_kAXXCAttributeElementType\" = \"_UIFloatingTabBarItemView\";\n    \"XC_kAXXCAttributeTraits\" = 8858370056;\n}\nAutomation type mismatch: computed Button from legacy attributes vs Cell from modern attribute. Input attributes and values: {\n    \"XC_kAXXCAttributeAutomationType\" = 75;\n    \"XC_kAXXCAttributeElementBaseType\" = \"_UIFloatingTabBarItemCell\";\n    \"XC_kAXXCAttributeElementType\" = \"_UIFloatingTabBarItemCell\";\n    \"XC_kAXXCAttributeTraits\" = 146297323528;\n}\nAutomation type mismatch: computed Button from legacy attributes vs Cell from modern attribute. Input attributes and values: {\n    \"XC_kAXXCAttributeAutomationType\" = 75;\n    \"XC_kAXXCAttributeElementBaseType\" = \"_UIFloatingTabBarItemCell\";\n    \"XC_kAXXCAttributeElementType\" = \"_UIFloatingTabBarItemCell\";\n    \"XC_kAXXCAttributeTraits\" = 146297323520;\n}\nAutomation type mismatch: computed Button from legacy attributes vs Other from modern attribute. Input attributes and values: {\n    \"XC_kAXXCAttributeAutomationType\" = 0;\n    \"XC_kAXXCAttributeElementBaseType\" = \"_UIFloatingTabBarItemView\";\n    \"XC_kAXXCAttributeElementType\" = \"_UIFloatingTabBarItemView\";\n    \"XC_kAXXCAttributeTraits\" = 8858370048;\n}\nAutomation type mismatch: computed Button from legacy attributes vs Image from modern attribute. Input attributes and values: {\n    \"XC_kAXXCAttributeAutomationType\" = 43;\n    \"XC_kAXXCAttributeElementBaseType\" = UIImageView;\n    \"XC_kAXXCAttributeElementType\" = MLNCompassButton;\n    \"XC_kAXXCAttributeTraits\" = 8589934593;\n}\nSee test report attachments for more detail.",
+          "targetName": "NavigationFlightUITests",
+          "testIdentifier": 1,
+          "testIdentifierString": "NavigationFlightUITests/testCockpitToolbarControlsAndLaterReadyAmendment()",
+          "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCockpitToolbarControlsAndLaterReadyAmendment",
+          "testName": "testCockpitToolbarControlsAndLaterReadyAmendment()"
+        }
+      ],
+      "title": "Test - NavigationFlight",
+      "topInsights": [],
+      "totalTestCount": 6
+    },
+    "cases": [
+      {
+        "name": "testCockpitToolbarControlsAndLaterReadyAmendment()",
+        "result": "Failed"
+      },
+      {
+        "name": "testFrequencyPlanDisclosureOpensAndClosesWithoutReplacingRestingReferences()",
+        "result": "Passed"
+      },
+      {
+        "name": "testMapToolsCorrectsAndRecoversBothAnchors()",
+        "result": "Passed"
+      },
+      {
+        "name": "testOfflineMapChooserInPortrait()",
+        "result": "Passed"
+      },
+      {
+        "name": "testPositionCheckCancelsSelectedCallout()",
+        "result": "Passed"
+      },
+      {
+        "name": "testTabRoundTripAndRotationPreserveActiveFlight()",
+        "result": "Passed"
+      }
+    ]
+  },
+  {
+    "originalResult": "/private/tmp/issue-320-ipad-final.xcresult",
+    "summary": {
+      "devicesAndConfigurations": [
+        {
+          "device": {
+            "architecture": "arm64",
+            "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+            "deviceName": "AP01-iPad-11-Reference",
+            "modelName": "iPad Pro (11-inch) (4th generation)",
+            "osBuildNumber": "24B8117",
+            "osVersion": "27.2",
+            "platform": "iOS Simulator"
+          },
+          "expectedFailures": 0,
+          "failedTests": 1,
+          "passedTests": 3,
+          "skippedTests": 0,
+          "testPlanConfiguration": {
+            "configurationId": "1",
+            "configurationName": "Routine"
+          }
+        }
+      ],
+      "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+      "expectedFailures": 0,
+      "failedTests": 1,
+      "finishTime": 1797032340.956,
+      "passedTests": 3,
+      "result": "Failed",
+      "runtimeWarnings": [],
+      "skippedTests": 0,
+      "startTime": 1797032168.625,
+      "statistics": [],
+      "testFailures": [
+        {
+          "failureText": "XCTAssertGreaterThanOrEqual failed: (\"40.5\") is less than (\"44.0\")",
+          "targetName": "NavigationFlightUITests",
+          "testIdentifier": 3,
+          "testIdentifierString": "NavigationFlightUITests/testOfflineMapChooserInPortrait()",
+          "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testOfflineMapChooserInPortrait",
+          "testName": "testOfflineMapChooserInPortrait()"
+        }
+      ],
+      "title": "Test - NavigationFlight",
+      "topInsights": [],
+      "totalTestCount": 4
+    },
+    "cases": [
+      {
+        "name": "testCockpitToolbarControlsAndLaterReadyAmendment()",
+        "result": "Passed"
+      },
+      {
+        "name": "testCockpitToolbarPreferenceLifecycleAndRetry()",
+        "result": "Passed"
+      },
+      {
+        "name": "testOfflineMapChooserInPortrait()",
+        "result": "Failed"
+      },
+      {
+        "name": "testOfflineMapChooserRotatesOnIPad()",
+        "result": "Passed"
+      }
+    ]
+  },
+  {
+    "originalResult": "/private/tmp/issue-320-ipad-verified.xcresult",
+    "summary": {
+      "devicesAndConfigurations": [
+        {
+          "device": {
+            "architecture": "arm64",
+            "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+            "deviceName": "AP01-iPad-11-Reference",
+            "modelName": "iPad Pro (11-inch) (4th generation)",
+            "osBuildNumber": "24B8117",
+            "osVersion": "27.2",
+            "platform": "iOS Simulator"
+          },
+          "expectedFailures": 0,
+          "failedTests": 0,
+          "passedTests": 3,
+          "skippedTests": 0,
+          "testPlanConfiguration": {
+            "configurationId": "1",
+            "configurationName": "Routine"
+          }
+        }
+      ],
+      "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+      "expectedFailures": 0,
+      "failedTests": 0,
+      "finishTime": 1797032614.543,
+      "passedTests": 3,
+      "result": "Passed",
+      "runtimeWarnings": [],
+      "skippedTests": 0,
+      "startTime": 1797032466.648,
+      "statistics": [],
+      "testFailures": [],
+      "title": "Test - NavigationFlight",
+      "topInsights": [],
+      "totalTestCount": 3
+    },
+    "cases": [
+      {
+        "name": "testCockpitToolbarControlsAndLaterReadyAmendment()",
+        "result": "Passed"
+      },
+      {
+        "name": "testCockpitToolbarPreferenceLifecycleAndRetry()",
+        "result": "Passed"
+      },
+      {
+        "name": "testOfflineMapChooserInPortrait()",
+        "result": "Passed"
+      }
+    ]
+  },
+  {
+    "originalResult": "/private/tmp/issue-320-phone-verified.xcresult",
+    "summary": {
+      "devicesAndConfigurations": [
+        {
+          "device": {
+            "architecture": "arm64",
+            "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+            "deviceName": "AP01-iPhone-16-Pro",
+            "modelName": "iPhone 16 Pro",
+            "osBuildNumber": "24B8117",
+            "osVersion": "27.2",
+            "platform": "iOS Simulator"
+          },
+          "expectedFailures": 0,
+          "failedTests": 3,
+          "passedTests": 8,
+          "skippedTests": 0,
+          "testPlanConfiguration": {
+            "configurationId": "1",
+            "configurationName": "Routine"
+          }
+        }
+      ],
+      "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+      "expectedFailures": 0,
+      "failedTests": 3,
+      "finishTime": 1797033054.734,
+      "passedTests": 8,
+      "result": "Failed",
+      "runtimeWarnings": [],
+      "skippedTests": 0,
+      "startTime": 1797032733.008,
+      "statistics": [],
+      "testFailures": [
+        {
+          "failureText": "Failed to tap \"open-frequency-plan\" Button: No matches found for Elements matching predicate '\"open-frequency-plan\" IN identifiers' from input {(\n    Button, identifier: 'show-whole-active-leg', label: 'Show Whole Active Leg',\n    Button, identifier: 'show-destination-waypoint', label: 'Show Destination Waypoint',\n    Button, identifier: 'navigation-map-layers', label: 'Map display',\n    Button, identifier: 'map-tools-charts', label: 'Flight charts',\n    Button, identifier: 'amend-route', label: 'Amend route',\n    Button, identifier: 'cockpit-heading', label: 'Operational heading, 355\u00b0, Planned \u00b7 magnetic',\n    Button, identifier: 'cockpit-eta', label: 'Next ETA \u00b7 Synthetic waypoint 2, 00:40, Planned \u00b7 elapsed',\n    Button, identifier: 'planned-now', label: 'Planned next, Synthetic service, 120.50 megahertz, Synthetic waypoint 1 \u2192 Synthetic waypoint 2 \u00b7 later this leg',\n    Button, identifier: 'planned-next', label: 'Planned next, none in imported plan',\n    Button, identifier: 'position-check-control', label: 'Position Check, Unavailable', value: GPS unavailable,\n    Button, identifier: 'waypoint-identified', label: 'Report destination identified',\n    Button, label: 'Compass', value: north,\n    Button,\n    Button, identifier: 'destination-eta-target', label: 'Synthetic waypoint 2, arrival ETA target',\n    Button, label: 'Planned VOR DME reference, SYN \u00b7 R-270\u00b0M \u00b7 12.4 NM',\n    Button, label: 'About this map',\n    Button, identifier: 'recording-status', label: 'Recording \u00b7 No GPS',\n    Button, label: 'Position Check, GPS unavailable \u00b7 Try again',\n    Button, label: 'Cockpit, recording warning', Selected,\n    Button, label: 'Flight Plans',\n    Button, label: 'Flights',\n    Button, label: 'Charts',\n    Button, label: 'More',\n    Button, identifier: 'leg-start-checklist-chip', label: 'Checklist'\n)}\nPossibly caused by runtime issues:\nAutomation type mismatch: computed Button from legacy attributes vs Image from modern attribute. Input attributes and values: {\n    \"XC_kAXXCAttributeAutomationType\" = 43;\n    \"XC_kAXXCAttributeElementBaseType\" = UIImageView;\n    \"XC_kAXXCAttributeElementType\" = MLNCompassButton;\n    \"XC_kAXXCAttributeTraits\" = 8589934593;\n}\nSee test report attachments for more detail.",
+          "targetName": "NavigationFlightUITests",
+          "testIdentifier": 8,
+          "testIdentifierString": "NavigationFlightUITests/testFrequencyPlanDisclosureOpensAndClosesWithoutReplacingRestingReferences()",
+          "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testFrequencyPlanDisclosureOpensAndClosesWithoutReplacingRestingReferences",
+          "testName": "testFrequencyPlanDisclosureOpensAndClosesWithoutReplacingRestingReferences()"
+        },
+        {
+          "failureText": "XCTAssertTrue failed",
+          "targetName": "NavigationFlightUITests",
+          "testIdentifier": 9,
+          "testIdentifierString": "NavigationFlightUITests/testMapCenterAtFocusedWaypointRetainsPartialRouteUntilExplicitRejoin()",
+          "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testMapCenterAtFocusedWaypointRetainsPartialRouteUntilExplicitRejoin",
+          "testName": "testMapCenterAtFocusedWaypointRetainsPartialRouteUntilExplicitRejoin()"
+        },
+        {
+          "failureText": "XCTAssertEqual failed: (\"1\") is not equal to (\"2\")",
+          "targetName": "NavigationFlightUITests",
+          "testIdentifier": 11,
+          "testIdentifierString": "NavigationFlightUITests/testUseMapCenterPlotsBesideAnExistingAmendmentPoint()",
+          "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testUseMapCenterPlotsBesideAnExistingAmendmentPoint",
+          "testName": "testUseMapCenterPlotsBesideAnExistingAmendmentPoint()"
+        }
+      ],
+      "title": "Test - NavigationFlight",
+      "topInsights": [],
+      "totalTestCount": 11
+    },
+    "cases": [
+      {
+        "name": "testChartsViewerReturnsToListAndMapDuringAnActiveLeg()",
+        "result": "Passed"
+      },
+      {
+        "name": "testUnreadableChartCanReturnAndOpenArrivalCircuit()",
+        "result": "Passed"
+      },
+      {
+        "name": "testBundledMapChooserOpensDownloads()",
+        "result": "Passed"
+      },
+      {
+        "name": "testCockpitToolbarControlsAndLaterReadyAmendment()",
+        "result": "Passed"
+      },
+      {
+        "name": "testCockpitToolbarPreferenceLifecycleAndRetry()",
+        "result": "Passed"
+      },
+      {
+        "name": "testCompactRestingCockpitKeepsMapAndOperationalScanVisibleWithoutScrolling()",
+        "result": "Passed"
+      },
+      {
+        "name": "testDriftLineVisibilityPersistsAcrossPlanInspection()",
+        "result": "Passed"
+      },
+      {
+        "name": "testFrequencyPlanDisclosureOpensAndClosesWithoutReplacingRestingReferences()",
+        "result": "Failed"
+      },
+      {
+        "name": "testMapCenterAtFocusedWaypointRetainsPartialRouteUntilExplicitRejoin()",
+        "result": "Failed"
+      },
+      {
+        "name": "testOfflineMapChooserInPortrait()",
+        "result": "Passed"
+      },
+      {
+        "name": "testUseMapCenterPlotsBesideAnExistingAmendmentPoint()",
+        "result": "Failed"
+      }
+    ]
+  },
+  {
+    "originalResult": "/private/tmp/issue-320-phone-baseline.xcresult",
+    "summary": {
+      "devicesAndConfigurations": [
+        {
+          "device": {
+            "architecture": "arm64",
+            "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+            "deviceName": "AP01-iPhone-16-Pro",
+            "modelName": "iPhone 16 Pro",
+            "osBuildNumber": "24B8117",
+            "osVersion": "27.2",
+            "platform": "iOS Simulator"
+          },
+          "expectedFailures": 0,
+          "failedTests": 3,
+          "passedTests": 0,
+          "skippedTests": 0,
+          "testPlanConfiguration": {
+            "configurationId": "1",
+            "configurationName": "Routine"
+          }
+        }
+      ],
+      "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+      "expectedFailures": 0,
+      "failedTests": 3,
+      "finishTime": 1797033271.774,
+      "passedTests": 0,
+      "result": "Failed",
+      "runtimeWarnings": [],
+      "skippedTests": 0,
+      "startTime": 1797033166.859,
+      "statistics": [],
+      "testFailures": [
+        {
+          "failureText": "Failed to tap \"open-frequency-plan\" Button: No matches found for Elements matching predicate '\"open-frequency-plan\" IN identifiers' from input {(\n    Button, identifier: 'amend-route', label: 'Amend route',\n    Button, identifier: 'recording-status', label: 'Recording \u00b7 No GPS',\n    Button, identifier: 'cockpit-heading', label: 'Operational heading, 355\u00b0, Planned \u00b7 magnetic',\n    Button, identifier: 'cockpit-eta', label: 'Next ETA \u00b7 Synthetic waypoint 2, 00:40, Planned \u00b7 elapsed',\n    Button, identifier: 'planned-now', label: 'Planned next, Synthetic service, 120.50 megahertz, Synthetic waypoint 1 \u2192 Synthetic waypoint 2 \u00b7 later this leg',\n    Button, identifier: 'planned-next', label: 'Planned next, none in imported plan',\n    Button, identifier: 'position-check-control', label: 'Position Check, Unavailable', value: GPS unavailable,\n    Button, identifier: 'waypoint-identified', label: 'Report destination identified',\n    Button, label: 'Compass', value: north,\n    Button,\n    Button, identifier: 'destination-eta-target', label: 'Synthetic waypoint 2, arrival ETA target',\n    Button, label: 'Planned VOR DME reference, SYN \u00b7 R-270\u00b0M \u00b7 12.4 NM',\n    Button, label: 'About this map',\n    Button, label: 'Position Check, GPS unavailable \u00b7 Try again',\n    Button, label: 'Cockpit, recording warning', Selected,\n    Button, label: 'Flight Plans',\n    Button, label: 'Flights',\n    Button, label: 'Charts',\n    Button, label: 'More',\n    Button, identifier: 'leg-start-checklist-chip', label: 'Checklist'\n)}\nPossibly caused by runtime issues:\nAutomation type mismatch: computed Button from legacy attributes vs Image from modern attribute. Input attributes and values: {\n    \"XC_kAXXCAttributeAutomationType\" = 43;\n    \"XC_kAXXCAttributeElementBaseType\" = UIImageView;\n    \"XC_kAXXCAttributeElementType\" = MLNCompassButton;\n    \"XC_kAXXCAttributeTraits\" = 8589934593;\n}\nSee test report attachments for more detail.",
+          "targetName": "NavigationFlightUITests",
+          "testIdentifier": 1,
+          "testIdentifierString": "NavigationFlightUITests/testFrequencyPlanDisclosureOpensAndClosesWithoutReplacingRestingReferences()",
+          "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testFrequencyPlanDisclosureOpensAndClosesWithoutReplacingRestingReferences",
+          "testName": "testFrequencyPlanDisclosureOpensAndClosesWithoutReplacingRestingReferences()"
+        },
+        {
+          "failureText": "XCTAssertTrue failed",
+          "targetName": "NavigationFlightUITests",
+          "testIdentifier": 2,
+          "testIdentifierString": "NavigationFlightUITests/testMapCenterAtFocusedWaypointRetainsPartialRouteUntilExplicitRejoin()",
+          "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testMapCenterAtFocusedWaypointRetainsPartialRouteUntilExplicitRejoin",
+          "testName": "testMapCenterAtFocusedWaypointRetainsPartialRouteUntilExplicitRejoin()"
+        },
+        {
+          "failureText": "XCTAssertEqual failed: (\"1\") is not equal to (\"2\")",
+          "targetName": "NavigationFlightUITests",
+          "testIdentifier": 3,
+          "testIdentifierString": "NavigationFlightUITests/testUseMapCenterPlotsBesideAnExistingAmendmentPoint()",
+          "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testUseMapCenterPlotsBesideAnExistingAmendmentPoint",
+          "testName": "testUseMapCenterPlotsBesideAnExistingAmendmentPoint()"
+        }
+      ],
+      "title": "Test - NavigationFlight",
+      "topInsights": [],
+      "totalTestCount": 3
+    },
+    "cases": [
+      {
+        "name": "testFrequencyPlanDisclosureOpensAndClosesWithoutReplacingRestingReferences()",
+        "result": "Failed"
+      },
+      {
+        "name": "testMapCenterAtFocusedWaypointRetainsPartialRouteUntilExplicitRejoin()",
+        "result": "Failed"
+      },
+      {
+        "name": "testUseMapCenterPlotsBesideAnExistingAmendmentPoint()",
+        "result": "Failed"
+      }
+    ]
+  },
+  {
+    "originalResult": "/private/tmp/issue-320-phone-final.xcresult",
+    "summary": {
+      "devicesAndConfigurations": [
+        {
+          "device": {
+            "architecture": "arm64",
+            "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+            "deviceName": "AP01-iPhone-16-Pro",
+            "modelName": "iPhone 16 Pro",
+            "osBuildNumber": "24B8117",
+            "osVersion": "27.2",
+            "platform": "iOS Simulator"
+          },
+          "expectedFailures": 0,
+          "failedTests": 0,
+          "passedTests": 2,
+          "skippedTests": 0,
+          "testPlanConfiguration": {
+            "configurationId": "1",
+            "configurationName": "Routine"
+          }
+        }
+      ],
+      "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+      "expectedFailures": 0,
+      "failedTests": 0,
+      "finishTime": 1797033560.241,
+      "passedTests": 2,
+      "result": "Passed",
+      "runtimeWarnings": [],
+      "skippedTests": 0,
+      "startTime": 1797033480.756,
+      "statistics": [],
+      "testFailures": [],
+      "title": "Test - NavigationFlight",
+      "topInsights": [],
+      "totalTestCount": 2
+    },
+    "cases": [
+      {
+        "name": "testCockpitToolbarPreferenceLifecycleAndRetry()",
+        "result": "Passed"
+      },
+      {
+        "name": "testFrequencyPlanDisclosureOpensAndClosesWithoutReplacingRestingReferences()",
+        "result": "Passed"
+      }
+    ]
+  },
+  {
+    "originalResult": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/RunSomeTests/Test-NavigationFlight-2026.12.12_00-47-57-+0200.xcresult",
+    "summary": {
+      "devicesAndConfigurations": [
+        {
+          "device": {
+            "architecture": "arm64",
+            "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+            "deviceName": "AP01-iPad-11-Reference",
+            "modelName": "iPad Pro (11-inch) (4th generation)",
+            "osBuildNumber": "24B8117",
+            "osVersion": "27.2",
+            "platform": "iOS Simulator"
+          },
+          "expectedFailures": 0,
+          "failedTests": 3,
+          "passedTests": 15,
+          "skippedTests": 0,
+          "testPlanConfiguration": {
+            "configurationId": "1",
+            "configurationName": "Routine"
+          }
+        }
+      ],
+      "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+      "expectedFailures": 0,
+      "failedTests": 3,
+      "finishTime": 1797029451.037,
+      "passedTests": 14,
+      "result": "Failed",
+      "runtimeWarnings": [],
+      "skippedTests": 0,
+      "startTime": 1797029277.099,
+      "statistics": [
+        {
+          "subtitle": "2 test runs",
+          "title": "1 test ran with dynamic parameters"
+        }
+      ],
+      "testFailures": [
+        {
+          "failureText": "XCTAssertEqual failed: (\"Optional(\"1\")\") is not equal to (\"Optional(\"0\")\")",
+          "targetName": "NavigationFlightUITests",
+          "testIdentifier": 1,
+          "testIdentifierString": "CockpitChartsUITests/testChartsViewerReturnsToListAndMapDuringAnActiveLeg()",
+          "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/CockpitChartsUITests/testChartsViewerReturnsToListAndMapDuringAnActiveLeg",
+          "testName": "testChartsViewerReturnsToListAndMapDuringAnActiveLeg()"
+        },
+        {
+          "failureText": "XCTAssertEqual failed: (\"Optional(\"1\")\") is not equal to (\"Optional(\"0\")\")",
+          "targetName": "NavigationFlightUITests",
+          "testIdentifier": 5,
+          "testIdentifierString": "NavigationFlightUITests/testDriftLineVisibilityPersistsAcrossPlanInspection()",
+          "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testDriftLineVisibilityPersistsAcrossPlanInspection",
+          "testName": "testDriftLineVisibilityPersistsAcrossPlanInspection()"
+        },
+        {
+          "failureText": "XCTAssertGreaterThanOrEqual failed: (\"38.0\") is less than (\"44.0\")",
+          "targetName": "NavigationFlightUITests",
+          "testIdentifier": 7,
+          "testIdentifierString": "NavigationFlightUITests/testOfflineMapChooserInPortrait()",
+          "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testOfflineMapChooserInPortrait",
+          "testName": "testOfflineMapChooserInPortrait()"
+        }
+      ],
+      "title": "Test - NavigationFlight",
+      "topInsights": [
+        {
+          "category": "Common Failures",
+          "impact": "66% of failures",
+          "text": "2 runs of 2 tests failed with XCTAssertEqual failed: (\"Optional(\"1\")\") is not equal to (\"Optional(\"0\")\")"
+        }
+      ],
+      "totalTestCount": 17
+    },
+    "cases": [
+      {
+        "name": "testChartsViewerReturnsToListAndMapDuringAnActiveLeg()",
+        "result": "Failed"
+      },
+      {
+        "name": "testUnreadableChartCanReturnAndOpenArrivalCircuit()",
+        "result": "Passed"
+      },
+      {
+        "name": "testBundledMapChooserOpensDownloads()",
+        "result": "Passed"
+      },
+      {
+        "name": "testCompactRestingCockpitKeepsMapAndOperationalScanVisibleWithoutScrolling()",
+        "result": "Passed"
+      },
+      {
+        "name": "testDriftLineVisibilityPersistsAcrossPlanInspection()",
+        "result": "Failed"
+      },
+      {
+        "name": "testFrequencyPlanDisclosureOpensAndClosesWithoutReplacingRestingReferences()",
+        "result": "Passed"
+      },
+      {
+        "name": "testOfflineMapChooserInPortrait()",
+        "result": "Failed"
+      },
+      {
+        "name": "testOfflineMapChooserRotatesOnIPad()",
+        "result": "Passed"
+      },
+      {
+        "name": "testUseMapCenterPlotsBesideAnExistingAmendmentPoint()",
+        "result": "Passed"
+      },
+      {
+        "name": "iPad landscape uses the approved map and fixed side rail hierarchy",
+        "result": "Passed"
+      },
+      {
+        "name": "iPhone portrait keeps approximately two thirds of usable height for the map",
+        "result": "Passed"
+      },
+      {
+        "name": "iPad portrait uses a fixed lower console and gives the map the remaining height",
+        "result": "Passed"
+      },
+      {
+        "name": "Identifier namespaces, aliases and conflicts independently determine each endpoint",
+        "result": "Passed"
+      },
+      {
+        "name": "An official Flight Plan ranks only its endpoints in approved order",
+        "result": "Passed"
+      },
+      {
+        "name": "Unavailable endpoints leave the other end usable and a shared end is deduplicated",
+        "result": "Passed"
+      },
+      {
+        "name": "A V5 legacy identifier without a reviewed typed alias leaves the other endpoint usable",
+        "result": "Passed"
+      },
+      {
+        "name": "existingFormats(_:)",
+        "result": "Passed"
+      }
+    ]
+  },
+  {
+    "originalResult": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/RunSomeTests/Test-NavigationFlight-2026.12.12_01-08-38-+0200.xcresult",
+    "summary": {
+      "devicesAndConfigurations": [
+        {
+          "device": {
+            "architecture": "arm64",
+            "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+            "deviceName": "AP01-iPad-11-Reference",
+            "modelName": "iPad Pro (11-inch) (4th generation)",
+            "osBuildNumber": "24B8117",
+            "osVersion": "27.2",
+            "platform": "iOS Simulator"
+          },
+          "expectedFailures": 0,
+          "failedTests": 0,
+          "passedTests": 116,
+          "skippedTests": 0,
+          "testPlanConfiguration": {
+            "configurationId": "1",
+            "configurationName": "Routine"
+          }
+        }
+      ],
+      "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+      "expectedFailures": 0,
+      "failedTests": 0,
+      "finishTime": 1797030521.308,
+      "passedTests": 79,
+      "result": "Passed",
+      "runtimeWarnings": [],
+      "skippedTests": 0,
+      "startTime": 1797030518.026,
+      "statistics": [
+        {
+          "subtitle": "48 test runs",
+          "title": "11 tests ran with dynamic parameters"
+        }
+      ],
+      "testFailures": [],
+      "title": "Test - NavigationFlight",
+      "topInsights": [],
+      "totalTestCount": 79
+    },
+    "cases": [
+      {
+        "name": "Undo missing and invalid values default independently to five seconds",
+        "result": "Passed"
+      },
+      {
+        "name": "Queued choices commit in order and preserve unrelated changes",
+        "result": "Passed"
+      },
+      {
+        "name": "Every checklist choice survives independent store reload",
+        "result": "Passed"
+      },
+      {
+        "name": "Failed first creation and replacement retain effective and saved values",
+        "result": "Passed"
+      },
+      {
+        "name": "Undo save failure preserves choice and retry/dismiss semantics",
+        "result": "Passed"
+      },
+      {
+        "name": "A destination choice supersedes an older suspended failure without optimistic publication",
+        "result": "Passed"
+      },
+      {
+        "name": "Invalid destination reporting falls back independently",
+        "result": "Passed"
+      },
+      {
+        "name": "Legacy settings default to Manual and a failed save preserves that choice",
+        "result": "Passed"
+      },
+      {
+        "name": "Destination reporting is a presentation projection of genuine identification",
+        "result": "Passed"
+      },
+      {
+        "name": "A suspended older save cannot publish an optimistic value or override a newer attempt",
+        "result": "Passed"
+      },
+      {
+        "name": "Presentation-only warning does not claim track loss",
+        "result": "Passed"
+      },
+      {
+        "name": "Dismiss never retries or changes effective value",
+        "result": "Passed"
+      },
+      {
+        "name": "Toolbar missing, unknown and malformed values fall back independently",
+        "result": "Passed"
+      },
+      {
+        "name": "Destination reporting failures preserve the effective mode through dismiss and retry",
+        "result": "Passed"
+      },
+      {
+        "name": "A presentation write failure retains durable state and leaves navigation available",
+        "result": "Passed"
+      },
+      {
+        "name": "Toolbar failed write retains durable and effective choice; Retry succeeds",
+        "result": "Passed"
+      },
+      {
+        "name": "Missing, malformed, unknown and future values fall back independently",
+        "result": "Passed"
+      },
+      {
+        "name": "Foundation preferences round-trip without resetting the checklist",
+        "result": "Passed"
+      },
+      {
+        "name": "Closing the Next Leg map preview restores active-leg map focus",
+        "result": "Passed"
+      },
+      {
+        "name": "toolbarPanelsHoldVisibilityAndDismissalStartsFreshWindow()",
+        "result": "Passed"
+      },
+      {
+        "name": "A leg change clears leg disclosures and keeps the chart viewer open",
+        "result": "Passed"
+      },
+      {
+        "name": "Frequency Plan opens exclusively and closes without mutating Flight",
+        "result": "Passed"
+      },
+      {
+        "name": "Quick focus controls hide at the four-second deadline",
+        "result": "Passed"
+      },
+      {
+        "name": "Only successful reach results expose bounded undo",
+        "result": "Passed"
+      },
+      {
+        "name": "Opening and closing Map display changes disclosure state only",
+        "result": "Passed"
+      },
+      {
+        "name": "Compact Charts serializes the two modals and restores focus only after dismissal",
+        "result": "Passed"
+      },
+      {
+        "name": "Checklist, Previous Leg, and Next Leg expand exclusively",
+        "result": "Passed"
+      },
+      {
+        "name": "Position Check cancels disclosures without refocusing the map",
+        "result": "Passed"
+      },
+      {
+        "name": "Whole-leg and destination recovery produce distinct map intents",
+        "result": "Passed"
+      },
+      {
+        "name": "Position Check cancels pending chart transitions without reopening a viewer or list",
+        "result": "Passed"
+      },
+      {
+        "name": "Arrival result selection follows progression policy and successor availability",
+        "result": "Passed"
+      },
+      {
+        "name": "Leaving the Flight drops a pending open and a pending list return",
+        "result": "Passed"
+      },
+      {
+        "name": "hiddenToolbarIgnoresGesturesAndAlwaysVisibleHasNoExpiry()",
+        "result": "Passed"
+      },
+      {
+        "name": "lifecycleCancelsExpiryAndStaleChartOpen()",
+        "result": "Passed"
+      },
+      {
+        "name": "A later map interaction replaces the quick focus deadline",
+        "result": "Passed"
+      },
+      {
+        "name": "Modal backdrops pass Position Check touches while blocking other controls",
+        "result": "Passed"
+      },
+      {
+        "name": "Map interaction reveals quick focus controls for four seconds",
+        "result": "Passed"
+      },
+      {
+        "name": "Map presentation intents do not mutate Flight state",
+        "result": "Passed"
+      },
+      {
+        "name": "Progression results use the approved operational copy",
+        "result": "Passed"
+      },
+      {
+        "name": "Loaded badge requires matching Flight Plan identity and revision",
+        "result": "Passed"
+      },
+      {
+        "name": "Section selection preserves active timing and dismisses transient Cockpit UI",
+        "result": "Passed"
+      },
+      {
+        "name": "Removing a loaded library copy preserves Cockpit and restart uses its snapshot",
+        "result": "Passed"
+      },
+      {
+        "name": "Successful refresh clears an inspection removed from the library",
+        "result": "Passed"
+      },
+      {
+        "name": "Presentation-only drift-line state is not protected",
+        "result": "Passed"
+      },
+      {
+        "name": "Newer and older replacements wait for explicit confirmation",
+        "result": "Passed"
+      },
+      {
+        "name": "Removal failure preserves last-known-good records and inspection",
+        "result": "Passed"
+      },
+      {
+        "name": "Successful removal publishes refreshed records and dismisses only its inspection",
+        "result": "Passed"
+      },
+      {
+        "name": "Matching cancellation clears only pending replacement",
+        "result": "Passed"
+      },
+      {
+        "name": "Fresh launch selects Flight Plans with no active Flight",
+        "result": "Passed"
+      },
+      {
+        "name": "Top-level app sections have the approved order",
+        "result": "Passed"
+      },
+      {
+        "name": "Validation failure preserves the exact current state",
+        "result": "Passed"
+      },
+      {
+        "name": "Inspection of a different Flight Plan offers only Load in Cockpit",
+        "result": "Passed"
+      },
+      {
+        "name": "Library refresh or removal does not mutate loaded snapshot",
+        "result": "Passed"
+      },
+      {
+        "name": "Removal confirmation is identity-bound and matching cancellation preserves the inspection",
+        "result": "Passed"
+      },
+      {
+        "name": "Ready no-wind state is not protected",
+        "result": "Passed"
+      },
+      {
+        "name": "Duplicate Flight change requests cannot replace the pending decision",
+        "result": "Passed"
+      },
+      {
+        "name": "Inspecting from Cockpit selects the loaded plan as a Cockpit-origin review",
+        "result": "Passed"
+      },
+      {
+        "name": "Focused Flight facts classify every protected domain category",
+        "result": "Passed"
+      },
+      {
+        "name": "Inspection of a saved update offers return, update, and restart",
+        "result": "Passed"
+      },
+      {
+        "name": "Restart pins the loaded snapshot while update loads the saved revision",
+        "result": "Passed"
+      },
+      {
+        "name": "Inspection with no loaded Flight offers only Load in Cockpit",
+        "result": "Passed"
+      },
+      {
+        "name": "New import proposal requests commit of the exact proposal",
+        "result": "Passed"
+      },
+      {
+        "name": "Stale Flight Plans completion cannot replace last successful records",
+        "result": "Passed"
+      },
+      {
+        "name": "Protected replacement remains pending until matching confirmation",
+        "result": "Passed"
+      },
+      {
+        "name": "Selecting another section preserves Flights state",
+        "result": "Passed"
+      },
+      {
+        "name": "Same revision reports already imported without commit or row mutation",
+        "result": "Passed"
+      },
+      {
+        "name": "Inspection of the loaded revision presents continuation and destructive restart separately",
+        "result": "Passed"
+      },
+      {
+        "name": "Import failure preserves the last successful list and rejects stale completion",
+        "result": "Passed"
+      },
+      {
+        "name": "Loading without protected work creates the injected ready Flight",
+        "result": "Passed"
+      },
+      {
+        "name": "Choosing a Flight Plan from empty Cockpit changes only app selection",
+        "result": "Passed"
+      },
+      {
+        "name": "Return preserves Flight while restart uses loaded snapshot and new identity",
+        "result": "Passed"
+      },
+      {
+        "name": "Removal completion cannot overwrite or dismiss a later selection",
+        "result": "Passed"
+      },
+      {
+        "name": "Checklist acknowledgement is a protected feature fact",
+        "result": "Passed"
+      },
+      {
+        "name": "Recorded timing is protected pilot work",
+        "result": "Passed"
+      },
+      {
+        "name": "Canonical review projects whole-plan no-wind values and imported information",
+        "result": "Passed"
+      },
+      {
+        "name": "Selecting an app section changes only selection",
+        "result": "Passed"
+      },
+      {
+        "name": "Inspection selection resolves from the last successful records by stable ID",
+        "result": "Passed"
+      },
+      {
+        "name": "Chart history survives section changes and exposes the originating row on dismissal",
+        "result": "Passed"
+      },
+      {
+        "name": "Canonical review omits missing optional frequencies without inventing placeholders",
+        "result": "Passed"
+      }
+    ]
+  },
+  {
+    "originalResult": "/private/tmp/issue-320-compass-final.xcresult",
+    "summary": {
+      "devicesAndConfigurations": [
+        {
+          "device": {
+            "architecture": "arm64",
+            "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+            "deviceName": "AP01-iPad-11-Reference",
+            "modelName": "iPad Pro (11-inch) (4th generation)",
+            "osBuildNumber": "24B8117",
+            "osVersion": "27.2",
+            "platform": "iOS Simulator"
+          },
+          "expectedFailures": 0,
+          "failedTests": 0,
+          "passedTests": 2,
+          "skippedTests": 0,
+          "testPlanConfiguration": {
+            "configurationId": "1",
+            "configurationName": "Routine"
+          }
+        }
+      ],
+      "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+      "expectedFailures": 0,
+      "failedTests": 0,
+      "finishTime": 1797033983.452,
+      "passedTests": 2,
+      "result": "Passed",
+      "runtimeWarnings": [],
+      "skippedTests": 0,
+      "startTime": 1797033841.499,
+      "statistics": [],
+      "testFailures": [],
+      "title": "Test - NavigationFlight",
+      "topInsights": [],
+      "totalTestCount": 2
+    }
+  },
+  {
+    "originalResult": "/private/tmp/issue-320-occlusion-final.xcresult",
+    "summary": {
+      "devicesAndConfigurations": [
+        {
+          "device": {
+            "architecture": "arm64",
+            "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+            "deviceName": "AP01-iPad-11-Reference",
+            "modelName": "iPad Pro (11-inch) (4th generation)",
+            "osBuildNumber": "24B8117",
+            "osVersion": "27.2",
+            "platform": "iOS Simulator"
+          },
+          "expectedFailures": 0,
+          "failedTests": 0,
+          "passedTests": 2,
+          "skippedTests": 0,
+          "testPlanConfiguration": {
+            "configurationId": "1",
+            "configurationName": "Routine"
+          }
+        }
+      ],
+      "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+      "expectedFailures": 0,
+      "failedTests": 0,
+      "finishTime": 1797034104.63,
+      "passedTests": 2,
+      "result": "Passed",
+      "runtimeWarnings": [],
+      "skippedTests": 0,
+      "startTime": 1797034017.251,
+      "statistics": [],
+      "testFailures": [],
+      "title": "Test - NavigationFlight",
+      "topInsights": [],
+      "totalTestCount": 2
+    }
+  }
+]

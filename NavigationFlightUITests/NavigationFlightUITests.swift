@@ -644,7 +644,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
         let back = app.buttons["completion-return-to-flight"]
         XCTAssertTrue(back.waitForExistence(timeout: 5))
         back.tap()
-        app.buttons["Map tools"].tap()
+        XCTAssertTrue(app.buttons["navigation-map-layers"].exists)
         let review = app.buttons["view-flight-summary"]
         XCTAssertTrue(review.isHittable)
         XCTAssertGreaterThanOrEqual(review.frame.height, 44)
@@ -676,7 +676,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
             let review = app.buttons["view-flight-summary"]
             XCTAssertTrue(review.waitForExistence(timeout: 5))
             XCTAssertFalse(app.buttons["completion-return-to-flight"].exists)
-            app.buttons["Map tools"].tap()
+            app.buttons["navigation-map-layers"].tap()
             XCTAssertTrue(app.buttons["map-tools-charts"].exists)
             review.tap()
             let back = app.buttons["completion-return-to-flight"]
@@ -1276,7 +1276,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
             XCTAssertFalse(app.alerts.firstMatch.exists)
         }
         XCTAssertTrue(app.buttons["position-check"].exists || app.buttons.matching(NSPredicate(format: "label CONTAINS 'Position Check'")).firstMatch.exists)
-        let mapTools = app.buttons["Map tools"].firstMatch
+        let mapTools = app.buttons["navigation-map-layers"].firstMatch
         if !mapTools.exists {
             // Active compact chrome intentionally auto-hides. A real map tap
             // reveals it again; this is the behavior being preserved.
@@ -1286,7 +1286,8 @@ final class NavigationFlightUITests: ScopedUITestCase {
         }
         XCTAssertTrue(mapTools.waitForExistence(timeout: 3))
         mapTools.tap()
-        XCTAssertTrue(app.buttons["map-tools-inspect-flight-plan"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.switches["map-tools-toggle-drift-lines"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["map-tools-inspect-flight-plan"].exists)
     }
 
     @MainActor
@@ -2124,11 +2125,11 @@ final class NavigationFlightUITests: ScopedUITestCase {
         XCTAssertTrue(rows.element(boundBy: 1).waitForExistence(timeout: 4))
         let before = rows.allElementsBoundByIndex.map { $0.value as? String }
         XCTAssertTrue((before[1] ?? "").contains("03:00"))
-        app.buttons["Map tools"].firstMatch.tap()
-        let drift = app.buttons["map-tools-toggle-drift-lines"]
+        app.buttons["navigation-map-layers"].firstMatch.tap()
+        let drift = app.switches["map-tools-toggle-drift-lines"]
         XCTAssertTrue(drift.waitForExistence(timeout: 3))
-        if drift.label.contains("On") { drift.tap() }
-        XCTAssertTrue(drift.label.contains("Off"))
+        if (drift.value as? String) == "1" { tapDriftSwitch(drift) }
+        XCTAssertTrue((drift.value as? String) == "0")
         captureAmendmentState("ap08-drift-off", in: app)
         app.buttons["Close"].firstMatch.tap()
         XCTAssertFalse(drift.exists)
@@ -4612,7 +4613,8 @@ final class NavigationFlightUITests: ScopedUITestCase {
 
     @MainActor
     func testActionOnlyRecordingStatusAndEndConfirmation() throws {
-        let app = launchCockpit(planData: try oneLegPlanData())
+        let plan = try oneLegPlanData()
+        let app = launchCockpit(planData: plan, fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_PLANS": plan.base64EncodedString()])
 
         app.buttons["start-leg"].tap()
         let closeChecklist = app.buttons["leg-start-checklist-close"]
@@ -4657,10 +4659,9 @@ final class NavigationFlightUITests: ScopedUITestCase {
         XCTAssertEqual(closedStatus.label, "Recording ended · Complete")
         XCTAssertFalse(endRecording.exists)
 
-        app.buttons["Map tools"].firstMatch.tap()
-        let inspectFlightPlan = app.buttons["map-tools-inspect-flight-plan"]
-        XCTAssertTrue(inspectFlightPlan.waitForExistence(timeout: 3))
-        inspectFlightPlan.tap()
+        app.buttons["navigation-map-layers"].firstMatch.tap()
+        app.buttons["close-navigation-map"].tap()
+        openLoadedFlightPlan(in: app)
         XCTAssertTrue(app.descendants(matching: .any)["flight-plan-inspection"].waitForExistence(timeout: 3))
         app.buttons["restart-flight"].tap()
         let restartConfirmation = app.alerts["Restart this Flight?"]
@@ -4893,23 +4894,23 @@ final class NavigationFlightUITests: ScopedUITestCase {
 
     @MainActor
     func testDriftLineVisibilityPersistsAcrossPlanInspection() throws {
-        let app = launchCockpit(planData: try oneLegPlanData())
-        app.buttons["Map tools"].firstMatch.tap()
-        let toggle = app.buttons["map-tools-toggle-drift-lines"]
+        let plan = try oneLegPlanData()
+        let app = launchCockpit(planData: plan, fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_PLANS": plan.base64EncodedString()])
+        app.buttons["navigation-map-layers"].firstMatch.tap()
+        let toggle = app.switches["map-tools-toggle-drift-lines"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 3))
-        XCTAssertEqual(toggle.label, "Drift lines · On")
+        XCTAssertEqual(toggle.value as? String, "1")
 
-        toggle.tap()
-        XCTAssertEqual(toggle.label, "Drift lines · Off")
-        let inspectFlightPlan = app.buttons["map-tools-inspect-flight-plan"]
-        XCTAssertTrue(inspectFlightPlan.waitForExistence(timeout: 3))
-        inspectFlightPlan.tap()
+        tapDriftSwitch(toggle)
+        XCTAssertEqual(toggle.value as? String, "0")
+        app.buttons["close-navigation-map"].tap()
+        openLoadedFlightPlan(in: app)
         XCTAssertTrue(app.buttons["return-to-cockpit"].waitForExistence(timeout: 5))
         app.buttons["return-to-cockpit"].tap()
 
-        app.buttons["Map tools"].firstMatch.tap()
+        app.buttons["navigation-map-layers"].firstMatch.tap()
         XCTAssertTrue(toggle.waitForExistence(timeout: 2))
-        XCTAssertEqual(toggle.label, "Drift lines · Off")
+        XCTAssertEqual(toggle.value as? String, "0")
     }
 
     @MainActor
@@ -5657,7 +5658,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
         XCTAssertTrue(currentFrequency.exists)
         XCTAssertTrue(currentFrequency.label.contains("118.40"))
         if UIDevice.current.userInterfaceIdiom == .phone {
-            let route = app.descendants(matching: .any)["retained-leg-route"].firstMatch
+            let route = app.descendants(matching: .any)["cockpit-leg-route"].firstMatch
             XCTAssertTrue(route.isHittable)
             XCTAssertTrue(route.label.contains("50%"))
         }
@@ -5842,9 +5843,9 @@ final class NavigationFlightUITests: ScopedUITestCase {
         XCTAssertTrue(positionCheck.exists)
         XCTAssertTrue(nextLeg.exists)
         if UIDevice.current.userInterfaceIdiom == .phone {
-            let position = app.staticTexts["amendment-leg-position"]
+            let position = app.descendants(matching: .any)["leg-status"].firstMatch
             XCTAssertTrue(position.isHittable)
-            XCTAssertEqual(position.label, "LEG 2 OF 26")
+            XCTAssertTrue(position.label.contains("Leg 2 of 26"))
         }
         let heading = app.buttons["cockpit-heading"]
         let eta = app.descendants(matching: .any)["cockpit-eta"].firstMatch
@@ -6038,15 +6039,15 @@ final class NavigationFlightUITests: ScopedUITestCase {
     @MainActor
     private func assertCompactPendingDepartureHeader(in app: XCUIApplication) {
         guard UIDevice.current.userInterfaceIdiom == .phone else { return }
-        let position = app.staticTexts["pending-departure-leg-position"]
-        let route = app.descendants(matching: .any)["pending-departure-leg-route"].firstMatch
-        XCTAssertEqual(position.label, "LEG 1 OF 25")
+        let position = app.descendants(matching: .any)["leg-status"].firstMatch
+        let route = app.descendants(matching: .any)["cockpit-leg-route"].firstMatch
+        XCTAssertTrue(position.label.contains("Leg 1 of 25"))
         let routeLabel = route.label.replacingOccurrences(of: "\u{2068}", with: "")
             .replacingOccurrences(of: "\u{2069}", with: "")
         XCTAssertEqual(routeLabel, "From שפיים to Departure point")
         XCTAssertTrue(position.isHittable)
         XCTAssertTrue(route.isHittable)
-        let mapTools = app.buttons["Map tools"].firstMatch
+        let mapTools = app.buttons["navigation-map-layers"].firstMatch
         assertPendingTapTarget(mapTools)
     }
 
@@ -7851,16 +7852,16 @@ final class NavigationFlightUITests: ScopedUITestCase {
         closeStartChecklist(in: app)
         let prefix = "210-" + (manual ? "manual" : "automatic") + (landscape ? "-landscape" : largerText ? "-text" : "-portrait")
         func verifyDrift(_ isOn: Bool, changeToOff: Bool = false, evidence: String) {
-            app.buttons["Map tools"].firstMatch.tap()
-            let drift = app.buttons["map-tools-toggle-drift-lines"]
+            app.buttons["navigation-map-layers"].firstMatch.tap()
+            let drift = app.switches["map-tools-toggle-drift-lines"]
             XCTAssertTrue(drift.waitForExistence(timeout: 3))
-            XCTAssertEqual(drift.label, isOn ? "Drift lines · On" : "Drift lines · Off")
+            XCTAssertEqual(drift.value as? String, isOn ? "1" : "0")
             if changeToOff {
-                drift.tap()
-                XCTAssertEqual(drift.label, "Drift lines · Off")
+                tapDriftSwitch(drift)
+                XCTAssertEqual(drift.value as? String, "0")
             }
             captureEvidence(evidence)
-            app.buttons["close-map-tools"].tap()
+            app.buttons["close-navigation-map"].tap()
             XCTAssertTrue(drift.waitForNonExistence(timeout: 3))
         }
         app.buttons["waypoint-identified"].tap()
@@ -7972,8 +7973,8 @@ final class NavigationFlightUITests: ScopedUITestCase {
             fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_MAP_SELECTION": "seeded"])
         startAmendmentFixture(in: app)
         let layer = app.buttons["navigation-map-layers"]
-        XCTAssertFalse(layer.exists)
-        captureEvidence("297-layers-hidden")
+        XCTAssertTrue(layer.exists, "Always visible is the default")
+        captureEvidence("320-layers-default-visible")
         revealNavigationMapLayers(in: app)
         XCTAssertGreaterThanOrEqual(layer.frame.width, 44)
         XCTAssertGreaterThanOrEqual(layer.frame.height, 44)
@@ -7987,7 +7988,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
         captureEvidence("297-full-list-portrait")
         if UIDevice.current.userInterfaceIdiom == .pad {
             let content = app.descendants(matching: .any)["navigation-map-chooser"].firstMatch
-            XCTAssertEqual(content.frame.width, 316, accuracy: 1, "The 348-pt panel includes two 16-pt insets")
+            XCTAssertEqual(content.frame.width, 356, accuracy: 1, "The 400-pt panel includes two 22-pt insets")
         }
 
         let names = ["bundled-north", "flight-north-z8-13", "flight-north-z8-14", "flight-south-z8-13",
@@ -8000,7 +8001,7 @@ final class NavigationFlightUITests: ScopedUITestCase {
         }
         close.tap()
         XCTAssertTrue(close.waitForNonExistence(timeout: 4))
-        XCTAssertTrue(layer.waitForNonExistence(timeout: 6))
+        XCTAssertTrue(layer.exists, "Default toolbar stays visible after dismissal")
         revealNavigationMapLayers(in: app)
         layer.tap()
         XCTAssertTrue(app.buttons["select-navigation-map-flight-north-z8-13"].isSelected)
@@ -8316,6 +8317,14 @@ final class NavigationFlightUITests: ScopedUITestCase {
         app.buttons["navigation-map-layers"].tap()
         XCTAssertTrue(app.buttons["select-navigation-map-flight-north-z8-13"].isSelected)
         XCTAssertFalse(app.buttons["select-navigation-map-flight-merged-z8-14"].exists)
+    }
+
+    @MainActor
+    private func tapDriftSwitch(_ element: XCUIElement) {
+        // SwiftUI exposes a labeled switch row containing the native switch.
+        // The row's center is its label; activate the actual native control.
+        let native = element.switches.firstMatch
+        if native.exists { native.tap() } else { element.tap() }
     }
 
     @MainActor
@@ -8693,17 +8702,17 @@ final class NavigationFlightUITests: ScopedUITestCase {
             XCTAssertTrue(console.waitForNonExistence(timeout: 4))
         }
         if assisted {
-            app.buttons["Map tools"].firstMatch.tap()
-            let drift = app.buttons["map-tools-toggle-drift-lines"]
+            app.buttons["navigation-map-layers"].firstMatch.tap()
+            let drift = app.switches["map-tools-toggle-drift-lines"]
             XCTAssertTrue(drift.waitForExistence(timeout: 4))
-            if drift.label.contains("Off") { drift.tap() }
-            app.buttons["close-map-tools"].tap()
+            if (drift.value as? String) == "0" { tapDriftSwitch(drift) }
+            app.buttons["close-navigation-map"].tap()
             XCTAssertTrue(drift.waitForNonExistence(timeout: 4))
             captureEvidence(prefix + "-drift-on")
-            app.buttons["Map tools"].firstMatch.tap()
-            drift.tap()
-            XCTAssertTrue(drift.label.contains("Off"))
-            app.buttons["close-map-tools"].tap()
+            app.buttons["navigation-map-layers"].firstMatch.tap()
+            tapDriftSwitch(drift)
+            XCTAssertTrue((drift.value as? String) == "0")
+            app.buttons["close-navigation-map"].tap()
             XCTAssertTrue(drift.waitForNonExistence(timeout: 4))
             captureEvidence(prefix + "-drift-off")
         }
@@ -8731,8 +8740,8 @@ final class NavigationFlightUITests: ScopedUITestCase {
                 .press(forDuration: 0.1, thenDragTo: map.coordinate(withNormalizedOffset: .init(dx: 0.4, dy: 0.7)))
             let preservedCamera = try settledCameraValues(of: map)
             XCTAssertEqual(preservedCamera.last, 1)
-            app.buttons["Map tools"].firstMatch.tap()
-            app.buttons["close-map-tools"].tap()
+            app.buttons["navigation-map-layers"].firstMatch.tap()
+            app.buttons["close-navigation-map"].tap()
             assertCamera(preservedCamera, remainsOn: map)
         }
         app.terminate()
@@ -9720,8 +9729,15 @@ final class NavigationFlightUITests: ScopedUITestCase {
     }
 
     @MainActor
+    private func openLoadedFlightPlan(in app: XCUIApplication) {
+        tab(named: "Flight Plans", in: app).tap()
+        let loaded = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'flight-plan-row-' AND label CONTAINS 'Loaded in Cockpit'")).firstMatch
+        if loaded.waitForExistence(timeout: 5) { loaded.tap() }
+        XCTAssertTrue(app.descendants(matching: .any)["flight-plan-inspection"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     private func openAmendmentMapInput(in app: XCUIApplication) {
-        app.buttons["Map tools"].firstMatch.tap()
         let input = app.buttons["amendment-map-input"]
         XCTAssertTrue(input.waitForExistence(timeout: 4))
         input.tap()
@@ -9799,6 +9815,106 @@ final class NavigationFlightUITests: ScopedUITestCase {
     }
 
     @MainActor
+    func testCockpitToolbarPreferenceLifecycleAndRetry() throws {
+        let app = launchCockpit(planData: try oneLegPlanData(), fixtureEnvironment: [
+            "NAVIGATION_FLIGHT_UI_TEST_SETTINGS_FAILURE_ONCE": "1"
+        ])
+        let fit = app.buttons["show-whole-active-leg"]
+        XCTAssertTrue(fit.exists)
+        captureEvidence("320 toolbar Ready")
+        openSettings(in: app)
+        let row = app.buttons["settings-map-toolbar"]
+        XCTAssertTrue(row.waitForExistence(timeout: 4))
+        row.tap()
+        captureEvidence("320 toolbar Settings default")
+        app.buttons["toolbar-visibility-choice-onMapTap"].tap()
+        XCTAssertTrue(app.staticTexts["settings-save-error"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.buttons["toolbar-visibility-choice-alwaysVisible"].isSelected)
+        captureEvidence("320 toolbar Settings failed save")
+        assertPendingTapTarget(app.buttons["settings-retry"])
+        app.buttons["settings-retry"].tap()
+        XCTAssertTrue(app.staticTexts["settings-save-error"].waitForNonExistence(timeout: 4))
+        XCTAssertTrue(app.buttons["toolbar-visibility-choice-onMapTap"].isSelected)
+        captureEvidence("320 toolbar Settings map tap")
+        tab(named: "Cockpit", in: app).tap()
+        XCTAssertTrue(fit.waitForNonExistence(timeout: 4))
+        captureEvidence("320 toolbar hidden")
+        let map = app.descendants(matching: .any)["aviation-map"].firstMatch
+        let panStart = map.coordinate(withNormalizedOffset: .init(dx: 0.3, dy: 0.4))
+        panStart.press(forDuration: 0.1, thenDragTo: panStart.withOffset(.init(dx: 20, dy: 15)))
+        XCTAssertFalse(fit.exists, "Panning must not reveal hidden toolbar")
+        map.coordinate(withNormalizedOffset: .init(dx: 0.1, dy: 0.3)).tap()
+        XCTAssertTrue(fit.waitForExistence(timeout: 3))
+        fit.tap()
+        app.buttons["navigation-map-layers"].tap()
+        let close = app.buttons["close-navigation-map"]
+        XCTAssertTrue(close.waitForExistence(timeout: 3))
+        let drift = app.switches["map-tools-toggle-drift-lines"].firstMatch
+        XCTAssertTrue(drift.exists)
+        XCTAssertFalse(app.buttons["map-tools-inspect-flight-plan"].exists)
+        captureEvidence("320 toolbar panel held")
+        // Real inactivity while the panel is held must not expire the toolbar.
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            XCTAssertFalse(fit.waitForNonExistence(timeout: 4.2))
+        } else {
+            XCTAssertFalse(close.waitForNonExistence(timeout: 4.2))
+        }
+        close.tap()
+        XCTAssertTrue(fit.exists)
+        XCTAssertTrue(fit.waitForNonExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["start-leg"].exists, "Presentation must not start timing")
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_SETTINGS_FAILURE_ONCE")
+        app.launchForTesting()
+        XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 5))
+        XCTAssertFalse(fit.exists, "Same disposable preferences survive relaunch")
+        openSettings(in: app)
+        app.buttons["settings-map-toolbar"].tap()
+        XCTAssertTrue(app.buttons["toolbar-visibility-choice-onMapTap"].isSelected)
+        app.buttons["toolbar-visibility-choice-alwaysVisible"].tap()
+        tab(named: "Cockpit", in: app).tap()
+        XCTAssertTrue(fit.waitForExistence(timeout: 3))
+        XCTAssertFalse(fit.waitForNonExistence(timeout: 4.2))
+    }
+
+    @MainActor
+    func testCockpitToolbarControlsAndLaterReadyAmendment() throws {
+        let app = launchCockpit(planData: try twoLegPlanData(), progressionPolicy: "manual")
+        let identifiers = ["show-whole-active-leg", "show-destination-waypoint", "navigation-map-layers", "map-tools-charts"]
+        for identifier in identifiers {
+            let button = app.buttons[identifier]
+            XCTAssertTrue(button.exists)
+            assertPendingTapTarget(button)
+        }
+        XCTAssertFalse(app.buttons["amend-route"].exists)
+        app.buttons["show-whole-active-leg"].tap()
+        app.buttons["show-destination-waypoint"].tap()
+        XCTAssertTrue(app.buttons["start-leg"].exists)
+        startAmendmentFixture(in: app)
+        XCTAssertTrue(app.buttons["amend-route"].exists)
+        captureEvidence("320 toolbar Active")
+        reportDestinationReached(in: app)
+        XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.buttons["amend-route"].exists, "Later Ready retains amendment access")
+        captureEvidence("320 toolbar later Ready")
+        app.buttons["amend-route"].tap()
+        let input = app.buttons["amendment-map-input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 4))
+        let discard = app.buttons["discard-amendment-draft"]
+        let arm = app.buttons["arm-amendment"]
+        XCTAssertLessThan(discard.frame.midX, input.frame.midX)
+        XCTAssertLessThan(input.frame.midX, arm.frame.midX)
+        assertPendingTapTarget(input)
+        captureEvidence("320 Route input order")
+        input.tap()
+        XCTAssertTrue(app.buttons["Use map center"].waitForExistence(timeout: 3))
+        app.navigationBars["Route waypoints"].buttons["Done"].tap()
+        XCTAssertTrue(input.waitForExistence(timeout: 3))
+        input.tap()
+        XCTAssertTrue(app.buttons["Use map center"].waitForExistence(timeout: 3))
+    }
+
+    @MainActor
     func testCompactRestingCockpitKeepsMapAndOperationalScanVisibleWithoutScrolling() throws {
         let app = launchCockpit(planData: try oneLegPlanData())
         app.buttons["start-leg"].tap()
@@ -9838,7 +9954,11 @@ final class NavigationFlightUITests: ScopedUITestCase {
         XCTAssertTrue(plannedNow.waitForExistence(timeout: 3))
         XCTAssertTrue(plannedNext.exists)
 
-        app.buttons["open-frequency-plan"].tap()
+        if app.buttons["open-frequency-plan"].exists {
+            app.buttons["open-frequency-plan"].tap()
+        } else {
+            app.buttons["planned-now"].tap()
+        }
 
         let panel = app.staticTexts["frequency-plan-title"]
         XCTAssertTrue(panel.waitForExistence(timeout: 3))

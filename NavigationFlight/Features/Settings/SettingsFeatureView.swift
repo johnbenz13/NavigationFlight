@@ -57,6 +57,19 @@ struct SettingsFeatureView: View {
                         .accessibilityValue(controller.preferences.startChecklist.title)
                         .accessibilityHint("Applies to subsequent leg starts, including automatic starts")
                         .accessibilityIdentifier("settings-start-checklist")
+                        NavigationLink(value: "toolbarVisibility") {
+                            HStack(spacing: 12) {
+                                SettingsActionLabel(title: "Map toolbar", subtitle: "\(controller.preferences.toolbarVisibility.title) · Applies immediately")
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.right").accessibilityHidden(true)
+                            }
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 76)
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 14))
+                        .accessibilityIdentifier("settings-map-toolbar")
                         NavigationLink(value: "amendRoute") {
                             HStack(spacing: 12) {
                                 SettingsActionLabel(title: "Amend Route", subtitle: controller.preferences.routeAmendmentMode.title)
@@ -131,7 +144,9 @@ struct SettingsFeatureView: View {
                 }
             }
             .navigationDestination(for: String.self) { destination in
-                if destination == "amendRoute" {
+                if destination == "toolbarVisibility" {
+                    ToolbarVisibilitySelectionView(controller: controller)
+                } else if destination == "amendRoute" {
                     RouteAmendmentModeSelectionView(controller: controller)
                 } else if destination == "destinationReporting" {
                     DestinationReportingSelectionView(controller: controller)

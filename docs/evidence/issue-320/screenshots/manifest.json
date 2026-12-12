@@ -1,0 +1,98 @@
+[
+  {
+    "file": "docs/evidence/issue-320/screenshots/before-phone-active.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/issue-320-00_37_25_334-screenshot.png",
+    "sha256": "4302a93a8b0070c090803d548bc858f96fbb727ce6ebbfbee8dcf333e9562673"
+  },
+  {
+    "file": "docs/evidence/issue-320/screenshots/before-ipad-portrait.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/issue-320-ipad-00_39_53_304-screenshot.png",
+    "sha256": "c0313e8ccf6982a1c2ef48aa9c5a051f6b44dd31634af1a8a769c531f86bb87f"
+  },
+  {
+    "file": "docs/evidence/issue-320/screenshots/before-ipad-landscape.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/issue-320-ipad-00_39_57_314-screenshot.png",
+    "sha256": "d0c0da8ce3194b13665ff0ce3ed90ac678e7b6da41dd5e1605919392b0cd09f1"
+  },
+  {
+    "file": "docs/evidence/issue-320/screenshots/ipad-ready.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Final iPad Handoff-01_58_19_355-screenshot.png",
+    "sha256": "2968c84816927e3c529e40413f61c8a52015e1c33e68c8ca719247530c4de2f4"
+  },
+  {
+    "file": "docs/evidence/issue-320/screenshots/ipad-reduce-motion-map-display.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Final iPad Handoff-01_59_19_794-screenshot.png",
+    "sha256": "b9ca2748d3a8b5fb29e2dbb07ccb72c56f0f875ae6d7adc1184e90367238cb68"
+  },
+  {
+    "file": "docs/evidence/issue-320/screenshots/phone-ready.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Final Phone-02_00_09_201-screenshot.png",
+    "sha256": "3c36c6e9370efb2429baea31b9ea04e4881e5ba77765a48aa950692e132f57a1"
+  },
+  {
+    "file": "docs/evidence/issue-320/screenshots/phone-active.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Final Phone-02_00_30_830-screenshot.png",
+    "sha256": "71d89e7e06777c7d20abcaca62c52efad6f215a97201da99ba11fdb6d5176a15"
+  },
+  {
+    "file": "docs/evidence/issue-320/screenshots/phone-hidden.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Final Phone-02_01_12_278-screenshot.png",
+    "sha256": "5ab3eed68de32708b9687729d3e025ae0480583bf66a5f92e1d033768748ba61"
+  },
+  {
+    "file": "docs/evidence/issue-320/screenshots/phone-empty-tap.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Final Phone-02_02_10_045-screenshot.png",
+    "sha256": "8d36c8f2f20547052402fa18f52097d10135457b1314f4208d15ca16a647250a"
+  },
+  {
+    "file": "docs/evidence/issue-320/screenshots/phone-long-ready.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Final Phone-02_06_35_157-screenshot.png",
+    "sha256": "3f99fd699eb44be5206b9a813ca3fd1365ba6474d48025368d60031e6520e66a"
+  },
+  {
+    "file": "docs/evidence/issue-320/screenshots/phone-long-active.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Final Phone-02_06_48_851-screenshot.png",
+    "sha256": "542223874742d21338909114f533b279fbb85ca8b97526b53b6bae26dae397d9"
+  },
+  {
+    "file": "docs/evidence/issue-320/screenshots/phone-eta-editor.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Final Phone-02_06_57_728-screenshot.png",
+    "sha256": "705b8e1a0f90b6a903285d66d54a6fc688ec196cb85b091343daa3c66d56b8e5"
+  },
+  {
+    "file": "docs/evidence/issue-320/screenshots/phone-eta-cancel.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Final Phone-02_07_11_025-screenshot.png",
+    "sha256": "1d40632ec1abd52bd2286ed1fba75b0281b4432c6433ca9b074c2d72c24c927c"
+  },
+  {
+    "file": "docs/evidence/issue-320/screenshots/ipad-active-portrait.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Owner Preview-02_09_01_859-screenshot.png",
+    "sha256": "168e1ce8af793b2a5a03a9494354ac5978779d40814ee7f012562df5631b164b"
+  },
+  {
+    "file": "docs/evidence/issue-320/screenshots/ipad-active-landscape.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Owner Preview-02_09_02_517-screenshot.png",
+    "sha256": "23b262205879225d1e1d78f337eda0da02e507b42a0f9d97e46f1041f0801d31"
+  },
+  {
+    "file": "docs/evidence/issue-320/screenshots/ipad-map-display-on.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Owner Preview-02_09_09_792-screenshot.png",
+    "sha256": "11ce2120f196e0b4a17a29a0b327e6bfed031c95a2d45bf6724fb0ac22f2a3bb"
+  },
+  {
+    "file": "docs/evidence/issue-320/screenshots/ipad-map-display-off.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Owner Preview-02_09_16_945-screenshot.png",
+    "sha256": "b66b435b345e4482b9eeefef56e3f27894c66e2c8e857bde48c8fb7d49bf9724"
+  },
+  {
+    "file": "docs/evidence/issue-320/screenshots/settings-entry.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Owner Preview-02_10_23_597-screenshot.png",
+    "sha256": "3ee93cdbb1f55fcd510e5f027925ec9f1fb33b83c06401dcf677302d4f98631a"
+  },
+  {
+    "file": "docs/evidence/issue-320/screenshots/ipad-owner-preview.png",
+    "original": "/private/tmp/issue-320-owner-live-final.png",
+    "sha256": "cbf385085b807ed9e116da604371f3b74834fe24c368cd2b82e854bfc91cf702",
+    "capture": "simctl after ending detached driver; process55037"
+  }
+]

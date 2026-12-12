@@ -80,15 +80,7 @@ enum CockpitProgressionNotice: Equatable, Sendable {
     }
 }
 
-enum CockpitMapTool: CaseIterable, Equatable, Sendable {
-    case showFullRoute
-    case toggleDriftLines
-    case charts
-    case inspectFlightPlan
-}
-
 enum CockpitDisclosure: Equatable, Sendable {
-    case mapTools
     case navigationMap
     case charts
     case frequencyPlan
@@ -100,7 +92,10 @@ enum CockpitDisclosure: Equatable, Sendable {
 struct CockpitPresentationState: Equatable, Sendable {
     static let quickFocusVisibilityDuration: TimeInterval = 4
 
-    private(set) var areQuickFocusControlsVisible = false
+    private(set) var toolbarVisibility: CockpitToolbarVisibility = .alwaysVisible
+    private(set) var isToolbarLifecycleActive = true
+    private(set) var toolbarGeneration = 0
+    private(set) var areQuickFocusControlsVisible = true
     private(set) var quickFocusHideDeadline: Date?
     private(set) var activeDisclosure: CockpitDisclosure?
     enum ChartTransition: Equatable, Sendable {
@@ -113,10 +108,6 @@ struct CockpitPresentationState: Equatable, Sendable {
     private(set) var chartReturnFocus: String?
     private(set) var isNextLegMapPreviewPresented = false
     private(set) var mapFocusRequest: AviationMapFocusRequest?
-
-    var isMapToolsPresented: Bool {
-        activeDisclosure == .mapTools
-    }
 
     var isNavigationMapPresented: Bool { activeDisclosure == .navigationMap }
 
@@ -135,15 +126,63 @@ struct CockpitPresentationState: Equatable, Sendable {
     var isPreviousLegPresented: Bool { activeDisclosure == .previousLeg }
     var isNextLegPresented: Bool { activeDisclosure == .nextLeg }
 
-    mutating func mapInteractionOccurred(at date: Date) {
-        areQuickFocusControlsVisible = true
-        quickFocusHideDeadline = date.addingTimeInterval(Self.quickFocusVisibilityDuration)
+    var isToolbarPanelPresented: Bool {
+        isNavigationMapPresented || isChartsPresented || chartTransition != nil
     }
 
-    mutating func hideQuickFocusControlsIfExpired(at date: Date) {
-        guard let quickFocusHideDeadline, date >= quickFocusHideDeadline else { return }
+    mutating func setToolbarVisibility(_ preference: CockpitToolbarVisibility, at date: Date) {
+        guard toolbarVisibility != preference else { return }
+        toolbarVisibility = preference
+        areQuickFocusControlsVisible = preference == .alwaysVisible || isToolbarPanelPresented
+        refreshToolbarDeadline(at: date)
+    }
+
+    mutating func emptyMapTapped(at date: Date) {
+        guard isToolbarLifecycleActive else { return }
+        areQuickFocusControlsVisible = true
+        refreshToolbarDeadline(at: date)
+    }
+
+    mutating func mapInteractionOccurred(at date: Date) {
+        // Pans, waypoint selection and plotting never reveal a hidden toolbar.
+        guard areQuickFocusControlsVisible else { return }
+        refreshToolbarDeadline(at: date)
+    }
+
+    mutating func toolbarInteractionOccurred(at date: Date) {
+        guard isToolbarLifecycleActive else { return }
+        areQuickFocusControlsVisible = true
+        refreshToolbarDeadline(at: date)
+    }
+
+    mutating func toolbarPresentationChanged(at date: Date) {
+        if isToolbarPanelPresented { areQuickFocusControlsVisible = true }
+        refreshToolbarDeadline(at: date)
+    }
+
+    mutating func setToolbarLifecycleActive(_ active: Bool, at date: Date) {
+        isToolbarLifecycleActive = active
+        if !active {
+            dismissForPositionCheck()
+            areQuickFocusControlsVisible = toolbarVisibility == .alwaysVisible
+        }
+        refreshToolbarDeadline(at: date)
+    }
+
+    mutating func hideQuickFocusControlsIfExpired(at date: Date, generation: Int? = nil) {
+        guard generation == nil || generation == toolbarGeneration,
+              toolbarVisibility == .onMapTap, isToolbarLifecycleActive,
+              !isToolbarPanelPresented,
+              let quickFocusHideDeadline, date >= quickFocusHideDeadline else { return }
         areQuickFocusControlsVisible = false
         self.quickFocusHideDeadline = nil
+    }
+
+    private mutating func refreshToolbarDeadline(at date: Date) {
+        toolbarGeneration += 1
+        quickFocusHideDeadline = toolbarVisibility == .onMapTap && isToolbarLifecycleActive
+            && areQuickFocusControlsVisible && !isToolbarPanelPresented
+            ? date.addingTimeInterval(Self.quickFocusVisibilityDuration) : nil
     }
 
     mutating func setNavigationMapPresented(_ isPresented: Bool) {
@@ -151,13 +190,8 @@ struct CockpitPresentationState: Equatable, Sendable {
         setDisclosure(.navigationMap, isPresented: isPresented)
     }
 
-    mutating func setMapToolsPresented(_ isPresented: Bool) {
-        guard !isPresented || chartTransition == nil else { return }
-        setDisclosure(.mapTools, isPresented: isPresented)
-    }
-
     mutating func showCharts() {
-        guard isMapToolsPresented, chartTransition == nil else { return }
+        guard chartTransition == nil else { return }
         chartReturnFocus = nil
         activeDisclosure = .charts
     }

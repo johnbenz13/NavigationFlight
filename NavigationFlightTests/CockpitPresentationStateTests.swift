@@ -9,8 +9,9 @@ struct CockpitPresentationStateTests {
     func interactionStartsVisibilityWindow() {
         let interactionTime = Date(timeIntervalSince1970: 1_000)
         var state = CockpitPresentationState()
+        state.setToolbarVisibility(.onMapTap, at: interactionTime)
 
-        state.mapInteractionOccurred(at: interactionTime)
+        state.emptyMapTapped(at: interactionTime)
 
         #expect(state.areQuickFocusControlsVisible)
         #expect(state.quickFocusHideDeadline == interactionTime.addingTimeInterval(4))
@@ -20,7 +21,8 @@ struct CockpitPresentationStateTests {
     func controlsHideAtDeadline() {
         let interactionTime = Date(timeIntervalSince1970: 2_000)
         var state = CockpitPresentationState()
-        state.mapInteractionOccurred(at: interactionTime)
+        state.setToolbarVisibility(.onMapTap, at: interactionTime)
+        state.emptyMapTapped(at: interactionTime)
 
         state.hideQuickFocusControlsIfExpired(at: interactionTime.addingTimeInterval(3.999))
         #expect(state.areQuickFocusControlsVisible)
@@ -35,7 +37,8 @@ struct CockpitPresentationStateTests {
         let firstInteraction = Date(timeIntervalSince1970: 3_000)
         let secondInteraction = firstInteraction.addingTimeInterval(2)
         var state = CockpitPresentationState()
-        state.mapInteractionOccurred(at: firstInteraction)
+        state.setToolbarVisibility(.onMapTap, at: firstInteraction)
+        state.emptyMapTapped(at: firstInteraction)
 
         state.mapInteractionOccurred(at: secondInteraction)
         state.hideQuickFocusControlsIfExpired(at: firstInteraction.addingTimeInterval(4))
@@ -44,44 +47,80 @@ struct CockpitPresentationStateTests {
         #expect(state.quickFocusHideDeadline == secondInteraction.addingTimeInterval(4))
     }
 
-    @Test func navigationMapChooserSurvivesQuickFocusExpiryUntilDismissed() {
+    @Test func toolbarPanelsHoldVisibilityAndDismissalStartsFreshWindow() {
         var state = CockpitPresentationState()
         let now = Date(timeIntervalSince1970: 4_000)
-        state.mapInteractionOccurred(at: now)
+        state.setToolbarVisibility(.onMapTap, at: now)
+        state.emptyMapTapped(at: now)
         state.setNavigationMapPresented(true)
-        state.hideQuickFocusControlsIfExpired(at: now.addingTimeInterval(4))
-        #expect(!state.areQuickFocusControlsVisible)
-        #expect(state.isNavigationMapPresented)
+        state.toolbarPresentationChanged(at: now)
+        #expect(state.quickFocusHideDeadline == nil)
+        state.hideQuickFocusControlsIfExpired(at: now.addingTimeInterval(40))
+        #expect(state.areQuickFocusControlsVisible)
         state.setNavigationMapPresented(false)
-        #expect(state.activeDisclosure == nil)
+        state.toolbarPresentationChanged(at: now.addingTimeInterval(40))
+        #expect(state.quickFocusHideDeadline == now.addingTimeInterval(44))
+        state.hideQuickFocusControlsIfExpired(at: now.addingTimeInterval(43.999))
+        #expect(state.areQuickFocusControlsVisible)
+        state.hideQuickFocusControlsIfExpired(at: now.addingTimeInterval(44))
         #expect(!state.areQuickFocusControlsVisible)
     }
 
-    @Test("Map Tools exposes only lower-frequency map actions")
-    func mapToolsActions() {
-        #expect(CockpitMapTool.allCases == [
-            .showFullRoute,
-            .toggleDriftLines,
-            .charts,
-            .inspectFlightPlan
-        ])
+    @Test func hiddenToolbarIgnoresGesturesAndAlwaysVisibleHasNoExpiry() {
+        var state = CockpitPresentationState()
+        let now = Date(timeIntervalSince1970: 5_000)
+        #expect(state.areQuickFocusControlsVisible)
+        state.mapInteractionOccurred(at: now)
+        #expect(state.quickFocusHideDeadline == nil)
+        state.hideQuickFocusControlsIfExpired(at: now.addingTimeInterval(100))
+        #expect(state.areQuickFocusControlsVisible)
+        state.setToolbarVisibility(.onMapTap, at: now)
+        state.mapInteractionOccurred(at: now)
+        #expect(!state.areQuickFocusControlsVisible)
+        state.emptyMapTapped(at: now)
+        let oldGeneration = state.toolbarGeneration
+        state.toolbarInteractionOccurred(at: now.addingTimeInterval(2))
+        state.hideQuickFocusControlsIfExpired(at: now.addingTimeInterval(10), generation: oldGeneration)
+        #expect(state.areQuickFocusControlsVisible)
+        state.setToolbarVisibility(.alwaysVisible, at: now)
+        #expect(state.quickFocusHideDeadline == nil)
     }
 
-    @Test("Opening and closing Map Tools changes disclosure state only")
-    func mapToolsDisclosureState() {
+    @Test func lifecycleCancelsExpiryAndStaleChartOpen() {
+        var state = CockpitPresentationState()
+        let now = Date(timeIntervalSince1970: 6_000)
+        state.setToolbarVisibility(.onMapTap, at: now)
+        state.emptyMapTapped(at: now)
+        let generation = state.toolbarGeneration
+        state.showCharts()
+        state.openChart("chart", fromCompactSheet: true)
+        state.setToolbarLifecycleActive(false, at: now)
+        #expect(state.quickFocusHideDeadline == nil)
+        #expect(state.chartTransition == nil)
+        state.mapSheetDidDismiss()
+        state.setToolbarLifecycleActive(true, at: now.addingTimeInterval(10))
+        #expect(!state.areQuickFocusControlsVisible)
+        state.emptyMapTapped(at: now.addingTimeInterval(10))
+        state.hideQuickFocusControlsIfExpired(at: now.addingTimeInterval(20), generation: generation)
+        #expect(state.areQuickFocusControlsVisible)
+        #expect(state.viewerChartID == nil)
+    }
+
+    @Test("Opening and closing Map display changes disclosure state only")
+    func mapDisplayDisclosureState() {
         var state = CockpitPresentationState()
 
-        state.setMapToolsPresented(true)
-        #expect(state.isMapToolsPresented)
+        state.setNavigationMapPresented(true)
+        #expect(state.isNavigationMapPresented)
 
-        state.setMapToolsPresented(false)
-        #expect(!state.isMapToolsPresented)
+        state.setNavigationMapPresented(false)
+        #expect(!state.isNavigationMapPresented)
     }
 
     @Test("Compact Charts serializes the two modals and restores focus only after dismissal")
     func compactChartsTransition() {
         var state = CockpitPresentationState()
-        state.setMapToolsPresented(true)
+        state.setNavigationMapPresented(true)
         state.showCharts()
         #expect(state.activeDisclosure == .charts)
 
@@ -110,7 +149,7 @@ struct CockpitPresentationStateTests {
     @Test("A leg change clears leg disclosures and keeps the chart viewer open")
     func legChangeKeepsChartViewer() {
         var state = CockpitPresentationState()
-        state.setMapToolsPresented(true)
+        state.setNavigationMapPresented(true)
         state.showCharts()
         state.openChart("chart", fromCompactSheet: false)
 
@@ -125,14 +164,14 @@ struct CockpitPresentationStateTests {
     @Test("Leaving the Flight drops a pending open and a pending list return")
     func cancelledChartTransition() {
         var state = CockpitPresentationState()
-        state.setMapToolsPresented(true)
+        state.setNavigationMapPresented(true)
         state.showCharts()
         state.openChart("chart", fromCompactSheet: true)
         state.closeCharts()
         state.mapSheetDidDismiss()
         #expect(state.viewerChartID == nil)
 
-        state.setMapToolsPresented(true)
+        state.setNavigationMapPresented(true)
         state.showCharts()
         state.openChart("chart", fromCompactSheet: false)
         state.dismissChartViewer(returnToCharts: true)
@@ -153,11 +192,11 @@ struct CockpitPresentationStateTests {
         let originalFlight = flight
         var state = CockpitPresentationState()
 
-        state.setMapToolsPresented(true)
+        state.setNavigationMapPresented(true)
         state.setFrequencyPlanPresented(true)
 
         #expect(state.activeDisclosure == .frequencyPlan)
-        #expect(!state.isMapToolsPresented)
+        #expect(!state.isNavigationMapPresented)
         #expect(state.isFrequencyPlanPresented)
 
         state.setFrequencyPlanPresented(false)
@@ -196,14 +235,13 @@ struct CockpitPresentationStateTests {
     }
 
     @Test("Position Check cancels disclosures without refocusing the map",
-          arguments: [CockpitDisclosure.mapTools, .navigationMap, .charts, .frequencyPlan, .checklist, .previousLeg, .nextLeg])
+          arguments: [CockpitDisclosure.navigationMap, .charts, .frequencyPlan, .checklist, .previousLeg, .nextLeg])
     func positionCheckCancelsDisclosure(_ disclosure: CockpitDisclosure) {
         var state = CockpitPresentationState()
         switch disclosure {
-        case .mapTools: state.setMapToolsPresented(true)
         case .navigationMap: state.setNavigationMapPresented(true)
         case .charts:
-            state.setMapToolsPresented(true)
+            state.setNavigationMapPresented(true)
             state.showCharts()
         case .frequencyPlan: state.setFrequencyPlanPresented(true)
         case .checklist: state.setChecklistPresented(true)
@@ -223,7 +261,7 @@ struct CockpitPresentationStateTests {
           arguments: [true, false])
     func positionCheckCancelsChartTransition(pendingOpen: Bool) {
         var state = CockpitPresentationState()
-        state.setMapToolsPresented(true)
+        state.setNavigationMapPresented(true)
         state.showCharts()
         state.openChart("chart", fromCompactSheet: pendingOpen)
         if !pendingOpen { state.dismissChartViewer(returnToCharts: true) }
@@ -271,7 +309,7 @@ struct CockpitPresentationStateTests {
         var presentation = CockpitPresentationState()
 
         presentation.mapInteractionOccurred(at: Date(timeIntervalSince1970: 4_000))
-        presentation.setMapToolsPresented(true)
+        presentation.setNavigationMapPresented(true)
         _ = AviationMapFocusRequest(mode: .leg)
         _ = AviationMapFocusRequest(mode: .waypoint)
 

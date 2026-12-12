@@ -324,3 +324,13 @@ Human visual acceptance remains separate from objective automated checks.
 - [Apple: tabBarPlacement](https://developer.apple.com/documentation/swiftui/environmentvalues/tabbarplacement)
 - [Apple: ignoresSafeArea](https://developer.apple.com/documentation/swiftui/view/ignoressafearea(_:edges:alignment:))
 - [Apple: background extension effect](https://developer.apple.com/documentation/swiftui/view/backgroundextensioneffect(isenabled:))
+
+## Story 1 implementation boundary · 2026-12-12
+
+The [#320 candidate evidence](../evidence/issue-320/README.md) covers T-01's toolbar
+preference only, T-02's toolbar lifecycle, T-03's direct entry and pinned viewer
+input, and T-09's Route input and ordinary Flight Plans navigation. No console
+collapse preference, chart chooser, phase resolver, per-plan chart persistence,
+or native tab-underlap implementation is delivered by this ticket. Those remain
+owned by #321–#323. The visibility preference uses the existing version-1 atomic
+per-key Settings store; it adds no Flight or recording event.

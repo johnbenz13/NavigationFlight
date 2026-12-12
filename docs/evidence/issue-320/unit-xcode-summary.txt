@@ -1,0 +1,1403 @@
+================================================================================
+TEST RESULTS SUMMARY
+================================================================================
+Generated: 2026-12-11T23:08:42Z
+Total Results: 116
+================================================================================
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 1/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/interactionStartsVisibilityWindow()
+TEST_DISPLAY_NAME: Map interaction reveals quick focus controls for four seconds
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 2/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/controlsHideAtDeadline()
+TEST_DISPLAY_NAME: Quick focus controls hide at the four-second deadline
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 19
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 3/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/interactionReplacesDeadline()
+TEST_DISPLAY_NAME: A later map interaction replaces the quick focus deadline
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 34
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 4/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/toolbarPanelsHoldVisibilityAndDismissalStartsFreshWindow()
+TEST_DISPLAY_NAME: toolbarPanelsHoldVisibilityAndDismissalStartsFreshWindow()
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 49
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 5/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/hiddenToolbarIgnoresGesturesAndAlwaysVisibleHasNoExpiry()
+TEST_DISPLAY_NAME: hiddenToolbarIgnoresGesturesAndAlwaysVisibleHasNoExpiry()
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 68
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 6/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/lifecycleCancelsExpiryAndStaleChartOpen()
+TEST_DISPLAY_NAME: lifecycleCancelsExpiryAndStaleChartOpen()
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 88
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 7/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/mapDisplayDisclosureState()
+TEST_DISPLAY_NAME: Opening and closing Map display changes disclosure state only
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 108
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 8/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/compactChartsTransition()
+TEST_DISPLAY_NAME: Compact Charts serializes the two modals and restores focus only after dismissal
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 119
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 9/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/legChangeKeepsChartViewer()
+TEST_DISPLAY_NAME: A leg change clears leg disclosures and keeps the chart viewer open
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 148
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 10/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/cancelledChartTransition()
+TEST_DISPLAY_NAME: Leaving the Flight drops a pending open and a pending list return
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 163
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 11/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/frequencyPlanDisclosureState()
+TEST_DISPLAY_NAME: Frequency Plan opens exclusively and closes without mutating Flight
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 183
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 12/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/operationalDisclosuresExpandExclusively()
+TEST_DISPLAY_NAME: Checklist, Previous Leg, and Next Leg expand exclusively
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 208
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 13/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/positionCheckBackdropHitRegion()
+TEST_DISPLAY_NAME: Modal backdrops pass Position Check touches while blocking other controls
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 225
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 14/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/positionCheckCancelsDisclosure(_:)
+TEST_DISPLAY_NAME: .navigationMap
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 236
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 15/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/positionCheckCancelsDisclosure(_:)
+TEST_DISPLAY_NAME: .charts
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 236
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 16/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/positionCheckCancelsDisclosure(_:)
+TEST_DISPLAY_NAME: .frequencyPlan
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 236
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 17/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/positionCheckCancelsDisclosure(_:)
+TEST_DISPLAY_NAME: .checklist
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 236
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 18/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/positionCheckCancelsDisclosure(_:)
+TEST_DISPLAY_NAME: .previousLeg
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 236
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 19/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/positionCheckCancelsDisclosure(_:)
+TEST_DISPLAY_NAME: .nextLeg
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 236
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 20/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/positionCheckCancelsChartTransition(pendingOpen:)
+TEST_DISPLAY_NAME: true
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 259
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 21/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/positionCheckCancelsChartTransition(pendingOpen:)
+TEST_DISPLAY_NAME: false
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 259
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 22/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/nextLegMapPreviewRestoresActiveLeg()
+TEST_DISPLAY_NAME: Closing the Next Leg map preview restores active-leg map focus
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 276
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 23/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/recoveryMapIntentsAreDistinct()
+TEST_DISPLAY_NAME: Whole-leg and destination recovery produce distinct map intents
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 289
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 24/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/presentationIntentsPreserveFlight()
+TEST_DISPLAY_NAME: Map presentation intents do not mutate Flight state
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 299
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 25/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/progressionResultCopy(_:_:_:)
+TEST_DISPLAY_NAME: .automaticSuccessor("RAMAT"), "RAMAT reached · successor started", "Automatic progression · Undo restores the departing leg atomically."
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 318
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 26/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/progressionResultCopy(_:_:_:)
+TEST_DISPLAY_NAME: .manualSuccessor("RAMAT"), "RAMAT reached · next leg ready", "Manual progression · no successor timing until Start next leg."
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 318
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 27/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/progressionResultCopy(_:_:_:)
+TEST_DISPLAY_NAME: .navigationComplete, "Navigation complete", "Final leg recorded. No successor timer was started."
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 318
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 28/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/progressionResultCopy(_:_:_:)
+TEST_DISPLAY_NAME: .rejected(NavigationFlight.CockpitProgressionNotice.Rejection.alreadyReportedReached), "Already reported reached", "No timing, target, focus, checklist, or history state changed."
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 318
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 29/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/progressionResultUndoAvailability()
+TEST_DISPLAY_NAME: Only successful reach results expose bounded undo
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 336
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 30/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: CockpitPresentationStateTests/progressionResultSelection()
+TEST_DISPLAY_NAME: Arrival result selection follows progression policy and successor availability
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/CockpitPresentationStateTests.swift
+TEST_LINE_NUMBER: 348
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 31/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .toolbarVisibility(NavigationFlight.CockpitToolbarVisibility.alwaysVisible)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 32/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .toolbarVisibility(NavigationFlight.CockpitToolbarVisibility.onMapTap)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 33/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .showDriftLines(false)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 34/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .progression(NavigationFlight.AppPreferences.Progression.manual)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 35/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .destinationReporting(NavigationFlight.DestinationReportingMode.identifyThenReached)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 36/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .destinationReporting(NavigationFlight.DestinationReportingMode.reachedOnly)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 37/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .undoDuration(NavigationFlight.UndoDuration.none)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 38/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .undoDuration(NavigationFlight.UndoDuration.fiveSeconds)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 39/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .undoDuration(NavigationFlight.UndoDuration.tenSeconds)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 40/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .undoDuration(NavigationFlight.UndoDuration.twentySeconds)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 41/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .recoveryWindow(NavigationFlight.AppPreferences.RecoveryWindow.oneMinute)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 42/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .recoveryWindow(NavigationFlight.AppPreferences.RecoveryWindow.twoMinutes)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 43/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .recoveryWindow(NavigationFlight.AppPreferences.RecoveryWindow.fiveMinutes)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 44/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/typedFoundationValues(_:)
+TEST_DISPLAY_NAME: .recoveryWindow(NavigationFlight.AppPreferences.RecoveryWindow.tenMinutes)
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 7
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 45/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/toolbarFallback(_:)
+TEST_DISPLAY_NAME: "{}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 26
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 46/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/toolbarFallback(_:)
+TEST_DISPLAY_NAME: "invalid"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 26
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 47/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/toolbarFallback(_:)
+TEST_DISPLAY_NAME: "{"version":1,"value":"unknown"}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 26
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 48/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/toolbarFallback(_:)
+TEST_DISPLAY_NAME: "{"version":99,"value":"onMapTap"}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 26
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 49/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/toolbarSaveFailure()
+TEST_DISPLAY_NAME: Toolbar failed write retains durable and effective choice; Retry succeeds
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 41
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 50/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/undoFallback(_:)
+TEST_DISPLAY_NAME: "{}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 59
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 51/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/undoFallback(_:)
+TEST_DISPLAY_NAME: "invalid"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 59
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 52/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/undoFallback(_:)
+TEST_DISPLAY_NAME: "{"version":1,"value":7}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 59
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 53/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/undoFallback(_:)
+TEST_DISPLAY_NAME: "{"version":99,"value":20}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 59
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 54/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/undoSaveFailure(retry:)
+TEST_DISPLAY_NAME: false
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 74
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 55/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/undoSaveFailure(retry:)
+TEST_DISPLAY_NAME: true
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 74
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 56/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/checklistRelaunch(_:)
+TEST_DISPLAY_NAME: .tzeKivun
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 92
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 57/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/checklistRelaunch(_:)
+TEST_DISPLAY_NAME: .establishHeading
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 92
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 58/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/checklistRelaunch(_:)
+TEST_DISPLAY_NAME: .none
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 92
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 59/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/independentFallback(_:)
+TEST_DISPLAY_NAME: "{}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 106
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 60/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/independentFallback(_:)
+TEST_DISPLAY_NAME: "invalid"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 106
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 61/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/independentFallback(_:)
+TEST_DISPLAY_NAME: "{"version":1,"value":"unknown"}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 106
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 62/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/independentFallback(_:)
+TEST_DISPLAY_NAME: "{"version":99,"value":"none"}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 106
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 63/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/failedWriteRetainsValue(_:)
+TEST_DISPLAY_NAME: false
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 125
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 64/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/failedWriteRetainsValue(_:)
+TEST_DISPLAY_NAME: true
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 125
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 65/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/amendmentModeDefaultsAndSavesIndependently()
+TEST_DISPLAY_NAME: Legacy settings default to Manual and a failed save preserves that choice
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 144
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 66/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/dismissFailure()
+TEST_DISPLAY_NAME: Dismiss never retries or changes effective value
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 165
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 67/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/queuedChoices()
+TEST_DISPLAY_NAME: Queued choices commit in order and preserve unrelated changes
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 178
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 68/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/destinationReportingProjection()
+TEST_DISPLAY_NAME: Destination reporting is a presentation projection of genuine identification
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 193
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 69/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/destinationReportingFailure()
+TEST_DISPLAY_NAME: Destination reporting failures preserve the effective mode through dismiss and retry
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 201
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 70/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/destinationReportingFallback(_:)
+TEST_DISPLAY_NAME: "invalid"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 221
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 71/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/destinationReportingFallback(_:)
+TEST_DISPLAY_NAME: "{"version":1,"value":"unknown"}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 221
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 72/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/destinationReportingFallback(_:)
+TEST_DISPLAY_NAME: "{"version":99,"value":"reachedOnly"}"
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 221
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 73/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/destinationReportingSaveOrdering()
+TEST_DISPLAY_NAME: A destination choice supersedes an older suspended failure without optimistic publication
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 235
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 74/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/accurateWarning()
+TEST_DISPLAY_NAME: Presentation-only warning does not claim track loss
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 250
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 75/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/presentationFailureDoesNotBlockNavigation()
+TEST_DISPLAY_NAME: A presentation write failure retains durable state and leaves navigation available
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 258
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 76/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: SettingsTests/suspendedSaveOrdering()
+TEST_DISPLAY_NAME: A suspended older save cannot publish an optimistic value or override a newer attempt
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/SettingsTests.swift
+TEST_LINE_NUMBER: 299
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 77/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/appSectionOrder()
+TEST_DISPLAY_NAME: Top-level app sections have the approved order
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 8
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 78/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/chartsNavigationSurvivesTabChanges()
+TEST_DISPLAY_NAME: Chart history survives section changes and exposes the originating row on dismissal
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 19
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 79/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/sectionSelectionPreservesFlightsState()
+TEST_DISPLAY_NAME: Selecting another section preserves Flights state
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 36
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 80/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/freshLaunch()
+TEST_DISPLAY_NAME: Fresh launch selects Flight Plans with no active Flight
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 63
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 81/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/selectionPreservesChildState()
+TEST_DISPLAY_NAME: Selecting an app section changes only selection
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 73
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 82/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/selectionPreservesActiveTiming()
+TEST_DISPLAY_NAME: Section selection preserves active timing and dismisses transient Cockpit UI
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 86
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 83/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/chooseFlightPlanIntentPreservesChildState()
+TEST_DISPLAY_NAME: Choosing a Flight Plan from empty Cockpit changes only app selection
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 107
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 84/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/cockpitInspectionSelectsLoadedPlan()
+TEST_DISPLAY_NAME: Inspecting from Cockpit selects the loaded plan as a Cockpit-origin review
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 120
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 85/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/loadWithoutProtectedWork()
+TEST_DISPLAY_NAME: Loading without protected work creates the injected ready Flight
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 139
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 86/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/recordedTimingIsProtected()
+TEST_DISPLAY_NAME: Recorded timing is protected pilot work
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 156
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 87/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/focusedProtectedFlightFacts()
+TEST_DISPLAY_NAME: Focused Flight facts classify every protected domain category
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 165
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 88/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/checklistAcknowledgementIsProtected()
+TEST_DISPLAY_NAME: Checklist acknowledgement is a protected feature fact
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 203
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 89/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/presentationStateIsNotProtected()
+TEST_DISPLAY_NAME: Presentation-only drift-line state is not protected
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 214
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 90/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/readyNoWindStateIsNotProtected()
+TEST_DISPLAY_NAME: Ready no-wind state is not protected
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 228
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 91/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/protectedReplacementConfirmation()
+TEST_DISPLAY_NAME: Protected replacement remains pending until matching confirmation
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 238
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 92/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/pendingCancellation()
+TEST_DISPLAY_NAME: Matching cancellation clears only pending replacement
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 273
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 93/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/duplicateFlightChangePreservesPendingDecision()
+TEST_DISPLAY_NAME: Duplicate Flight change requests cannot replace the pending decision
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 306
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 94/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/validationFailurePreservesState()
+TEST_DISPLAY_NAME: Validation failure preserves the exact current state
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 335
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 95/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/libraryChangesPreserveLoadedSnapshot()
+TEST_DISPLAY_NAME: Library refresh or removal does not mutate loaded snapshot
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 367
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 96/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/loadedCopyRemovalPreservesCockpitAndRestartSnapshot()
+TEST_DISPLAY_NAME: Removing a loaded library copy preserves Cockpit and restart uses its snapshot
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 383
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 97/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/returnAndRestart()
+TEST_DISPLAY_NAME: Return preserves Flight while restart uses loaded snapshot and new identity
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 429
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 98/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/staleFlightPlansCompletion()
+TEST_DISPLAY_NAME: Stale Flight Plans completion cannot replace last successful records
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 450
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 99/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/inspectionSelectionResolvesFromRecords()
+TEST_DISPLAY_NAME: Inspection selection resolves from the last successful records by stable ID
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 470
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 100/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/refreshClearsRemovedInspection()
+TEST_DISPLAY_NAME: Successful refresh clears an inspection removed from the library
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 484
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 101/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/removalConfirmationCancellation()
+TEST_DISPLAY_NAME: Removal confirmation is identity-bound and matching cancellation preserves the inspection
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 501
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 102/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/successfulRemovalDismissesMatchingInspection()
+TEST_DISPLAY_NAME: Successful removal publishes refreshed records and dismisses only its inspection
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 533
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 103/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/staleRemovalCompletionPreservesLaterSelection()
+TEST_DISPLAY_NAME: Removal completion cannot overwrite or dismiss a later selection
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 568
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 104/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/removalFailurePreservesRecordsAndInspection()
+TEST_DISPLAY_NAME: Removal failure preserves last-known-good records and inspection
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 613
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 105/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/newImportProposalRequestsCommit()
+TEST_DISPLAY_NAME: New import proposal requests commit of the exact proposal
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 642
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 106/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/sameRevisionDoesNotCommit()
+TEST_DISPLAY_NAME: Same revision reports already imported without commit or row mutation
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 675
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 107/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/loadedBadgeMatchesIdentityAndRevision()
+TEST_DISPLAY_NAME: Loaded badge requires matching Flight Plan identity and revision
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 698
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 108/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/inspectionWithoutLoadedFlight()
+TEST_DISPLAY_NAME: Inspection with no loaded Flight offers only Load in Cockpit
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 723
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 109/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/inspectionOfLoadedRevision()
+TEST_DISPLAY_NAME: Inspection of the loaded revision presents continuation and destructive restart separately
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 734
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 110/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/inspectionOfSavedUpdate()
+TEST_DISPLAY_NAME: Inspection of a saved update offers return, update, and restart
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 758
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 111/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/inspectionOfDifferentPlan()
+TEST_DISPLAY_NAME: Inspection of a different Flight Plan offers only Load in Cockpit
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 779
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 112/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/canonicalReviewProjection()
+TEST_DISPLAY_NAME: Canonical review projects whole-plan no-wind values and imported information
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 792
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 113/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/canonicalReviewOmitsMissingFrequencies()
+TEST_DISPLAY_NAME: Canonical review omits missing optional frequencies without inventing placeholders
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 812
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 114/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/restartAndUpdateUseDistinctSnapshots()
+TEST_DISPLAY_NAME: Restart pins the loaded snapshot while update loads the saved revision
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 850
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 115/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/replacementsWaitForConfirmation()
+TEST_DISPLAY_NAME: Newer and older replacements wait for explicit confirmation
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 872
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+--------------------------------------------------------------------------------
+TEST_RESULT_INDEX: 116/116
+TEST_TARGET: NavigationFlightTests
+TEST_IDENTIFIER: AppFeatureStateTests/importFailurePreservesRecords()
+TEST_DISPLAY_NAME: Import failure preserves the last successful list and rejects stale completion
+TEST_STATE: Passed
+TEST_FILE_PATH: NavigationFlight/NavigationFlightTests/AppFeatureStateTests.swift
+TEST_LINE_NUMBER: 908
+TEST_TAGS: (none)
+
+TEST_ISSUE_COUNT: 0
+
+
+================================================================================
+END OF TEST RESULTS SUMMARY
+================================================================================

@@ -1,0 +1,82 @@
+{
+  "exportedAt": "2026-12-12T00:01:08.382284+00:00",
+  "originalResultBundle": "/private/tmp/issue-320-ipad-verified.xcresult",
+  "resultInfoSHA256": "80cd2a61344414e37dc29eafe777c21885bf86dcd67bc8e85844ddfcb40ccb05",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 3,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1797032614.543,
+    "passedTests": 3,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1797032466.648,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 3
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "441c4135a2181f0b29e38e903c9e8afd214782ef",
+    "status": " M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Settings/DiskSettingsStore.swift\n M NavigationFlight/Domain/Settings/AppPreferences.swift\n M NavigationFlight/Domain/Settings/PreferenceChange.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitMapControls.swift\n M NavigationFlight/Features/Cockpit/CockpitNavigationMapChooser.swift\n M NavigationFlight/Features/Cockpit/CockpitPresentationState.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Cockpit/ReachUndoHeaderStatus.swift\n M NavigationFlight/Features/Cockpit/RouteAmendmentConsole.swift\n M NavigationFlight/Features/Settings/SettingsFeatureView.swift\n M NavigationFlight/Map/OfflineAviationMapView.swift\n M NavigationFlightTests/CockpitPresentationStateTests.swift\n M NavigationFlightTests/SettingsTests.swift\n M NavigationFlightUITests/CockpitChartsUITests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M NavigationFlightUITests/UITestInventory.swift\nM  Routine.xctestplan\nAM docs/evidence/issue-320/README.md\n M docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md\n M docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md\n M scripts/ui-test-inventory.json\n?? NavigationFlight/Domain/Settings/CockpitToolbarVisibility.swift\n?? NavigationFlight/Features/Charts/CockpitChartViewerInput.swift\n?? NavigationFlight/Features/Settings/ToolbarVisibilitySelectionView.swift\n?? docs/evidence/issue-320/screenshots/\n?? docs/evidence/issue-320/settings/\n?? docs/evidence/issue-320/test-results.json\n?? docs/evidence/issue-320/unit-xcode-summary.txt\n?? scripts/__pycache__/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testCockpitToolbarControlsAndLaterReadyAmendment()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "7C494BFF-0191-4BBD-8A0B-7FB5BF6152A9.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "320 Route input order_0_BDB6EAAD-A7F0-47CC-82D6-E1DD8768DD4C.png",
+        "timestamp": 1797032524.556
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "59046c6e2756cc780a979f13d24a03f729b39483c88452256d65ce05a8106413"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCockpitToolbarControlsAndLaterReadyAmendment()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "C96137F8-5ADC-489C-B576-CB1FB8EF19AA.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "320 toolbar later Ready_0_24F230D7-A19A-4138-B519-9727EDC134AD.png",
+        "timestamp": 1797032521.751
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "0f53dc8c8d1155f9f744d317542290b10bd9005d2aeb1984252045f7e9df9902"
+    }
+  ]
+}

@@ -25,12 +25,13 @@ final class CockpitChartsUITests: ScopedUITestCase {
         let positionCheck = app.descendants(matching: .any)["position-check-control"].firstMatch
         XCTAssertTrue(positionCheck.exists)
 
-        let mapTools = showMapTools(app)
-        let drift = app.buttons["map-tools-toggle-drift-lines"]
-        drift.tap()
-        XCTAssertEqual(drift.label, "Drift lines · Off")
-        capture("map-tools")
-        mapTools.tap()
+        app.buttons["navigation-map-layers"].tap()
+        let drift = app.switches["map-tools-toggle-drift-lines"]
+        tapDriftSwitch(drift)
+        XCTAssertEqual(drift.value as? String, "0")
+        capture("map-display")
+        app.buttons["close-navigation-map"].tap()
+        showMapTools(app).tap()
         waitForCharts(app)
         if UIDevice.current.userInterfaceIdiom == .phone {
             let header = app.buttons["close-cockpit-charts"].frame
@@ -63,8 +64,8 @@ final class CockpitChartsUITests: ScopedUITestCase {
         XCTAssertFalse(app.staticTexts["cockpit-charts-title"].exists)
         XCTAssertFalse(app.buttons["start-leg"].exists)
         capture("returned-map")
-        _ = showMapTools(app)
-        XCTAssertEqual(drift.label, "Drift lines · Off")
+        app.buttons["navigation-map-layers"].tap()
+        XCTAssertEqual(drift.value as? String, "0")
     }
 
     func testUnreadableChartCanReturnAndOpenArrivalCircuit() throws {
@@ -203,14 +204,14 @@ final class CockpitChartsUITests: ScopedUITestCase {
         return app
     }
 
+    private func tapDriftSwitch(_ element: XCUIElement) {
+        // SwiftUI exposes a labeled switch row containing the native switch.
+        // The row's center is its label; activate the actual native control.
+        let native = element.switches.firstMatch
+        if native.exists { native.tap() } else { element.tap() }
+    }
+
     private func showMapTools(_ app: XCUIApplication) -> XCUIElement {
-        let tools = app.buttons["Map tools"].firstMatch
-        if !tools.isHittable {
-            app.descendants(matching: .any)["aviation-map"].firstMatch
-                .coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.3)).tap()
-        }
-        XCTAssertTrue(tools.waitForExistence(timeout: 5))
-        tools.tap()
         let charts = app.buttons["map-tools-charts"]
         XCTAssertTrue(charts.waitForExistence(timeout: 5))
         return charts

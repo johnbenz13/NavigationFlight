@@ -1,0 +1,91 @@
+{
+  "exportedAt": "2026-12-12T00:01:08.216485+00:00",
+  "originalResultBundle": "/private/tmp/issue-320-phone-verified.xcresult",
+  "resultInfoSHA256": "88ff0fdb95c0f11f05851922b5818ab2a07a881c9eb60ca2e428fd11df637286",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+          "deviceName": "AP01-iPhone-16-Pro",
+          "modelName": "iPhone 16 Pro",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 3,
+        "passedTests": 8,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 3,
+    "finishTime": 1797033054.734,
+    "passedTests": 8,
+    "result": "Failed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1797032733.008,
+    "statistics": [],
+    "testFailures": [
+      {
+        "failureText": "Failed to tap \"open-frequency-plan\" Button: No matches found for Elements matching predicate '\"open-frequency-plan\" IN identifiers' from input {(\n    Button, identifier: 'show-whole-active-leg', label: 'Show Whole Active Leg',\n    Button, identifier: 'show-destination-waypoint', label: 'Show Destination Waypoint',\n    Button, identifier: 'navigation-map-layers', label: 'Map display',\n    Button, identifier: 'map-tools-charts', label: 'Flight charts',\n    Button, identifier: 'amend-route', label: 'Amend route',\n    Button, identifier: 'cockpit-heading', label: 'Operational heading, 355\u00b0, Planned \u00b7 magnetic',\n    Button, identifier: 'cockpit-eta', label: 'Next ETA \u00b7 Synthetic waypoint 2, 00:40, Planned \u00b7 elapsed',\n    Button, identifier: 'planned-now', label: 'Planned next, Synthetic service, 120.50 megahertz, Synthetic waypoint 1 \u2192 Synthetic waypoint 2 \u00b7 later this leg',\n    Button, identifier: 'planned-next', label: 'Planned next, none in imported plan',\n    Button, identifier: 'position-check-control', label: 'Position Check, Unavailable', value: GPS unavailable,\n    Button, identifier: 'waypoint-identified', label: 'Report destination identified',\n    Button, label: 'Compass', value: north,\n    Button,\n    Button, identifier: 'destination-eta-target', label: 'Synthetic waypoint 2, arrival ETA target',\n    Button, label: 'Planned VOR DME reference, SYN \u00b7 R-270\u00b0M \u00b7 12.4 NM',\n    Button, label: 'About this map',\n    Button, identifier: 'recording-status', label: 'Recording \u00b7 No GPS',\n    Button, label: 'Position Check, GPS unavailable \u00b7 Try again',\n    Button, label: 'Cockpit, recording warning', Selected,\n    Button, label: 'Flight Plans',\n    Button, label: 'Flights',\n    Button, label: 'Charts',\n    Button, label: 'More',\n    Button, identifier: 'leg-start-checklist-chip', label: 'Checklist'\n)}\nPossibly caused by runtime issues:\nAutomation type mismatch: computed Button from legacy attributes vs Image from modern attribute. Input attributes and values: {\n    \"XC_kAXXCAttributeAutomationType\" = 43;\n    \"XC_kAXXCAttributeElementBaseType\" = UIImageView;\n    \"XC_kAXXCAttributeElementType\" = MLNCompassButton;\n    \"XC_kAXXCAttributeTraits\" = 8589934593;\n}\nSee test report attachments for more detail.",
+        "targetName": "NavigationFlightUITests",
+        "testIdentifier": 8,
+        "testIdentifierString": "NavigationFlightUITests/testFrequencyPlanDisclosureOpensAndClosesWithoutReplacingRestingReferences()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testFrequencyPlanDisclosureOpensAndClosesWithoutReplacingRestingReferences",
+        "testName": "testFrequencyPlanDisclosureOpensAndClosesWithoutReplacingRestingReferences()"
+      },
+      {
+        "failureText": "XCTAssertTrue failed",
+        "targetName": "NavigationFlightUITests",
+        "testIdentifier": 9,
+        "testIdentifierString": "NavigationFlightUITests/testMapCenterAtFocusedWaypointRetainsPartialRouteUntilExplicitRejoin()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testMapCenterAtFocusedWaypointRetainsPartialRouteUntilExplicitRejoin",
+        "testName": "testMapCenterAtFocusedWaypointRetainsPartialRouteUntilExplicitRejoin()"
+      },
+      {
+        "failureText": "XCTAssertEqual failed: (\"1\") is not equal to (\"2\")",
+        "targetName": "NavigationFlightUITests",
+        "testIdentifier": 11,
+        "testIdentifierString": "NavigationFlightUITests/testUseMapCenterPlotsBesideAnExistingAmendmentPoint()",
+        "testIdentifierURL": "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testUseMapCenterPlotsBesideAnExistingAmendmentPoint",
+        "testName": "testUseMapCenterPlotsBesideAnExistingAmendmentPoint()"
+      }
+    ],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 11
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "441c4135a2181f0b29e38e903c9e8afd214782ef",
+    "status": " M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Settings/DiskSettingsStore.swift\n M NavigationFlight/Domain/Settings/AppPreferences.swift\n M NavigationFlight/Domain/Settings/PreferenceChange.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitMapControls.swift\n M NavigationFlight/Features/Cockpit/CockpitNavigationMapChooser.swift\n M NavigationFlight/Features/Cockpit/CockpitPresentationState.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Cockpit/ReachUndoHeaderStatus.swift\n M NavigationFlight/Features/Cockpit/RouteAmendmentConsole.swift\n M NavigationFlight/Features/Settings/SettingsFeatureView.swift\n M NavigationFlight/Map/OfflineAviationMapView.swift\n M NavigationFlightTests/CockpitPresentationStateTests.swift\n M NavigationFlightTests/SettingsTests.swift\n M NavigationFlightUITests/CockpitChartsUITests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M NavigationFlightUITests/UITestInventory.swift\nM  Routine.xctestplan\nAM docs/evidence/issue-320/README.md\n M docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md\n M docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md\n M scripts/ui-test-inventory.json\n?? NavigationFlight/Domain/Settings/CockpitToolbarVisibility.swift\n?? NavigationFlight/Features/Charts/CockpitChartViewerInput.swift\n?? NavigationFlight/Features/Settings/ToolbarVisibilitySelectionView.swift\n?? docs/evidence/issue-320/screenshots/\n?? docs/evidence/issue-320/settings/\n?? docs/evidence/issue-320/test-results.json\n?? docs/evidence/issue-320/unit-xcode-summary.txt\n?? scripts/__pycache__/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testOfflineMapChooserInPortrait()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "10D5CAB3-EC98-4C1E-9DCF-ACA9FD4D2B9C.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "297-full-list-portrait_0_C00A7BCE-0E96-446F-A001-36A07D50C2AC.png",
+        "timestamp": 1797033025.661
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "3d9fdece1e232b0d60a66c6b5598682513beca6993b7519740d022fdf6ae4675"
+    }
+  ]
+}

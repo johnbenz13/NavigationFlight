@@ -1,0 +1,62 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "E9E8EDD6-7448-429F-A6A9-02401A2BFD11.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "320 toolbar panel held_0_E12905CF-BE6D-4723-9A59-B269DA438B73.png",
+        "timestamp" : 1797033518.193
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "6D0A5C74-5FBB-44FD-BAEB-E396D14F8C94.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "320 toolbar hidden_0_1E6342CF-0A06-487F-A186-F68D88F06A87.png",
+        "timestamp" : 1797033511.922
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "4F031596-4401-46DA-ADD0-BD1987EF62AC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "320 toolbar Settings map tap_0_3ECFBFFF-9257-4F9E-8B5C-855AFB95D95F.png",
+        "timestamp" : 1797033507.549
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B52D1331-6386-4862-8252-5AD908B166FC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "320 toolbar Settings failed save_0_E49EE503-FBDE-46CA-96A0-E8ED20C5B36A.png",
+        "timestamp" : 1797033504.863
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "C16A9770-131F-44C8-8122-B591FA5E5C79.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "320 toolbar Settings default_0_34E47FCF-C689-4AA1-9729-AF4579B86CAA.png",
+        "timestamp" : 1797033502.216
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "3BD0096D-BA97-4457-B748-519BA568478A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "320 toolbar Ready_0_38BC35FE-FE7D-406E-9ABA-F276EE34CD1F.png",
+        "timestamp" : 1797033495.627
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCockpitToolbarPreferenceLifecycleAndRetry()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCockpitToolbarPreferenceLifecycleAndRetry"
+  }
+]

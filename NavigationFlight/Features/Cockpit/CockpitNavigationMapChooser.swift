@@ -6,34 +6,38 @@ struct CockpitNavigationMapChooser: View {
     let onClose: () -> Void
     let canOpenDownloads: Bool
     let onOpenDownloads: () -> Void
+    let areDriftLinesVisible: Bool
+    let onToggleDriftLines: () -> Void
 
     private var maps: [InstalledNavigationMap] { library.selectableMaps }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Navigation map")
+                Text("Map display")
                     .font(.title2.bold())
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button(action: onClose) {
-                    Image(systemName: "xmark")
-                        .frame(minWidth: 22, minHeight: 22)
+                    Text("Close")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(minWidth: 60, minHeight: 48)
+                        .contentShape(.rect)
                 }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .controlSize(.large)
-                .accessibilityLabel("Close")
+                .buttonStyle(.plain)
+                .foregroundStyle(.tint)
                 .accessibilityIdentifier("close-navigation-map")
             }
-            Divider()
+            Text("Choose a navigation map and control its overlays.")
+                .font(.footnote).foregroundStyle(.secondary)
+                .padding(.vertical, 8)
             ViewThatFits(in: .vertical) {
                 choices
                     .fixedSize(horizontal: false, vertical: true)
                 ScrollView { choices }
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 22)
         .padding(.top, compact ? 24 : 16)
         .padding(.bottom, 12)
         .frame(maxHeight: compact ? .infinity : nil, alignment: .top)
@@ -43,6 +47,8 @@ struct CockpitNavigationMapChooser: View {
 
     private var choices: some View {
         VStack(alignment: .leading, spacing: 2) {
+            Text("MAP").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                .padding(.bottom, 8)
             row("Bundled North", subtitle: nil, selection: .bundledNorth, identifier: "bundled-north")
             ForEach(maps, id: \.generation) { map in
                 row(map.offer.id.area.title, subtitle: map.offer.id.detail.title,
@@ -52,13 +58,22 @@ struct CockpitNavigationMapChooser: View {
                 Text("Download more navigation maps for offline use.")
                     .font(.subheadline)
                     .padding(.top, 6)
-                Button("Open Downloads", action: onOpenDownloads)
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
-                    .controlSize(.large)
+                Button(action: onOpenDownloads) {
+                    Text("Open Downloads").frame(minHeight: 44).contentShape(.rect)
+                }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.tint)
                     .padding(.top, 4)
                     .accessibilityIdentifier("navigation-map-open-downloads")
             }
+            Text("OVERLAYS").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                .padding(.top, 20)
+            Toggle("Drift lines", isOn: Binding(
+                get: { areDriftLinesVisible },
+                set: { if $0 != areDriftLinesVisible { onToggleDriftLines() } }
+            ))
+            .frame(minHeight: 52)
+            .accessibilityIdentifier("map-tools-toggle-drift-lines")
         }
     }
 

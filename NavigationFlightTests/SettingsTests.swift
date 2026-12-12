@@ -6,7 +6,8 @@ import Testing
 @Suite("Device Settings")
 struct SettingsTests {
     @Test("Foundation preferences round-trip without resetting the checklist", arguments: [
-        PreferenceChange.showDriftLines(false), .progression(.manual),
+        PreferenceChange.toolbarVisibility(.alwaysVisible), .toolbarVisibility(.onMapTap),
+        .showDriftLines(false), .progression(.manual),
         .destinationReporting(.identifyThenReached), .destinationReporting(.reachedOnly),
         .undoDuration(.none), .undoDuration(.fiveSeconds), .undoDuration(.tenSeconds), .undoDuration(.twentySeconds),
         .recoveryWindow(.oneMinute), .recoveryWindow(.twoMinutes),
@@ -21,6 +22,39 @@ struct SettingsTests {
         var expected = AppPreferences(startChecklist: .establishHeading)
         expected.apply(change)
         #expect(await DiskSettingsStore(directory: directory).load().preferences == expected)
+    }
+
+    @Test("Toolbar missing, unknown and malformed values fall back independently", arguments: [
+        "{}", "invalid", "{\"version\":1,\"value\":\"unknown\"}", "{\"version\":99,\"value\":\"onMapTap\"}"
+    ])
+    func toolbarFallback(_ invalid: String) async throws {
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = DiskSettingsStore(directory: directory)
+        #expect(await store.load().preferences.toolbarVisibility == .alwaysVisible)
+        try await store.save(.showDriftLines(false))
+        try Data(invalid.utf8).write(to: directory.appending(path: "cockpit.toolbarVisibility.json"))
+        let result = await store.load().preferences
+        #expect(result.toolbarVisibility == .alwaysVisible)
+        #expect(!result.showDriftLines)
+    }
+
+    @Test("Toolbar failed write retains durable and effective choice; Retry succeeds")
+    func toolbarSaveFailure() async throws {
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let controller = SettingsController(store: DiskSettingsStore(directory: directory, failNextSaves: 1))
+        await controller.bootstrap()
+        controller.change(.toolbarVisibility(.onMapTap))
+        await controller.waitForPendingChanges()
+        #expect(controller.preferences.toolbarVisibility == .alwaysVisible)
+        #expect(await DiskSettingsStore(directory: directory).load().preferences.toolbarVisibility == .alwaysVisible)
+        #expect(controller.failedAttempt?.change == .toolbarVisibility(.onMapTap))
+        controller.retry()
+        await controller.waitForPendingChanges()
+        #expect(controller.preferences.toolbarVisibility == .onMapTap)
+        #expect(await DiskSettingsStore(directory: directory).load().preferences.toolbarVisibility == .onMapTap)
+        #expect(controller.failedAttempt == nil)
     }
 
     @Test("Undo missing and invalid values default independently to five seconds", arguments: [

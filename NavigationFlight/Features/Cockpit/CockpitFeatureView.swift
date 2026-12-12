@@ -42,6 +42,7 @@ struct CockpitFeatureView: View {
     private let amendmentMode: () -> RouteAmendmentMode
     private let undoDuration: () -> UndoDuration
     private let destinationReporting: () -> DestinationReportingMode
+    private let toolbarVisibility: () -> CockpitToolbarVisibility
     private let checklistSelection: () -> StartChecklistSelection
     private let adapter = CockpitPresentationAdapter()
     private let locationService: AircraftLocationService
@@ -64,6 +65,7 @@ struct CockpitFeatureView: View {
         recordingCoordinator: FlightRecordingCoordinator,
         recordingLibrary: FlightRecordingLibrary,
         draftPersistence: AmendmentDraftPersistence? = nil,
+        toolbarVisibility: @escaping () -> CockpitToolbarVisibility = { .alwaysVisible },
         checklistSelection: @escaping () -> StartChecklistSelection = { .tzeKivun },
         amendmentMode: @escaping () -> RouteAmendmentMode,
         destinationReporting: @escaping () -> DestinationReportingMode = { .identifyThenReached },
@@ -75,6 +77,7 @@ struct CockpitFeatureView: View {
         shouldSimulateRecordingDegradation: Bool = false,
         onIntent: @escaping (CockpitFeatureIntent) -> Void
     ) {
+        self.toolbarVisibility = toolbarVisibility
         self.checklistSelection = checklistSelection
         self.amendmentMode = amendmentMode
         self.destinationReporting = destinationReporting
@@ -392,6 +395,7 @@ struct CockpitFeatureView: View {
                         flight: flight,
                         areDriftLinesVisible: state.areDriftLinesVisible,
                         destinationReporting: destinationReporting(),
+                        toolbarVisibility: toolbarVisibility(),
                         isSectionSelected: isSectionSelected,
                         chartCatalog: chartCatalog,
                         chartResources: chartResources,

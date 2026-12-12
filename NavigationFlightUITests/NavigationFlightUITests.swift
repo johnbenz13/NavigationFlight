@@ -9,6 +9,81 @@ import XCTest
 
 final class NavigationFlightUITests: ScopedUITestCase {
     @MainActor
+    func testIPadMapUnderlapRetainsCameraAcrossNativeNavigation() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launchCockpit(planData: try realFlightPlanData(named: "llhz-llmz"), fixtureEnvironment: [
+            "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1"
+        ])
+        dismissCockpitSidebar(in: app)
+        let map = app.descendants(matching: .any)["aviation-map"].firstMatch
+        XCTAssertEqual(map.frame.minY, 0, accuracy: 1)
+        let portraitBottom = map.frame.maxY
+        XCTAssertGreaterThan(app.buttons["amend-route"].frame.minY, tab(named: "Cockpit", in: app).frame.maxY)
+        captureEvidence("322 Ready portrait")
+        startAmendmentFixture(in: app)
+        _ = try settledCameraValues(of: map)
+        let renderer = try XCTUnwrap(rendererObservation(of: map)["renderer"] as? String)
+        // A real pan establishes manual ownership; native layout must not refit it.
+        map.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.5)).press(forDuration: 0.1,
+            thenDragTo: map.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.55)))
+        let camera = try settledCameraValues(of: map)
+        XCTAssertEqual(camera.last, 1)
+        let heading = try XCTUnwrap(app.descendants(matching: .any)["cockpit-heading"].label
+            .split(separator: ",").first { $0.contains("°") }).trimmingCharacters(in: .whitespaces)
+        let timer = app.descendants(matching: .any)["cockpit-time"]
+        XCTAssertTrue(timer.label.contains("Elapsed from leg start"))
+        captureEvidence("322 Active portrait")
+        for orientation in [UIDeviceOrientation.landscapeLeft, .portrait] {
+            XCUIDevice.shared.orientation = orientation
+            XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 4))
+            XCTAssertEqual(map.frame.minY, 0, accuracy: 1)
+            assertCamera(camera, remainsOn: map)
+            XCTAssertEqual(try rendererObservation(of: map)["renderer"] as? String, renderer)
+            XCTAssertTrue(app.descendants(matching: .any)["cockpit-heading"].label.contains(heading))
+            XCTAssertTrue(timer.label.contains("Elapsed from leg start"))
+            let sidebar = app.buttons["ToggleSideBar"]
+            XCTAssertTrue(sidebar.waitForExistence(timeout: 3))
+            sidebar.tap()
+            XCTAssertTrue(app.buttons["ToggleSidebar"].waitForExistence(timeout: 3))
+            assertCamera(camera, remainsOn: map)
+            XCTAssertEqual(try rendererObservation(of: map)["renderer"] as? String, renderer)
+            captureEvidence("322 \(orientation.isLandscape ? "landscape" : "portrait") sidebar open")
+            app.buttons["ToggleSidebar"].tap()
+            XCTAssertTrue(sidebar.waitForExistence(timeout: 3))
+            assertCamera(camera, remainsOn: map)
+            XCTAssertEqual(try rendererObservation(of: map)["renderer"] as? String, renderer)
+            captureEvidence("322 \(orientation.isLandscape ? "landscape" : "portrait") sidebar closed")
+        }
+        XCTAssertEqual(map.frame.maxY, portraitBottom, accuracy: 1, "No console overlap or bottom gap")
+        tab(named: "Flight Plans", in: app).tap()
+        XCTAssertTrue(app.staticTexts["No flight plans yet"].waitForExistence(timeout: 3))
+        captureEvidence("322 Flight Plans unchanged")
+        tab(named: "Cockpit", in: app).tap()
+        XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 3))
+        assertCamera(camera, remainsOn: map)
+        XCTAssertEqual(try rendererObservation(of: map)["renderer"] as? String, renderer)
+        XCTAssertTrue(timer.label.contains("Elapsed from leg start"))
+        XCTAssertFalse(app.buttons["start-leg"].exists)
+        // Explicit focus is still allowed after the layout-only transitions.
+        app.buttons["show-whole-active-leg"].tap()
+        _ = try settledCameraValues(of: map)
+        XCTAssertEqual(try cameraValues(of: map).last, 0)
+        let observation = try rendererObservation(of: map)
+        let top = try XCTUnwrap(observation["topUnderlap"] as? Double)
+        XCTAssertGreaterThan(top, 0)
+        let exclusions = try XCTUnwrap(observation["viewportExclusions"] as? [[Double]])
+        XCTAssertTrue(exclusions.contains { $0 == [0, 0, Double(map.frame.width), top] })
+        let attachment = XCTAttachment(data: try JSONSerialization.data(withJSONObject: observation,
+            options: [.prettyPrinted, .sortedKeys]), uniformTypeIdentifier: "public.json")
+        attachment.name = "322 measured viewport and exclusions"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        captureEvidence("322 explicit focus after roundtrip")
+    }
+
+    @MainActor
     func testPositionCheckApprovedMarkersPortrait() throws {
         XCUIDevice.shared.orientation = .portrait
         try verifyPositionCheckApprovedMarkers()

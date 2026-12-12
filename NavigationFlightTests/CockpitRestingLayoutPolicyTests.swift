@@ -11,8 +11,19 @@ struct CockpitRestingLayoutPolicyTests {
         )
 
         #expect(layout.composition == .lowerConsole)
-        #expect(layout.consoleExtent == 288)
-        #expect(layout.mapExtent == 858)
+        #expect(layout.consoleExtent == 264)
+        #expect(layout.mapExtent == 882)
+
+        let amendment = CockpitRestingLayoutPolicy.layout(for: .init(
+            width: 834, height: 1_146, horizontalSizeClass: .regular, isAmending: true
+        ))
+        #expect(amendment.consoleExtent == 288)
+        #expect(amendment.mapExtent == 858)
+
+        let regularPhone = CockpitRestingLayoutPolicy.layout(for: .init(
+            width: 834, height: 1_146, horizontalSizeClass: .regular, isPhone: true
+        ))
+        #expect(regularPhone.consoleExtent == 288)
     }
 
     @Test("iPad landscape uses the approved map and fixed side rail hierarchy")

@@ -1,0 +1,484 @@
+diff --git a/NavigationFlight/Features/Cockpit/CockpitView.swift b/NavigationFlight/Features/Cockpit/CockpitView.swift
+index ec12fc9..9df44bb 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitView.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitView.swift
+@@ -693,7 +693,10 @@ struct CockpitView: View {
+     private var cockpitContent: some View {
+         GeometryReader { geometry in
+             ZStack {
+-                restingCockpitLayout(in: geometry.size)
++                restingCockpitLayout(
++                    in: geometry.size,
++                    topUnderlap: UIDevice.current.userInterfaceIdiom == .pad ? geometry.safeAreaInsets.top : 0
++                )
+                     .onChange(of: geometry.size, initial: true) { _, size in
+                         if !isEditingAmendmentField { restingLayoutSize = size }
+                     }
+@@ -744,7 +747,7 @@ struct CockpitView: View {
+     }
+ 
+     @ViewBuilder
+-    private func restingCockpitLayout(in size: CGSize) -> some View {
++    private func restingCockpitLayout(in size: CGSize, topUnderlap: CGFloat) -> some View {
+         let layoutSize = isEditingAmendmentField ? restingLayoutSize ?? size : size
+         let layout = CockpitRestingLayoutPolicy.layout(
+             for: .init(
+@@ -759,7 +762,7 @@ struct CockpitView: View {
+ 
+         if dynamicTypeSize.isAccessibilitySize {
+             VStack(spacing: 0) {
+-                mapSurface(isLandscape: false, mapWidth: size.width)
++                mapSurface(isLandscape: false, mapWidth: size.width, topUnderlap: topUnderlap)
+                     .frame(width: size.width, height: layoutSize.height * 0.47)
+                 if let amendmentMapPresentation {
+                     amendmentConsole(amendmentMapPresentation, compact: true)
+@@ -773,49 +776,43 @@ struct CockpitView: View {
+                     .accessibilityIdentifier("compact-cockpit-console")
+                 }
+             }
+-        } else if layout.composition == .sideRail {
+-            HStack(spacing: 0) {
+-                mapSurface(isLandscape: true, mapWidth: layout.mapExtent)
+-                    .frame(width: layout.mapExtent)
++        } else {
++            // AnyLayout changes the arrangement without replacing the MapLibre view.
++            // Rotation/sidebar adaptation must not reset a manually owned camera.
++            let isSideRail = layout.composition == .sideRail
++            let arrangement = isSideRail
++                ? AnyLayout(HStackLayout(spacing: 0))
++                : AnyLayout(VStackLayout(spacing: 0))
++            let continuationExtent: CGFloat = !isPhoneConsoleCollapsed && offersFlightSummary && offersContinuation
++                ? (horizontalSizeClass == .compact ? 64 : 32) : 0
++            let retainedReportExtent = min(retainedCompactReportExtent + continuationExtent, layout.mapExtent)
++            let mapHeight = isSideRail ? size.height : layout.mapExtent - retainedReportExtent
++            let mapWidth = isSideRail ? layout.mapExtent : size.width
++            arrangement {
++                mapSurface(isLandscape: isSideRail, mapWidth: mapWidth, topUnderlap: topUnderlap)
++                    .frame(width: mapWidth, height: mapHeight)
+                 Group {
+                     if let amendmentMapPresentation {
+-                        amendmentConsole(amendmentMapPresentation, compact: true)
+-                    } else {
++                        amendmentConsole(amendmentMapPresentation, compact: isSideRail || horizontalSizeClass == .compact)
++                    } else if isSideRail {
+                         landscapeControlPanel
+-                    }
+-                }
+-                .frame(width: layout.consoleExtent)
+-                .frame(maxHeight: .infinity)
+-            }
+-        } else {
+-            VStack(spacing: 0) {
+-                let continuationExtent: CGFloat = !isPhoneConsoleCollapsed && offersFlightSummary && offersContinuation
+-                    ? (horizontalSizeClass == .compact ? 64 : 32) : 0
+-                let retainedReportExtent = min(retainedCompactReportExtent + continuationExtent, layout.mapExtent)
+-                let mapHeight = layout.mapExtent - retainedReportExtent
+-                mapSurface(isLandscape: false, mapWidth: size.width)
+-                    .frame(width: size.width, height: mapHeight)
+-                if let amendmentMapPresentation {
+-                    amendmentConsole(amendmentMapPresentation, compact: horizontalSizeClass == .compact)
+-                        .frame(height: size.height - mapHeight)
+-                } else if horizontalSizeClass == .compact {
+-                    Group {
++                    } else if horizontalSizeClass == .compact {
+                         if isPhoneConsoleCollapsed {
+                             collapsedPhoneControlPanel
+                         } else {
+                             compactControlPanel
+                         }
++                    } else {
++                        portraitControlPanel
+                     }
+-                        .frame(height: layout.consoleExtent + retainedReportExtent, alignment: .top)
+-                        .frame(maxWidth: .infinity)
+-                } else {
+-                    portraitControlPanel
+-                        .frame(height: layout.consoleExtent + continuationExtent, alignment: .top)
+-                        .frame(maxWidth: .infinity)
+-                        // Intrinsic content can exceed the resting extent slightly. Keep its
+-                        // background inside the console instead of painting over the map.
+-                        .clipped()
+                 }
++                .frame(
++                    width: isSideRail ? layout.consoleExtent : size.width,
++                    height: isSideRail ? size.height : size.height - mapHeight,
++                    alignment: .top
++                )
++                // Keep intrinsic content/background inside the console extent.
++                .clipped()
+             }
+         }
+     }
+@@ -916,7 +913,7 @@ struct CockpitView: View {
+         .background(Color(.systemBackground))
+     }
+ 
+-    private func mapSurface(isLandscape: Bool, mapWidth: CGFloat) -> some View {
++    private func mapSurface(isLandscape: Bool, mapWidth: CGFloat, topUnderlap: CGFloat) -> some View {
+         ZStack(alignment: .bottomLeading) {
+             TimelineView(.periodic(from: .now, by: 1)) { timeline in
+                 OfflineAviationMapView(
+@@ -952,7 +949,9 @@ struct CockpitView: View {
+                 showsCompass: !hasPilotPresentation,
+                 styleReloadStatusForUITests: $mapStyleReloadStatusForUITests,
+                 positionCheckCameraSession: positionCheckCameraSession,
+-                positionCheckMapExclusions: positionCheckMapExclusions,
++                positionCheckMapExclusions: positionCheckMapExclusions.map { $0.offsetBy(dx: 0, dy: topUnderlap) }
++                    + (topUnderlap > 0 ? [CGRect(x: 0, y: 0, width: mapWidth, height: topUnderlap)] : []),
++                topUnderlap: topUnderlap,
+                 positionCheckRestorationCommand: preparedPositionCheckRestoration,
+                 onPositionCheckRestored: { id in
+                     guard preparedPositionCheckRestoration?.id == id else { return }
+@@ -972,6 +971,8 @@ struct CockpitView: View {
+                                             rendererObservation: mapRendererObservationForUITests)
+                 .accessibilitySortPriority(90)
+             }
++            // Only the real renderer grows; overlays keep their safe-content origin.
++            .padding(.top, -topUnderlap)
+ #if DEBUG
+             if ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_STYLE_RELOAD"] == "1" {
+                 Button {
+@@ -1056,7 +1057,10 @@ struct CockpitView: View {
+         }
+         .coordinateSpace(.named("position-check-map"))
+         .onPreferenceChange(PositionCheckMapOcclusion.self) { positionCheckMapExclusions = $0 }
++        // Clip at the expanded map edge, retaining the exact console boundary.
++        .padding(.top, topUnderlap)
+         .clipped()
++        .padding(.top, -topUnderlap)
+ #if DEBUG
+         .overlay(alignment: .bottomTrailing) {
+             if let rasterProof {
+diff --git a/NavigationFlight/Map/OfflineAviationMapView.swift b/NavigationFlight/Map/OfflineAviationMapView.swift
+index ebf2a4e..a653d43 100644
+--- a/NavigationFlight/Map/OfflineAviationMapView.swift
++++ b/NavigationFlight/Map/OfflineAviationMapView.swift
+@@ -90,6 +90,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
+     let styleReloadStatusForUITests: Binding<String>?
+     let positionCheckCameraSession: PositionCheckMapCameraSession?
+     let positionCheckMapExclusions: [CGRect]
++    let topUnderlap: CGFloat
+     let positionCheckRestorationCommand: PositionCheckMapRestorationCommand?
+     let onPositionCheckRestored: (UUID) -> Void
+     let rendererObservationForUITests: Binding<String>?
+@@ -131,6 +132,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
+         styleReloadStatusForUITests: Binding<String>? = nil,
+         positionCheckCameraSession: PositionCheckMapCameraSession? = nil,
+         positionCheckMapExclusions: [CGRect] = [],
++        topUnderlap: CGFloat = 0,
+         positionCheckRestorationCommand: PositionCheckMapRestorationCommand? = nil,
+         onPositionCheckRestored: @escaping (UUID) -> Void = { _ in },
+         rendererObservationForUITests: Binding<String>? = nil
+@@ -171,6 +173,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
+         self.styleReloadStatusForUITests = styleReloadStatusForUITests
+         self.positionCheckCameraSession = positionCheckCameraSession
+         self.positionCheckMapExclusions = positionCheckMapExclusions
++        self.topUnderlap = topUnderlap
+         self.positionCheckRestorationCommand = positionCheckRestorationCommand
+         self.onPositionCheckRestored = onPositionCheckRestored
+         self.rendererObservationForUITests = rendererObservationForUITests
+@@ -254,6 +257,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
+ 
+     func updateUIView(_ mapView: MLNMapView, context: Context) {
+         mapView.showsCompassView = showsCompass
++        context.coordinator.topUnderlap = topUnderlap
+         context.coordinator.positionCheckMapExclusions = positionCheckMapExclusions
+         context.coordinator.positionCheckRestorationCommand = positionCheckRestorationCommand
+         context.coordinator.onPositionCheckRestored = onPositionCheckRestored
+@@ -298,6 +302,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
+         private weak var positionCheckMap: MLNMapView?
+         private var positionCheckSession: PositionCheckMapCameraSession?
+         var positionCheckMapExclusions: [CGRect] = []
++        var topUnderlap: CGFloat = 0
+         private(set) var positionCheckViewportResult: PositionCheckViewportPolicy.Result?
+         var positionCheckRestorationCommand: PositionCheckMapRestorationCommand?
+         var onPositionCheckRestored: (UUID) -> Void = { _ in }
+@@ -371,6 +376,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
+             }
+             let value: [String: Any] = [
+                 "renderer": rendererID.uuidString, "gpsMarker": marker,
++                "viewport": [map.bounds.width, map.bounds.height], "topUnderlap": topUnderlap,
+                 "camera": [map.centerCoordinate.latitude, map.centerCoordinate.longitude,
+                            map.zoomLevel, map.direction, map.camera.pitch, map.camera.altitude],
+                 "contentInset": edges(map.contentInset), "cameraEdgeInsets": edges(map.cameraEdgeInsets),
+@@ -1261,16 +1267,16 @@ struct OfflineAviationMapView: UIViewRepresentable {
+                 guard self.cameraRevision == revision, self.positionCheckSession?.revision == sessionRevision else { return }
+                 guard let mapView, self.canFitReplacementReview,
+                       case .replacementReview(let focus) = self.lastFocusRequest.mode else { return }
+-                let size = mapView.bounds.size
++                let size = CGSize(width: mapView.bounds.width, height: mapView.bounds.height - self.topUnderlap)
+                 guard size.width > 72, size.height > 36 else { return }
+-                self.fittedReplacementReview = (self.lastFocusRequest.id, size)
++                self.fittedReplacementReview = (self.lastFocusRequest.id, mapView.bounds.size)
+                 // Reserve label space even when the compact console changes the map height on entry.
+                 let bottom = min(focus.bottomPadding, (size.height - 36) / 2)
+                 let top = min(focus.topPadding, size.height - bottom - 36)
+                 let points = focus.coordinates.map(self.coordinate)
+                 mapView.setVisibleCoordinates(
+                     points, count: UInt(points.count),
+-                    edgePadding: UIEdgeInsets(top: top, left: 36, bottom: bottom, right: 36),
++                    edgePadding: UIEdgeInsets(top: top + self.topUnderlap, left: 36, bottom: bottom, right: 36),
+                     direction: mapView.direction, duration: 0,
+                     animationTimingFunction: nil, completionHandler: nil
+                 )
+@@ -1636,7 +1642,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
+                     // Fit the retained endpoints and reset the prior replacement bearing in one camera update.
+                     let endpoints = [coordinate(leg.from), coordinate(leg.to)]
+                     mapView.setVisibleCoordinates(
+-                        endpoints, count: UInt(endpoints.count), edgePadding: padding, direction: 0,
++                        endpoints, count: UInt(endpoints.count), edgePadding: paddingIncludingUnderlap(padding), direction: 0,
+                         duration: animated ? duration ?? 0.35 : 0,
+                         animationTimingFunction: nil, completionHandler: nil
+                     )
+@@ -1665,19 +1671,19 @@ struct OfflineAviationMapView: UIViewRepresentable {
+         private func focusAmendment(_ coordinates: [AviationMapCoordinate], on mapView: MLNMapView) {
+             let points = coordinates.map(coordinate)
+             let bottomPadding: CGFloat = 38
+-            let defaultTopPadding = min(150, mapView.bounds.height * 0.35)
++            let defaultTopPadding = min(150, (mapView.bounds.height - topUnderlap) * 0.35)
+             var topPadding = defaultTopPadding
+             if let overlay = amendmentOverlay, let pending = overlay.pending,
+                let departure = pending.activePartwayDeparture {
+                 let marker = RouteAmendmentMapOverlay.DepartureMarker(name: departure.name, traits: overlay.traitCollection)
+                 let requiredTopPadding = pending.departureHeaderInset + marker.anchor.y + 8
+-                let maximumTopPadding = max(defaultTopPadding, mapView.bounds.height - bottomPadding - 36)
++                let maximumTopPadding = max(defaultTopPadding, mapView.bounds.height - topUnderlap - bottomPadding - 36)
+                 topPadding = min(max(defaultTopPadding, requiredTopPadding), maximumTopPadding)
+             }
+             mapView.setVisibleCoordinates(
+                 points,
+                 count: UInt(points.count),
+-                edgePadding: UIEdgeInsets(top: topPadding, left: 36, bottom: bottomPadding, right: 48),
++                edgePadding: UIEdgeInsets(top: topPadding + topUnderlap, left: 36, bottom: bottomPadding, right: 48),
+                 direction: mapView.direction,
+                 duration: 0,
+                 animationTimingFunction: nil,
+@@ -1787,12 +1793,18 @@ struct OfflineAviationMapView: UIViewRepresentable {
+             )
+             mapView.setVisibleCoordinateBounds(
+                 bounds,
+-                edgePadding: padding,
++                edgePadding: paddingIncludingUnderlap(padding),
+                 animated: animated,
+                 completionHandler: nil
+             )
+         }
+ 
++        private func paddingIncludingUnderlap(_ padding: UIEdgeInsets) -> UIEdgeInsets {
++            var padding = padding
++            padding.top += topUnderlap
++            return padding
++        }
++
+         private func publishCameraOwnership(isUserControlled: Bool) {
+             let revision = cameraRevision
+             let sessionRevision = positionCheckSession?.revision
+@@ -1819,7 +1831,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
+             let camera = mapView.cameraThatFitsShape(
+                 shape,
+                 direction: direction,
+-                edgePadding: padding
++                edgePadding: paddingIncludingUnderlap(padding)
+             )
+             if animated, let duration {
+                 mapView.setCamera(
+@@ -1950,7 +1962,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
+         ) -> AviationMapCalloutOffset {
+             guard let destination = presentation.activeFocusTarget else { return proposed }
+             let anchor = mapView.convert(coordinate(destination), toPointTo: mapView)
+-            let bounds = mapView.bounds.inset(by: UIEdgeInsets(top: 125, left: 12, bottom: 12, right: 82))
++            let bounds = mapView.bounds.inset(by: UIEdgeInsets(top: 125 + topUnderlap, left: 12, bottom: 12, right: 82))
+             let halfWidth = size.width / 2
+             let halfHeight = size.height / 2
+             return AviationMapCalloutOffset(
+@@ -2046,12 +2058,12 @@ struct OfflineAviationMapView: UIViewRepresentable {
+         }
+ 
+         private func calloutUsableBounds(for size: CGSize, on mapView: MLNMapView) -> CGRect {
+-            let preferredTop: CGFloat = 125
++            let preferredTop: CGFloat = 125 + topUnderlap
+             let preferredRight: CGFloat = 82
+             let margin: CGFloat = 12
+             return mapView.bounds.inset(
+                 by: UIEdgeInsets(
+-                    top: size.height > mapView.bounds.height - preferredTop - margin ? margin : preferredTop,
++                    top: size.height > mapView.bounds.height - preferredTop - margin ? topUnderlap + margin : preferredTop,
+                     left: margin,
+                     bottom: margin,
+                     right: size.width > mapView.bounds.width - margin - preferredRight ? margin : preferredRight
+diff --git a/NavigationFlightUITests/NavigationFlightUITests.swift b/NavigationFlightUITests/NavigationFlightUITests.swift
+index 639ddf7..446bdcf 100644
+--- a/NavigationFlightUITests/NavigationFlightUITests.swift
++++ b/NavigationFlightUITests/NavigationFlightUITests.swift
+@@ -8,6 +8,81 @@
+ import XCTest
+ 
+ final class NavigationFlightUITests: ScopedUITestCase {
++    @MainActor
++    func testIPadMapUnderlapRetainsCameraAcrossNativeNavigation() throws {
++        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
++        XCUIDevice.shared.orientation = .portrait
++        defer { XCUIDevice.shared.orientation = .portrait }
++        let app = launchCockpit(planData: try realFlightPlanData(named: "llhz-llmz"), fixtureEnvironment: [
++            "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1"
++        ])
++        dismissCockpitSidebar(in: app)
++        let map = app.descendants(matching: .any)["aviation-map"].firstMatch
++        XCTAssertEqual(map.frame.minY, 0, accuracy: 1)
++        let portraitBottom = map.frame.maxY
++        XCTAssertGreaterThan(app.buttons["amend-route"].frame.minY, tab(named: "Cockpit", in: app).frame.maxY)
++        captureEvidence("322 Ready portrait")
++        startAmendmentFixture(in: app)
++        _ = try settledCameraValues(of: map)
++        let renderer = try XCTUnwrap(rendererObservation(of: map)["renderer"] as? String)
++        // A real pan establishes manual ownership; native layout must not refit it.
++        map.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.5)).press(forDuration: 0.1,
++            thenDragTo: map.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.55)))
++        let camera = try settledCameraValues(of: map)
++        XCTAssertEqual(camera.last, 1)
++        let heading = try XCTUnwrap(app.descendants(matching: .any)["cockpit-heading"].label
++            .split(separator: ",").first { $0.contains("°") }).trimmingCharacters(in: .whitespaces)
++        let timer = app.descendants(matching: .any)["cockpit-time"]
++        XCTAssertTrue(timer.label.contains("Elapsed from leg start"))
++        captureEvidence("322 Active portrait")
++        for orientation in [UIDeviceOrientation.landscapeLeft, .portrait] {
++            XCUIDevice.shared.orientation = orientation
++            XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 4))
++            XCTAssertEqual(map.frame.minY, 0, accuracy: 1)
++            assertCamera(camera, remainsOn: map)
++            XCTAssertEqual(try rendererObservation(of: map)["renderer"] as? String, renderer)
++            XCTAssertTrue(app.descendants(matching: .any)["cockpit-heading"].label.contains(heading))
++            XCTAssertTrue(timer.label.contains("Elapsed from leg start"))
++            let sidebar = app.buttons["ToggleSideBar"]
++            XCTAssertTrue(sidebar.waitForExistence(timeout: 3))
++            sidebar.tap()
++            XCTAssertTrue(app.buttons["ToggleSidebar"].waitForExistence(timeout: 3))
++            assertCamera(camera, remainsOn: map)
++            XCTAssertEqual(try rendererObservation(of: map)["renderer"] as? String, renderer)
++            captureEvidence("322 \(orientation.isLandscape ? "landscape" : "portrait") sidebar open")
++            app.buttons["ToggleSidebar"].tap()
++            XCTAssertTrue(sidebar.waitForExistence(timeout: 3))
++            assertCamera(camera, remainsOn: map)
++            XCTAssertEqual(try rendererObservation(of: map)["renderer"] as? String, renderer)
++            captureEvidence("322 \(orientation.isLandscape ? "landscape" : "portrait") sidebar closed")
++        }
++        XCTAssertEqual(map.frame.maxY, portraitBottom, accuracy: 1, "No console overlap or bottom gap")
++        tab(named: "Flight Plans", in: app).tap()
++        XCTAssertTrue(app.staticTexts["No flight plans yet"].waitForExistence(timeout: 3))
++        captureEvidence("322 Flight Plans unchanged")
++        tab(named: "Cockpit", in: app).tap()
++        XCTAssertTrue(app.buttons["waypoint-identified"].waitForExistence(timeout: 3))
++        assertCamera(camera, remainsOn: map)
++        XCTAssertEqual(try rendererObservation(of: map)["renderer"] as? String, renderer)
++        XCTAssertTrue(timer.label.contains("Elapsed from leg start"))
++        XCTAssertFalse(app.buttons["start-leg"].exists)
++        // Explicit focus is still allowed after the layout-only transitions.
++        app.buttons["show-whole-active-leg"].tap()
++        _ = try settledCameraValues(of: map)
++        XCTAssertEqual(try cameraValues(of: map).last, 0)
++        let observation = try rendererObservation(of: map)
++        let top = try XCTUnwrap(observation["topUnderlap"] as? Double)
++        XCTAssertGreaterThan(top, 0)
++        let exclusions = try XCTUnwrap(observation["viewportExclusions"] as? [[Double]])
++        XCTAssertTrue(exclusions.contains { $0 == [0, 0, Double(map.frame.width), top] })
++        let attachment = XCTAttachment(data: try JSONSerialization.data(withJSONObject: observation,
++            options: [.prettyPrinted, .sortedKeys]), uniformTypeIdentifier: "public.json")
++        attachment.name = "322 measured viewport and exclusions"
++        attachment.lifetime = .keepAlways
++        add(attachment)
++        captureEvidence("322 explicit focus after roundtrip")
++    }
++
+     @MainActor
+     func testPositionCheckApprovedMarkersPortrait() throws {
+         XCUIDevice.shared.orientation = .portrait
+diff --git a/NavigationFlightUITests/UITestInventory.swift b/NavigationFlightUITests/UITestInventory.swift
+index 44408bb..4e44e77 100644
+--- a/NavigationFlightUITests/UITestInventory.swift
++++ b/NavigationFlightUITests/UITestInventory.swift
+@@ -171,6 +171,7 @@ enum UITestInventory {
+         "NavigationFlightUITests/testGPXExportUsesTrackSpecificProgressCopy()",
+         "NavigationFlightUITests/testHeadingEditorInLandscape()",
+         "NavigationFlightUITests/testHeadingEditorPreservesPartialValuesAndCheck()",
++        "NavigationFlightUITests/testIPadMapUnderlapRetainsCameraAcrossNativeNavigation()",
+         "NavigationFlightUITests/testIdentifyThenReachPreservesActiveTimingAndCompletesFinalLeg()",
+         "NavigationFlightUITests/testImportedWindPlanLaunchesCockpitWithNoWindValuesAndNoModeSelector()",
+         "NavigationFlightUITests/testIncompleteFlightDetailOffersPartialExport()",
+diff --git a/Routine.xctestplan b/Routine.xctestplan
+index 95905bf..4df3ee6 100644
+--- a/Routine.xctestplan
++++ b/Routine.xctestplan
+@@ -204,6 +204,7 @@
+         "NavigationFlightUITests/testGPXExportUsesTrackSpecificProgressCopy()",
+         "NavigationFlightUITests/testHeadingEditorInLandscape()",
+         "NavigationFlightUITests/testHeadingEditorPreservesPartialValuesAndCheck()",
++        "NavigationFlightUITests/testIPadMapUnderlapRetainsCameraAcrossNativeNavigation()",
+         "NavigationFlightUITests/testIdentifyThenReachPreservesActiveTimingAndCompletesFinalLeg()",
+         "NavigationFlightUITests/testImportedWindPlanLaunchesCockpitWithNoWindValuesAndNoModeSelector()",
+         "NavigationFlightUITests/testIncompleteFlightDetailOffersPartialExport()",
+diff --git a/docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md b/docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md
+index b56d2ab..70b1b30 100644
+--- a/docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md
++++ b/docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md
+@@ -729,3 +729,15 @@ prompts. [Implementation evidence](../evidence/issue-321/README.md) records the
+ reviewed scope, runtime checks and exact design references. Human visual acceptance,
+ merge and issue closure remain pending. Chart selection/phase defaults (#323) and
+ iPad tab underlap (#322) remain future work; this candidate does not deliver them.
++
++## Story 3 implementation candidate · 2026-12-12
++
++[#322](https://github.com/johnbenz13/NavigationFlight/issues/322) implements
++CT-13's iPad map/tab region only. The real map grows into the measured top
++container inset, while controls and console retain safe-content geometry.
++Native sidebar-adaptable tabs and other app-section backgrounds remain unchanged;
++no mirrored chart extension or fixed tab-height constant is used. A stable
++layout arrangement retains the map renderer across portrait/landscape changes.
++See [candidate evidence and acceptance status](../evidence/issue-322/README.md).
++Human visual acceptance, merge and closure remain pending. Chart selection/default
++work in #323 is outside this slice.
+diff --git a/docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md b/docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md
+index ce2b9d3..e89e305 100644
+--- a/docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md
++++ b/docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md
+@@ -357,3 +357,20 @@ stays outside the expanded/collapsed branch. Existing timer and primary-action
+ builders provide Ready, Active, completed and summary behavior; secondary
+ continuation remains available after expansion. No Flight/recording contract or
+ map camera command is added. Human acceptance and merge remain pending.
++
++## Story 3 implementation candidate · 2026-12-12
++
++The [#322 candidate evidence](../evidence/issue-322/README.md) covers T-08.
++Cockpit reads its container's top safe-area inset on iPad and extends only the
++MapLibre surface by that amount. Its clip includes the extended top and retains
++the prior console boundary. Runtime inspection showed this removes the strip
++without any native bar-background override, so RootView, AppTabEnvironment,
++phone tabs and unrelated sections need no background changes.
++
++Safe-content overlay exclusions are translated into rendered-map coordinates;
++the top system-chrome region is also excluded from Position Check. Camera fits
++and callout bounds include the measured top extension. These geometry inputs do
++not issue camera commands on resize. `AnyLayout` switches between the lower
++console and side rail while keeping the map at one structural location, retaining
++its renderer and manual camera ownership. Existing map identity/Flight transitions
++remain the owners of intentional resets. Human visual acceptance remains pending.
+diff --git a/scripts/ui-test-inventory.json b/scripts/ui-test-inventory.json
+index a34acd8..0605fcf 100644
+--- a/scripts/ui-test-inventory.json
++++ b/scripts/ui-test-inventory.json
+@@ -1,6 +1,7 @@
+ {
+   "version": 1,
+   "tests": [
++    {"id": "NavigationFlightUITests/testIPadMapUnderlapRetainsCameraAcrossNativeNavigation()", "disposition": "routine", "requirement": "CT-07/12/13/14 T-08 real map top underlap, renderer/manual camera and Flight retention through native sidebar, iPad rotation and section roundtrip; measured viewport/exclusions", "helpers": ["assertCamera", "cameraValues", "dismissCockpitSidebar", "launchCockpit", "realFlightPlanData", "rendererObservation", "settledCameraValues", "startAmendmentFixture", "tab"], "coverageConditions": {"orientationBranches": true, "reduceMotion": false, "liveResize": false}},
+     {"id": "NavigationFlightUITests/testCollapsedPhoneConsoleRetainsCompletedSummaryAndContinuation()", "disposition": "routine", "requirement": "CT-06 completed summary primary remains available; continuation requires expansion", "helpers": ["assertPendingTapTarget", "completedSummaryPlanData", "dismissCockpitSidebar", "fixtureData", "launchCockpit", "oneLegPlanData", "startAmendmentFixture"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
+     {"id": "NavigationFlightUITests/testPhoneConsoleChoiceFailureRetryAndRelaunch()", "disposition": "routine", "requirement": "CT-06 durable explicit phone console choice, failed save and same-identity relaunch", "helpers": ["assertPendingTapTarget", "fixtureData", "launchCockpit", "oneLegPlanData", "tab"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
+     {"id": "NavigationFlightUITests/testCollapsedPhoneConsolePreservesProgressionCameraAndAmendment()", "disposition": "routine", "requirement": "CT-06/07 timer, state actions, renderer/camera continuity, checklist, amendment exit and recording confirmation", "helpers": ["assertCamera", "assertPendingTapTarget", "cameraValues", "closeStartChecklist", "fixtureData", "launchCockpit", "oneLegPlanData", "rendererObservation", "settledCameraValues"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
+@@ -366,7 +367,7 @@
+     {"id": "NavigationFlightUITests/testCockpitToolbarControlsAndLaterReadyAmendment()", "disposition": "routine", "requirement": "#320 CT-01/03/05/07: direct controls, 44pt targets, presentation invariants, later Ready pencil, Route input order/cancel/reopen", "helpers": ["assertPendingTapTarget", "dismissCockpitSidebar", "fixtureData", "launchCockpit", "oneLegPlanData", "reportDestinationReached", "startAmendmentFixture", "twoLegPlanData"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}}
+   ],
+   "reviewedMixedOrientationPaths": {"NavigationFlightUITests/testFreshLaunchShowsEmptyFlightPlans": "baedca5499b60a403bc39696b7e83fb641fbf75c622b008f06a499ff360d89c8", "NavigationFlightUITests/testCompletedSummaryDirectionalEndpointLabels": "cd6353bccff45bc9a4a651900d5f35cfab1e3488cb6296ed215be97444b5700e", "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence": "87658663ddc2684afb8965a38e7831d2394164566274e9c783e9c46433b384b2", "NavigationFlightUITests/testSingleDestinationActionModesApplyLiveAndSurviveRecovery": "b020492ab3a1e7052f35bee3b1c94cb59bb823a1bb75d1fb9bce0d87ac9172fc", "NavigationFlightUITests/testTabRoundTripAndRotationPreserveActiveFlight": "e7187831912156a0874c27593594f1e256732b9da0d563746439df51e8199699", "NavigationFlightUITests/testImportedWindPlanLaunchesCockpitWithNoWindValuesAndNoModeSelector": "78b84b1ca4bb7042c12e46dd7d7ca7dfc64fd26a9be010fa569160f04e4a3441", "NavigationFlightUITests/testManualAmendmentEntersCuesAndChecksWithoutChangingPilotValues": "44bb5d143e0f53c48e5145e020b0c5ccf965b9f5bddecd461c3bdf68eda61274", "NavigationFlightUITests/testAdaptiveCockpitKeepsOperationalActionsAvailableAcrossOrientations": "835204b059239b0e30458a4414d6c9b8b0ae4f9220b3545844e1f535319e2ee9", "NavigationFlightUITests/verifyAmendmentDebrief": "aeaceaef2ca4ff678020cc4d5d97600b4b38efc0c689b1be2014350e37d4bd61", "NavigationFlightUITests/verifySharedReviewActions": "98d1bba133d98cbd248df23d0a7c77a39aa897084f1f7f05c1f9fa9f870bf98f", "NavigationFlightUITests/verifySharedETAEditor": "80cb0d00686e5fe1c3544ac535a8a823cebfad9cf57a5f076623357f5421d595", "NavigationFlightUITests/verifyETAWheelsReconcileClampedInput": "486a5d29bf681de73d7562b93695411bca68b939bb82168fcc836d4b68bca5c6"},
+-  "reviewedSources": {"NavigationFlightUITests/NavigationFlightUITests.swift": "2875721be499dd26d0dc48d55961b421a3d973ce1b9e1c5821759956e2b3470f", "NavigationFlightUITests/CockpitChartsUITests.swift": "8ddd8be5a5ceefd51e8f1a19297bb814fc3e78f47aa858c75ab53380c584f8ae", "NavigationFlightUITests/ChartLibraryUITests.swift": "26f8a731729cfebe80c61c79ed2c55636a8b826cc27e3fd383bfac4f548ae9bb", "NavigationFlightUITests/AIPDownloadsUITests.swift": "85a9c92acef4e14f079a868299ad90f1ac6944fe2049d9f557ea9730a22b7e4e", "NavigationFlightUITests/ScopedUITestCase.swift": "4a955522071c948f627674ffe3e0c821c4937b3e6f5eac8bd44f7aaf7cb85a99", "NavigationFlightUITests/UITestScopePolicy.swift": "025772b148979b0a22e1b02397513ded3bd5c911d132ce029da00f5ca235efd8", "NavigationFlightUITests/NavigationMapDownloadsUITests.swift": "3e2112e06715ad9edad6dee40a56a00a7ec864e91018949ac2c2c3a298ae1e70"},
++  "reviewedSources": {"NavigationFlightUITests/NavigationFlightUITests.swift": "09c9a668c8c236fcf2119f6bd3e81d337740cc53269fffef157bedb4a6cc50eb", "NavigationFlightUITests/CockpitChartsUITests.swift": "8ddd8be5a5ceefd51e8f1a19297bb814fc3e78f47aa858c75ab53380c584f8ae", "NavigationFlightUITests/ChartLibraryUITests.swift": "26f8a731729cfebe80c61c79ed2c55636a8b826cc27e3fd383bfac4f548ae9bb", "NavigationFlightUITests/AIPDownloadsUITests.swift": "85a9c92acef4e14f079a868299ad90f1ac6944fe2049d9f557ea9730a22b7e4e", "NavigationFlightUITests/ScopedUITestCase.swift": "4a955522071c948f627674ffe3e0c821c4937b3e6f5eac8bd44f7aaf7cb85a99", "NavigationFlightUITests/UITestScopePolicy.swift": "025772b148979b0a22e1b02397513ded3bd5c911d132ce029da00f5ca235efd8", "NavigationFlightUITests/NavigationMapDownloadsUITests.swift": "3e2112e06715ad9edad6dee40a56a00a7ec864e91018949ac2c2c3a298ae1e70"},
+   "helperPaths": [
+     {"id": "NavigationFlightUITests/verifyPositionCheckApprovedMarkers", "disposition": "routine", "calls": ["fixtureData", "rendererObservation", "settledCameraValues", "verifyPositionCheckApprovedMarkers"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
+     {"id": "NavigationFlightUITests/verifyPositionCheckViewport", "disposition": "routine", "calls": ["fixtureData", "rendererObservation", "settledCameraValues", "verifyPositionCheckViewport"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},

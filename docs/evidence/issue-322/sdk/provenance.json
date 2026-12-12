@@ -1,0 +1,44 @@
+{
+  "originalResultBundle": "/private/tmp/issue-322-ipad-final.xcresult",
+  "attachments": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testIPadMapUnderlapRetainsCameraAcrossNativeNavigation()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "919FE9A2-80D7-4AC0-8311-69CC90EEFB06.json",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "322 measured viewport and exclusions_0_E8F86F6F-1C5F-4368-863C-56D410B6E7A1.json",
+        "timestamp": 1797072227.258
+      },
+      "sha256": "f48ecaea8a3bdd0e3023bd275948d95d57bb58bfa32b3fb9d5182d2762a2e619"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckViewportLandscape()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "E255B39B-897B-41ED-9DF1-CCB600D71AA2.json",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "311 offscreen landscape actual SDK observations_0_F80262D0-52CE-4D29-9487-27EB6D43AC15.json",
+        "timestamp": 1797072309.773
+      },
+      "sha256": "a30490aab212ef340757f63e51295879f3bd063cc21a021209a992cd2a79d5e8"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckViewportPortrait()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "197BD962-07A6-4D61-ABA7-9ACC0C14B568.json",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "311 offscreen portrait actual SDK observations_0_63A52ACD-F82A-4111-8AC9-2B17BE781EA8.json",
+        "timestamp": 1797072391.437
+      },
+      "sha256": "2a15124eaf37436c312d63f56cfa239a50be7a6b3ad9db295b506618ba0c995b"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "exportedAt": "2026-12-12T11:56:29.937616+00:00",
+  "originalResultBundle": "/private/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/D3B3B243-7CE7-45CD-B26C-20232EED5440/RunSomeTests/Test-NavigationFlight-2026.12.12_13-51-53-+0200.xcresult",
+  "resultInfoSHA256": "a09edec40a5312e599df39fe22bb4594a3cb813b12a9477b768305aa05ecd4f0",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 5,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1797076408.601,
+    "passedTests": 5,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1797076313.684,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 5
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "cdb2e2b7601912474de8b5063e3efa6fd30186d3",
+    "status": " M NavigationFlight/Features/Cockpit/CockpitRestingLayoutPolicy.swift\n M NavigationFlightTests/CockpitRestingLayoutPolicyTests.swift\n M docs/evidence/issue-322/scope.txt\n M docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md\n M docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md\n?? docs/evidence/issue-322/bottom-space/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testPositionCheckViewportPortrait()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "C66250C9-01B4-4D6D-B988-569B3E636AC3.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "311 offscreen portrait active_0_4ACDFBD4-4BE8-4479-A5E3-FC4508F9E83D.png",
+        "timestamp": 1797076396.122
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "6a251f94244bfe87c716e610625592e3697f7553c1c2b8f5691f7348d3723d71"
+    }
+  ]
+}

@@ -171,6 +171,7 @@ enum UITestInventory {
         "NavigationFlightUITests/testGPXExportUsesTrackSpecificProgressCopy()",
         "NavigationFlightUITests/testHeadingEditorInLandscape()",
         "NavigationFlightUITests/testHeadingEditorPreservesPartialValuesAndCheck()",
+        "NavigationFlightUITests/testIPadMapUnderlapRetainsCameraAcrossNativeNavigation()",
         "NavigationFlightUITests/testIdentifyThenReachPreservesActiveTimingAndCompletesFinalLeg()",
         "NavigationFlightUITests/testImportedWindPlanLaunchesCockpitWithNoWindValuesAndNoModeSelector()",
         "NavigationFlightUITests/testIncompleteFlightDetailOffersPartialExport()",

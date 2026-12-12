@@ -1,0 +1,385 @@
+{
+  "active" : {
+    "annotations" : [
+      "EndpointAnnotation\/32.11027777999999\/34.7625",
+      "EndpointAnnotation\/32.21055555999999\/34.80722222",
+      "MinuteLabelAnnotation\/32.116910940544734\/34.76545827914397",
+      "MinuteLabelAnnotation\/32.163733250272365\/34.786340249571985"
+    ],
+    "calloutFrames" : [
+
+    ],
+    "camera" : [
+      32.160418636264147,
+      34.784848806268826,
+      8.9687048339841358,
+      200.69604323874748,
+      0,
+      217423.42685603737
+    ],
+    "cameraEdgeInsets" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "contentInset" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "gpsMarker" : {
+      "alignment" : "map",
+      "kind" : "directional",
+      "point" : [
+        719.99859961902291,
+        441.02495403615444
+      ],
+      "size" : [
+        40,
+        40
+      ],
+      "trueCourse" : 200.48406313321965
+    },
+    "gpsSources" : [
+
+    ],
+    "manualOverride" : false,
+    "renderer" : "041FA1B7-1FCE-43AD-BB0E-2503CCB165B2",
+    "topUnderlap" : 96,
+    "userControlled" : false,
+    "viewport" : [
+      834,
+      881
+    ],
+    "viewportExclusions" : [
+      [
+        764,
+        104,
+        50,
+        296
+      ],
+      [
+        20,
+        176,
+        284,
+        73
+      ],
+      [
+        0,
+        821,
+        834,
+        48
+      ],
+      [
+        0,
+        0,
+        834,
+        96
+      ]
+    ],
+    "viewportResult" : "unchanged",
+    "viewportSetters" : 1
+  },
+  "manual" : {
+    "annotations" : [
+      "EndpointAnnotation\/32.11027777999999\/34.7625",
+      "EndpointAnnotation\/32.21055555999999\/34.80722222",
+      "MinuteLabelAnnotation\/32.116910940544734\/34.76545827914397",
+      "MinuteLabelAnnotation\/32.163733250272365\/34.786340249571985"
+    ],
+    "calloutFrames" : [
+
+    ],
+    "camera" : [
+      32.027105126546275,
+      34.921720701427375,
+      8.9687048339841358,
+      200.69604323874748,
+      0,
+      217740.92739609661
+    ],
+    "cameraEdgeInsets" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "contentInset" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "gpsMarker" : {
+      "alignment" : "map",
+      "kind" : "directional",
+      "point" : [
+        850.85828484051888,
+        510.82251544831786
+      ],
+      "size" : [
+        40,
+        40
+      ],
+      "trueCourse" : 200.4839029692688
+    },
+    "gpsSources" : [
+
+    ],
+    "manualOverride" : true,
+    "renderer" : "041FA1B7-1FCE-43AD-BB0E-2503CCB165B2",
+    "topUnderlap" : 96,
+    "userControlled" : true,
+    "viewport" : [
+      834,
+      881
+    ],
+    "viewportExclusions" : [
+      [
+        764,
+        104,
+        50,
+        296
+      ],
+      [
+        20,
+        176,
+        284,
+        73
+      ],
+      [
+        0,
+        821,
+        834,
+        48
+      ],
+      [
+        0,
+        0,
+        834,
+        96
+      ]
+    ],
+    "viewportResult" : "unchanged",
+    "viewportSetters" : 1
+  },
+  "original" : {
+    "annotations" : [
+      "EndpointAnnotation\/32.11027777999999\/34.7625",
+      "EndpointAnnotation\/32.21055555999999\/34.80722222",
+      "MinuteLabelAnnotation\/32.116910940544734\/34.76545827914397",
+      "MinuteLabelAnnotation\/32.163733250272365\/34.786340249571985"
+    ],
+    "calloutFrames" : [
+
+    ],
+    "camera" : [
+      32.160418636264147,
+      34.784848806268855,
+      10.5,
+      200.69604323874748,
+      0,
+      75221.252283345108
+    ],
+    "cameraEdgeInsets" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "contentInset" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "gpsMarker" : {
+
+    },
+    "gpsSources" : [
+
+    ],
+    "manualOverride" : false,
+    "renderer" : "041FA1B7-1FCE-43AD-BB0E-2503CCB165B2",
+    "topUnderlap" : 96,
+    "userControlled" : false,
+    "viewport" : [
+      834,
+      881
+    ],
+    "viewportExclusions" : [
+      [
+        764,
+        104,
+        50,
+        296
+      ],
+      [
+        0,
+        821,
+        834,
+        48
+      ],
+      [
+        0,
+        0,
+        834,
+        96
+      ]
+    ],
+    "viewportResult" : "none",
+    "viewportSetters" : 0
+  },
+  "restarted" : {
+    "annotations" : [
+      "EndpointAnnotation\/32.11027777999999\/34.7625",
+      "EndpointAnnotation\/32.21055555999999\/34.80722222",
+      "MinuteLabelAnnotation\/32.116910940544734\/34.76545827914397",
+      "MinuteLabelAnnotation\/32.163733250272365\/34.786340249571985"
+    ],
+    "calloutFrames" : [
+
+    ],
+    "camera" : [
+      32.027105126546275,
+      34.921720701427375,
+      8.9687048339841358,
+      200.69604323874748,
+      0,
+      217740.92739609661
+    ],
+    "cameraEdgeInsets" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "contentInset" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "gpsMarker" : {
+      "alignment" : "map",
+      "kind" : "directional",
+      "point" : [
+        850.85657036250348,
+        510.35959387351585
+      ],
+      "size" : [
+        40,
+        40
+      ],
+      "trueCourse" : 200.48378480496839
+    },
+    "gpsSources" : [
+
+    ],
+    "manualOverride" : true,
+    "renderer" : "041FA1B7-1FCE-43AD-BB0E-2503CCB165B2",
+    "topUnderlap" : 96,
+    "userControlled" : true,
+    "viewport" : [
+      834,
+      881
+    ],
+    "viewportExclusions" : [
+      [
+        764,
+        104,
+        50,
+        296
+      ],
+      [
+        20,
+        176,
+        284,
+        73
+      ],
+      [
+        0,
+        821,
+        834,
+        48
+      ],
+      [
+        0,
+        0,
+        834,
+        96
+      ]
+    ],
+    "viewportResult" : "unchanged",
+    "viewportSetters" : 1
+  },
+  "restored" : {
+    "annotations" : [
+      "EndpointAnnotation\/32.11027777999999\/34.7625",
+      "EndpointAnnotation\/32.21055555999999\/34.80722222",
+      "MinuteLabelAnnotation\/32.116910940544734\/34.76545827914397",
+      "MinuteLabelAnnotation\/32.163733250272365\/34.786340249571985"
+    ],
+    "calloutFrames" : [
+
+    ],
+    "camera" : [
+      32.160418636264147,
+      34.784848806268855,
+      10.5,
+      200.69604323874748,
+      0,
+      75221.252283345108
+    ],
+    "cameraEdgeInsets" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "contentInset" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "gpsMarker" : {
+
+    },
+    "gpsSources" : [
+
+    ],
+    "manualOverride" : false,
+    "renderer" : "041FA1B7-1FCE-43AD-BB0E-2503CCB165B2",
+    "topUnderlap" : 96,
+    "userControlled" : false,
+    "viewport" : [
+      834,
+      881
+    ],
+    "viewportExclusions" : [
+      [
+        764,
+        104,
+        50,
+        296
+      ],
+      [
+        0,
+        821,
+        834,
+        48
+      ],
+      [
+        0,
+        0,
+        834,
+        96
+      ]
+    ],
+    "viewportResult" : "unchanged",
+    "viewportSetters" : 1
+  }
+}

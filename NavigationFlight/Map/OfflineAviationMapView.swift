@@ -90,6 +90,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
     let styleReloadStatusForUITests: Binding<String>?
     let positionCheckCameraSession: PositionCheckMapCameraSession?
     let positionCheckMapExclusions: [CGRect]
+    let topUnderlap: CGFloat
     let positionCheckRestorationCommand: PositionCheckMapRestorationCommand?
     let onPositionCheckRestored: (UUID) -> Void
     let rendererObservationForUITests: Binding<String>?
@@ -131,6 +132,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
         styleReloadStatusForUITests: Binding<String>? = nil,
         positionCheckCameraSession: PositionCheckMapCameraSession? = nil,
         positionCheckMapExclusions: [CGRect] = [],
+        topUnderlap: CGFloat = 0,
         positionCheckRestorationCommand: PositionCheckMapRestorationCommand? = nil,
         onPositionCheckRestored: @escaping (UUID) -> Void = { _ in },
         rendererObservationForUITests: Binding<String>? = nil
@@ -171,6 +173,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
         self.styleReloadStatusForUITests = styleReloadStatusForUITests
         self.positionCheckCameraSession = positionCheckCameraSession
         self.positionCheckMapExclusions = positionCheckMapExclusions
+        self.topUnderlap = topUnderlap
         self.positionCheckRestorationCommand = positionCheckRestorationCommand
         self.onPositionCheckRestored = onPositionCheckRestored
         self.rendererObservationForUITests = rendererObservationForUITests
@@ -254,6 +257,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
 
     func updateUIView(_ mapView: MLNMapView, context: Context) {
         mapView.showsCompassView = showsCompass
+        context.coordinator.topUnderlap = topUnderlap
         context.coordinator.positionCheckMapExclusions = positionCheckMapExclusions
         context.coordinator.positionCheckRestorationCommand = positionCheckRestorationCommand
         context.coordinator.onPositionCheckRestored = onPositionCheckRestored
@@ -298,6 +302,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
         private weak var positionCheckMap: MLNMapView?
         private var positionCheckSession: PositionCheckMapCameraSession?
         var positionCheckMapExclusions: [CGRect] = []
+        var topUnderlap: CGFloat = 0
         private(set) var positionCheckViewportResult: PositionCheckViewportPolicy.Result?
         var positionCheckRestorationCommand: PositionCheckMapRestorationCommand?
         var onPositionCheckRestored: (UUID) -> Void = { _ in }
@@ -371,6 +376,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
             }
             let value: [String: Any] = [
                 "renderer": rendererID.uuidString, "gpsMarker": marker,
+                "viewport": [map.bounds.width, map.bounds.height], "topUnderlap": topUnderlap,
                 "camera": [map.centerCoordinate.latitude, map.centerCoordinate.longitude,
                            map.zoomLevel, map.direction, map.camera.pitch, map.camera.altitude],
                 "contentInset": edges(map.contentInset), "cameraEdgeInsets": edges(map.cameraEdgeInsets),
@@ -1261,16 +1267,16 @@ struct OfflineAviationMapView: UIViewRepresentable {
                 guard self.cameraRevision == revision, self.positionCheckSession?.revision == sessionRevision else { return }
                 guard let mapView, self.canFitReplacementReview,
                       case .replacementReview(let focus) = self.lastFocusRequest.mode else { return }
-                let size = mapView.bounds.size
+                let size = CGSize(width: mapView.bounds.width, height: mapView.bounds.height - self.topUnderlap)
                 guard size.width > 72, size.height > 36 else { return }
-                self.fittedReplacementReview = (self.lastFocusRequest.id, size)
+                self.fittedReplacementReview = (self.lastFocusRequest.id, mapView.bounds.size)
                 // Reserve label space even when the compact console changes the map height on entry.
                 let bottom = min(focus.bottomPadding, (size.height - 36) / 2)
                 let top = min(focus.topPadding, size.height - bottom - 36)
                 let points = focus.coordinates.map(self.coordinate)
                 mapView.setVisibleCoordinates(
                     points, count: UInt(points.count),
-                    edgePadding: UIEdgeInsets(top: top, left: 36, bottom: bottom, right: 36),
+                    edgePadding: UIEdgeInsets(top: top + self.topUnderlap, left: 36, bottom: bottom, right: 36),
                     direction: mapView.direction, duration: 0,
                     animationTimingFunction: nil, completionHandler: nil
                 )
@@ -1636,7 +1642,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
                     // Fit the retained endpoints and reset the prior replacement bearing in one camera update.
                     let endpoints = [coordinate(leg.from), coordinate(leg.to)]
                     mapView.setVisibleCoordinates(
-                        endpoints, count: UInt(endpoints.count), edgePadding: padding, direction: 0,
+                        endpoints, count: UInt(endpoints.count), edgePadding: paddingIncludingUnderlap(padding), direction: 0,
                         duration: animated ? duration ?? 0.35 : 0,
                         animationTimingFunction: nil, completionHandler: nil
                     )
@@ -1665,19 +1671,19 @@ struct OfflineAviationMapView: UIViewRepresentable {
         private func focusAmendment(_ coordinates: [AviationMapCoordinate], on mapView: MLNMapView) {
             let points = coordinates.map(coordinate)
             let bottomPadding: CGFloat = 38
-            let defaultTopPadding = min(150, mapView.bounds.height * 0.35)
+            let defaultTopPadding = min(150, (mapView.bounds.height - topUnderlap) * 0.35)
             var topPadding = defaultTopPadding
             if let overlay = amendmentOverlay, let pending = overlay.pending,
                let departure = pending.activePartwayDeparture {
                 let marker = RouteAmendmentMapOverlay.DepartureMarker(name: departure.name, traits: overlay.traitCollection)
                 let requiredTopPadding = pending.departureHeaderInset + marker.anchor.y + 8
-                let maximumTopPadding = max(defaultTopPadding, mapView.bounds.height - bottomPadding - 36)
+                let maximumTopPadding = max(defaultTopPadding, mapView.bounds.height - topUnderlap - bottomPadding - 36)
                 topPadding = min(max(defaultTopPadding, requiredTopPadding), maximumTopPadding)
             }
             mapView.setVisibleCoordinates(
                 points,
                 count: UInt(points.count),
-                edgePadding: UIEdgeInsets(top: topPadding, left: 36, bottom: bottomPadding, right: 48),
+                edgePadding: UIEdgeInsets(top: topPadding + topUnderlap, left: 36, bottom: bottomPadding, right: 48),
                 direction: mapView.direction,
                 duration: 0,
                 animationTimingFunction: nil,
@@ -1787,10 +1793,16 @@ struct OfflineAviationMapView: UIViewRepresentable {
             )
             mapView.setVisibleCoordinateBounds(
                 bounds,
-                edgePadding: padding,
+                edgePadding: paddingIncludingUnderlap(padding),
                 animated: animated,
                 completionHandler: nil
             )
+        }
+
+        private func paddingIncludingUnderlap(_ padding: UIEdgeInsets) -> UIEdgeInsets {
+            var padding = padding
+            padding.top += topUnderlap
+            return padding
         }
 
         private func publishCameraOwnership(isUserControlled: Bool) {
@@ -1819,7 +1831,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
             let camera = mapView.cameraThatFitsShape(
                 shape,
                 direction: direction,
-                edgePadding: padding
+                edgePadding: paddingIncludingUnderlap(padding)
             )
             if animated, let duration {
                 mapView.setCamera(
@@ -1950,7 +1962,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
         ) -> AviationMapCalloutOffset {
             guard let destination = presentation.activeFocusTarget else { return proposed }
             let anchor = mapView.convert(coordinate(destination), toPointTo: mapView)
-            let bounds = mapView.bounds.inset(by: UIEdgeInsets(top: 125, left: 12, bottom: 12, right: 82))
+            let bounds = mapView.bounds.inset(by: UIEdgeInsets(top: 125 + topUnderlap, left: 12, bottom: 12, right: 82))
             let halfWidth = size.width / 2
             let halfHeight = size.height / 2
             return AviationMapCalloutOffset(
@@ -2046,12 +2058,12 @@ struct OfflineAviationMapView: UIViewRepresentable {
         }
 
         private func calloutUsableBounds(for size: CGSize, on mapView: MLNMapView) -> CGRect {
-            let preferredTop: CGFloat = 125
+            let preferredTop: CGFloat = 125 + topUnderlap
             let preferredRight: CGFloat = 82
             let margin: CGFloat = 12
             return mapView.bounds.inset(
                 by: UIEdgeInsets(
-                    top: size.height > mapView.bounds.height - preferredTop - margin ? margin : preferredTop,
+                    top: size.height > mapView.bounds.height - preferredTop - margin ? topUnderlap + margin : preferredTop,
                     left: margin,
                     bottom: margin,
                     right: size.width > mapView.bounds.width - margin - preferredRight ? margin : preferredRight

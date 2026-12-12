@@ -1,0 +1,88 @@
+diff --git a/NavigationFlight/Features/Cockpit/CockpitRestingLayoutPolicy.swift b/NavigationFlight/Features/Cockpit/CockpitRestingLayoutPolicy.swift
+index bd30d42..b4d4cf5 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitRestingLayoutPolicy.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitRestingLayoutPolicy.swift
+@@ -45,7 +45,8 @@ struct CockpitRestingLayoutPolicy: Equatable, Sendable {
+             )
+         }
+ 
+-        let consoleExtent: CGFloat = 288
++        // Keep amendment workspace capacity; reclaim unused normal-console bottom space.
++        let consoleExtent: CGFloat = context.isPhone || context.isAmending ? 288 : 264
+         return CockpitRestingLayoutPolicy(
+             composition: .lowerConsole,
+             mapExtent: max(0, context.height - consoleExtent),
+diff --git a/NavigationFlightTests/CockpitRestingLayoutPolicyTests.swift b/NavigationFlightTests/CockpitRestingLayoutPolicyTests.swift
+index d9624ab..9d4af7c 100644
+--- a/NavigationFlightTests/CockpitRestingLayoutPolicyTests.swift
++++ b/NavigationFlightTests/CockpitRestingLayoutPolicyTests.swift
+@@ -11,8 +11,19 @@ struct CockpitRestingLayoutPolicyTests {
+         )
+ 
+         #expect(layout.composition == .lowerConsole)
+-        #expect(layout.consoleExtent == 288)
+-        #expect(layout.mapExtent == 858)
++        #expect(layout.consoleExtent == 264)
++        #expect(layout.mapExtent == 882)
++
++        let amendment = CockpitRestingLayoutPolicy.layout(for: .init(
++            width: 834, height: 1_146, horizontalSizeClass: .regular, isAmending: true
++        ))
++        #expect(amendment.consoleExtent == 288)
++        #expect(amendment.mapExtent == 858)
++
++        let regularPhone = CockpitRestingLayoutPolicy.layout(for: .init(
++            width: 834, height: 1_146, horizontalSizeClass: .regular, isPhone: true
++        ))
++        #expect(regularPhone.consoleExtent == 288)
+     }
+ 
+     @Test("iPad landscape uses the approved map and fixed side rail hierarchy")
+diff --git a/docs/evidence/issue-322/scope.txt b/docs/evidence/issue-322/scope.txt
+index 164368b..4bf4cab 100644
+--- a/docs/evidence/issue-322/scope.txt
++++ b/docs/evidence/issue-322/scope.txt
+@@ -6,3 +6,4 @@ Old mixed requirements: retain default-size cockpit usability, supersede nondefa
+ Skills: navigation-flight-implement; Figma design-to-code/swiftui, swiftui-pro, device-interaction at relevant phases. Exact tests pending inspection of bodies/helpers before execution.
+ Unresolved decisions: none. Human visual acceptance reserved for owner.
+ Selected exact Routine checks after body/helper inspection: CockpitRestingLayoutPolicyTests (4), PositionCheckViewportPolicyTests (6); NavigationFlightUITests/testIPadMapUnderlapRetainsCameraAcrossNativeNavigation (new, iPad entry guard); testPositionCheckViewportPortrait and testPositionCheckViewportLandscape (guarded iPad, on-track/visible/offscreen, manual override and restore); phone testCompactRestingCockpitKeepsMapAndOperationalScanVisibleWithoutScrolling, testTabRoundTripAndRotationPreserveActiveFlight (rotation guarded by idiom), testFrequencyPlanDisclosureOpensAndClosesWithoutReplacingRestingReferences. All launch through default-size policy, no speech/audit execution. startAmendmentFixture only disables inherited worker speech for touch setup; no audit.
++Owner revision 2026-12-12: attached 13:50:12 screenshot, "Looks great ... too much space ... bottom of the iPad ... reduce it a little" authorizes trimming normal portrait iPad console. Candidate: 24pt reduction, 288→264; row spacing/control sizes unchanged, map gains24. This supersedes only the earlier fixed288 normal portrait presentation. Amendment remains288, landscape370 and phone unchanged. Required reruns: layout policy suite, native-navigation underlap UI scenario, portrait Position Check viewport UI, Xcode build and live Ready/Active portrait inspection with landscape preservation. Previous phone/landscape Position Check evidence remains applicable to unchanged branches. Final candidate visual acceptance pending owner; record revised target/accepted variation in plan/evidence and subsequent Figma closeout.
+diff --git a/docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md b/docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md
+index 70b1b30..933f823 100644
+--- a/docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md
++++ b/docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md
+@@ -741,3 +741,17 @@ layout arrangement retains the map renderer across portrait/landscape changes.
+ See [candidate evidence and acceptance status](../evidence/issue-322/README.md).
+ Human visual acceptance, merge and closure remain pending. Chart selection/default
+ work in #323 is outside this slice.
++
++### Owner revision: trim portrait console bottom space · 2026-12-12
++
++John reviewed the #322 running candidate (“Looks great”) and requested a small
++reduction in the space below the last console row in his 13:50:12 screenshot.
++This authorizes a scoped change to CT-14's previously preserved normal iPad
++portrait footprint: the candidate uses 264pt instead of 288pt, reclaiming24pt for
++the map while preserving existing row gaps, control sizes and bottom padding.
++The amendment console remains288pt, landscape side rail370pt and phone unchanged.
++The 288pt normal-portrait footprint in Figma309:135 is superseded only by this
++requested trim; other approved regions and historical approval remain intact.
++[Revision evidence](../evidence/issue-322/bottom-space/README.md) records the
++candidate and pending final owner visual acceptance. Reconcile this accepted
++variation in the named Figma iteration during the recorded closeout.
+diff --git a/docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md b/docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md
+index e89e305..f03ce99 100644
+--- a/docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md
++++ b/docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md
+@@ -374,3 +374,12 @@ not issue camera commands on resize. `AnyLayout` switches between the lower
+ console and side rail while keeping the map at one structural location, retaining
+ its renderer and manual camera ownership. Existing map identity/Flight transitions
+ remain the owners of intentional resets. Human visual acceptance remains pending.
++
++### Owner revision: portrait console extent · 2026-12-12
++
++John requested reducing unused bottom console space after inspecting #322.
++CockpitRestingLayoutPolicy now allocates264pt for the normal regular-width lower
++console, preserving288pt for amendment. Map height uses the released24pt through
++the existing measured layout; instrument/action builders, row spacing, bottom
++padding, phone policy and landscape side rail are unchanged. The policy test
++checks both normal and amendment extents. See the [revision ledger](../evidence/issue-322/bottom-space/README.md).

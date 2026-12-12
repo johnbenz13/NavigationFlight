@@ -729,3 +729,29 @@ prompts. [Implementation evidence](../evidence/issue-321/README.md) records the
 reviewed scope, runtime checks and exact design references. Human visual acceptance,
 merge and issue closure remain pending. Chart selection/phase defaults (#323) and
 iPad tab underlap (#322) remain future work; this candidate does not deliver them.
+
+## Story 3 implementation candidate · 2026-12-12
+
+[#322](https://github.com/johnbenz13/NavigationFlight/issues/322) implements
+CT-13's iPad map/tab region only. The real map grows into the measured top
+container inset, while controls and console retain safe-content geometry.
+Native sidebar-adaptable tabs and other app-section backgrounds remain unchanged;
+no mirrored chart extension or fixed tab-height constant is used. A stable
+layout arrangement retains the map renderer across portrait/landscape changes.
+See [candidate evidence and acceptance status](../evidence/issue-322/README.md).
+Human visual acceptance, merge and closure remain pending. Chart selection/default
+work in #323 is outside this slice.
+
+### Owner revision: trim portrait console bottom space · 2026-12-12
+
+John reviewed the #322 running candidate (“Looks great”) and requested a small
+reduction in the space below the last console row in his 13:50:12 screenshot.
+This authorizes a scoped change to CT-14's previously preserved normal iPad
+portrait footprint: the candidate uses 264pt instead of 288pt, reclaiming24pt for
+the map while preserving existing row gaps, control sizes and bottom padding.
+The amendment console remains288pt, landscape side rail370pt and phone unchanged.
+The 288pt normal-portrait footprint in Figma309:135 is superseded only by this
+requested trim; other approved regions and historical approval remain intact.
+[Revision evidence](../evidence/issue-322/bottom-space/README.md) records the
+candidate and pending final owner visual acceptance. Reconcile this accepted
+variation in the named Figma iteration during the recorded closeout.

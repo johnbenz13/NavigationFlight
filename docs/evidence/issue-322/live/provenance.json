@@ -1,0 +1,47 @@
+{
+  "sourceBase": "278d4017dd58b64a00389663819c8fe4862a5a98",
+  "sourcePatch": "../ipad/source.patch",
+  "settings": "default size, full screen, iPad portrait/landscape and iPhone16 Pro portrait",
+  "files": [
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/D3B3B243-7CE7-45CD-B26C-20232EED5440/DeviceInteractionSynthesize/issue-322-phone-12_50_27_437-screenshot.png",
+      "retained": "phone-active.png",
+      "sha256": "91d365824fffd54a9c812874ba10f636fca01ff10cc83e70d4d9fa7c41b5630e"
+    },
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/D3B3B243-7CE7-45CD-B26C-20232EED5440/DeviceInteractionSynthesize/issue-322-phone-12_50_27_437-hierarchy.txt",
+      "retained": "phone-active.txt",
+      "sha256": "b7ba36daeb78dcf031536e87c6c2406629e9dab00223d2cd86f887cc96cacf93"
+    },
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/D3B3B243-7CE7-45CD-B26C-20232EED5440/DeviceInteractionSynthesize/issue-322-phone-12_50_35_691-screenshot.png",
+      "retained": "phone-flight-plans.png",
+      "sha256": "91b7626303c8d7e1d8febf2c16cb5e7e180cd7f73571640815267e094fee3f50"
+    },
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/D3B3B243-7CE7-45CD-B26C-20232EED5440/DeviceInteractionSynthesize/issue-322-phone-12_50_35_691-hierarchy.txt",
+      "retained": "phone-flight-plans.txt",
+      "sha256": "7ffca495103754e7a665cf3d78db026f2b8f531b0c061560ca30023073af05a4"
+    },
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/D3B3B243-7CE7-45CD-B26C-20232EED5440/DeviceInteractionSynthesize/issue-322-12_35_24_921-hierarchy.txt",
+      "retained": "baseline-portrait.txt",
+      "sha256": "2fa9140d6f4715b243ffaf3cfcb5cf7aafd190b362e4859a48005ced54a22f71"
+    },
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/D3B3B243-7CE7-45CD-B26C-20232EED5440/DeviceInteractionSynthesize/issue-322-12_35_33_198-hierarchy.txt",
+      "retained": "baseline-landscape.txt",
+      "sha256": "41a69895c15b1c855b246546d01dcf134c070ae37407f565affc8d802fd3d756"
+    },
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/D3B3B243-7CE7-45CD-B26C-20232EED5440/DeviceInteractionSynthesize/issue-322-handoff-12_53_15_124-screenshot.png",
+      "retained": "ipad-preview.png",
+      "sha256": "c4c72b1c9f41e67c55899d8ebd04c6dc2e0c91e7cf5800743f3ba688c912ecc6"
+    },
+    {
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/D3B3B243-7CE7-45CD-B26C-20232EED5440/DeviceInteractionSynthesize/issue-322-handoff-12_53_15_124-hierarchy.txt",
+      "retained": "ipad-preview.txt",
+      "sha256": "ef6ac99e78af5ea8e05bc10d806be004f45a882c3fcb3dcc2930caa4c311967c"
+    }
+  ]
+}

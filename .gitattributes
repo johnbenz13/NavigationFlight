@@ -43,3 +43,6 @@ docs/evidence/issue-286/review-final-*/source.patch whitespace=-blank-at-eol,-bl
 docs/evidence/issue-286/review-final-*/test-time-ui-test.patch whitespace=-blank-at-eol,-blank-at-eof
 # Preserve issue308 original exported diff context without rewriting provenance.
 docs/evidence/issue-308/**/source.patch whitespace=-blank-at-eol,-blank-at-eof
+
+# Preserve exact issue-322 exported diff context in retained source patches.
+docs/evidence/issue-322/**/source.patch whitespace=-blank-at-eol,-blank-at-eof

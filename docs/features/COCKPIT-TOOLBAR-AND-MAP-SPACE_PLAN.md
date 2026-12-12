@@ -708,3 +708,12 @@ collapse (#321), native iPad tab underlap (#322), and phase defaults/saved chart
 selection (#323) remain future work. Existing instrument, frequency-card and action builders are retained; the
 approved iPad Frequency Plan link is aligned with its heading. Operational
 commands, imported Flight Plans and recording data formats remain unchanged.
+
+### Owner revision: fixed top pencil · 2026-12-12
+
+John requested the pencil first in both normal and amendment toolbars, with its
+slot already present but grey/disabled on the initial Ready leg. Starting enables
+the same slot under existing amendment eligibility without moving the other
+tools. This supersedes the original bottom-pencil order and initial-Ready omission
+only; completed-flight guards and toolbar visibility preference remain unchanged.
+Runtime comparisons and verification are in the [#320 evidence](../evidence/issue-320/README.md#owner-revision-pencil-first--2026-12-12).

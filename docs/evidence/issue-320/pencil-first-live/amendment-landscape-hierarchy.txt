@@ -1,0 +1,66 @@
+Device orientation: Landscape Left
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Landscape Right
+Application, pid: 5977, label: 'Navigation Flight'
+ Window, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+  Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+  Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+   Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+    Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+     Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+      Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+       Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+        Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+         Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+          Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+           Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+            Other, {{0.0, 96.0}, {824.0, 713.0}}, identifier: 'aviation-map', label: 'Map', value: Zoom 12x, hitPoint: {412.0, 452.5}
+             Button, {{2.2, 98.2}, {51.6, 51.6}}, label: 'Compass', value: south-southwest, hitPoint: {28.0, 124.0}
+             Button, {{790.0, 775.0}, {26.0, 26.0}}, label: 'About this map', hitPoint: {803.0, 788.0}
+            Button, {{756.0, 104.0}, {48.0, 48.0}}, identifier: 'amend-route', label: 'Hide amendment workspace', hitPoint: {780.0, 128.0}
+            Button, {{754.0, 176.0}, {50.0, 50.0}}, identifier: 'show-whole-active-leg', label: 'Show Whole Active Leg', hitPoint: {779.0, 201.0}
+            Button, {{754.0, 234.0}, {50.0, 50.0}}, identifier: 'show-destination-waypoint', label: 'Show Destination Waypoint', hitPoint: {779.0, 259.0}
+            Button, {{754.0, 292.0}, {50.0, 50.0}}, identifier: 'navigation-map-layers', label: 'Map display', hitPoint: {779.0, 317.0}
+            Button, {{754.0, 350.0}, {50.0, 50.0}}, identifier: 'map-tools-charts', label: 'Flight charts', hitPoint: {779.0, 375.0}
+            Other, {{840.0, 100.0}, {338.0, 67.5}}, identifier: 'amendment-current-leg', hitPoint: {1009.0, 133.8}
+             StaticText, {{850.0, 104.0}, {125.0, 14.5}}, label: 'LEG 1 · ⁨⁨שפיים⁩ → ⁨רידינג⁩⁩', hitPoint: {912.5, 111.2}
+             StaticText, {{850.0, 120.5}, {32.5, 14.5}}, label: 'Timer', hitPoint: {866.2, 127.8}
+             StaticText, {{1017.0, 120.5}, {104.5, 14.5}}, label: 'Leg time · planned', hitPoint: {1069.2, 127.8}
+             StaticText, {{850.0, 137.0}, {61.5, 26.5}}, identifier: 'amendment-leg-elapsed', label: '00:27', hitPoint: {880.8, 150.2}
+             StaticText, {{1017.0, 137.0}, {61.5, 26.5}}, identifier: 'amendment-leg-planned', label: '04:17', hitPoint: {1047.8, 150.2}
+            StaticText, {{20.0, 180.0}, {280.5, 51.0}}, label: 'Original retained, Original bypassed, Proposed, Original minute marks', hitPoint: {160.2, 205.5}
+             StaticText, {{53.0, 189.0}, {98.5, 14.5}}, label: 'Original retained', hitPoint: {102.2, 196.2}
+             StaticText, {{185.5, 189.0}, {106.0, 14.5}}, label: 'Original bypassed', hitPoint: {238.5, 196.2}
+             StaticText, {{53.0, 207.5}, {56.5, 14.5}}, label: 'Proposed', hitPoint: {81.2, 214.8}
+             StaticText, {{121.0, 207.5}, {149.0, 14.5}}, label: 'Original minute marks', hitPoint: {195.5, 214.8}
+             Image, {{121.0, 209.5}, {10.0, 10.0}}, identifier: 'line.diagonal', label: 'Diagonal Line', hitPoint: {126.0, 214.5}
+            StaticText, {{840.0, 181.5}, {147.5, 24.0}}, label: 'Amend · Manual', hitPoint: {913.8, 193.5}
+            StaticText, {{1119.0, 184.5}, {59.0, 18.0}}, identifier: 'amendment-drawing-status', label: 'Drawing', hitPoint: {1148.5, 193.5}
+            ScrollView, {{840.0, 219.5}, {338.0, 510.5}}, identifier: 'route-amendment-console', hitPoint: {1009.0, 474.8}
+             Other, {{840.0, 219.5}, {338.0, 66.5}}, hitPoint: {1009.0, 252.8}
+              StaticText, {{840.0, 223.5}, {143.5, 20.5}}, label: 'Choose departure', hitPoint: {911.8, 233.8}
+              StaticText, {{840.0, 248.0}, {317.5, 38.0}}, label: 'Choose a departure on the remaining original route. Each new leg appears here as you draw.', hitPoint: {998.8, 267.0}
+             Other, {{1145.0, 219.5}, {30.0, 510.5}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {1160.0, 474.8}
+              Other, {{1172.0, 720.0}, {3.0, 7.0}}, hitPoint: {1173.5, 723.5}
+             Other, {{1145.0, 219.5}, {30.0, 510.5}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {1160.0, 474.8}
+              Other, {{1172.0, 720.0}, {3.0, 7.0}}, hitPoint: {1173.5, 723.5}
+            StaticText, {{840.0, 730.0}, {112.5, 14.5}}, identifier: 'amendment-readiness', label: 'Incomplete · 0 legs', hitPoint: {896.2, 737.2}
+            StaticText, {{840.0, 746.5}, {112.0, 14.5}}, identifier: 'amendment-missing-reason', label: 'Choose a departure', hitPoint: {896.0, 753.8}
+            Button, {{840.0, 761.0}, {44.0, 44.0}}, identifier: 'undo-amendment-plot', label: 'Undo', Disabled, hitPoint: {862.0, 783.0}
+            Button, {{892.0, 761.0}, {52.5, 44.0}}, identifier: 'discard-amendment-draft', label: 'Discard', hitPoint: {918.2, 783.0}
+            Button, {{952.5, 761.0}, {79.0, 44.0}}, identifier: 'amendment-map-input', label: 'Route input', hitPoint: {992.0, 783.0}
+            Button, {{1043.5, 761.0}, {72.0, 44.0}}, identifier: 'arm-amendment', label: 'Arm', Disabled, hitPoint: {1079.5, 783.0}
+       Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+        Other, {{0.0, 32.0}, {1194.0, 44.0}}, hitPoint: {597.0, 54.0}
+         Button, {{340.8, 36.0}, {56.0, 36.0}}, identifier: 'ToggleSideBar', label: 'Toggle sidebar', hitPoint: {368.8, 54.0}
+         Button, {{396.8, 36.0}, {92.5, 36.0}}, identifier: 'cockpit-tab', label: 'Cockpit, active flight continues', Selected, hitPoint: {443.0, 54.0}
+          Button, {{396.8, 36.0}, {92.5, 36.0}}, identifier: 'cockpit-tab', label: 'Cockpit, active flight continues', Selected, hitPoint: {443.0, 54.0}
+         Button, {{489.2, 36.0}, {122.5, 36.0}}, identifier: 'folder', label: 'Flight Plans', hitPoint: {550.5, 54.0}
+          Button, {{489.2, 36.0}, {122.5, 36.0}}, identifier: 'folder', label: 'Flight Plans', hitPoint: {550.5, 54.0}
+         Button, {{611.8, 36.0}, {84.5, 36.0}}, identifier: 'clock.arrow.circlepath', label: 'Flights', hitPoint: {654.0, 54.0}
+          Button, {{611.8, 36.0}, {84.5, 36.0}}, identifier: 'clock.arrow.circlepath', label: 'Flights', hitPoint: {654.0, 54.0}
+         Button, {{696.2, 36.0}, {84.5, 36.0}}, identifier: 'document', label: 'Charts', hitPoint: {738.5, 54.0}
+          Button, {{696.2, 36.0}, {84.5, 36.0}}, identifier: 'document', label: 'Charts', hitPoint: {738.5, 54.0}
+         Button, {{780.8, 36.0}, {72.5, 36.0}}, identifier: 'ellipsis', label: 'More', hitPoint: {817.0, 54.0}
+          Button, {{780.8, 36.0}, {72.5, 36.0}}, identifier: 'ellipsis', label: 'More', hitPoint: {817.0, 54.0}

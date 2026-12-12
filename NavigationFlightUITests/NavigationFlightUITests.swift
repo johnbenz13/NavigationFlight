@@ -7474,7 +7474,8 @@ final class NavigationFlightUITests: ScopedUITestCase {
             planData: try realFlightPlanData(named: "llhz-llib-via-jerusalem"),
             progressionPolicy: "manual"
         )
-        XCTAssertFalse(app.buttons["amend-route"].exists)
+        XCTAssertTrue(app.buttons["amend-route"].exists)
+        XCTAssertFalse(app.buttons["amend-route"].isEnabled)
         app.buttons["start-leg"].tap()
         closeStartChecklist(in: app)
 
@@ -9886,12 +9887,22 @@ final class NavigationFlightUITests: ScopedUITestCase {
             XCTAssertTrue(button.exists)
             assertPendingTapTarget(button)
         }
-        XCTAssertFalse(app.buttons["amend-route"].exists)
+        let pencil = app.buttons["amend-route"]
+        XCTAssertTrue(pencil.exists)
+        XCTAssertFalse(pencil.isEnabled, "Initial Ready reserves a disabled pencil")
+        assertPendingTapTarget(pencil)
+        let readyFrames = identifiers.map { app.buttons[$0].frame }
+        XCTAssertLessThan(pencil.frame.maxY, readyFrames[0].minY)
+        captureEvidence("320 pencil first Ready")
         app.buttons["show-whole-active-leg"].tap()
         app.buttons["show-destination-waypoint"].tap()
         XCTAssertTrue(app.buttons["start-leg"].exists)
         startAmendmentFixture(in: app)
-        XCTAssertTrue(app.buttons["amend-route"].exists)
+        XCTAssertTrue(pencil.isEnabled)
+        for (index, identifier) in identifiers.enumerated() {
+            XCTAssertEqual(app.buttons[identifier].frame.minY, readyFrames[index].minY, accuracy: 0.5)
+            XCTAssertEqual(app.buttons[identifier].frame.minX, readyFrames[index].minX, accuracy: 0.5)
+        }
         captureEvidence("320 toolbar Active")
         reportDestinationReached(in: app)
         XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 4))
@@ -9900,6 +9911,10 @@ final class NavigationFlightUITests: ScopedUITestCase {
         app.buttons["amend-route"].tap()
         let input = app.buttons["amendment-map-input"]
         XCTAssertTrue(input.waitForExistence(timeout: 4))
+        XCTAssertLessThan(pencil.frame.maxY, app.buttons[identifiers[0]].frame.minY)
+        for (index, identifier) in identifiers.enumerated() {
+            XCTAssertEqual(app.buttons[identifier].frame.minY, readyFrames[index].minY, accuracy: 0.5)
+        }
         let discard = app.buttons["discard-amendment-draft"]
         let arm = app.buttons["arm-amendment"]
         XCTAssertLessThan(discard.frame.midX, input.frame.midX)

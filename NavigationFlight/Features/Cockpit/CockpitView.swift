@@ -976,12 +976,6 @@ struct CockpitView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
 #endif
-            if isEditingRouteAmendment, !isPilotETAEditing {
-                amendmentToolbar
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
-                    .padding(12)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-            }
             if amendmentMapPresentation != nil {
                 RouteAmendmentLegend()
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
@@ -1085,26 +1079,28 @@ struct CockpitView: View {
                     .padding(.trailing, 90)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             }
-            if cockpitPresentationState.areQuickFocusControlsVisible,
+            if cockpitPresentationState.areQuickFocusControlsVisible || isEditingRouteAmendment,
                !hasPilotPresentation || isEditingRouteAmendment || cockpitPresentationState.isToolbarPanelPresented {
                 VStack(alignment: .trailing, spacing: horizontalSizeClass == .compact ? 7 : 8) {
-                    MapQuickFocusControls(
-                        compact: horizontalSizeClass == .compact,
-                        onShowWholeActiveLeg: { toolbarInteraction(); focusMap(.leg) },
-                        onShowDestinationWaypoint: { toolbarInteraction(); focusMap(.waypoint) },
-                        isMapChooserPresented: cockpitPresentationState.isNavigationMapPresented,
-                        onShowMapChooser: { toolbarInteraction(); toggleNavigationMapChooser() },
-                        onShowCharts: { toolbarInteraction(); cockpitPresentationState.showCharts() }
-                    )
-                    if !isEditingRouteAmendment {
+                    if showsAmendmentPencil {
                         amendmentToolbar
-                            .background(.regularMaterial, in: .circle)
-                            .padding(.top, horizontalSizeClass == .compact ? 14 : 16)
+                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: isEditingRouteAmendment ? 12 : 24))
+                            .padding(.bottom, horizontalSizeClass == .compact ? 14 : 16)
                             .simultaneousGesture(TapGesture().onEnded { toolbarInteraction() })
+                    }
+                    if cockpitPresentationState.areQuickFocusControlsVisible {
+                        MapQuickFocusControls(
+                            compact: horizontalSizeClass == .compact,
+                            onShowWholeActiveLeg: { toolbarInteraction(); focusMap(.leg) },
+                            onShowDestinationWaypoint: { toolbarInteraction(); focusMap(.waypoint) },
+                            isMapChooserPresented: cockpitPresentationState.isNavigationMapPresented,
+                            onShowMapChooser: { toolbarInteraction(); toggleNavigationMapChooser() },
+                            onShowCharts: { toolbarInteraction(); cockpitPresentationState.showCharts() }
+                        )
                     }
                 }
                 .positionCheckMapOcclusion()
-                .padding(.top, isEditingRouteAmendment ? 72 : (horizontalSizeClass == .compact ? 12 : 8))
+                .padding(.top, horizontalSizeClass == .compact ? 12 : 8)
                 .padding(.trailing, horizontalSizeClass == .compact ? 12 : 20)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                 .accessibilitySortPriority(80)
@@ -1380,10 +1376,24 @@ struct CockpitView: View {
         return status + (hasUnsavedAmendmentChanges ? ", changes not saved" : "")
     }
 
+    private var showsAmendmentPencil: Bool {
+        (routeForAmendment != nil || flight.legState == .ready)
+            && !isFlightEnded && !isNavigationCompletionCommitted
+    }
+
     @ViewBuilder
     private var amendmentToolbar: some View {
-        if routeForAmendment != nil && !isFlightEnded && !isNavigationCompletionCommitted {
-            if let management = pendingAmendmentManagement {
+        if showsAmendmentPencil {
+            if routeForAmendment == nil {
+                Button { } label: {
+                    amendmentPencilLabel(highlighted: false)
+                }
+                .buttonStyle(.plain)
+                .disabled(true)
+                .opacity(0.45)
+                .accessibilityLabel("Amend route")
+                .accessibilityIdentifier("amend-route")
+            } else if let management = pendingAmendmentManagement {
                 pendingAmendmentPencil(management)
             } else if flight.activatedRouteAmendment != nil {
                 Button { onRouteAmendment(.toggleWorkspace) } label: {

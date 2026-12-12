@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "DB4BBCAF-7E9E-4B6D-B54F-ED0EFFAB553F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "320 Route input order_0_D430DB49-E379-44E9-A9EE-A0A0E15BDC73.png",
+        "timestamp" : 1797051155.43
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B088791C-8FB9-439F-AC1A-870C1BB90195.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "320 toolbar later Ready_0_2964D052-AFB6-4BEF-B2E5-A88BE7CEF2DA.png",
+        "timestamp" : 1797051152.621
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "8D1A09A8-E9DD-4BB4-BE14-8766F8BAB3EE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "320 toolbar Active_0_D0DB11AB-6DF5-4B5D-BBFF-E14F1D97F8B3.png",
+        "timestamp" : 1797051148.538
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "5032C1E0-D01F-45C4-AFAF-5273724BCDF8.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "320 pencil first Ready_0_AF0D6988-EE3E-4F6D-8F06-D9AC0B061F7D.png",
+        "timestamp" : 1797051138.904
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCockpitToolbarControlsAndLaterReadyAmendment()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCockpitToolbarControlsAndLaterReadyAmendment"
+  }
+]

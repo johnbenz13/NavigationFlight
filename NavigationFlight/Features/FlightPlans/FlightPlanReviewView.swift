@@ -209,6 +209,8 @@ struct FlightPlanReviewPresentation: Equatable {
 }
 
 struct FlightPlanReviewView: View {
+    @Environment(CockpitChartSelectionController.self) private var chartSelections: CockpitChartSelectionController?
+    @State private var chartDraftID: UUID?
     private enum PresentedSheet: String, Identifiable {
         case frequencyPlan
         case routeDetails
@@ -409,6 +411,8 @@ struct FlightPlanReviewView: View {
 
                 informationCard
 
+                cockpitChartsSection
+
                 actionSection
                 Divider()
                 Button(role: .destructive, action: onRemove) {
@@ -424,6 +428,45 @@ struct FlightPlanReviewView: View {
                     .foregroundStyle(FlightActionPalette.supportingText)
             }
             .padding(20)
+        }
+    }
+
+    @ViewBuilder
+    private var cockpitChartsSection: some View {
+        if let chartSelections {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Cockpit charts").font(.headline)
+                let loaded = chartSelections.plans[record.id]
+                Text(loaded?.error != nil ? "Saved selection unavailable · Retry to recover" :
+                     (loaded == nil ? "Loading selection…" :
+                      ((loaded?.record?.charts.isEmpty ?? true) ? "Phase defaults · Departure, then arrival" :
+                       "\(loaded?.record?.charts.count ?? 0) selected \((loaded?.record?.charts.count ?? 0) == 1 ? "chart" : "charts") · Saved for this Flight Plan")))
+                    .font(.subheadline).foregroundStyle(.secondary)
+                Button { chartDraftID = chartSelections.begin(planID: record.id) } label: {
+                    Text("Choose cockpit charts ›").font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
+                }
+                    .accessibilityIdentifier("review-choose-cockpit-charts")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(Color(.systemBackground), in: .rect(cornerRadius: 14))
+            .task(id: record.id) { await chartSelections.load(planID: record.id) }
+            .sheet(isPresented: Binding(get: { chartDraftID != nil }, set: { if !$0 { chartDraftID = nil } })) {
+                if let id = chartDraftID {
+                    CockpitChartChooser(controller: chartSelections, draftID: id,
+                                        departure: record.flightPlan.operationalContext.departureAerodrome,
+                                        arrival: record.flightPlan.operationalContext.arrivalAerodrome) {
+                        if chartDraftID == id { chartDraftID = nil }
+                    }
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
+                }
+            }
+            .onChange(of: record.id) { _, _ in
+                if let id = chartDraftID { chartSelections.cancel(id) }
+                chartDraftID = nil
+            }
         }
     }
 

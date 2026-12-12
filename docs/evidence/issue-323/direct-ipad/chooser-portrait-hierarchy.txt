@@ -1,0 +1,124 @@
+Device orientation: Portrait
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Portrait
+Application, pid: 11396, label: 'Navigation Flight'
+ Window, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+   Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+    Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+     Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+      Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+       Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+        Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+         Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+          Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+           Other, {{0.0, 0.0}, {834.0, 1211.5}}, hitPoint: {417.0, 597.0}
+            Button, {{366.0, 126.0}, {64.0, 48.0}}, identifier: 'cancel-cockpit-chart-selection', label: 'Cancel', hitPoint: {398.0, 150.0}
+            Button, {{660.0, 126.0}, {64.0, 48.0}}, identifier: 'save-cockpit-chart-selection', label: 'Save', hitPoint: {692.0, 150.0}
+            StaticText, {{493.0, 141.0}, {104.0, 18.0}}, label: 'Choose charts', hitPoint: {545.0, 150.0}
+            StaticText, {{366.0, 186.0}, {348.0, 16.0}}, label: 'Saved for this Flight Plan before loading and during flight.', hitPoint: {540.0, 194.0}
+            Other, {{0.0, 0.0}, {834.0, 905.0}}, identifier: 'aviation-map', label: 'Map', value: Zoom 12x 4 annotat..., hitPoint: {417.0, 452.5}
+             Button, {{8.0, 104.0}, {40.0, 40.0}}, label: 'Compass', value: north, hitPoint: {28.0, 124.0}
+             Button, {{375.0, 511.0}, {39.0, 20.0}}, hitPoint: {394.5, 521.0}
+             Button, {{444.5, 299.0}, {76.0, 34.0}}, hitPoint: {482.5, 316.0}
+             Button, {{297.5, 721.0}, {52.0, 25.0}}, hitPoint: {323.5, 733.5}
+             Button, {{272.5, 736.0}, {81.5, 38.0}}, identifier: 'destination-eta-target', label: 'רידינג, arrival ETA target', hitPoint: {313.2, 755.0}
+             Button, {{800.0, 871.0}, {26.0, 26.0}}, label: 'About this map', hitPoint: {813.0, 884.0}
+            Button, {{766.0, 104.0}, {48.0, 48.0}}, identifier: 'amend-route', label: 'Amend route', Disabled, hitPoint: {790.0, 128.0}
+            Button, {{764.0, 176.0}, {50.0, 50.0}}, identifier: 'show-whole-active-leg', label: 'Show Whole Active Leg', hitPoint: {789.0, 201.0}
+            Button, {{764.0, 234.0}, {50.0, 50.0}}, identifier: 'show-destination-waypoint', label: 'Show Destination Waypoint', hitPoint: {789.0, 259.0}
+            Button, {{764.0, 292.0}, {50.0, 50.0}}, identifier: 'navigation-map-layers', label: 'Map display', hitPoint: {789.0, 317.0}
+            Button, {{764.0, 350.0}, {50.0, 50.0}}, identifier: 'map-tools-charts', label: 'Flight charts', hitPoint: {789.0, 375.0}
+            Other, {{366.0, 214.0}, {358.0, 428.0}}, hitPoint: {545.0, 428.0}
+             Other, {{366.0, 214.0}, {358.0, 428.0}}, hitPoint: {545.0, 428.0}
+              Other, {{366.0, 214.0}, {358.0, 428.0}}, hitPoint: {545.0, 428.0}
+               Other, {{366.0, 214.0}, {358.0, 428.0}}, hitPoint: {545.0, 428.0}
+                Other, {{366.0, 214.0}, {358.0, 428.0}}, hitPoint: {545.0, 428.0}
+                 ScrollView, {{366.0, 214.0}, {358.0, 428.0}}, identifier: 'cockpit-chart-selection-scroll', hitPoint: {545.0, 428.0}
+                  Other, {{366.0, 214.0}, {358.0, 422.5}}, hitPoint: {545.0, 425.2}
+                   StaticText, {{366.0, 214.0}, {134.5, 14.5}}, label: 'SELECTED CHARTS · 3', hitPoint: {433.2, 221.2}
+                   Button, {{366.0, 240.5}, {358.0, 52.0}}, identifier: 'choose-cockpit-chart-aip-llhz-chart-11', label: 'הרצליה - נספח יב' תרשים ההקפה, LLHZ · circuit', value: Selected, hitPoint: {545.0, 266.5}
+                    Image, {{379.5, 258.0}, {17.0, 17.0}}, identifier: 'checkmark.circle.fill', label: 'Selected', Selected, hitPoint: {388.0, 266.5}
+                    StaticText, {{408.0, 248.5}, {219.0, 18.0}}, label: 'הרצליה - נספח יב' תרשים ההקפה', hitPoint: {517.5, 257.5}
+                    StaticText, {{408.0, 268.5}, {81.5, 16.0}}, label: 'LLHZ · circuit', hitPoint: {448.8, 276.5}
+                   Button, {{366.0, 304.5}, {358.0, 72.0}}, identifier: 'choose-cockpit-chart-aip-llib-chart-05', label: 'שדה התעופה ראש פינה - נספח ה' - תרשים ההקפה, LLIB · circuit', value: Selected, hitPoint: {545.0, 340.5}
+                    StaticText, {{408.0, 312.5}, {232.5, 38.0}}, label: 'שדה התעופה ראש פינה - נספח ה' - תרשים ההקפה', hitPoint: {524.2, 331.5}
+                    Image, {{379.5, 332.0}, {17.0, 17.0}}, identifier: 'checkmark.circle.fill', label: 'Selected', Selected, hitPoint: {388.0, 340.5}
+                    StaticText, {{408.0, 352.5}, {75.0, 16.0}}, label: 'LLIB · circuit', hitPoint: {445.5, 360.5}
+                   Button, {{366.0, 388.5}, {358.0, 72.0}}, identifier: 'choose-cockpit-chart-aip-llib-chart-10', label: 'שדה התעופה ראש פינה - נספח יא' - Visual Approach Chart, LLIB · arrival', value: Selected, hitPoint: {545.0, 424.5}
+                    StaticText, {{408.0, 396.5}, {283.0, 38.0}}, label: 'שדה התעופה ראש פינה - נספח יא' - Visual Approach Chart', hitPoint: {549.5, 415.5}
+                    Image, {{379.5, 416.0}, {17.0, 17.0}}, identifier: 'checkmark.circle.fill', label: 'Selected', Selected, hitPoint: {388.0, 424.5}
+                    StaticText, {{408.0, 436.5}, {75.0, 16.0}}, label: 'LLIB · arrival', hitPoint: {445.5, 444.5}
+                   Button, {{366.0, 472.5}, {358.0, 44.0}}, identifier: 'browse-cockpit-chart-catalog', label: 'Browse all aerodromes', hitPoint: {545.0, 494.5}
+                   Button, {{366.0, 528.5}, {358.0, 44.0}}, identifier: 'use-cockpit-chart-defaults', label: 'Use phase defaults', hitPoint: {545.0, 550.5}
+                   StaticText, {{366.0, 584.5}, {325.0, 52.0}}, label: 'Save replaces the automatic phase defaults with only these charts. Cancel leaves the previous selection unchanged.', hitPoint: {528.5, 610.5}
+                  Other, {{691.0, 214.0}, {30.0, 428.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {706.0, 428.0}
+                   Other, {{718.0, 222.5}, {3.0, 416.5}}, hitPoint: {719.5, 430.8}
+                  Other, {{691.0, 214.0}, {30.0, 428.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {706.0, 428.0}
+                   Other, {{718.0, 222.5}, {3.0, 416.5}}, hitPoint: {719.5, 430.8}
+             Toolbar, {{366.0, 214.0}, {358.0, 428.0}}, identifier: 'Toolbar', label: 'Toolbar', hitPoint: {545.0, 428.0}
+              Other, {{366.0, 214.0}, {358.0, 428.0}}, hitPoint: {545.0, 428.0}
+            ScrollView, {{0.0, 845.0}, {834.0, 48.0}}, identifier: 'cockpit-disclosure-strip', hitPoint: {417.0, 869.0}
+             Other, {{0.0, 845.0}, {206.0, 48.0}}, hitPoint: {103.0, 869.0}
+              Button, {{11.5, 848.5}, {183.0, 41.0}}, identifier: 'next-leg-preview', label: 'Next · רידינג–תל יונה', hitPoint: {103.0, 869.0}
+               StaticText, {{24.0, 860.0}, {140.5, 18.0}}, label: 'Next · רידינג–תל יונה', hitPoint: {94.2, 869.0}
+               Image, {{175.0, 863.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {178.2, 869.0}
+            Other, {{20.0, 919.8}, {788.5, 14.5}}, identifier: 'leg-status', label: 'READY · Leg 1 of 25', hitPoint: {414.2, 927.0}
+             StaticText, {{20.0, 919.8}, {108.0, 14.5}}, identifier: 'cockpit-leg-identity', label: 'READY, Ready · Leg 1 of 25', hitPoint: {74.0, 927.0}
+             StaticText, {{136.0, 919.8}, {4.0, 14.5}}, identifier: 'cockpit-leg-identity', label: '·', hitPoint: {138.0, 927.0}
+             Other, {{148.0, 919.8}, {80.5, 14.5}}, identifier: 'cockpit-leg-identity', label: 'From ⁨שפיים⁩ to ⁨רידינג⁩', hitPoint: {188.2, 927.0}
+              StaticText, {{148.0, 919.8}, {31.0, 14.5}}, label: 'שפיים', hitPoint: {163.5, 927.0}
+              StaticText, {{183.0, 919.8}, {11.0, 14.5}}, label: '→', hitPoint: {188.5, 927.0}
+              StaticText, {{198.0, 919.8}, {30.5, 14.5}}, label: 'רידינג', hitPoint: {213.2, 927.0}
+             Button, {{662.5, 919.8}, {146.0, 14.5}}, identifier: 'recording-status', label: 'Prepared · Sensing', hitPoint: {735.5, 927.0}
+              Image, {{662.5, 921.0}, {12.5, 12.5}}, identifier: 'location.circle', label: 'Orient To Phone', hitPoint: {668.8, 927.2}
+              StaticText, {{681.0, 919.8}, {111.5, 14.5}}, label: 'Prepared · Sensing', hitPoint: {736.8, 927.0}
+              Image, {{799.0, 924.5}, {9.5, 5.5}}, identifier: 'chevron.down', label: 'Go Down', hitPoint: {803.8, 927.2}
+            Button, {{28.0, 951.0}, {114.5, 63.5}}, identifier: 'cockpit-heading', label: 'Operational heading, 196°, Planned · magnetic', Disabled, hitPoint: {85.2, 982.8}
+             StaticText, {{28.0, 951.0}, {114.5, 14.5}}, label: 'Operational heading', Disabled, hitPoint: {85.2, 958.2}
+             StaticText, {{28.0, 969.5}, {53.0, 26.5}}, label: '196°', Disabled, hitPoint: {54.5, 982.8}
+             StaticText, {{28.0, 1000.0}, {108.5, 14.5}}, label: 'Planned · magnetic', Disabled, hitPoint: {82.2, 1007.2}
+            StaticText, {{226.8, 951.0}, {64.5, 63.5}}, identifier: 'cockpit-time', label: 'Leg timer, 00:00, Not started', hitPoint: {259.0, 982.8}
+             StaticText, {{226.8, 951.0}, {53.5, 14.5}}, label: 'Leg timer', hitPoint: {253.5, 958.2}
+             StaticText, {{226.8, 969.5}, {63.5, 26.5}}, label: '00:00', hitPoint: {258.5, 982.8}
+             StaticText, {{226.8, 1000.0}, {64.5, 14.5}}, label: 'Not started', hitPoint: {259.0, 1007.2}
+            Button, {{425.5, 951.0}, {100.5, 63.5}}, identifier: 'cockpit-eta', label: 'Next ETA · רידינג, 04:17, Planned · elapsed', hitPoint: {475.8, 982.8}
+             StaticText, {{425.5, 951.0}, {92.0, 14.5}}, label: 'Next ETA · רידינג', hitPoint: {471.5, 958.2}
+             StaticText, {{425.5, 969.5}, {63.5, 26.5}}, label: '04:17', hitPoint: {457.2, 982.8}
+             StaticText, {{425.5, 1000.0}, {100.5, 14.5}}, label: 'Planned · elapsed', hitPoint: {475.8, 1007.2}
+            StaticText, {{624.2, 951.0}, {91.5, 63.5}}, identifier: 'cockpit-altitude', label: 'Planned altitude, 800 ft, MSL', value: Target altitude 80..., hitPoint: {670.0, 982.8}
+             StaticText, {{624.2, 951.0}, {91.5, 14.5}}, label: 'Planned altitude', hitPoint: {670.0, 958.2}
+             StaticText, {{624.2, 969.5}, {64.0, 26.5}}, label: '800 ft', hitPoint: {656.2, 982.8}
+             StaticText, {{624.2, 1000.0}, {25.0, 14.5}}, label: 'MSL', hitPoint: {636.8, 1007.2}
+            StaticText, {{17.0, 1059.5}, {115.5, 14.5}}, identifier: 'planned-frequencies', label: 'Planned frequencies', hitPoint: {74.8, 1066.8}
+            Button, {{303.0, 1059.5}, {96.0, 14.5}}, identifier: 'open-frequency-plan', label: 'Frequency plan ›', hitPoint: {351.0, 1066.8}
+            StaticText, {{606.0, 1060.2}, {105.0, 14.5}}, label: 'Destination · ⁨רידינג⁩', hitPoint: {658.5, 1067.5}
+            StaticText, {{17.0, 1080.0}, {190.0, 68.0}}, identifier: 'planned-now', label: 'Departure plan, HERZLIA, 122.20 megahertz, Before navigation', hitPoint: {112.0, 1114.0}
+             StaticText, {{29.0, 1088.0}, {84.5, 14.5}}, label: 'Departure plan', hitPoint: {71.2, 1095.2}
+             StaticText, {{29.0, 1105.5}, {161.0, 18.0}}, label: 'HERZLIA · 122.20 MHz', hitPoint: {109.5, 1114.5}
+             StaticText, {{29.0, 1126.5}, {92.0, 13.5}}, label: 'Before navigation', hitPoint: {75.0, 1133.2}
+            StaticText, {{215.0, 1081.5}, {190.0, 65.0}}, identifier: 'planned-next', label: 'Planned at start, PLUTO WEST, 118.40 megahertz, שפיים → רידינג · at start', hitPoint: {310.0, 1114.0}
+             StaticText, {{227.0, 1089.5}, {89.5, 14.5}}, label: 'Planned at start', hitPoint: {271.8, 1096.8}
+             StaticText, {{227.0, 1107.0}, {164.0, 15.0}}, label: 'PLUTO WEST · 118.40 MHz', hitPoint: {309.0, 1114.5}
+             StaticText, {{227.0, 1125.0}, {120.5, 13.5}}, label: 'שפיים → רידינג · at start', hitPoint: {287.2, 1131.8}
+            Button, {{420.0, 1083.5}, {174.0, 58.0}}, identifier: 'position-check-control', label: 'Position Check, Unavailable', value: GPS unavailable, hitPoint: {507.0, 1112.5}
+             Button, {{420.0, 1083.5}, {174.0, 58.0}}, label: 'Position Check, GPS unavailable · Try again', hitPoint: {507.0, 1112.5}
+              StaticText, {{434.0, 1096.2}, {103.0, 17.0}}, label: 'Position Check', hitPoint: {485.5, 1104.8}
+              StaticText, {{434.0, 1115.2}, {145.5, 13.5}}, label: 'GPS unavailable · Try again', hitPoint: {506.8, 1122.0}
+            Button, {{606.0, 1083.5}, {208.0, 58.0}}, identifier: 'start-leg', label: 'Start leg', hitPoint: {710.0, 1112.5}
+            Other, {{606.0, 1149.5}, {208.0, 22.0}}, hitPoint: {710.0, 1160.5}
+       Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+        Other, {{0.0, 32.0}, {834.0, 44.0}}, hitPoint: {417.0, 54.0}
+         Button, {{160.8, 36.0}, {56.0, 36.0}}, identifier: 'ToggleSideBar', label: 'Toggle sidebar', hitPoint: {188.8, 54.0}
+         Button, {{216.8, 36.0}, {92.5, 36.0}}, identifier: 'cockpit-tab', label: 'Cockpit', Selected, hitPoint: {263.0, 54.0}
+          Button, {{216.8, 36.0}, {92.5, 36.0}}, identifier: 'cockpit-tab', label: 'Cockpit', Selected, hitPoint: {263.0, 54.0}
+         Button, {{309.2, 36.0}, {122.5, 36.0}}, identifier: 'folder', label: 'Flight Plans', hitPoint: {370.5, 54.0}
+          Button, {{309.2, 36.0}, {122.5, 36.0}}, identifier: 'folder', label: 'Flight Plans', hitPoint: {370.5, 54.0}
+         Button, {{431.8, 36.0}, {84.5, 36.0}}, identifier: 'clock.arrow.circlepath', label: 'Flights', hitPoint: {474.0, 54.0}
+          Button, {{431.8, 36.0}, {84.5, 36.0}}, identifier: 'clock.arrow.circlepath', label: 'Flights', hitPoint: {474.0, 54.0}
+         Button, {{516.2, 36.0}, {84.5, 36.0}}, identifier: 'document', label: 'Charts', hitPoint: {558.5, 54.0}
+          Button, {{516.2, 36.0}, {84.5, 36.0}}, identifier: 'document', label: 'Charts', hitPoint: {558.5, 54.0}
+         Button, {{600.8, 36.0}, {72.5, 36.0}}, identifier: 'ellipsis', label: 'More', hitPoint: {637.0, 54.0}
+          Button, {{600.8, 36.0}, {72.5, 36.0}}, identifier: 'ellipsis', label: 'More', hitPoint: {637.0, 54.0}

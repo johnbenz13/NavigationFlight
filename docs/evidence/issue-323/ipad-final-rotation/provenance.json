@@ -1,0 +1,82 @@
+{
+  "exportedAt": "2026-12-12T13:55:27.957578+00:00",
+  "originalResultBundle": "/private/tmp/issue-323-final-candidate.xcresult",
+  "resultInfoSHA256": "7d92e8a00247070767837a034247470208ab64f81f140044e055d879f269e7d2",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+          "deviceName": "iPad Pro 11-inch (M5)",
+          "modelName": "iPad Pro 11-inch (M5)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 4,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1797083690.169,
+    "passedTests": 4,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1797083466.55,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 4
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "3c9ef19ed49c9f0ba92fa5e389ef707f686b13bc",
+    "status": " M NavigationFlight/App/NavigationFlightApp.swift\n M NavigationFlight/App/RootView.swift\n M NavigationFlight/Features/Charts/ChartCatalog.swift\n M NavigationFlight/Features/Charts/CockpitChartList.swift\n M NavigationFlight/Features/Charts/CockpitChartsPanel.swift\n M NavigationFlight/Features/Cockpit/CockpitPresentationState.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/FlightPlans/FlightPlanReviewView.swift\n M NavigationFlightUITests/CockpitChartsUITests.swift\n M NavigationFlightUITests/UITestInventory.swift\n M Routine.xctestplan\n M docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md\n M docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md\n M scripts/ui-test-inventory.json\n?? NavigationFlight/Data/Charts/DiskCockpitChartSelectionStore.swift\n?? NavigationFlight/Data/Charts/InMemoryCockpitChartSelectionStore.swift\n?? NavigationFlight/Features/Charts/CockpitChartAccessList.swift\n?? NavigationFlight/Features/Charts/CockpitChartChooser.swift\n?? NavigationFlight/Features/Charts/CockpitChartReference.swift\n?? NavigationFlight/Features/Charts/CockpitChartRow.swift\n?? NavigationFlight/Features/Charts/CockpitChartSelectionController.swift\n?? NavigationFlight/Features/Charts/CockpitChartSelectionStore.swift\n?? NavigationFlightTests/CockpitChartSelectionTests.swift\n?? docs/evidence/issue-323/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "CockpitChartsUITests/testIPadRotationAndTabRoundTripKeepTheMapUsable()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName": "iPad Pro 11-inch (M5)",
+        "exportedFileName": "482654F3-3157-47D1-8EC2-609124D8D37B.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "landscape-charts_0_D44D2D81-CF1C-4277-87C2-BC1CC692BC3E.png",
+        "timestamp": 1797083518.433
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2420,
+      "pixelHeight": 1668,
+      "sha256": "eed4af9ffe0239fe7d2e350130c483d2e76ebf8666532bfa19966bc258ebf234"
+    },
+    {
+      "testIdentifier": "CockpitChartsUITests/testIPadRotationAndTabRoundTripKeepTheMapUsable()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName": "iPad Pro 11-inch (M5)",
+        "exportedFileName": "133C9A75-621B-45F6-9EF6-42BFCE803472.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "landscape-viewer_0_D5F84C3A-F660-4A7B-B738-B04593526D86.png",
+        "timestamp": 1797083521.682
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2420,
+      "pixelHeight": 1668,
+      "sha256": "ea305c62bbff6a081df4462772c2ae2a7091c3135898bdf830687cf8dfa8dba6"
+    }
+  ]
+}

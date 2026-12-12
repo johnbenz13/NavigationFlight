@@ -755,3 +755,51 @@ requested trim; other approved regions and historical approval remain intact.
 [Revision evidence](../evidence/issue-322/bottom-space/README.md) records the
 candidate and pending final owner visual acceptance. Reconcile this accepted
 variation in the named Figma iteration during the recorded closeout.
+
+## Story 4 implementation candidate · 2026-12-12
+
+[#323](https://github.com/johnbenz13/NavigationFlight/issues/323) supplies phase-aware
+Flight charts and durable selections per Flight Plan UUID. Without a selection,
+actual departure-or-circuit roles apply before the first successful Start leg;
+arrival-or-circuit roles apply afterward, including later Ready legs and recovery.
+Unique chart identities retain catalog order. Explicit choices override both
+phases; saving an empty selection restores defaults. The shared chooser opens
+from the cockpit list and the new review section after the information card.
+It offers endpoint charts first and full catalog browsing with the same draft.
+
+Save publishes only after a revision-checked atomic per-plan write. Cancel,
+failed writes and revision conflicts preserve committed choices. Retry reloads
+the current revision before explicit Save. Unavailable charts retain their
+last-known identities and can be removed or replaced; unreadable/future preference
+records are preserved with a recovery error. Catalog failure disables Save.
+Imported plan bytes, route revisions and recording journals are unchanged.
+The existing pinned viewer keeps its original chart/resources until dismissal;
+Back recomputes the list and restores row focus only when still present.
+
+[Implementation evidence and current validation scope](../evidence/issue-323/README.md)
+contain the acceptance map, screenshots, test/compiler limits and try-it steps.
+Human visual acceptance, merge, issue closure and Figma delivery closeout remain
+separate owner actions. This section supersedes earlier descriptions of #323 as
+future work only for the current implementation candidate.
+
+### CT-01–14 evidence ownership
+
+| Requirement | Evidence owner and limits |
+| --- | --- |
+| CT-01/02 | #320 header/identity evidence remains historical authority; #323 preserves it and captures surrounding cockpit for comparison. |
+| CT-03 | #320 owns toolbar/lifecycle; #323 chart UI tests exercise its direct chart entry and return. |
+| CT-04 | #320 owns combined map display; affected chart/viewer regression toggles Drift lines and verifies its retained choice. |
+| CT-05 | #320 owns pencil/input UI; #323 recording/recovery regressions exercise amendment/rejoin domain paths, not new visual acceptance. |
+| CT-06 | #321 owns phone console choice; #323 preserves its builders and does not claim fresh collapse acceptance. |
+| CT-07 | #323 chart/viewer flows, source/journal invariants and recording/recovery tests; no chart action issues navigation commands. |
+| CT-08 | #323 actual-role resolver, phase/lifecycle/recovery tests and default/selected lists. |
+| CT-09 | #323 per-plan store/controller tests, shared review/cockpit chooser, Save/Cancel/Retry and same-storage relaunch. |
+| CT-10 | #323 missing/partial defaults, retained unavailable selections, unreadable PDF and catalog/save/load recovery checks. |
+| CT-11 | #320 ordinary plan access preserved; #323 adds only the review chart section and validates review entry. |
+| CT-12 | Default-size chart controls and Hebrew text; measured touch regions and native semantic colors. Larger Text/new speech audits remain deferred. |
+| CT-13 | #322 owns map underlap; #323 checks affected chart panels/rotation with existing portrait console and landscape side rail. |
+| CT-14 | #323 changed-region design comparison and pre-edit review/cockpit captures; prior #320/#322 owner revisions remain authoritative. |
+
+The map identifies where evidence belongs. It does not turn earlier stories'
+assertions or design approvals into newly executed runtime checks, and it does
+not grant human visual acceptance to this candidate.

@@ -69,6 +69,7 @@ struct NavigationFlightApp: App {
     }()
 
     @State private var settingsController = SettingsController(store: Self.settingsStore())
+    @State private var chartSelections = CockpitChartSelectionController(store: Self.chartSelectionStore())
     @State private var chartSnapshotStore: ChartSnapshotStore
     @State private var chartUpdates: AIPChartUpdates
 
@@ -143,6 +144,22 @@ struct NavigationFlightApp: App {
 #endif
     }
 
+    private static func chartSelectionStore() -> any CockpitChartSelectionStore {
+        let directory: URL
+#if DEBUG
+        if let id = NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] {
+            directory = URL.temporaryDirectory.appending(path: "\(id)-cockpit-chart-selections")
+        } else {
+            directory = settingsDirectory.deletingLastPathComponent().appending(path: "CockpitChartSelections")
+        }
+        return DiskCockpitChartSelectionStore(directory: directory,
+            failNextSaves: NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_CHART_SELECTION_FAILURE_ONCE"] == "1" ? 1 : 0)
+#else
+        directory = settingsDirectory.deletingLastPathComponent().appending(path: "CockpitChartSelections")
+        return DiskCockpitChartSelectionStore(directory: directory)
+#endif
+    }
+
     private static var settingsDirectory: URL {
         (FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL.temporaryDirectory).appending(path: "Settings", directoryHint: .isDirectory)
@@ -154,6 +171,7 @@ struct NavigationFlightApp: App {
                 settingsController: settingsController, chartSnapshotStore: chartSnapshotStore,
                 chartUpdates: chartUpdates, navigationMaps: Self.navigationMaps
             )
+            .environment(chartSelections)
         }
     }
 }

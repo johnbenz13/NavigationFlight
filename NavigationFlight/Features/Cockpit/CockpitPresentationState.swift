@@ -105,6 +105,7 @@ struct CockpitPresentationState: Equatable, Sendable {
     }
 
     private(set) var chartTransition: ChartTransition?
+    private(set) var chartChooserID: UUID?
     private(set) var chartReturnFocus: String?
     private(set) var isNextLegMapPreviewPresented = false
     private(set) var mapFocusRequest: AviationMapFocusRequest?
@@ -193,8 +194,16 @@ struct CockpitPresentationState: Equatable, Sendable {
     mutating func showCharts() {
         guard chartTransition == nil else { return }
         chartReturnFocus = nil
+        chartChooserID = nil
         activeDisclosure = .charts
     }
+
+    mutating func showChartChooser(_ id: UUID) {
+        guard isChartsPresented, chartTransition == nil else { return }
+        chartChooserID = id
+    }
+
+    mutating func closeChartChooser() { chartChooserID = nil }
 
     mutating func openChart(_ id: String, fromCompactSheet: Bool) {
         guard isChartsPresented, chartTransition == nil else { return }
@@ -225,6 +234,7 @@ struct CockpitPresentationState: Equatable, Sendable {
     mutating func closeCharts() {
         setDisclosure(.charts, isPresented: false)
         chartTransition = nil
+        chartChooserID = nil
         chartReturnFocus = nil
     }
 
@@ -252,6 +262,7 @@ struct CockpitPresentationState: Equatable, Sendable {
     mutating func dismissForPositionCheck() {
         activeDisclosure = nil
         chartTransition = nil
+        chartChooserID = nil
         chartReturnFocus = nil
         isNextLegMapPreviewPresented = false
     }

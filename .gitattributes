@@ -46,3 +46,9 @@ docs/evidence/issue-308/**/source.patch whitespace=-blank-at-eol,-blank-at-eof
 
 # Preserve exact issue-322 exported diff context in retained source patches.
 docs/evidence/issue-322/**/source.patch whitespace=-blank-at-eol,-blank-at-eof
+
+# Preserve exact issue-323 exported diff context in retained source patches.
+docs/evidence/issue-323/**/source.patch whitespace=-blank-at-eol,-blank-at-eof
+
+# Preserve exact issue-323 exported diff context in retained source patches.
+docs/evidence/issue-323/**/source.patch whitespace=-blank-at-eol,-blank-at-eof

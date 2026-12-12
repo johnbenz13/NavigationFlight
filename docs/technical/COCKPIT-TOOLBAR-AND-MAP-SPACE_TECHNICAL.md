@@ -383,3 +383,31 @@ console, preserving288pt for amendment. Map height uses the released24pt through
 the existing measured layout; instrument/action builders, row spacing, bottom
 padding, phone policy and landscape side rail are unchanged. The policy test
 checks both normal and amendment extents. See the [revision ledger](../evidence/issue-322/bottom-space/README.md).
+
+## Story 4 implementation candidate · 2026-12-12
+
+The [#323 evidence index](../evidence/issue-323/README.md) records T-03–06.
+`CockpitChartAccessList` projects actual catalog roles from
+`Flight.hasRecordedLegTiming`, retaining strict shared catalog endpoint matching.
+`CockpitChartSelectionController` is composed once in the App and shared through
+Observation environment with cockpit and review. It addresses preferences by
+plan UUID, with no dependency on plan revisions, library removal or journal events.
+
+`DiskCockpitChartSelectionStore` serializes version-1 per-plan JSON records,
+validates the expected revision without suspending between read and atomic
+replacement, and preserves unreadable/future data. An in-memory/failing adapter
+and a suspended test adapter cover durable failure, conflicts and late completion.
+The controller owns accepted writes through completion, rejects duplicate writes,
+and validates captured plan/draft identities before updating presentation.
+Canceled loading work never reports a storage failure. Retry retains a previously
+initialized draft while refreshing its revision; an initially failed read must
+recover the saved choices before permitting Save.
+
+Cockpit switches list and chooser content within its existing panel/sheet, so
+there is no second modal presentation or delayed opening to race. Presentation
+cancellation clears the chooser identity along with pending viewer transitions.
+Review uses the same chooser in its native sheet and returns to the same review.
+The original pinned `CockpitChartViewerInput` remains the owner of viewer data;
+list replacement cannot substitute a PDF or its resources. No new physical-flight
+heuristic, persisted phase flag, imported-plan field, recording event or library
+cleanup transaction was introduced.

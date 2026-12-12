@@ -172,6 +172,8 @@ extension CockpitRestoration {
 }
 
 struct CockpitView: View {
+    @State private var chartPanelHeight: CGFloat = 706
+    @Environment(CockpitChartSelectionController.self) private var chartSelections: CockpitChartSelectionController?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -535,7 +537,7 @@ struct CockpitView: View {
             cockpitPresentationState.mapSheetDidDismiss()
         }) {
             mapDisclosurePanel
-                .presentationDetents([.fraction(0.84), .large], selection: $compactMapDetent)
+                .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
         .onChange(of: isCompactChartsPresented) { _, presented in
@@ -1044,13 +1046,13 @@ struct CockpitView: View {
             }
             if horizontalSizeClass != .compact, isMapDisclosurePresented {
                 mapDisclosurePanel
-                    .frame(width: max(0, min(cockpitPresentationState.isChartsPresented ? 394 : 380, mapWidth - 40)))
-                    .frame(maxHeight: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                    .shadow(color: .black.opacity(0.18), radius: 12, y: 8)
+                    .frame(width: max(0, min(cockpitPresentationState.isChartsPresented ? 402 : 380, mapWidth - (cockpitPresentationState.isChartsPresented ? 108 : 40))))
+                    .frame(maxHeight: cockpitPresentationState.chartChooserID != nil ? 560 : chartPanelHeight)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                    .shadow(color: .black.opacity(0.18), radius: 16, y: 4)
                     .positionCheckMapOcclusion()
-                    .padding(.vertical, 18)
-                    .padding(.trailing, 18)
+                    .padding(.vertical, 8)
+                    .padding(.trailing, 88)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .accessibilitySortPriority(95)
             }
@@ -1296,12 +1298,14 @@ struct CockpitView: View {
         )
     }
 
-    private var chartList: CockpitChartList? {
+    private var chartList: CockpitChartAccessList? {
         chartCatalog.map { catalog in
-            CockpitChartList(
+            CockpitChartAccessList(
                 catalog: catalog,
                 departure: operationalContext?.departureAerodrome,
-                arrival: operationalContext?.arrivalAerodrome
+                arrival: operationalContext?.arrivalAerodrome,
+                hasRecordedLegTiming: flight.hasRecordedLegTiming,
+                selected: chartSelections?.plans[flight.flightPlanID]?.record?.charts ?? []
             )
         }
     }
@@ -1351,17 +1355,43 @@ struct CockpitView: View {
     @ViewBuilder
     private var mapDisclosurePanel: some View {
         if cockpitPresentationState.isChartsPresented {
-            CockpitChartsPanel(
-                list: chartList,
-                returnFocus: cockpitPresentationState.chartReturnFocus,
-                onOpen: { id in
-                    guard cockpitPresentationState.chartTransition == nil,
-                          let row = chartList?.row(for: id), let chartCatalog else { return }
-                    pinnedChart = CockpitChartViewerInput(row: row, catalog: chartCatalog, resources: chartResources)
-                    cockpitPresentationState.openChart(id, fromCompactSheet: horizontalSizeClass == .compact)
-                },
-                onClose: { cockpitPresentationState.closeCharts() }
-            )
+            if let id = cockpitPresentationState.chartChooserID, let chartSelections {
+                CockpitChartChooser(controller: chartSelections, draftID: id,
+                                    departure: operationalContext?.departureAerodrome,
+                                    arrival: operationalContext?.arrivalAerodrome) {
+                    cockpitPresentationState.closeChartChooser()
+                }
+            } else {
+                CockpitChartsPanel(
+                    list: chartList,
+                    selectionError: chartSelections?.plans[flight.flightPlanID]?.error,
+                    isLoading: chartSelections != nil && chartSelections?.plans[flight.flightPlanID] == nil,
+                    returnFocus: cockpitPresentationState.chartReturnFocus,
+                    onOpen: { id in
+                        guard cockpitPresentationState.chartTransition == nil,
+                              let row = chartList?.viewerRow(for: id), let chartCatalog else { return }
+                        pinnedChart = CockpitChartViewerInput(row: row, catalog: chartCatalog, resources: chartResources)
+                        cockpitPresentationState.openChart(id, fromCompactSheet: horizontalSizeClass == .compact)
+                    },
+                    onChoose: {
+                        guard let chartSelections else { return }
+                        cockpitPresentationState.showChartChooser(chartSelections.begin(planID: flight.flightPlanID))
+                    },
+                    onRetry: {
+                        chartSelections?.retryCatalog?()
+                        Task { await chartSelections?.load(planID: flight.flightPlanID, force: true) }
+                    },
+                    onClose: { cockpitPresentationState.closeCharts() },
+                    onContentHeight: { height in
+                        // Approved iPad list extents; longer content still scrolls
+                        // within the map's available height and phone uses its sheet.
+                        let hasSelection = chartSelections?.plans[flight.flightPlanID]?.record?.charts.isEmpty == false
+                        let minimum: CGFloat = chartList?.rows.isEmpty == false ? (hasSelection ? 490 : 706) : 0
+                        chartPanelHeight = max(height, minimum)
+                    }
+                )
+                .task(id: flight.flightPlanID) { await chartSelections?.load(planID: flight.flightPlanID) }
+            }
         } else {
             EmptyView()
         }

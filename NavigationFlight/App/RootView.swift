@@ -4,6 +4,7 @@ import os
 #endif
 
 struct RootView: View {
+    @Environment(CockpitChartSelectionController.self) private var chartSelections: CockpitChartSelectionController?
     private let settingsController: SettingsController
     @State private var appState: AppFeatureState
     @State private var tabBarPlacement: TabBarPlacement?
@@ -470,6 +471,12 @@ struct RootView: View {
             let snapshot = await chartSnapshotStore.currentSnapshot()
             guard !Task.isCancelled else { return }
             updateChartSnapshot(snapshot)
+            chartSelections?.retryCatalog = {
+                Task {
+                    let current = await chartSnapshotStore.currentSnapshot()
+                    updateChartSnapshot(current)
+                }
+            }
             chartUpdates.observeInstalled(snapshot)
             hasLoadedChartSnapshot = true
             chartUpdates.refresh()
@@ -1180,12 +1187,14 @@ struct RootView: View {
                 || snapshot?.resources.bundleRoot != chartSnapshot?.resources.bundleRoot else { return }
         guard let snapshot else {
             chartSnapshot = nil
+            chartSelections?.catalog = nil
             return
         }
 #if DEBUG
         let environment = NavigationFlightLaunch.environment
-        let chartCatalog = environment["NAVIGATION_FLIGHT_UI_TEST_EMPTY_CHART_AERODROME"]
+        var chartCatalog = environment["NAVIGATION_FLIGHT_UI_TEST_EMPTY_CHART_AERODROME"]
             .map { snapshot.catalog.fixtureWithoutCharts(for: $0) } ?? snapshot.catalog
+        if environment["NAVIGATION_FLIGHT_UI_TEST_NO_CIRCUIT_CHARTS"] == "1" { chartCatalog = chartCatalog.fixtureWithoutCircuitCharts() }
         let resources = ChartResources(
             bundleRoot: snapshot.resources.bundleRoot,
             unreadableChartID: environment["NAVIGATION_FLIGHT_UI_TEST_UNREADABLE_CHART"]
@@ -1195,6 +1204,7 @@ struct RootView: View {
         let visibleSnapshot = snapshot
 #endif
         chartSnapshot = visibleSnapshot
+        chartSelections?.catalog = visibleSnapshot.catalog
         appState.chartLibrary.reconcile(with: visibleSnapshot.catalog)
     }
 

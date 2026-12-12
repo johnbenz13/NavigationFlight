@@ -1,0 +1,81 @@
+{
+  "device": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+  "os": "27.2",
+  "textSize": "default Large",
+  "library": "issue-323-phone-touch",
+  "planFixture": "V7/Official/llhz-llib-via-jerusalem-v7.fplnav",
+  "launch": "LIBRARY_PLANS only; PLAN omitted for before-load review",
+  "motion": "Original0, enabled1 for chart/chooser/catalog/Back/Cancel/Save, restored0",
+  "captures": [
+    {
+      "file": "before-load-screenshot.png",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-phone-touch-check-15_55_39_670-screenshot.png",
+      "sha256": "f27886a3018ec6dd3452ec212324dc71f2655481a6c787406c896a1925377275"
+    },
+    {
+      "file": "before-load-hierarchy.txt",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-phone-touch-check-15_55_39_670-hierarchy.txt",
+      "sha256": "256f72821335d1b2f73f7a0fabe6d2adead95c18f4b1690f489a94a9a3894d52"
+    },
+    {
+      "file": "catalog-root-screenshot.png",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-phone-touch-check-15_56_27_614-screenshot.png",
+      "sha256": "3620e9179dd7d5df5343fe239151b10407f901e2bd98e8df7b3e2d44ca621318"
+    },
+    {
+      "file": "catalog-root-hierarchy.txt",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-phone-touch-check-15_56_27_614-hierarchy.txt",
+      "sha256": "3eb4b131e1a3b520e1389e4f2ee216c68d90af9b6f7658c20d34333e374f66b3"
+    },
+    {
+      "file": "loaded-selection-screenshot.png",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-phone-touch-check-15_56_19_844-screenshot.png",
+      "sha256": "5685cac0159d42464b754596629e99f263f8794e0b2aee2ca21a5e9415837639"
+    },
+    {
+      "file": "loaded-selection-hierarchy.txt",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-phone-touch-check-15_56_19_844-hierarchy.txt",
+      "sha256": "566ccdae5220e01a3c676f1126ba018e43633014d0b476f2ba871110d3e7d386"
+    },
+    {
+      "file": "motion-enabled-screenshot.png",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-phone-touch-check-15_56_56_771-screenshot.png",
+      "sha256": "f36addc06af645f9dc06edbf0ef1d14d0a7c3e7956c924eb491e75c683daec22"
+    },
+    {
+      "file": "motion-enabled-hierarchy.txt",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-phone-touch-check-15_56_56_771-hierarchy.txt",
+      "sha256": "342e831a78f27a8e3a484030b02c48acb7f82f3d3366a9675df16deeb4d32488"
+    },
+    {
+      "file": "motion-catalog-screenshot.png",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-phone-touch-check-15_57_08_160-screenshot.png",
+      "sha256": "1804257320fba73f61f037f8c37f6ecf51d29c3df7067f906838bddde8417720"
+    },
+    {
+      "file": "motion-catalog-hierarchy.txt",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-phone-touch-check-15_57_08_160-hierarchy.txt",
+      "sha256": "3eb4b131e1a3b520e1389e4f2ee216c68d90af9b6f7658c20d34333e374f66b3"
+    },
+    {
+      "file": "motion-save-screenshot.png",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-phone-touch-check-15_57_21_219-screenshot.png",
+      "sha256": "b1e4ea98c61bffb98ba784f726745e1c8c9ffa60893da22a5db1f92e877e68e5"
+    },
+    {
+      "file": "motion-save-hierarchy.txt",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-phone-touch-check-15_57_21_219-hierarchy.txt",
+      "sha256": "566ccdae5220e01a3c676f1126ba018e43633014d0b476f2ba871110d3e7d386"
+    },
+    {
+      "file": "motion-restored-screenshot.png",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-phone-touch-check-15_57_30_260-screenshot.png",
+      "sha256": "1f5a319014a9a36cf6695aae1d29314b0295fd6bb5326d14ac7be02a2b019b41"
+    },
+    {
+      "file": "motion-restored-hierarchy.txt",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-phone-touch-check-15_57_30_260-hierarchy.txt",
+      "sha256": "e3e5bf7827e7c709be6381d193176f7d7f424e79a399c1f84bc334e8f1a4147e"
+    }
+  ]
+}

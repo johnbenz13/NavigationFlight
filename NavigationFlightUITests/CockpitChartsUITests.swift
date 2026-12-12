@@ -35,13 +35,14 @@ final class CockpitChartsUITests: ScopedUITestCase {
         waitForCharts(app)
         if UIDevice.current.userInterfaceIdiom == .phone {
             let header = app.buttons["close-cockpit-charts"].frame
-            XCTAssertGreaterThan(header.minY, app.frame.minY + app.frame.height * 0.13)
+            XCTAssertGreaterThan(header.minY, app.frame.minY + 44)
+            XCTAssertLessThan(header.minY, app.frame.minY + app.frame.height * 0.2)
         }
         capture("charts-panel")
         XCTAssertFalse(app.buttons["cockpit-chart-aip-llha-chart-01"].exists)
-        let selected = app.buttons[circuit]
+        let selected = app.buttons["cockpit-chart-aip-llib-chart-05"]
         reveal(selected, app: app)
-        XCTAssertTrue(selected.label.contains("Departure"))
+        XCTAssertTrue(selected.label.contains("LLIB"))
         selected.tap()
 
         let fit = app.buttons["charts-fit-page"]
@@ -77,19 +78,24 @@ final class CockpitChartsUITests: ScopedUITestCase {
         capture("chart-error")
         app.buttons["charts-error-back"].tap()
         waitForCharts(app)
+        app.buttons["close-cockpit-charts"].tap()
+        app.buttons["start-leg"].tap()
+        let checklist = app.buttons["leg-start-checklist-close"]
+        if checklist.waitForExistence(timeout: 5) { checklist.tap() }
+        openCharts(app)
         let arrival = app.buttons["cockpit-chart-aip-llib-chart-05"]
         reveal(arrival, app: app, upwards: false)
-        XCTAssertTrue(arrival.label.contains("Arrival"))
+        XCTAssertTrue(arrival.label.contains("LLIB"))
         arrival.tap()
         XCTAssertTrue(app.buttons["charts-fit-page"].waitForExistence(timeout: 5))
         app.buttons["charts-viewer-close"].tap()
-        XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["start-leg"].exists)
     }
 
     func testNoEndpointsAndSameEndpoint() throws {
         let app = try launch { $0.removeValue(forKey: "departureAerodromeReference"); $0.removeValue(forKey: "arrivalAerodromeReference") }
         openCharts(app)
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "No charts for this Flight")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "does not specify a departure")).firstMatch.exists)
         capture("no-endpoints")
         app.terminate()
 
@@ -98,7 +104,7 @@ final class CockpitChartsUITests: ScopedUITestCase {
         capture("shared-endpoint")
         reveal(shared.buttons[circuit], app: shared)
         XCTAssertEqual(shared.buttons.matching(identifier: circuit).count, 1)
-        XCTAssertTrue(shared.buttons[circuit].label.contains("Departure & Arrival"))
+        XCTAssertTrue(shared.buttons[circuit].label.contains("LLHZ"))
     }
 
     func testUnresolvedArrivalKeepsDepartureCharts() throws {
@@ -112,7 +118,7 @@ final class CockpitChartsUITests: ScopedUITestCase {
             }
         }
         openCharts(app)
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Arrival charts unavailable")).firstMatch.exists)
+        XCTAssertFalse(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "could not identify")).firstMatch.exists)
         capture("unresolved-arrival")
         reveal(app.buttons[circuit], app: app)
         XCTAssertFalse(app.buttons["cockpit-chart-aip-llib-chart-05"].exists)
@@ -129,12 +135,12 @@ final class CockpitChartsUITests: ScopedUITestCase {
     private func verifyKnownArrivalWithoutCharts(largeText: Bool) throws {
         let app = try launch(emptyAerodrome: "llib", largeText: largeText)
         openCharts(app)
-        let notice = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "no published charts")).firstMatch
-        XCTAssertTrue(notice.exists)
+        let notice = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "No matching charts")).firstMatch
+        XCTAssertFalse(notice.exists)
         capture(largeText ? "known-empty-arrival-large-text" : "known-empty-arrival-default")
         let departure = app.buttons["cockpit-chart-aip-llhz-chart-02"]
         reveal(departure, app: app)
-        XCTAssertTrue(departure.label.contains("Departure"))
+        XCTAssertTrue(departure.label.contains("LLHZ"))
         departure.tap()
         XCTAssertTrue(app.buttons["charts-fit-page"].waitForExistence(timeout: 5))
         app.buttons["charts-viewer-close"].tap()
@@ -168,10 +174,179 @@ final class CockpitChartsUITests: ScopedUITestCase {
         XCTAssertFalse(app.staticTexts["cockpit-charts-title"].exists)
     }
 
+    func testPhaseSelectionCancelClearReviewAndRelaunch() throws {
+        XCUIDevice.shared.orientation = .portrait
+        let app = try launch(seedLibrary: true)
+        openCharts(app)
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Before the first Start leg")).firstMatch.exists)
+        capture("departure-defaults")
+        app.buttons["choose-cockpit-charts"].tap()
+        let circuitChoice = app.buttons["choose-cockpit-chart-aip-llhz-chart-11"]
+        revealChoice(circuitChoice, app: app)
+        circuitChoice.tap()
+        let browse = app.buttons["browse-cockpit-chart-catalog"]
+        revealChoice(browse, app: app)
+        browse.tap()
+        let haifa = app.buttons["choose-chart-aerodrome-llha"]
+        XCTAssertTrue(haifa.waitForExistence(timeout: 5))
+        assertTarget(haifa)
+        capture("catalog-root")
+        haifa.tap()
+        let other = app.buttons["choose-cockpit-chart-aip-llha-chart-01"]
+        XCTAssertTrue(other.waitForExistence(timeout: 5))
+        other.tap()
+        app.buttons["Back to aerodromes"].tap()
+        XCTAssertTrue(haifa.waitForExistence(timeout: 5))
+        haifa.tap()
+        XCTAssertTrue(other.waitForExistence(timeout: 5))
+        XCTAssertEqual(other.value as? String, "Selected")
+        capture("catalog-browse")
+        assertTarget(app.buttons["save-cockpit-chart-selection"])
+        app.buttons["save-cockpit-chart-selection"].tap()
+        waitForCharts(app)
+        XCTAssertTrue(app.buttons[circuit].exists)
+        XCTAssertFalse(app.buttons["cockpit-chart-aip-llhz-chart-02"].exists)
+        capture("selected-only")
+        app.buttons["choose-cockpit-charts"].tap()
+        app.buttons["use-cockpit-chart-defaults"].tap()
+        browse.tap()
+        XCTAssertTrue(haifa.waitForExistence(timeout: 5))
+        app.buttons["cancel-cockpit-chart-selection"].tap()
+        waitForCharts(app)
+        XCTAssertTrue(app.buttons[circuit].exists)
+        app.buttons["close-cockpit-charts"].tap()
+        app.buttons["start-leg"].tap()
+        let checklist = app.buttons["leg-start-checklist-close"]
+        if checklist.waitForExistence(timeout: 5) { checklist.tap() }
+        openCharts(app)
+        XCTAssertTrue(app.buttons[circuit].exists)
+        app.buttons["choose-cockpit-charts"].tap()
+        app.buttons["use-cockpit-chart-defaults"].tap()
+        app.buttons["save-cockpit-chart-selection"].tap()
+        waitForCharts(app)
+        XCTAssertFalse(app.buttons[circuit].exists)
+        XCTAssertTrue(app.buttons["cockpit-chart-aip-llib-chart-05"].exists)
+        capture("arrival-defaults")
+        app.buttons["choose-cockpit-charts"].tap()
+        let arrival = app.buttons["choose-cockpit-chart-aip-llib-chart-05"]
+        revealChoice(arrival, app: app)
+        arrival.tap()
+        app.buttons["save-cockpit-chart-selection"].tap()
+        waitForCharts(app)
+        app.buttons["close-cockpit-charts"].tap()
+        app.terminate()
+        // Same disposable library identity recovers the already-started Flight.
+        app.launchForTesting()
+        let resume = app.buttons["Continue Flight"]
+        XCTAssertTrue(resume.waitForExistence(timeout: 10))
+        resume.tap()
+        XCTAssertTrue(app.buttons["map-tools-charts"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["start-leg"].exists)
+        openCharts(app)
+        XCTAssertTrue(app.buttons["cockpit-chart-aip-llib-chart-05"].exists)
+        XCTAssertFalse(app.buttons[circuit].exists)
+        capture("relaunch-selected")
+        app.buttons["close-cockpit-charts"].tap()
+        let plans = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Flight Plans"))
+        plans.allElementsBoundByIndex.first { $0.isHittable }?.tap()
+        let planRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "flight-plan-row-")).firstMatch
+        if planRow.waitForExistence(timeout: 3) { planRow.tap() }
+        let choose = app.buttons["review-choose-cockpit-charts"]
+        for _ in 0..<5 where !choose.isHittable { app.swipeUp() }
+        XCTAssertTrue(choose.exists)
+        capture("review-entry")
+        choose.tap()
+        XCTAssertTrue(app.buttons["cancel-cockpit-chart-selection"].waitForExistence(timeout: 5))
+        capture("review-chooser")
+        app.buttons["cancel-cockpit-chart-selection"].tap()
+    }
+
+    func testSelectionFailureRetryAndUnavailableRecovery() throws {
+        let app = try launch(failingSelection: true)
+        openCharts(app)
+        app.buttons["choose-cockpit-charts"].tap()
+        let choice = app.buttons["choose-cockpit-chart-aip-llhz-chart-11"]
+        revealChoice(choice, app: app)
+        choice.tap()
+        app.buttons["save-cockpit-chart-selection"].tap()
+        let retry = app.buttons["retry-cockpit-chart-selection"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 5))
+        capture("selection-save-failure")
+        retry.tap()
+        app.buttons["save-cockpit-chart-selection"].tap()
+        waitForCharts(app)
+        XCTAssertTrue(app.buttons[circuit].exists)
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_CHART_SELECTION_FAILURE_ONCE")
+        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_EMPTY_CHART_AERODROME"] = "llhz"
+        app.launchForTesting()
+        XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 10))
+        openCharts(app)
+        XCTAssertTrue(app.descendants(matching: .any)["cockpit-chart-unavailable-aip-llhz-chart-11"].firstMatch.exists)
+        XCTAssertFalse(app.buttons["cockpit-chart-aip-llib-chart-05"].exists)
+        capture("selected-unavailable")
+        app.buttons["choose-cockpit-charts"].tap()
+        let retained = app.buttons["choose-cockpit-chart-aip-llhz-chart-11"]
+        XCTAssertTrue(retained.waitForExistence(timeout: 5))
+        retained.tap()
+        app.buttons["save-cockpit-chart-selection"].tap()
+        waitForCharts(app)
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "No matching charts")).firstMatch.exists)
+        capture("no-default-charts")
+    }
+
+    func testPartialDefaultsAndCatalogFailureKeepChooserRecoveryAvailable() throws {
+        let partial = try launch(withoutCircuits: true)
+        openCharts(partial)
+        XCTAssertFalse(partial.buttons[circuit].exists)
+        XCTAssertTrue(partial.buttons["cockpit-chart-aip-llhz-chart-02"].exists)
+        XCTAssertTrue(partial.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Circuit chart unavailable")).firstMatch.exists)
+        capture("partial-defaults")
+        partial.buttons["choose-cockpit-charts"].tap()
+        XCTAssertTrue(partial.buttons["cancel-cockpit-chart-selection"].waitForExistence(timeout: 5))
+        partial.buttons["cancel-cockpit-chart-selection"].tap()
+        partial.terminate()
+        let missing = try launch(missingCatalog: true)
+        openCharts(missing)
+        missing.buttons["choose-cockpit-charts"].tap()
+        let save = missing.buttons["save-cockpit-chart-selection"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertFalse(save.isEnabled)
+        XCTAssertTrue(missing.buttons["Retry opening catalog"].exists)
+        capture("catalog-unavailable")
+        missing.buttons["Retry opening catalog"].tap()
+        XCTAssertFalse(save.isEnabled)
+        missing.buttons["cancel-cockpit-chart-selection"].tap()
+        waitForCharts(missing)
+    }
+
+    private func assertTarget(_ element: XCUIElement) {
+        XCTAssertGreaterThanOrEqual(element.frame.width, 43.99)
+        XCTAssertGreaterThanOrEqual(element.frame.height, 43.99)
+    }
+
+    private func revealChoice(_ row: XCUIElement, app: XCUIApplication) {
+        let scroll = app.scrollViews["cockpit-chart-selection-scroll"]
+        for _ in 0..<24 {
+            let viewport = scroll.frame
+            let target = row.frame
+            if row.isHittable, viewport.contains(CGPoint(x: target.midX, y: target.midY)) { return }
+            let movesUp = target.isEmpty || target.midY > viewport.midY
+            let origin = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
+            let destination = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: movesUp ? 0.33 : 0.77))
+            origin.press(forDuration: 0.05, thenDragTo: destination)
+        }
+        XCTFail("Chart selection row is unreachable")
+    }
+
     private func launch(
         broken: Bool = false,
         emptyAerodrome: String? = nil,
         largeText: Bool = false,
+        failingSelection: Bool = false,
+        seedLibrary: Bool = false,
+        withoutCircuits: Bool = false,
+        missingCatalog: Bool = false,
         change: ((inout [String: Any]) -> Void)? = nil
     ) throws -> XCUIApplication {
         let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
@@ -190,6 +365,10 @@ final class CockpitChartsUITests: ScopedUITestCase {
         let app = XCUIApplication()
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = UUID().uuidString
         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_PLAN"] = bytes.base64EncodedString()
+        if withoutCircuits { app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_NO_CIRCUIT_CHARTS"] = "1" }
+        if missingCatalog { app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_NO_BUNDLED_CHARTS"] = "1" }
+        if seedLibrary { app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_PLANS"] = bytes.base64EncodedString() }
+        if failingSelection { app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_CHART_SELECTION_FAILURE_ONCE"] = "1" }
         if broken {
             app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_UNREADABLE_CHART"] = "aip-llhz-chart-11"
         }

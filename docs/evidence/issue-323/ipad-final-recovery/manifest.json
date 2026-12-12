@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "19820E92-F1D5-4306-BEA5-4E1819668479.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "no-default-charts_0_E03FAB2F-06E2-4A33-8587-F98BDB3B5CD5.png",
+        "timestamp" : 1797083689.573
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "A4F0EE90-112F-4E46-970C-06DA3CF01AD8.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "selected-unavailable_0_65B9CDF1-E72D-414F-A387-2BB13CA546DA.png",
+        "timestamp" : 1797083683.798
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "62860E11-9615-4E33-A901-E2CDCF67B786.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "selection-save-failure_0_8B2163DA-2EE4-4EEA-AFEA-C4EB5A49F09F.png",
+        "timestamp" : 1797083668.779
+      }
+    ],
+    "testIdentifier" : "CockpitChartsUITests/testSelectionFailureRetryAndUnavailableRecovery()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/CockpitChartsUITests/testSelectionFailureRetryAndUnavailableRecovery"
+  }
+]

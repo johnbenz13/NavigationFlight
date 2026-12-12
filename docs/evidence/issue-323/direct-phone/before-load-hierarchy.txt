@@ -1,0 +1,108 @@
+Device orientation: Portrait
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Portrait
+Application, pid: 20554, label: 'Navigation Flight'
+ Window, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+  Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+  Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+   Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+    Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+     Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+      Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+       Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+        Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+         Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+          Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+           Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+            Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+             NavigationBar, {{0.0, 62.0}, {402.0, 54.0}}, identifier: 'LLHZ - LLIB via Jerusalem', hitPoint: {201.0, 89.0}
+              Button, {{16.0, 62.0}, {44.0, 44.0}}, identifier: 'BackButton', label: 'Flight Plans', hitPoint: {38.0, 84.0}
+              StaticText, {{97.3, 73.7}, {207.0, 20.7}}, label: 'LLHZ - LLIB via Jerusalem', hitPoint: {200.8, 84.0}
+             Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+              Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+               Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+                Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+                 Other, {{0.0, 116.0}, {402.0, 297.0}}, identifier: 'flight-plan-review-map', label: 'Route overview from ⁨שפיים⁩ to ⁨אמנון⁩, 25 legs', value: Zoom 9x 1 annotati..., hitPoint: {201.0, 264.5}
+                  Button, {{354.0, 124.0}, {40.0, 40.0}}, label: 'Compass', value: north, hitPoint: {374.0, 144.0}
+                  Button, {{103.7, 145.0}, {76.0, 34.0}}, hitPoint: {141.7, 162.0}
+                  Button, {{368.3, 379.3}, {25.7, 25.7}}, label: 'About this map', hitPoint: {381.2, 392.2}
+                 Button, {{252.0, 132.0}, {134.0, 53.0}}, identifier: 'fit-flight-plan-route', label: 'Fit route', hitPoint: {319.0, 158.5}
+                  StaticText, {{252.0, 132.0}, {134.0, 53.0}}, label: 'Fit route', hitPoint: {319.0, 158.5}
+                  Image, {{273.3, 148.3}, {20.3, 20.3}}, identifier: 'scope', label: 'Scope Reticle', hitPoint: {283.5, 158.5}
+                 StaticText, {{165.0, 207.0}, {207.0, 20.3}}, label: 'LLHZ - LLIB via Jerusalem', hitPoint: {268.5, 217.2}
+                 StaticText, {{165.0, 230.3}, {127.3, 14.3}}, label: '⁨שפיים⁩ → ⁨אמנון⁩ · 25 legs', hitPoint: {228.7, 237.5}
+                 ScrollView, {{0.0, 413.0}, {402.0, 461.0}}, hitPoint: {201.0, 643.5}
+                  Other, {{0.0, -55.3}, {402.0, 876.0}}, hitPoint: {201.0, 410.3}
+                   StaticText, {{20.0, -17.0}, {260.3, 26.3}}, identifier: 'flight-plan-inspection', label: 'LLHZ - LLIB via Jerusalem', hitPoint: {150.2, 4.7}
+                   StaticText, {{20.0, 13.3}, {187.7, 14.3}}, label: 'Imported planning data · No wind', hitPoint: {113.8, 20.5}
+                   StaticText, {{38.0, 64.2}, {101.3, 44.7}}, identifier: 'flight-plan-review-summary', label: 'DISTANCE, 121.5 NM', hitPoint: {88.7, 86.5}
+                    StaticText, {{38.0, 64.2}, {56.7, 13.3}}, label: 'DISTANCE', hitPoint: {66.3, 70.8}
+                    StaticText, {{38.0, 82.5}, {101.3, 26.3}}, label: '121.5 NM', hitPoint: {88.7, 95.7}
+                   StaticText, {{176.8, 57.7}, {87.7, 57.7}}, identifier: 'flight-plan-review-summary', label: 'ESTIMATED EN-ROUTE TIME, 1h 20m', hitPoint: {220.7, 86.5}
+                    StaticText, {{176.8, 57.7}, {87.7, 26.3}}, label: 'ESTIMATED EN-ROUTE TIME', hitPoint: {220.7, 70.8}
+                    StaticText, {{176.8, 89.0}, {78.3, 26.3}}, label: '1h 20m', hitPoint: {216.0, 102.2}
+                   StaticText, {{310.7, 77.5}, {57.3, 18.0}}, identifier: 'flight-plan-review-summary', label: 'No wind', hitPoint: {339.3, 86.5}
+                   Button, {{36.0, 161.3}, {330.0, 44.3}}, identifier: 'flight-plan-frequency-disclosure', label: 'Frequency Plan, Complete imported sequence · planning data', hitPoint: {201.0, 183.5}
+                    StaticText, {{39.3, 161.3}, {141.0, 20.3}}, label: 'Frequency Plan', hitPoint: {109.8, 171.5}
+                    Image, {{39.3, 164.0}, {9.0, 15.0}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {43.8, 171.5}
+                    StaticText, {{36.0, 187.7}, {308.0, 18.0}}, label: 'Complete imported sequence · planning data', hitPoint: {190.0, 196.7}
+                   Button, {{36.0, 238.0}, {330.0, 44.0}}, identifier: 'flight-plan-route-disclosure', label: 'Route', hitPoint: {201.0, 260.0}
+                    StaticText, {{36.0, 238.0}, {330.0, 44.0}}, label: 'Route', hitPoint: {201.0, 260.0}
+                    Image, {{39.3, 252.7}, {9.0, 15.0}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {43.8, 260.2}
+                   StaticText, {{36.0, 288.0}, {330.0, 20.3}}, label: 'Departure, שפיים', hitPoint: {201.0, 298.2}
+                   StaticText, {{36.0, 314.3}, {330.0, 20.3}}, label: 'Destination, אמנון', hitPoint: {201.0, 324.5}
+                   StaticText, {{36.0, 367.0}, {83.3, 20.3}}, label: 'Flight Plan', hitPoint: {77.7, 377.2}
+                   StaticText, {{36.0, 393.3}, {330.0, 20.3}}, label: 'Revision, 03/11/2026, 23:51', hitPoint: {201.0, 403.5}
+                   StaticText, {{36.0, 419.7}, {330.0, 20.3}}, label: 'Imported, 12/12/2026, 15:55', hitPoint: {201.0, 429.8}
+                   StaticText, {{36.0, 490.0}, {116.7, 20.3}}, label: 'Cockpit charts', hitPoint: {94.3, 500.2}
+                   StaticText, {{36.0, 522.3}, {267.0, 18.0}}, label: 'Phase defaults · Departure, then arrival', hitPoint: {169.5, 531.3}
+                   Button, {{36.0, 552.3}, {330.0, 44.0}}, identifier: 'review-choose-cockpit-charts', label: 'Choose cockpit charts ›', hitPoint: {201.0, 574.3}
+                   Button, {{20.0, 630.3}, {362.0, 50.3}}, identifier: 'load-in-cockpit', label: 'Load into Cockpit', hitPoint: {201.0, 655.5}
+                   Button, {{20.0, 717.0}, {362.0, 50.0}}, identifier: 'remove-flight-plan', label: 'Remove from Flight Plans…', hitPoint: {201.0, 742.0}
+                   StaticText, {{20.0, 785.0}, {223.7, 15.7}}, label: 'Removes only the saved library copy.', hitPoint: {131.8, 792.8}
+                  Other, {{0.0, 413.0}, {402.0, 461.0}}, hitPoint: {201.0, 643.5}
+                   Other, {{0.0, 741.0}, {402.0, 133.0}}, hitPoint: {201.0, 807.5}
+                  Other, {{0.0, 413.0}, {402.0, 461.0}}, hitPoint: {201.0, 643.5}
+                   Other, {{0.0, 741.0}, {402.0, 133.0}}, hitPoint: {201.0, 807.5}
+                  Other, {{369.0, 413.0}, {30.0, 378.0}}, label: 'Vertical scroll bar, 3 pages', value: 94%, hitPoint: {384.0, 602.0}
+                   Other, {{396.0, 597.7}, {3.0, 178.7}}, hitPoint: {397.5, 687.0}
+                  Other, {{369.0, 413.0}, {30.0, 378.0}}, label: 'Vertical scroll bar, 3 pages', value: 94%, hitPoint: {384.0, 602.0}
+                   Other, {{396.0, 597.7}, {3.0, 178.7}}, hitPoint: {397.5, 687.0}
+             Toolbar, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'Toolbar', label: 'Toolbar', hitPoint: {201.0, 437.0}
+              Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+       Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+        Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+         Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+          TabBar, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar', hitPoint: {201.0, 832.5}
+           Other, {{21.0, 791.0}, {360.0, 62.0}}, hitPoint: {201.0, 822.0}
+            Other, {{21.0, 791.0}, {101.0, 54.0}}, hitPoint: {71.5, 818.0}
+            Other, {{21.0, 791.0}, {360.0, 62.0}}, hitPoint: {201.0, 822.0}
+             Button, {{25.0, 795.0}, {82.8, 54.0}}, label: 'Cockpit', hitPoint: {66.4, 822.0}
+              Image, {{52.0, 801.3}, {29.0, 27.0}}, identifier: 'airplane', label: 'airplane mode', hitPoint: {66.5, 814.8}
+             Button, {{87.8, 795.0}, {101.0, 54.0}}, label: 'Flight Plans', Selected, hitPoint: {138.2, 822.0}
+              Image, {{122.1, 802.3}, {32.0, 25.0}}, identifier: 'folder.fill', label: 'move', hitPoint: {138.1, 814.8}
+             Button, {{168.7, 795.0}, {82.8, 54.0}}, label: 'Flights', hitPoint: {210.1, 822.0}
+              Image, {{196.1, 801.3}, {27.7, 27.3}}, identifier: 'clock.arrow.trianglehead.counterclockwise.rotate.90', label: 'Clock with a counterclockwise triangle-headed arrow rotated 90 degrees', hitPoint: {209.9, 815.0}
+             Button, {{231.5, 795.0}, {82.8, 54.0}}, label: 'Charts', hitPoint: {272.9, 822.0}
+              Image, {{260.1, 800.7}, {25.3, 28.7}}, identifier: 'document.fill', label: 'Document page, filled', hitPoint: {272.8, 815.0}
+             Button, {{294.2, 795.0}, {82.8, 54.0}}, label: 'More', hitPoint: {335.6, 822.0}
+              Image, {{323.2, 810.7}, {25.0, 8.7}}, identifier: 'ellipsis', label: 'More', hitPoint: {335.7, 815.0}
+            Other, {{21.0, 791.0}, {360.0, 62.0}}, hitPoint: {201.0, 822.0}
+            Other, {{87.8, 795.0}, {101.0, 54.0}}, hitPoint: {138.2, 822.0}
+             Other, {{87.8, 795.0}, {100.7, 54.0}}, hitPoint: {138.1, 822.0}
+              Other, {{87.8, 795.0}, {100.7, 54.0}}, hitPoint: {138.1, 822.0}
+              Other, {{87.8, 795.0}, {100.7, 54.0}}, hitPoint: {138.1, 822.0}
+               Other, {{87.8, 795.0}, {100.7, 54.0}}, hitPoint: {138.1, 822.0}
+                Other, {{87.8, 795.0}, {100.7, 54.0}}, hitPoint: {138.1, 822.0}
+                 Other, {{87.8, 795.0}, {100.7, 54.0}}, hitPoint: {138.1, 822.0}
+                Other, {{87.8, 795.0}, {100.7, 54.0}}, hitPoint: {138.1, 822.0}
+               Other, {{87.8, 795.0}, {100.7, 54.0}}, hitPoint: {138.1, 822.0}
+         Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+          Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+           Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+            Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+             Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+              Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+            Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+             Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}

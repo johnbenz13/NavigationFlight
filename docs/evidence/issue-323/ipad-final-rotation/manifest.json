@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "133C9A75-621B-45F6-9EF6-42BFCE803472.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "landscape-viewer_0_D5F84C3A-F660-4A7B-B738-B04593526D86.png",
+        "timestamp" : 1797083521.682
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "482654F3-3157-47D1-8EC2-609124D8D37B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "landscape-charts_0_D44D2D81-CF1C-4277-87C2-BC1CC692BC3E.png",
+        "timestamp" : 1797083518.433
+      }
+    ],
+    "testIdentifier" : "CockpitChartsUITests/testIPadRotationAndTabRoundTripKeepTheMapUsable()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/CockpitChartsUITests/testIPadRotationAndTabRoundTripKeepTheMapUsable"
+  }
+]

@@ -1,0 +1,946 @@
+diff --git a/NavigationFlight/App/NavigationFlightApp.swift b/NavigationFlight/App/NavigationFlightApp.swift
+index db9ce1e..01120ce 100644
+--- a/NavigationFlight/App/NavigationFlightApp.swift
++++ b/NavigationFlight/App/NavigationFlightApp.swift
+@@ -69,6 +69,7 @@ struct NavigationFlightApp: App {
+     }()
+ 
+     @State private var settingsController = SettingsController(store: Self.settingsStore())
++    @State private var chartSelections = CockpitChartSelectionController(store: Self.chartSelectionStore())
+     @State private var chartSnapshotStore: ChartSnapshotStore
+     @State private var chartUpdates: AIPChartUpdates
+ 
+@@ -143,6 +144,22 @@ struct NavigationFlightApp: App {
+ #endif
+     }
+ 
++    private static func chartSelectionStore() -> any CockpitChartSelectionStore {
++        let directory: URL
++#if DEBUG
++        if let id = NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] {
++            directory = URL.temporaryDirectory.appending(path: "\(id)-cockpit-chart-selections")
++        } else {
++            directory = settingsDirectory.deletingLastPathComponent().appending(path: "CockpitChartSelections")
++        }
++        return DiskCockpitChartSelectionStore(directory: directory,
++            failNextSaves: NavigationFlightLaunch.environment["NAVIGATION_FLIGHT_UI_TEST_CHART_SELECTION_FAILURE_ONCE"] == "1" ? 1 : 0)
++#else
++        directory = settingsDirectory.deletingLastPathComponent().appending(path: "CockpitChartSelections")
++        return DiskCockpitChartSelectionStore(directory: directory)
++#endif
++    }
++
+     private static var settingsDirectory: URL {
+         (FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+             ?? URL.temporaryDirectory).appending(path: "Settings", directoryHint: .isDirectory)
+@@ -154,6 +171,7 @@ struct NavigationFlightApp: App {
+                 settingsController: settingsController, chartSnapshotStore: chartSnapshotStore,
+                 chartUpdates: chartUpdates, navigationMaps: Self.navigationMaps
+             )
++            .environment(chartSelections)
+         }
+     }
+ }
+diff --git a/NavigationFlight/App/RootView.swift b/NavigationFlight/App/RootView.swift
+index 5c1e404..6d763c9 100644
+--- a/NavigationFlight/App/RootView.swift
++++ b/NavigationFlight/App/RootView.swift
+@@ -4,6 +4,7 @@ import os
+ #endif
+ 
+ struct RootView: View {
++    @Environment(CockpitChartSelectionController.self) private var chartSelections: CockpitChartSelectionController?
+     private let settingsController: SettingsController
+     @State private var appState: AppFeatureState
+     @State private var tabBarPlacement: TabBarPlacement?
+@@ -470,6 +471,12 @@ struct RootView: View {
+             let snapshot = await chartSnapshotStore.currentSnapshot()
+             guard !Task.isCancelled else { return }
+             updateChartSnapshot(snapshot)
++            chartSelections?.retryCatalog = {
++                Task {
++                    let current = await chartSnapshotStore.currentSnapshot()
++                    updateChartSnapshot(current)
++                }
++            }
+             chartUpdates.observeInstalled(snapshot)
+             hasLoadedChartSnapshot = true
+             chartUpdates.refresh()
+@@ -1180,12 +1187,14 @@ struct RootView: View {
+                 || snapshot?.resources.bundleRoot != chartSnapshot?.resources.bundleRoot else { return }
+         guard let snapshot else {
+             chartSnapshot = nil
++            chartSelections?.catalog = nil
+             return
+         }
+ #if DEBUG
+         let environment = NavigationFlightLaunch.environment
+-        let chartCatalog = environment["NAVIGATION_FLIGHT_UI_TEST_EMPTY_CHART_AERODROME"]
++        var chartCatalog = environment["NAVIGATION_FLIGHT_UI_TEST_EMPTY_CHART_AERODROME"]
+             .map { snapshot.catalog.fixtureWithoutCharts(for: $0) } ?? snapshot.catalog
++        if environment["NAVIGATION_FLIGHT_UI_TEST_NO_CIRCUIT_CHARTS"] == "1" { chartCatalog = chartCatalog.fixtureWithoutCircuitCharts() }
+         let resources = ChartResources(
+             bundleRoot: snapshot.resources.bundleRoot,
+             unreadableChartID: environment["NAVIGATION_FLIGHT_UI_TEST_UNREADABLE_CHART"]
+@@ -1195,6 +1204,7 @@ struct RootView: View {
+         let visibleSnapshot = snapshot
+ #endif
+         chartSnapshot = visibleSnapshot
++        chartSelections?.catalog = visibleSnapshot.catalog
+         appState.chartLibrary.reconcile(with: visibleSnapshot.catalog)
+     }
+ 
+diff --git a/NavigationFlight/Features/Charts/ChartCatalog.swift b/NavigationFlight/Features/Charts/ChartCatalog.swift
+index 17aad1c..b540a33 100644
+--- a/NavigationFlight/Features/Charts/ChartCatalog.swift
++++ b/NavigationFlight/Features/Charts/ChartCatalog.swift
+@@ -100,6 +100,14 @@ nonisolated struct ChartCatalog: Decodable, Sendable {
+     }
+ 
+ #if DEBUG
++    func fixtureWithoutCircuitCharts() -> ChartCatalog {
++        ChartCatalog(schemaVersion: schemaVersion, releaseId: releaseId, snapshot: snapshot,
++            aerodromes: aerodromes.map { entry in
++                Aerodrome(id: entry.id, name: entry.name, group: entry.group, identifiers: entry.identifiers,
++                          charts: entry.charts.filter { !$0.roles.contains(.circuit) })
++            }, artifacts: artifacts)
++    }
++
+     func fixtureWithoutCharts(for id: String) -> ChartCatalog {
+         let entries = aerodromes.map { entry in
+             guard entry.id == id else { return entry }
+diff --git a/NavigationFlight/Features/Charts/CockpitChartList.swift b/NavigationFlight/Features/Charts/CockpitChartList.swift
+index ea88d51..9ad1f84 100644
+--- a/NavigationFlight/Features/Charts/CockpitChartList.swift
++++ b/NavigationFlight/Features/Charts/CockpitChartList.swift
+@@ -107,7 +107,7 @@ struct CockpitChartList {
+     }
+ }
+ 
+-private extension ChartCatalog {
++extension ChartCatalog {
+     func aerodrome(matching reference: AerodromeReference) -> Aerodrome? {
+         func normalized(_ value: String?) -> String? {
+             let value = value?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+diff --git a/NavigationFlight/Features/Charts/CockpitChartsPanel.swift b/NavigationFlight/Features/Charts/CockpitChartsPanel.swift
+index 752296b..c6c843e 100644
+--- a/NavigationFlight/Features/Charts/CockpitChartsPanel.swift
++++ b/NavigationFlight/Features/Charts/CockpitChartsPanel.swift
+@@ -1,45 +1,76 @@
+ import SwiftUI
+ 
+ struct CockpitChartsPanel: View {
+-    let list: CockpitChartList?
++    let list: CockpitChartAccessList?
++    let selectionError: String?
++    let isLoading: Bool
+     let returnFocus: String?
+     let onOpen: (String) -> Void
++    let onChoose: () -> Void
++    let onRetry: () -> Void
+     let onClose: () -> Void
++    var onContentHeight: (CGFloat) -> Void = { _ in }
+     @AccessibilityFocusState private var focusedRow: String?
+ 
+     var body: some View {
+         VStack(alignment: .leading, spacing: 12) {
+-            HStack(alignment: .firstTextBaseline) {
+-                Text("Charts")
++            HStack {
++                Text("Flight charts")
+                     .font(.title2.bold())
+                     .accessibilityAddTraits(.isHeader)
+                     .accessibilityIdentifier("cockpit-charts-title")
+                 Spacer(minLength: 12)
+                 Button(action: onClose) {
+-                    Text("Close")
+-                        .font(.subheadline.weight(.semibold))
+-                        .frame(minWidth: 48, minHeight: 48)
+-                        .contentShape(.rect)
++                    Text("Close").font(.subheadline.weight(.semibold))
++                        .frame(minWidth: 60, minHeight: 48).contentShape(.rect)
+                 }
+-                .accessibilityIdentifier("close-cockpit-charts")
++                    .accessibilityIdentifier("close-cockpit-charts")
+             }
+             ScrollViewReader { scroll in
+                 ScrollView {
+-                    VStack(alignment: .leading, spacing: 14) {
+-                        if let list {
+-                            chartGroups(list)
++                    VStack(alignment: .leading, spacing: 12) {
++                        if isLoading {
++                            ProgressView("Loading selection…")
++                        } else if let selectionError {
++                            heading("SAVED SELECTION UNAVAILABLE")
++                            detail(selectionError)
++                            retry("Retry loading selection")
++                        } else if let list {
++                            detail(list.explanation)
++                            heading(list.heading)
++                            ForEach(list.rows) { row in
++                                if row.selection != nil {
++                                    Button { onOpen(row.id) } label: {
++                                        CockpitChartRow(title: row.reference.title, context: row.context, disclosure: true)
++                                    }
++                                    .buttonStyle(.plain)
++                                    .accessibilityIdentifier("cockpit-chart-\(row.id)")
++                                    .accessibilityFocused($focusedRow, equals: row.id)
++                                    .id(row.id)
++                                } else {
++                                    CockpitChartRow(title: row.reference.title, context: row.context, symbol: "exclamationmark.triangle")
++                                        .accessibilityIdentifier("cockpit-chart-unavailable-\(row.id)")
++                                }
++                            }
++                            if list.rows.contains(where: { $0.selection == nil }) { retry("Retry unavailable chart") }
++                            if let notice = list.notice { detail(notice) }
+                         } else {
+-                            notice("Charts unavailable", detail: "The bundled Israel AIP catalog could not be opened.")
++                            heading("CHART CATALOG UNAVAILABLE")
++                            detail("The chart catalog could not be opened. Existing selections are retained.")
++                            retry("Retry opening catalog")
+                         }
+-                        Link("Israel AIP", destination: ChartCatalog.officialSource)
+-                            .font(.footnote.weight(.medium))
+-                            .padding(.vertical, 5)
++                        Button(action: onChoose) {
++                            Text("Choose cockpit charts").font(.subheadline.weight(.semibold))
++                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
++                        }
++                            .accessibilityIdentifier("choose-cockpit-charts")
+                     }
+                     .frame(maxWidth: .infinity, alignment: .leading)
++                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onContentHeight($0 + 104) }
+                 }
+                 .accessibilityIdentifier("cockpit-charts-scroll")
+                 .task(id: returnFocus) {
+-                    if let returnFocus {
++                    if let returnFocus, list?.rows.contains(where: { $0.id == returnFocus }) == true {
+                         scroll.scrollTo(returnFocus, anchor: .center)
+                         focusedRow = returnFocus
+                     }
+@@ -49,80 +80,19 @@ struct CockpitChartsPanel: View {
+         .padding(22)
+         .background(Color(.systemBackground))
+         .accessibilityElement(children: .contain)
+-        .accessibilityDefaultFocus($focusedRow, returnFocus)
+     }
+ 
+-    @ViewBuilder
+-    private func chartGroups(_ list: CockpitChartList) -> some View {
+-        if list.notices.count == 2, list.notices.allSatisfy({ $0.reason == .unspecified }) {
+-            notice("No charts for this Flight", detail: "The loaded Flight Plan does not specify a departure or arrival aerodrome.")
+-        } else {
+-            ForEach(list.notices) { item in
+-                notice(item.title, detail: item.detail)
+-            }
+-        }
+-        ForEach(list.groups) { group in
+-            VStack(alignment: .leading, spacing: 5) {
+-                Text(group.tier.rawValue)
+-                    .font(.footnote.weight(.medium))
+-                    .foregroundStyle(.secondary)
+-                    .accessibilityAddTraits(.isHeader)
+-                VStack(spacing: 0) {
+-                    ForEach(group.rows) { row in
+-                        if row.id != group.rows.first?.id {
+-                            Divider().padding(.leading, 40)
+-                        }
+-                        chartRow(row).id(row.id)
+-                    }
+-                }
+-                .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
+-            }
+-        }
++    private func heading(_ title: String) -> some View {
++        Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+     }
+ 
+-    private func chartRow(_ row: CockpitChartList.Row) -> some View {
+-        Button {
+-            onOpen(row.id)
+-        } label: {
+-            HStack(spacing: 10) {
+-                Image(systemName: "document")
+-                    .foregroundStyle(Color.accentColor)
+-                    .accessibilityHidden(true)
+-                VStack(alignment: .leading, spacing: 2) {
+-                    Text(row.selection.chart.title)
+-                        .font(.subheadline.weight(.medium))
+-                        .foregroundStyle(.primary)
+-                    Text(row.context)
+-                        .font(.footnote)
+-                        .foregroundStyle(.secondary)
+-                }
+-                Spacer(minLength: 4)
+-                Image(systemName: "chevron.forward")
+-                    .font(.caption.weight(.semibold))
+-                    .foregroundStyle(.tertiary)
+-                    .accessibilityHidden(true)
+-            }
+-            .padding(.horizontal, 12)
+-            .padding(.vertical, 8)
+-            .frame(minHeight: 44)
+-            .contentShape(.rect)
+-        }
+-        .buttonStyle(.plain)
+-        .accessibilityElement(children: .combine)
+-        .accessibilityIdentifier("cockpit-chart-\(row.id)")
+-        .accessibilityFocused($focusedRow, equals: row.id)
++    private func detail(_ text: String) -> some View {
++        Text(text).font(.footnote).foregroundStyle(.secondary)
+     }
+ 
+-    private func notice(_ title: String, detail: String) -> some View {
+-        VStack(alignment: .leading, spacing: 4) {
+-            Text(title).font(.subheadline.weight(.semibold))
+-            Text(detail)
+-                .font(.footnote)
+-                .foregroundStyle(.secondary)
++    private func retry(_ title: String) -> some View {
++        Button(action: onRetry) {
++            Text(title).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
+         }
+-        .frame(maxWidth: .infinity, alignment: .leading)
+-        .padding(12)
+-        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
+-        .accessibilityElement(children: .combine)
+     }
+ }
+diff --git a/NavigationFlight/Features/Cockpit/CockpitPresentationState.swift b/NavigationFlight/Features/Cockpit/CockpitPresentationState.swift
+index b50a3b6..e207141 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitPresentationState.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitPresentationState.swift
+@@ -105,6 +105,7 @@ struct CockpitPresentationState: Equatable, Sendable {
+     }
+ 
+     private(set) var chartTransition: ChartTransition?
++    private(set) var chartChooserID: UUID?
+     private(set) var chartReturnFocus: String?
+     private(set) var isNextLegMapPreviewPresented = false
+     private(set) var mapFocusRequest: AviationMapFocusRequest?
+@@ -193,9 +194,17 @@ struct CockpitPresentationState: Equatable, Sendable {
+     mutating func showCharts() {
+         guard chartTransition == nil else { return }
+         chartReturnFocus = nil
++        chartChooserID = nil
+         activeDisclosure = .charts
+     }
+ 
++    mutating func showChartChooser(_ id: UUID) {
++        guard isChartsPresented, chartTransition == nil else { return }
++        chartChooserID = id
++    }
++
++    mutating func closeChartChooser() { chartChooserID = nil }
++
+     mutating func openChart(_ id: String, fromCompactSheet: Bool) {
+         guard isChartsPresented, chartTransition == nil else { return }
+         chartReturnFocus = nil
+@@ -225,6 +234,7 @@ struct CockpitPresentationState: Equatable, Sendable {
+     mutating func closeCharts() {
+         setDisclosure(.charts, isPresented: false)
+         chartTransition = nil
++        chartChooserID = nil
+         chartReturnFocus = nil
+     }
+ 
+@@ -252,6 +262,7 @@ struct CockpitPresentationState: Equatable, Sendable {
+     mutating func dismissForPositionCheck() {
+         activeDisclosure = nil
+         chartTransition = nil
++        chartChooserID = nil
+         chartReturnFocus = nil
+         isNextLegMapPreviewPresented = false
+     }
+diff --git a/NavigationFlight/Features/Cockpit/CockpitView.swift b/NavigationFlight/Features/Cockpit/CockpitView.swift
+index 9df44bb..9ca2a0d 100644
+--- a/NavigationFlight/Features/Cockpit/CockpitView.swift
++++ b/NavigationFlight/Features/Cockpit/CockpitView.swift
+@@ -172,6 +172,8 @@ extension CockpitRestoration {
+ }
+ 
+ struct CockpitView: View {
++    @State private var chartPanelHeight: CGFloat = 706
++    @Environment(CockpitChartSelectionController.self) private var chartSelections: CockpitChartSelectionController?
+     @Environment(\.scenePhase) private var scenePhase
+     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+@@ -535,7 +537,7 @@ struct CockpitView: View {
+             cockpitPresentationState.mapSheetDidDismiss()
+         }) {
+             mapDisclosurePanel
+-                .presentationDetents([.fraction(0.84), .large], selection: $compactMapDetent)
++                .presentationDetents([.large])
+                 .presentationDragIndicator(.visible)
+         }
+         .onChange(of: isCompactChartsPresented) { _, presented in
+@@ -1044,13 +1046,13 @@ struct CockpitView: View {
+             }
+             if horizontalSizeClass != .compact, isMapDisclosurePresented {
+                 mapDisclosurePanel
+-                    .frame(width: max(0, min(cockpitPresentationState.isChartsPresented ? 394 : 380, mapWidth - 40)))
+-                    .frame(maxHeight: .infinity)
+-                    .clipShape(RoundedRectangle(cornerRadius: 20))
+-                    .shadow(color: .black.opacity(0.18), radius: 12, y: 8)
++                    .frame(width: max(0, min(cockpitPresentationState.isChartsPresented ? 402 : 380, mapWidth - (cockpitPresentationState.isChartsPresented ? 108 : 40))))
++                    .frame(maxHeight: cockpitPresentationState.chartChooserID != nil ? 560 : chartPanelHeight)
++                    .clipShape(RoundedRectangle(cornerRadius: 14))
++                    .shadow(color: .black.opacity(0.18), radius: 16, y: 4)
+                     .positionCheckMapOcclusion()
+-                    .padding(.vertical, 18)
+-                    .padding(.trailing, 18)
++                    .padding(.vertical, 8)
++                    .padding(.trailing, 88)
+                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                     .accessibilitySortPriority(95)
+             }
+@@ -1296,12 +1298,14 @@ struct CockpitView: View {
+         )
+     }
+ 
+-    private var chartList: CockpitChartList? {
++    private var chartList: CockpitChartAccessList? {
+         chartCatalog.map { catalog in
+-            CockpitChartList(
++            CockpitChartAccessList(
+                 catalog: catalog,
+                 departure: operationalContext?.departureAerodrome,
+-                arrival: operationalContext?.arrivalAerodrome
++                arrival: operationalContext?.arrivalAerodrome,
++                hasRecordedLegTiming: flight.hasRecordedLegTiming,
++                selected: chartSelections?.plans[flight.flightPlanID]?.record?.charts ?? []
+             )
+         }
+     }
+@@ -1351,17 +1355,37 @@ struct CockpitView: View {
+     @ViewBuilder
+     private var mapDisclosurePanel: some View {
+         if cockpitPresentationState.isChartsPresented {
+-            CockpitChartsPanel(
+-                list: chartList,
+-                returnFocus: cockpitPresentationState.chartReturnFocus,
+-                onOpen: { id in
+-                    guard cockpitPresentationState.chartTransition == nil,
+-                          let row = chartList?.row(for: id), let chartCatalog else { return }
+-                    pinnedChart = CockpitChartViewerInput(row: row, catalog: chartCatalog, resources: chartResources)
+-                    cockpitPresentationState.openChart(id, fromCompactSheet: horizontalSizeClass == .compact)
+-                },
+-                onClose: { cockpitPresentationState.closeCharts() }
+-            )
++            if let id = cockpitPresentationState.chartChooserID, let chartSelections {
++                CockpitChartChooser(controller: chartSelections, draftID: id,
++                                    departure: operationalContext?.departureAerodrome,
++                                    arrival: operationalContext?.arrivalAerodrome) {
++                    cockpitPresentationState.closeChartChooser()
++                }
++            } else {
++                CockpitChartsPanel(
++                    list: chartList,
++                    selectionError: chartSelections?.plans[flight.flightPlanID]?.error,
++                    isLoading: chartSelections != nil && chartSelections?.plans[flight.flightPlanID] == nil,
++                    returnFocus: cockpitPresentationState.chartReturnFocus,
++                    onOpen: { id in
++                        guard cockpitPresentationState.chartTransition == nil,
++                              let row = chartList?.viewerRow(for: id), let chartCatalog else { return }
++                        pinnedChart = CockpitChartViewerInput(row: row, catalog: chartCatalog, resources: chartResources)
++                        cockpitPresentationState.openChart(id, fromCompactSheet: horizontalSizeClass == .compact)
++                    },
++                    onChoose: {
++                        guard let chartSelections else { return }
++                        cockpitPresentationState.showChartChooser(chartSelections.begin(planID: flight.flightPlanID))
++                    },
++                    onRetry: {
++                        chartSelections?.retryCatalog?()
++                        Task { await chartSelections?.load(planID: flight.flightPlanID, force: true) }
++                    },
++                    onClose: { cockpitPresentationState.closeCharts() },
++                    onContentHeight: { chartPanelHeight = $0 }
++                )
++                .task(id: flight.flightPlanID) { await chartSelections?.load(planID: flight.flightPlanID) }
++            }
+         } else {
+             EmptyView()
+         }
+diff --git a/NavigationFlight/Features/FlightPlans/FlightPlanReviewView.swift b/NavigationFlight/Features/FlightPlans/FlightPlanReviewView.swift
+index 1a1b48a..8341608 100644
+--- a/NavigationFlight/Features/FlightPlans/FlightPlanReviewView.swift
++++ b/NavigationFlight/Features/FlightPlans/FlightPlanReviewView.swift
+@@ -209,6 +209,8 @@ struct FlightPlanReviewPresentation: Equatable {
+ }
+ 
+ struct FlightPlanReviewView: View {
++    @Environment(CockpitChartSelectionController.self) private var chartSelections: CockpitChartSelectionController?
++    @State private var chartDraftID: UUID?
+     private enum PresentedSheet: String, Identifiable {
+         case frequencyPlan
+         case routeDetails
+@@ -409,6 +411,8 @@ struct FlightPlanReviewView: View {
+ 
+                 informationCard
+ 
++                cockpitChartsSection
++
+                 actionSection
+                 Divider()
+                 Button(role: .destructive, action: onRemove) {
+@@ -427,6 +431,45 @@ struct FlightPlanReviewView: View {
+         }
+     }
+ 
++    @ViewBuilder
++    private var cockpitChartsSection: some View {
++        if let chartSelections {
++            VStack(alignment: .leading, spacing: 12) {
++                Text("Cockpit charts").font(.headline)
++                let loaded = chartSelections.plans[record.id]
++                Text(loaded?.error != nil ? "Saved selection unavailable · Retry to recover" :
++                     (loaded == nil ? "Loading selection…" :
++                      ((loaded?.record?.charts.isEmpty ?? true) ? "Phase defaults · Departure, then arrival" :
++                       "\(loaded?.record?.charts.count ?? 0) selected \((loaded?.record?.charts.count ?? 0) == 1 ? "chart" : "charts") · Saved for this Flight Plan")))
++                    .font(.subheadline).foregroundStyle(.secondary)
++                Button { chartDraftID = chartSelections.begin(planID: record.id) } label: {
++                    Text("Choose cockpit charts ›").font(.subheadline.weight(.semibold))
++                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
++                }
++                    .accessibilityIdentifier("review-choose-cockpit-charts")
++            }
++            .frame(maxWidth: .infinity, alignment: .leading)
++            .padding(16)
++            .background(Color(.systemBackground), in: .rect(cornerRadius: 14))
++            .task(id: record.id) { await chartSelections.load(planID: record.id) }
++            .sheet(isPresented: Binding(get: { chartDraftID != nil }, set: { if !$0 { chartDraftID = nil } })) {
++                if let id = chartDraftID {
++                    CockpitChartChooser(controller: chartSelections, draftID: id,
++                                        departure: record.flightPlan.operationalContext.departureAerodrome,
++                                        arrival: record.flightPlan.operationalContext.arrivalAerodrome) {
++                        if chartDraftID == id { chartDraftID = nil }
++                    }
++                    .presentationDetents([.large])
++                    .presentationDragIndicator(.visible)
++                }
++            }
++            .onChange(of: record.id) { _, _ in
++                if let id = chartDraftID { chartSelections.cancel(id) }
++                chartDraftID = nil
++            }
++        }
++    }
++
+     private var informationCard: some View {
+         ViewThatFits(in: .horizontal) {
+             HStack(alignment: .top, spacing: 16) {
+diff --git a/NavigationFlightUITests/CockpitChartsUITests.swift b/NavigationFlightUITests/CockpitChartsUITests.swift
+index 20542fe..48079e0 100644
+--- a/NavigationFlightUITests/CockpitChartsUITests.swift
++++ b/NavigationFlightUITests/CockpitChartsUITests.swift
+@@ -35,13 +35,14 @@ final class CockpitChartsUITests: ScopedUITestCase {
+         waitForCharts(app)
+         if UIDevice.current.userInterfaceIdiom == .phone {
+             let header = app.buttons["close-cockpit-charts"].frame
+-            XCTAssertGreaterThan(header.minY, app.frame.minY + app.frame.height * 0.13)
++            XCTAssertGreaterThan(header.minY, app.frame.minY + 44)
++            XCTAssertLessThan(header.minY, app.frame.minY + app.frame.height * 0.2)
+         }
+         capture("charts-panel")
+         XCTAssertFalse(app.buttons["cockpit-chart-aip-llha-chart-01"].exists)
+-        let selected = app.buttons[circuit]
++        let selected = app.buttons["cockpit-chart-aip-llib-chart-05"]
+         reveal(selected, app: app)
+-        XCTAssertTrue(selected.label.contains("Departure"))
++        XCTAssertTrue(selected.label.contains("LLIB"))
+         selected.tap()
+ 
+         let fit = app.buttons["charts-fit-page"]
+@@ -77,19 +78,24 @@ final class CockpitChartsUITests: ScopedUITestCase {
+         capture("chart-error")
+         app.buttons["charts-error-back"].tap()
+         waitForCharts(app)
++        app.buttons["close-cockpit-charts"].tap()
++        app.buttons["start-leg"].tap()
++        let checklist = app.buttons["leg-start-checklist-close"]
++        if checklist.waitForExistence(timeout: 5) { checklist.tap() }
++        openCharts(app)
+         let arrival = app.buttons["cockpit-chart-aip-llib-chart-05"]
+         reveal(arrival, app: app, upwards: false)
+-        XCTAssertTrue(arrival.label.contains("Arrival"))
++        XCTAssertTrue(arrival.label.contains("LLIB"))
+         arrival.tap()
+         XCTAssertTrue(app.buttons["charts-fit-page"].waitForExistence(timeout: 5))
+         app.buttons["charts-viewer-close"].tap()
+-        XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 5))
++        XCTAssertFalse(app.buttons["start-leg"].exists)
+     }
+ 
+     func testNoEndpointsAndSameEndpoint() throws {
+         let app = try launch { $0.removeValue(forKey: "departureAerodromeReference"); $0.removeValue(forKey: "arrivalAerodromeReference") }
+         openCharts(app)
+-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "No charts for this Flight")).firstMatch.exists)
++        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "does not specify a departure")).firstMatch.exists)
+         capture("no-endpoints")
+         app.terminate()
+ 
+@@ -98,7 +104,7 @@ final class CockpitChartsUITests: ScopedUITestCase {
+         capture("shared-endpoint")
+         reveal(shared.buttons[circuit], app: shared)
+         XCTAssertEqual(shared.buttons.matching(identifier: circuit).count, 1)
+-        XCTAssertTrue(shared.buttons[circuit].label.contains("Departure & Arrival"))
++        XCTAssertTrue(shared.buttons[circuit].label.contains("LLHZ"))
+     }
+ 
+     func testUnresolvedArrivalKeepsDepartureCharts() throws {
+@@ -112,7 +118,7 @@ final class CockpitChartsUITests: ScopedUITestCase {
+             }
+         }
+         openCharts(app)
+-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Arrival charts unavailable")).firstMatch.exists)
++        XCTAssertFalse(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "could not identify")).firstMatch.exists)
+         capture("unresolved-arrival")
+         reveal(app.buttons[circuit], app: app)
+         XCTAssertFalse(app.buttons["cockpit-chart-aip-llib-chart-05"].exists)
+@@ -129,12 +135,12 @@ final class CockpitChartsUITests: ScopedUITestCase {
+     private func verifyKnownArrivalWithoutCharts(largeText: Bool) throws {
+         let app = try launch(emptyAerodrome: "llib", largeText: largeText)
+         openCharts(app)
+-        let notice = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "no published charts")).firstMatch
+-        XCTAssertTrue(notice.exists)
++        let notice = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "No matching charts")).firstMatch
++        XCTAssertFalse(notice.exists)
+         capture(largeText ? "known-empty-arrival-large-text" : "known-empty-arrival-default")
+         let departure = app.buttons["cockpit-chart-aip-llhz-chart-02"]
+         reveal(departure, app: app)
+-        XCTAssertTrue(departure.label.contains("Departure"))
++        XCTAssertTrue(departure.label.contains("LLHZ"))
+         departure.tap()
+         XCTAssertTrue(app.buttons["charts-fit-page"].waitForExistence(timeout: 5))
+         app.buttons["charts-viewer-close"].tap()
+@@ -168,10 +174,170 @@ final class CockpitChartsUITests: ScopedUITestCase {
+         XCTAssertFalse(app.staticTexts["cockpit-charts-title"].exists)
+     }
+ 
++    func testPhaseSelectionCancelClearReviewAndRelaunch() throws {
++        XCUIDevice.shared.orientation = .portrait
++        let app = try launch(seedLibrary: true)
++        openCharts(app)
++        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Before the first Start leg")).firstMatch.exists)
++        capture("departure-defaults")
++        app.buttons["choose-cockpit-charts"].tap()
++        let circuitChoice = app.buttons["choose-cockpit-chart-aip-llhz-chart-11"]
++        revealChoice(circuitChoice, app: app)
++        circuitChoice.tap()
++        let browse = app.buttons["browse-cockpit-chart-catalog"]
++        revealChoice(browse, app: app)
++        browse.tap()
++        let haifa = app.buttons["choose-chart-aerodrome-llha"]
++        XCTAssertTrue(haifa.waitForExistence(timeout: 5))
++        haifa.tap()
++        let other = app.buttons["choose-cockpit-chart-aip-llha-chart-01"]
++        XCTAssertTrue(other.waitForExistence(timeout: 5))
++        other.tap()
++        capture("catalog-browse")
++        assertTarget(app.buttons["save-cockpit-chart-selection"])
++        app.buttons["save-cockpit-chart-selection"].tap()
++        waitForCharts(app)
++        XCTAssertTrue(app.buttons[circuit].exists)
++        XCTAssertFalse(app.buttons["cockpit-chart-aip-llhz-chart-02"].exists)
++        capture("selected-only")
++        app.buttons["choose-cockpit-charts"].tap()
++        app.buttons["use-cockpit-chart-defaults"].tap()
++        app.buttons["cancel-cockpit-chart-selection"].tap()
++        waitForCharts(app)
++        XCTAssertTrue(app.buttons[circuit].exists)
++        app.buttons["close-cockpit-charts"].tap()
++        app.buttons["start-leg"].tap()
++        let checklist = app.buttons["leg-start-checklist-close"]
++        if checklist.waitForExistence(timeout: 5) { checklist.tap() }
++        openCharts(app)
++        XCTAssertTrue(app.buttons[circuit].exists)
++        app.buttons["choose-cockpit-charts"].tap()
++        app.buttons["use-cockpit-chart-defaults"].tap()
++        app.buttons["save-cockpit-chart-selection"].tap()
++        waitForCharts(app)
++        XCTAssertFalse(app.buttons[circuit].exists)
++        XCTAssertTrue(app.buttons["cockpit-chart-aip-llib-chart-05"].exists)
++        capture("arrival-defaults")
++        app.buttons["choose-cockpit-charts"].tap()
++        let arrival = app.buttons["choose-cockpit-chart-aip-llib-chart-05"]
++        revealChoice(arrival, app: app)
++        arrival.tap()
++        app.buttons["save-cockpit-chart-selection"].tap()
++        waitForCharts(app)
++        app.buttons["close-cockpit-charts"].tap()
++        app.terminate()
++        // Same disposable library identity recovers the already-started Flight.
++        app.launchForTesting()
++        let resume = app.buttons["Continue Flight"]
++        XCTAssertTrue(resume.waitForExistence(timeout: 10))
++        resume.tap()
++        XCTAssertTrue(app.buttons["map-tools-charts"].waitForExistence(timeout: 10))
++        XCTAssertFalse(app.buttons["start-leg"].exists)
++        openCharts(app)
++        XCTAssertTrue(app.buttons["cockpit-chart-aip-llib-chart-05"].exists)
++        XCTAssertFalse(app.buttons[circuit].exists)
++        capture("relaunch-selected")
++        app.buttons["close-cockpit-charts"].tap()
++        let plans = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Flight Plans"))
++        plans.allElementsBoundByIndex.first { $0.isHittable }?.tap()
++        let planRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "flight-plan-row-")).firstMatch
++        if planRow.waitForExistence(timeout: 3) { planRow.tap() }
++        let choose = app.buttons["review-choose-cockpit-charts"]
++        for _ in 0..<5 where !choose.isHittable { app.swipeUp() }
++        XCTAssertTrue(choose.exists)
++        capture("review-entry")
++        choose.tap()
++        XCTAssertTrue(app.buttons["cancel-cockpit-chart-selection"].waitForExistence(timeout: 5))
++        capture("review-chooser")
++        app.buttons["cancel-cockpit-chart-selection"].tap()
++    }
++
++    func testSelectionFailureRetryAndUnavailableRecovery() throws {
++        let app = try launch(failingSelection: true)
++        openCharts(app)
++        app.buttons["choose-cockpit-charts"].tap()
++        let choice = app.buttons["choose-cockpit-chart-aip-llhz-chart-11"]
++        revealChoice(choice, app: app)
++        choice.tap()
++        app.buttons["save-cockpit-chart-selection"].tap()
++        let retry = app.buttons["retry-cockpit-chart-selection"]
++        XCTAssertTrue(retry.waitForExistence(timeout: 5))
++        capture("selection-save-failure")
++        retry.tap()
++        app.buttons["save-cockpit-chart-selection"].tap()
++        waitForCharts(app)
++        XCTAssertTrue(app.buttons[circuit].exists)
++        app.terminate()
++        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_CHART_SELECTION_FAILURE_ONCE")
++        app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_EMPTY_CHART_AERODROME"] = "llhz"
++        app.launchForTesting()
++        XCTAssertTrue(app.buttons["start-leg"].waitForExistence(timeout: 10))
++        openCharts(app)
++        XCTAssertTrue(app.descendants(matching: .any)["cockpit-chart-unavailable-aip-llhz-chart-11"].firstMatch.exists)
++        XCTAssertFalse(app.buttons["cockpit-chart-aip-llib-chart-05"].exists)
++        capture("selected-unavailable")
++        app.buttons["choose-cockpit-charts"].tap()
++        let retained = app.buttons["choose-cockpit-chart-aip-llhz-chart-11"]
++        XCTAssertTrue(retained.waitForExistence(timeout: 5))
++        retained.tap()
++        app.buttons["save-cockpit-chart-selection"].tap()
++        waitForCharts(app)
++        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "No matching charts")).firstMatch.exists)
++        capture("no-default-charts")
++    }
++
++    func testPartialDefaultsAndCatalogFailureKeepChooserRecoveryAvailable() throws {
++        let partial = try launch(withoutCircuits: true)
++        openCharts(partial)
++        XCTAssertFalse(partial.buttons[circuit].exists)
++        XCTAssertTrue(partial.buttons["cockpit-chart-aip-llhz-chart-02"].exists)
++        XCTAssertTrue(partial.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Circuit chart unavailable")).firstMatch.exists)
++        capture("partial-defaults")
++        partial.buttons["choose-cockpit-charts"].tap()
++        XCTAssertTrue(partial.buttons["cancel-cockpit-chart-selection"].waitForExistence(timeout: 5))
++        partial.buttons["cancel-cockpit-chart-selection"].tap()
++        partial.terminate()
++        let missing = try launch(missingCatalog: true)
++        openCharts(missing)
++        missing.buttons["choose-cockpit-charts"].tap()
++        let save = missing.buttons["save-cockpit-chart-selection"]
++        XCTAssertTrue(save.waitForExistence(timeout: 5))
++        XCTAssertFalse(save.isEnabled)
++        XCTAssertTrue(missing.buttons["Retry opening catalog"].exists)
++        capture("catalog-unavailable")
++        missing.buttons["Retry opening catalog"].tap()
++        XCTAssertFalse(save.isEnabled)
++        missing.buttons["cancel-cockpit-chart-selection"].tap()
++        waitForCharts(missing)
++    }
++
++    private func assertTarget(_ element: XCUIElement) {
++        XCTAssertGreaterThanOrEqual(element.frame.width, 43.99)
++        XCTAssertGreaterThanOrEqual(element.frame.height, 43.99)
++    }
++
++    private func revealChoice(_ row: XCUIElement, app: XCUIApplication) {
++        let scroll = app.scrollViews["cockpit-chart-selection-scroll"]
++        for _ in 0..<24 {
++            let viewport = scroll.frame
++            let target = row.frame
++            if row.isHittable, viewport.contains(CGPoint(x: target.midX, y: target.midY)) { return }
++            let movesUp = target.isEmpty || target.midY > viewport.midY
++            let origin = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
++            let destination = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: movesUp ? 0.33 : 0.77))
++            origin.press(forDuration: 0.05, thenDragTo: destination)
++        }
++        XCTFail("Chart selection row is unreachable")
++    }
++
+     private func launch(
+         broken: Bool = false,
+         emptyAerodrome: String? = nil,
+         largeText: Bool = false,
++        failingSelection: Bool = false,
++        seedLibrary: Bool = false,
++        withoutCircuits: Bool = false,
++        missingCatalog: Bool = false,
+         change: ((inout [String: Any]) -> Void)? = nil
+     ) throws -> XCUIApplication {
+         let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+@@ -190,6 +356,10 @@ final class CockpitChartsUITests: ScopedUITestCase {
+         let app = XCUIApplication()
+         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_ID"] = UUID().uuidString
+         app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_PLAN"] = bytes.base64EncodedString()
++        if withoutCircuits { app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_NO_CIRCUIT_CHARTS"] = "1" }
++        if missingCatalog { app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_NO_BUNDLED_CHARTS"] = "1" }
++        if seedLibrary { app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_LIBRARY_PLANS"] = bytes.base64EncodedString() }
++        if failingSelection { app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_CHART_SELECTION_FAILURE_ONCE"] = "1" }
+         if broken {
+             app.launchEnvironment["NAVIGATION_FLIGHT_UI_TEST_UNREADABLE_CHART"] = "aip-llhz-chart-11"
+         }
+diff --git a/NavigationFlightUITests/UITestInventory.swift b/NavigationFlightUITests/UITestInventory.swift
+index 4e44e77..297a730 100644
+--- a/NavigationFlightUITests/UITestInventory.swift
++++ b/NavigationFlightUITests/UITestInventory.swift
+@@ -21,6 +21,9 @@ enum UITestInventory {
+         "CockpitChartsUITests/testIPadRotationAndTabRoundTripKeepTheMapUsable()",
+         "CockpitChartsUITests/testKnownArrivalWithoutChartsLeavesDepartureUsable()",
+         "CockpitChartsUITests/testNoEndpointsAndSameEndpoint()",
++        "CockpitChartsUITests/testPartialDefaultsAndCatalogFailureKeepChooserRecoveryAvailable()",
++        "CockpitChartsUITests/testPhaseSelectionCancelClearReviewAndRelaunch()",
++        "CockpitChartsUITests/testSelectionFailureRetryAndUnavailableRecovery()",
+         "CockpitChartsUITests/testUnreadableChartCanReturnAndOpenArrivalCircuit()",
+         "CockpitChartsUITests/testUnresolvedArrivalKeepsDepartureCharts()",
+         "NavigationFlightUITests/testAcceptedInspectionPreservesOriginalDestinationReportAndUndo()",
+diff --git a/Routine.xctestplan b/Routine.xctestplan
+index 4df3ee6..52623cb 100644
+--- a/Routine.xctestplan
++++ b/Routine.xctestplan
+@@ -54,6 +54,9 @@
+         "CockpitChartsUITests/testIPadRotationAndTabRoundTripKeepTheMapUsable()",
+         "CockpitChartsUITests/testKnownArrivalWithoutChartsLeavesDepartureUsable()",
+         "CockpitChartsUITests/testNoEndpointsAndSameEndpoint()",
++        "CockpitChartsUITests/testPartialDefaultsAndCatalogFailureKeepChooserRecoveryAvailable()",
++        "CockpitChartsUITests/testPhaseSelectionCancelClearReviewAndRelaunch()",
++        "CockpitChartsUITests/testSelectionFailureRetryAndUnavailableRecovery()",
+         "CockpitChartsUITests/testUnreadableChartCanReturnAndOpenArrivalCircuit()",
+         "CockpitChartsUITests/testUnresolvedArrivalKeepsDepartureCharts()",
+         "NavigationFlightUITests/testAcceptedInspectionPreservesOriginalDestinationReportAndUndo()",
+diff --git a/docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md b/docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md
+index 933f823..49ef99e 100644
+--- a/docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md
++++ b/docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md
+@@ -755,3 +755,51 @@ requested trim; other approved regions and historical approval remain intact.
+ [Revision evidence](../evidence/issue-322/bottom-space/README.md) records the
+ candidate and pending final owner visual acceptance. Reconcile this accepted
+ variation in the named Figma iteration during the recorded closeout.
++
++## Story 4 implementation candidate · 2026-12-12
++
++[#323](https://github.com/johnbenz13/NavigationFlight/issues/323) supplies phase-aware
++Flight charts and durable selections per Flight Plan UUID. Without a selection,
++actual departure-or-circuit roles apply before the first successful Start leg;
++arrival-or-circuit roles apply afterward, including later Ready legs and recovery.
++Unique chart identities retain catalog order. Explicit choices override both
++phases; saving an empty selection restores defaults. The shared chooser opens
++from the cockpit list and the new review section after the information card.
++It offers endpoint charts first and full catalog browsing with the same draft.
++
++Save publishes only after a revision-checked atomic per-plan write. Cancel,
++failed writes and revision conflicts preserve committed choices. Retry reloads
++the current revision before explicit Save. Unavailable charts retain their
++last-known identities and can be removed or replaced; unreadable/future preference
++records are preserved with a recovery error. Catalog failure disables Save.
++Imported plan bytes, route revisions and recording journals are unchanged.
++The existing pinned viewer keeps its original chart/resources until dismissal;
++Back recomputes the list and restores row focus only when still present.
++
++[Implementation evidence and current validation scope](../evidence/issue-323/README.md)
++contain the acceptance map, screenshots, test/compiler limits and try-it steps.
++Human visual acceptance, merge, issue closure and Figma delivery closeout remain
++separate owner actions. This section supersedes earlier descriptions of #323 as
++future work only for the current implementation candidate.
++
++### CT-01–14 evidence ownership
++
++| Requirement | Evidence owner and limits |
++| --- | --- |
++| CT-01/02 | #320 header/identity evidence remains historical authority; #323 preserves it and captures surrounding cockpit for comparison. |
++| CT-03 | #320 owns toolbar/lifecycle; #323 chart UI tests exercise its direct chart entry and return. |
++| CT-04 | #320 owns combined map display; affected chart/viewer regression toggles Drift lines and verifies its retained choice. |
++| CT-05 | #320 owns pencil/input UI; #323 recording/recovery regressions exercise amendment/rejoin domain paths, not new visual acceptance. |
++| CT-06 | #321 owns phone console choice; #323 preserves its builders and does not claim fresh collapse acceptance. |
++| CT-07 | #323 chart/viewer flows, source/journal invariants and recording/recovery tests; no chart action issues navigation commands. |
++| CT-08 | #323 actual-role resolver, phase/lifecycle/recovery tests and default/selected lists. |
++| CT-09 | #323 per-plan store/controller tests, shared review/cockpit chooser, Save/Cancel/Retry and same-storage relaunch. |
++| CT-10 | #323 missing/partial defaults, retained unavailable selections, unreadable PDF and catalog/save/load recovery checks. |
++| CT-11 | #320 ordinary plan access preserved; #323 adds only the review chart section and validates review entry. |
++| CT-12 | Default-size chart controls and Hebrew text; measured touch regions and native semantic colors. Larger Text/new speech audits remain deferred. |
++| CT-13 | #322 owns map underlap; #323 checks affected chart panels/rotation with existing portrait console and landscape side rail. |
++| CT-14 | #323 changed-region design comparison and pre-edit review/cockpit captures; prior #320/#322 owner revisions remain authoritative. |
++
++The map identifies where evidence belongs. It does not turn earlier stories'
++assertions or design approvals into newly executed runtime checks, and it does
++not grant human visual acceptance to this candidate.
+diff --git a/docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md b/docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md
+index f03ce99..882501d 100644
+--- a/docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md
++++ b/docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md
+@@ -383,3 +383,31 @@ console, preserving288pt for amendment. Map height uses the released24pt through
+ the existing measured layout; instrument/action builders, row spacing, bottom
+ padding, phone policy and landscape side rail are unchanged. The policy test
+ checks both normal and amendment extents. See the [revision ledger](../evidence/issue-322/bottom-space/README.md).
++
++## Story 4 implementation candidate · 2026-12-12
++
++The [#323 evidence index](../evidence/issue-323/README.md) records T-03–06.
++`CockpitChartAccessList` projects actual catalog roles from
++`Flight.hasRecordedLegTiming`, retaining strict shared catalog endpoint matching.
++`CockpitChartSelectionController` is composed once in the App and shared through
++Observation environment with cockpit and review. It addresses preferences by
++plan UUID, with no dependency on plan revisions, library removal or journal events.
++
++`DiskCockpitChartSelectionStore` serializes version-1 per-plan JSON records,
++validates the expected revision without suspending between read and atomic
++replacement, and preserves unreadable/future data. An in-memory/failing adapter
++and a suspended test adapter cover durable failure, conflicts and late completion.
++The controller owns accepted writes through completion, rejects duplicate writes,
++and validates captured plan/draft identities before updating presentation.
++Canceled loading work never reports a storage failure. Retry retains a previously
++initialized draft while refreshing its revision; an initially failed read must
++recover the saved choices before permitting Save.
++
++Cockpit switches list and chooser content within its existing panel/sheet, so
++there is no second modal presentation or delayed opening to race. Presentation
++cancellation clears the chooser identity along with pending viewer transitions.
++Review uses the same chooser in its native sheet and returns to the same review.
++The original pinned `CockpitChartViewerInput` remains the owner of viewer data;
++list replacement cannot substitute a PDF or its resources. No new physical-flight
++heuristic, persisted phase flag, imported-plan field, recording event or library
++cleanup transaction was introduced.
+diff --git a/scripts/ui-test-inventory.json b/scripts/ui-test-inventory.json
+index 0605fcf..1d36242 100644
+--- a/scripts/ui-test-inventory.json
++++ b/scripts/ui-test-inventory.json
+@@ -1,6 +1,10 @@
+ {
+   "version": 1,
+   "tests": [
++    {"id": "CockpitChartsUITests/testPartialDefaultsAndCatalogFailureKeepChooserRecoveryAvailable()", "disposition": "routine", "requirement": "CT-08/10 partial role defaults preserve procedures and missing catalog disables Save with real Retry/Cancel", "helpers": ["capture", "launch", "openCharts", "showMapTools", "waitForCharts"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
++    {"id": "CockpitChartsUITests/testPhaseSelectionCancelClearReviewAndRelaunch()", "disposition": "routine", "requirement": "CT-08/09/11 phase defaults, explicit override, cancel, clear, review and same storage identity relaunch", "helpers": ["assertTarget", "capture", "launch", "openCharts", "revealChoice", "showMapTools", "waitForCharts"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
++    {"id": "CockpitChartsUITests/testSelectionFailureRetryAndUnavailableRecovery()", "disposition": "routine", "requirement": "CT-09/10 failed durable Save Retry and unavailable explicit selection retained/removable", "helpers": ["capture", "launch", "openCharts", "revealChoice", "showMapTools", "waitForCharts"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
++
+     {"id": "NavigationFlightUITests/testIPadMapUnderlapRetainsCameraAcrossNativeNavigation()", "disposition": "routine", "requirement": "CT-07/12/13/14 T-08 real map top underlap, renderer/manual camera and Flight retention through native sidebar, iPad rotation and section roundtrip; measured viewport/exclusions", "helpers": ["assertCamera", "cameraValues", "dismissCockpitSidebar", "launchCockpit", "realFlightPlanData", "rendererObservation", "settledCameraValues", "startAmendmentFixture", "tab"], "coverageConditions": {"orientationBranches": true, "reduceMotion": false, "liveResize": false}},
+     {"id": "NavigationFlightUITests/testCollapsedPhoneConsoleRetainsCompletedSummaryAndContinuation()", "disposition": "routine", "requirement": "CT-06 completed summary primary remains available; continuation requires expansion", "helpers": ["assertPendingTapTarget", "completedSummaryPlanData", "dismissCockpitSidebar", "fixtureData", "launchCockpit", "oneLegPlanData", "startAmendmentFixture"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
+     {"id": "NavigationFlightUITests/testPhoneConsoleChoiceFailureRetryAndRelaunch()", "disposition": "routine", "requirement": "CT-06 durable explicit phone console choice, failed save and same-identity relaunch", "helpers": ["assertPendingTapTarget", "fixtureData", "launchCockpit", "oneLegPlanData", "tab"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}},
+@@ -367,8 +371,11 @@
+     {"id": "NavigationFlightUITests/testCockpitToolbarControlsAndLaterReadyAmendment()", "disposition": "routine", "requirement": "#320 CT-01/03/05/07: direct controls, 44pt targets, presentation invariants, later Ready pencil, Route input order/cancel/reopen", "helpers": ["assertPendingTapTarget", "dismissCockpitSidebar", "fixtureData", "launchCockpit", "oneLegPlanData", "reportDestinationReached", "startAmendmentFixture", "twoLegPlanData"], "coverageConditions": {"orientationBranches": false, "reduceMotion": false, "liveResize": false}}
+   ],
+   "reviewedMixedOrientationPaths": {"NavigationFlightUITests/testFreshLaunchShowsEmptyFlightPlans": "baedca5499b60a403bc39696b7e83fb641fbf75c622b008f06a499ff360d89c8", "NavigationFlightUITests/testCompletedSummaryDirectionalEndpointLabels": "cd6353bccff45bc9a4a651900d5f35cfab1e3488cb6296ed215be97444b5700e", "NavigationFlightUITests/testDestinationReportingRealPlanLayoutEvidence": "87658663ddc2684afb8965a38e7831d2394164566274e9c783e9c46433b384b2", "NavigationFlightUITests/testSingleDestinationActionModesApplyLiveAndSurviveRecovery": "b020492ab3a1e7052f35bee3b1c94cb59bb823a1bb75d1fb9bce0d87ac9172fc", "NavigationFlightUITests/testTabRoundTripAndRotationPreserveActiveFlight": "e7187831912156a0874c27593594f1e256732b9da0d563746439df51e8199699", "NavigationFlightUITests/testImportedWindPlanLaunchesCockpitWithNoWindValuesAndNoModeSelector": "78b84b1ca4bb7042c12e46dd7d7ca7dfc64fd26a9be010fa569160f04e4a3441", "NavigationFlightUITests/testManualAmendmentEntersCuesAndChecksWithoutChangingPilotValues": "44bb5d143e0f53c48e5145e020b0c5ccf965b9f5bddecd461c3bdf68eda61274", "NavigationFlightUITests/testAdaptiveCockpitKeepsOperationalActionsAvailableAcrossOrientations": "835204b059239b0e30458a4414d6c9b8b0ae4f9220b3545844e1f535319e2ee9", "NavigationFlightUITests/verifyAmendmentDebrief": "aeaceaef2ca4ff678020cc4d5d97600b4b38efc0c689b1be2014350e37d4bd61", "NavigationFlightUITests/verifySharedReviewActions": "98d1bba133d98cbd248df23d0a7c77a39aa897084f1f7f05c1f9fa9f870bf98f", "NavigationFlightUITests/verifySharedETAEditor": "80cb0d00686e5fe1c3544ac535a8a823cebfad9cf57a5f076623357f5421d595", "NavigationFlightUITests/verifyETAWheelsReconcileClampedInput": "486a5d29bf681de73d7562b93695411bca68b939bb82168fcc836d4b68bca5c6"},
+-  "reviewedSources": {"NavigationFlightUITests/NavigationFlightUITests.swift": "09c9a668c8c236fcf2119f6bd3e81d337740cc53269fffef157bedb4a6cc50eb", "NavigationFlightUITests/CockpitChartsUITests.swift": "8ddd8be5a5ceefd51e8f1a19297bb814fc3e78f47aa858c75ab53380c584f8ae", "NavigationFlightUITests/ChartLibraryUITests.swift": "26f8a731729cfebe80c61c79ed2c55636a8b826cc27e3fd383bfac4f548ae9bb", "NavigationFlightUITests/AIPDownloadsUITests.swift": "85a9c92acef4e14f079a868299ad90f1ac6944fe2049d9f557ea9730a22b7e4e", "NavigationFlightUITests/ScopedUITestCase.swift": "4a955522071c948f627674ffe3e0c821c4937b3e6f5eac8bd44f7aaf7cb85a99", "NavigationFlightUITests/UITestScopePolicy.swift": "025772b148979b0a22e1b02397513ded3bd5c911d132ce029da00f5ca235efd8", "NavigationFlightUITests/NavigationMapDownloadsUITests.swift": "3e2112e06715ad9edad6dee40a56a00a7ec864e91018949ac2c2c3a298ae1e70"},
++  "reviewedSources": {"NavigationFlightUITests/NavigationFlightUITests.swift": "09c9a668c8c236fcf2119f6bd3e81d337740cc53269fffef157bedb4a6cc50eb", "NavigationFlightUITests/CockpitChartsUITests.swift": "7a64e6312cac90ff90da9d2f563f976af8205924677eb6560725647184815f84", "NavigationFlightUITests/ChartLibraryUITests.swift": "26f8a731729cfebe80c61c79ed2c55636a8b826cc27e3fd383bfac4f548ae9bb", "NavigationFlightUITests/AIPDownloadsUITests.swift": "85a9c92acef4e14f079a868299ad90f1ac6944fe2049d9f557ea9730a22b7e4e", "NavigationFlightUITests/ScopedUITestCase.swift": "4a955522071c948f627674ffe3e0c821c4937b3e6f5eac8bd44f7aaf7cb85a99", "NavigationFlightUITests/UITestScopePolicy.swift": "025772b148979b0a22e1b02397513ded3bd5c911d132ce029da00f5ca235efd8", "NavigationFlightUITests/NavigationMapDownloadsUITests.swift": "3e2112e06715ad9edad6dee40a56a00a7ec864e91018949ac2c2c3a298ae1e70"},
+   "helperPaths": [
++    {"id": "CockpitChartsUITests/assertTarget", "disposition": "routine", "calls": ["assertTarget"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
++    {"id": "CockpitChartsUITests/revealChoice", "disposition": "routine", "calls": ["revealChoice"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
++
+     {"id": "NavigationFlightUITests/verifyPositionCheckApprovedMarkers", "disposition": "routine", "calls": ["fixtureData", "rendererObservation", "settledCameraValues", "verifyPositionCheckApprovedMarkers"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
+     {"id": "NavigationFlightUITests/verifyPositionCheckViewport", "disposition": "routine", "calls": ["fixtureData", "rendererObservation", "settledCameraValues", "verifyPositionCheckViewport"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},
+     {"id": "NavigationFlightUITests/rendererObservation", "disposition": "routine", "calls": ["rendererObservation"], "categoryOverride": false, "speechOrAudit": false, "orientationBranches": false},

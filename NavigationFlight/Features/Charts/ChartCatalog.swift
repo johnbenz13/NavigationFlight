@@ -100,6 +100,14 @@ nonisolated struct ChartCatalog: Decodable, Sendable {
     }
 
 #if DEBUG
+    func fixtureWithoutCircuitCharts() -> ChartCatalog {
+        ChartCatalog(schemaVersion: schemaVersion, releaseId: releaseId, snapshot: snapshot,
+            aerodromes: aerodromes.map { entry in
+                Aerodrome(id: entry.id, name: entry.name, group: entry.group, identifiers: entry.identifiers,
+                          charts: entry.charts.filter { !$0.roles.contains(.circuit) })
+            }, artifacts: artifacts)
+    }
+
     func fixtureWithoutCharts(for id: String) -> ChartCatalog {
         let entries = aerodromes.map { entry in
             guard entry.id == id else { return entry }

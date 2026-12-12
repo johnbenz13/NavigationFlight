@@ -1,0 +1,70 @@
+{
+  "device": "07C2B017-8241-45BD-B859-E82C930C634F",
+  "model": "iPad Pro11 reference",
+  "os": "27.2",
+  "textSize": "UICTContentSizeCategoryL",
+  "library": "issue-323-owner-preview",
+  "sourceBase": "3c9ef19ed49c9f0ba92fa5e389ef707f686b13bc",
+  "appSourceHashesAtExport": {
+    "NavigationFlight/App/RootView.swift": "e0a7924b15bc8029481219b92affe93aad9f51da52fbc439dc4a98546b5927a2",
+    "NavigationFlight/App/NavigationFlightApp.swift": "f7d1534845723387959d034575becc3499136fdaef6fcc3ce4e43f5e57c09422",
+    "NavigationFlight/Features/Charts/CockpitChartsPanel.swift": "c059b6206a533b54fda9fad84d9bc76493d77a977322d17971c84d3ef156e4a2",
+    "NavigationFlight/Features/Charts/CockpitChartSelectionController.swift": "1600f21ad4fe3e78ada846e7684946975c5ea08bcb9801658cb451a2747701c6",
+    "NavigationFlight/Features/Charts/CockpitChartChooser.swift": "0ee63135b7254c4f25ef7b85b73781843d511366fc95c7ee63c8f9026aae7d90",
+    "NavigationFlight/Features/Cockpit/CockpitView.swift": "a0da7c2f36155d5d78a8ee7232eb703c2aaeb3d7f99e186d56d9be5d7ab81919",
+    "NavigationFlight/Features/FlightPlans/FlightPlanReviewView.swift": "cb4a5dd6f81fbef07aa0dd9c61a55b200c1e8d53d0cc101f6919878e4bb612ba"
+  },
+  "captures": [
+    {
+      "file": "selected-portrait-screenshot.png",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-handoff-ipad-15_49_41_172-screenshot.png",
+      "sha256": "b4d8ed6e7b4115b0171370ebcdb3bf967e9fdceace709652c58dbf4048852a21"
+    },
+    {
+      "file": "selected-portrait-hierarchy.txt",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-handoff-ipad-15_49_41_172-hierarchy.txt",
+      "sha256": "6047651c487f3c4efd18369f7aa5ad69dc2351a6eb8528be5621ca95eaa43084"
+    },
+    {
+      "file": "selected-landscape-screenshot.png",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-handoff-ipad-15_49_46_823-screenshot.png",
+      "sha256": "0ffb9c5bdd91a3b4d406e31f61fd2aeef1f6a122ab5ca54845adeb5ddb5bdac7"
+    },
+    {
+      "file": "selected-landscape-hierarchy.txt",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-handoff-ipad-15_49_46_823-hierarchy.txt",
+      "sha256": "5ee42879a72b991d773bce5efb112997f56f8786b108d2cae065116223cdd46a"
+    },
+    {
+      "file": "owner-defaults-screenshot.png",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-handoff-ipad-15_50_14_458-screenshot.png",
+      "sha256": "e5c6db931c6e9332ebead7a650f7cf9f5bfafca478e6ecb757a0242d5ff25dd4"
+    },
+    {
+      "file": "owner-defaults-hierarchy.txt",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-handoff-ipad-15_50_14_458-hierarchy.txt",
+      "sha256": "42ff54ef0d36846fddfdd7411fe087f479eb9160e8b926beefcc69fe49b81436"
+    },
+    {
+      "file": "chooser-portrait-screenshot.png",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-final-ipad-touch-15_45_58_411-screenshot.png",
+      "sha256": "31abe98fe4e7b9a71cecf5e62e6941dd18d99cb8fa95e9b897df2b4ae4c68a76"
+    },
+    {
+      "file": "chooser-portrait-hierarchy.txt",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-final-ipad-touch-15_45_58_411-hierarchy.txt",
+      "sha256": "21d8c6cea070a8661ecd03e0f9078fff0076752f2ac0c158dc9ad12008c164a9"
+    },
+    {
+      "file": "chooser-landscape-screenshot.png",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-final-ipad-touch-15_46_03_836-screenshot.png",
+      "sha256": "3b176b3f527c5dcfe6dba70ecae4f0588394c7a68b674e234377f93d3d4487e8"
+    },
+    {
+      "file": "chooser-landscape-hierarchy.txt",
+      "source": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/3EA1B8DF-CA30-4082-A744-653F68051E04/DeviceInteractionSynthesize/issue-323-final-ipad-touch-15_46_03_836-hierarchy.txt",
+      "sha256": "c2ab3b820356ac1b70d58da50297122caf4bb552c524e399e85f331d96b25bbc"
+    }
+  ],
+  "notes": "Chooser captures precede list-only minimum height change and failed-save-only recovery observer; selected normal chooser geometry and inputs unchanged. Final selected/default captures use final list extents. Direct Xcode device tool captures, not xcresult exports."
+}

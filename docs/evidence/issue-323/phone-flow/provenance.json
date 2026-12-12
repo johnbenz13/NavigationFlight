@@ -1,0 +1,162 @@
+{
+  "exportedAt": "2026-12-12T13:44:57.071616+00:00",
+  "originalResultBundle": "/private/tmp/issue-323-phone-recovery.xcresult",
+  "resultInfoSHA256": "32fab864c8e75be93b99ef37a103e9c4ffa989fef93c2c1187b0a360bd796d89",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+          "deviceName": "AP01-iPhone-16-Pro",
+          "modelName": "iPhone 16 Pro",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 2,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1797082987.313,
+    "passedTests": 2,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1797082862.83,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 2
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "3c9ef19ed49c9f0ba92fa5e389ef707f686b13bc",
+    "status": " M NavigationFlight/App/NavigationFlightApp.swift\n M NavigationFlight/App/RootView.swift\n M NavigationFlight/Features/Charts/ChartCatalog.swift\n M NavigationFlight/Features/Charts/CockpitChartList.swift\n M NavigationFlight/Features/Charts/CockpitChartsPanel.swift\n M NavigationFlight/Features/Cockpit/CockpitPresentationState.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/FlightPlans/FlightPlanReviewView.swift\n M NavigationFlightUITests/CockpitChartsUITests.swift\n M NavigationFlightUITests/UITestInventory.swift\n M Routine.xctestplan\n M docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md\n M docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md\n M scripts/ui-test-inventory.json\n?? NavigationFlight/Data/Charts/DiskCockpitChartSelectionStore.swift\n?? NavigationFlight/Data/Charts/InMemoryCockpitChartSelectionStore.swift\n?? NavigationFlight/Features/Charts/CockpitChartAccessList.swift\n?? NavigationFlight/Features/Charts/CockpitChartChooser.swift\n?? NavigationFlight/Features/Charts/CockpitChartReference.swift\n?? NavigationFlight/Features/Charts/CockpitChartRow.swift\n?? NavigationFlight/Features/Charts/CockpitChartSelectionController.swift\n?? NavigationFlight/Features/Charts/CockpitChartSelectionStore.swift\n?? NavigationFlightTests/CockpitChartSelectionTests.swift\n?? docs/evidence/issue-323/\n?? scripts/__pycache__/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "CockpitChartsUITests/testPhaseSelectionCancelClearReviewAndRelaunch()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "E15055AD-56B1-4AF3-9A6F-20B73D02735B.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "departure-defaults_0_23DDD1DF-5B6A-4F6F-B3B5-4CD9857A1819.png",
+        "timestamp": 1797082877.339
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "823da2e14ee15848883f31f34afb8447de573f8f6dd7e237501b4ad2e23e123c"
+    },
+    {
+      "testIdentifier": "CockpitChartsUITests/testPhaseSelectionCancelClearReviewAndRelaunch()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "35A93917-24DC-4A10-9C8C-BD33C4EECBC4.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "selected-only_0_95A80666-C8B5-4869-B7FF-D957C52B119B.png",
+        "timestamp": 1797082897.867
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "f5053d570efcf13671d102018dfb91fa869163f61eb433fa2da7e6b76278d9b7"
+    },
+    {
+      "testIdentifier": "CockpitChartsUITests/testPhaseSelectionCancelClearReviewAndRelaunch()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "B612D8A5-FE77-4A00-B6BA-BD53A3BA2813.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "arrival-defaults_0_7107D655-611B-4E0F-A7CA-C86A70B6607C.png",
+        "timestamp": 1797082912.82
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "cf560234a2e8cde26583567346f9a7208ece7b6a198b08d7351c129170d17bfe"
+    },
+    {
+      "testIdentifier": "CockpitChartsUITests/testPhaseSelectionCancelClearReviewAndRelaunch()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "759137F8-5F42-4B71-B929-6F0AC3EF91A1.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "catalog-browse_0_8AC8B5B9-FD61-4F97-A004-F9B3C560B777.png",
+        "timestamp": 1797082893.989
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "14ed495e67f802ff8d4cdf889b91acfa419f4ef15d80b4810d94c192cb03da28"
+    },
+    {
+      "testIdentifier": "CockpitChartsUITests/testPhaseSelectionCancelClearReviewAndRelaunch()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "D5B2494F-84EB-4002-9946-E6C31740D8AE.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "relaunch-selected_0_A59D9196-CC82-4583-987A-BDCD63D2C53B.png",
+        "timestamp": 1797082935.085
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "434ed44874c9537ac971ebdd53b772a115e2a1c53af91590066dbf2e97837167"
+    },
+    {
+      "testIdentifier": "CockpitChartsUITests/testPhaseSelectionCancelClearReviewAndRelaunch()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "B269E21B-A60B-4C8D-8653-AD844DDB50B3.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "review-entry_0_073EF74D-7200-4D5B-96BE-E46093134CCE.png",
+        "timestamp": 1797082948.457
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "9b1074f28e3e085b5c6aae6b3c53349b90fbe90aeb7da0b689399f0fa692e042"
+    },
+    {
+      "testIdentifier": "CockpitChartsUITests/testPhaseSelectionCancelClearReviewAndRelaunch()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "1E3C3C55-7DA8-4820-B914-346047824D88.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "review-chooser_0_A78F9C1C-DD6F-4BD7-B14A-00BDAE361C25.png",
+        "timestamp": 1797082951.439
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "73c003f557d19dc35304b8a622a12b28ba02d22cd019b8e8c1914fcaf8341216"
+    }
+  ]
+}

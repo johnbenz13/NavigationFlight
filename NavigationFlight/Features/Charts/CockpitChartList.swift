@@ -107,7 +107,7 @@ struct CockpitChartList {
     }
 }
 
-private extension ChartCatalog {
+extension ChartCatalog {
     func aerodrome(matching reference: AerodromeReference) -> Aerodrome? {
         func normalized(_ value: String?) -> String? {
             let value = value?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()

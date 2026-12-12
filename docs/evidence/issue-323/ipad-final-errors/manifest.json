@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "61E678D9-EA00-4A10-9B5A-F5200B564B3B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "catalog-unavailable_0_05CEAD2F-0956-4017-BE36-001D33AAE230.png",
+        "timestamp" : 1797083556.727
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "5D24EA92-83E2-4BE0-9A50-54AA1599984A",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "exportedFileName" : "5704F20B-6272-48E6-A65C-5EBFF0209E72.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "partial-defaults_0_D219318F-9BBD-42E2-A0E6-D5F1E0F7FF1B.png",
+        "timestamp" : 1797083541.024
+      }
+    ],
+    "testIdentifier" : "CockpitChartsUITests/testPartialDefaultsAndCatalogFailureKeepChooserRecoveryAvailable()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/CockpitChartsUITests/testPartialDefaultsAndCatalogFailureKeepChooserRecoveryAvailable"
+  }
+]

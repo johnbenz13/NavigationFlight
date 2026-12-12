@@ -1,0 +1,71 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "1E3C3C55-7DA8-4820-B914-346047824D88.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "review-chooser_0_A78F9C1C-DD6F-4BD7-B14A-00BDAE361C25.png",
+        "timestamp" : 1797082951.439
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B269E21B-A60B-4C8D-8653-AD844DDB50B3.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "review-entry_0_073EF74D-7200-4D5B-96BE-E46093134CCE.png",
+        "timestamp" : 1797082948.457
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "D5B2494F-84EB-4002-9946-E6C31740D8AE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "relaunch-selected_0_A59D9196-CC82-4583-987A-BDCD63D2C53B.png",
+        "timestamp" : 1797082935.085
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "B612D8A5-FE77-4A00-B6BA-BD53A3BA2813.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "arrival-defaults_0_7107D655-611B-4E0F-A7CA-C86A70B6607C.png",
+        "timestamp" : 1797082912.82
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "35A93917-24DC-4A10-9C8C-BD33C4EECBC4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "selected-only_0_95A80666-C8B5-4869-B7FF-D957C52B119B.png",
+        "timestamp" : 1797082897.867
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "759137F8-5F42-4B71-B929-6F0AC3EF91A1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "catalog-browse_0_8AC8B5B9-FD61-4F97-A004-F9B3C560B777.png",
+        "timestamp" : 1797082893.989
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "E15055AD-56B1-4AF3-9A6F-20B73D02735B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "departure-defaults_0_23DDD1DF-5B6A-4F6F-B3B5-4CD9857A1819.png",
+        "timestamp" : 1797082877.339
+      }
+    ],
+    "testIdentifier" : "CockpitChartsUITests/testPhaseSelectionCancelClearReviewAndRelaunch()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/CockpitChartsUITests/testPhaseSelectionCancelClearReviewAndRelaunch"
+  }
+]

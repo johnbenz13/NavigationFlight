@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "22F14BEE-DF34-48B2-A8CA-92369AE0CF32.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "catalog-unavailable_0_92388804-403B-44DD-AF92-51A686FC0060.png",
+        "timestamp" : 1797082684.558
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "D8F0DE30-67C5-49A8-B46C-14AD29994FEF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "partial-defaults_0_98FA01B7-998B-4C34-8202-9EFAD3B7E760.png",
+        "timestamp" : 1797082670.128
+      }
+    ],
+    "testIdentifier" : "CockpitChartsUITests/testPartialDefaultsAndCatalogFailureKeepChooserRecoveryAvailable()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/CockpitChartsUITests/testPartialDefaultsAndCatalogFailureKeepChooserRecoveryAvailable"
+  }
+]

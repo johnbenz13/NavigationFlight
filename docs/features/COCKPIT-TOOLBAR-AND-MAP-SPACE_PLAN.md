@@ -729,3 +729,15 @@ prompts. [Implementation evidence](../evidence/issue-321/README.md) records the
 reviewed scope, runtime checks and exact design references. Human visual acceptance,
 merge and issue closure remain pending. Chart selection/phase defaults (#323) and
 iPad tab underlap (#322) remain future work; this candidate does not deliver them.
+
+## Story 3 implementation candidate · 2026-12-12
+
+[#322](https://github.com/johnbenz13/NavigationFlight/issues/322) implements
+CT-13's iPad map/tab region only. The real map grows into the measured top
+container inset, while controls and console retain safe-content geometry.
+Native sidebar-adaptable tabs and other app-section backgrounds remain unchanged;
+no mirrored chart extension or fixed tab-height constant is used. A stable
+layout arrangement retains the map renderer across portrait/landscape changes.
+See [candidate evidence and acceptance status](../evidence/issue-322/README.md).
+Human visual acceptance, merge and closure remain pending. Chart selection/default
+work in #323 is outside this slice.

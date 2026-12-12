@@ -1,0 +1,71 @@
+Device orientation: Portrait
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Portrait
+Application, pid: 38190, label: 'Navigation Flight'
+ Window, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+  Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+  Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+   Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+    Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+     Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+      Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+       Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+        Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+         Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+          Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+           Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+            Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+             NavigationBar, {{0.0, 62.0}, {402.0, 106.0}}, identifier: 'Flight Plans', hitPoint: {201.0, 115.0}
+              Other, {{311.0, 66.0}, {71.0, 36.0}}, hitPoint: {346.5, 84.0}
+               Other, {{311.0, 66.0}, {71.0, 36.0}}, hitPoint: {346.5, 84.0}
+                Button, {{311.0, 66.0}, {71.0, 36.0}}, identifier: 'add-flight-plan', label: 'Add Flight Plan', hitPoint: {346.5, 84.0}
+              StaticText, {{16.0, 119.7}, {183.7, 40.7}}, label: 'Flight Plans', hitPoint: {107.8, 140.0}
+             Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+              Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+               Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+                Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+                 Other, {{39.7, 361.0}, {322.7, 240.7}}, identifier: 'empty-flight-plans', hitPoint: {201.0, 481.3}
+                  StaticText, {{116.0, 361.0}, {170.0, 83.2}}, label: 'No flight plans yet', hitPoint: {201.0, 402.6}
+                  Image, {{179.0, 361.0}, {44.3, 36.0}}, identifier: 'folder', label: 'Move', hitPoint: {201.2, 379.0}
+                  StaticText, {{39.7, 447.2}, {322.7, 74.0}}, label: 'Add a prepared .fplnav plan from Navigation Editor. Saved Flight Plans remain available offline.', hitPoint: {201.0, 484.2}
+                  Button, {{152.7, 551.3}, {96.7, 50.3}}, identifier: 'empty-add-flight-plan', label: 'Add', hitPoint: {201.0, 576.5}
+                   StaticText, {{152.7, 551.3}, {96.7, 50.3}}, label: 'Add', hitPoint: {201.0, 576.5}
+                   Image, {{174.7, 569.7}, {14.0, 14.0}}, identifier: 'plus', label: 'Add', hitPoint: {181.7, 576.7}
+             Toolbar, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'Toolbar', label: 'Toolbar', hitPoint: {201.0, 437.0}
+              Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+       Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+        Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+         Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+          TabBar, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar', hitPoint: {201.0, 832.5}
+           Other, {{21.0, 791.0}, {360.0, 62.0}}, hitPoint: {201.0, 822.0}
+            Other, {{21.0, 791.0}, {101.0, 54.0}}, hitPoint: {71.5, 818.0}
+            Other, {{21.0, 791.0}, {360.0, 62.0}}, hitPoint: {201.0, 822.0}
+             Button, {{25.0, 795.0}, {82.8, 54.0}}, label: 'Cockpit, active flight continues', hitPoint: {66.4, 822.0}
+              Image, {{52.0, 801.3}, {29.0, 27.0}}, identifier: 'airplane', label: 'airplane mode', hitPoint: {66.5, 814.8}
+             Button, {{87.8, 795.0}, {101.0, 54.0}}, label: 'Flight Plans', Selected, hitPoint: {138.2, 822.0}
+              Image, {{122.1, 802.3}, {32.0, 25.0}}, identifier: 'folder.fill', label: 'move', hitPoint: {138.1, 814.8}
+             Button, {{168.7, 795.0}, {82.8, 54.0}}, label: 'Flights', hitPoint: {210.1, 822.0}
+              Image, {{196.1, 801.3}, {27.7, 27.3}}, identifier: 'clock.arrow.trianglehead.counterclockwise.rotate.90', label: 'Clock with a counterclockwise triangle-headed arrow rotated 90 degrees', hitPoint: {209.9, 815.0}
+             Button, {{231.5, 795.0}, {82.8, 54.0}}, label: 'Charts', hitPoint: {272.9, 822.0}
+              Image, {{260.1, 800.7}, {25.3, 28.7}}, identifier: 'document.fill', label: 'Document page, filled', hitPoint: {272.8, 815.0}
+             Button, {{294.2, 795.0}, {82.8, 54.0}}, label: 'More', hitPoint: {335.6, 822.0}
+              Image, {{323.2, 810.7}, {25.0, 8.7}}, identifier: 'ellipsis', label: 'More', hitPoint: {335.7, 815.0}
+            Other, {{21.0, 791.0}, {360.0, 62.0}}, hitPoint: {201.0, 822.0}
+            Other, {{87.8, 795.0}, {101.0, 54.0}}, hitPoint: {138.2, 822.0}
+             Other, {{87.8, 795.0}, {100.7, 54.0}}, hitPoint: {138.1, 822.0}
+              Other, {{87.8, 795.0}, {100.7, 54.0}}, hitPoint: {138.1, 822.0}
+              Other, {{87.8, 795.0}, {100.7, 54.0}}, hitPoint: {138.1, 822.0}
+               Other, {{87.8, 795.0}, {100.7, 54.0}}, hitPoint: {138.1, 822.0}
+                Other, {{87.8, 795.0}, {100.7, 54.0}}, hitPoint: {138.1, 822.0}
+                 Other, {{87.8, 795.0}, {100.7, 54.0}}, hitPoint: {138.1, 822.0}
+                Other, {{87.8, 795.0}, {100.7, 54.0}}, hitPoint: {138.1, 822.0}
+               Other, {{87.8, 795.0}, {100.7, 54.0}}, hitPoint: {138.1, 822.0}
+         Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+          Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+           Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+            Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+             Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+              Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+            Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+             Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}

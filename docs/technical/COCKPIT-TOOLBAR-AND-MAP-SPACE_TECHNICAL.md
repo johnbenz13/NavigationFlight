@@ -357,3 +357,20 @@ stays outside the expanded/collapsed branch. Existing timer and primary-action
 builders provide Ready, Active, completed and summary behavior; secondary
 continuation remains available after expansion. No Flight/recording contract or
 map camera command is added. Human acceptance and merge remain pending.
+
+## Story 3 implementation candidate · 2026-12-12
+
+The [#322 candidate evidence](../evidence/issue-322/README.md) covers T-08.
+Cockpit reads its container's top safe-area inset on iPad and extends only the
+MapLibre surface by that amount. Its clip includes the extended top and retains
+the prior console boundary. Runtime inspection showed this removes the strip
+without any native bar-background override, so RootView, AppTabEnvironment,
+phone tabs and unrelated sections need no background changes.
+
+Safe-content overlay exclusions are translated into rendered-map coordinates;
+the top system-chrome region is also excluded from Position Check. Camera fits
+and callout bounds include the measured top extension. These geometry inputs do
+not issue camera commands on resize. `AnyLayout` switches between the lower
+console and side rail while keeping the map at one structural location, retaining
+its renderer and manual camera ownership. Existing map identity/Flight transitions
+remain the owners of intentional resets. Human visual acceptance remains pending.

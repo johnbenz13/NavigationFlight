@@ -1,0 +1,152 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "67C3A6B4-40A0-4ED1-9A90-93ABD4DEB509.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "322 explicit focus after roundtrip_0_690345C9-F167-4ECB-8C3C-A63B8FEEC221.png",
+        "timestamp" : 1797072228.626
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "919FE9A2-80D7-4AC0-8311-69CC90EEFB06.json",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "322 measured viewport and exclusions_0_E8F86F6F-1C5F-4368-863C-56D410B6E7A1.json",
+        "timestamp" : 1797072227.258
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "A9B64B20-ECEA-45CF-97B0-4CFDF3A3751C.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_2FD315C5-AA21-4F85-BFA5-0ABD43285CB2.txt",
+        "timestamp" : 1797072224.835
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "B4C33282-CD26-42F0-8393-BE36555CA941.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "322 Flight Plans unchanged_0_67DC6EC3-73C2-4B23-95CE-8A6C500CA1A9.png",
+        "timestamp" : 1797072220.94
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "92675476-B64F-404A-9E5B-63E686414175.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "322 portrait sidebar closed_0_640E6F43-E03A-4804-B922-9DCBB9CD688E.png",
+        "timestamp" : 1797072217.014
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "6344A8EA-3C1D-497A-A7F7-D8DEB16BD33E.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_DEF54381-2198-4D85-8DBA-CBE4680C3A90.txt",
+        "timestamp" : 1797072215.592
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "CE06A044-46C1-447F-8AF4-677457DAF710.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "322 portrait sidebar open_0_1FED88CA-F7F3-4844-AEB8-DDA3173CC946.png",
+        "timestamp" : 1797072211.95
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "2760634E-DCF2-4683-8DC4-6A2A2EF3F9DC.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_80D04B1F-1001-4787-88F9-2E94D2852F5D.txt",
+        "timestamp" : 1797072210.56
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "CC87BFA9-ABBD-41F8-B778-20072D6206B2.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_91A9E2D1-6BEC-40EC-B11B-17CD6A343DE8.txt",
+        "timestamp" : 1797072205.878
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "CFEF63F1-7B0E-49FE-B49E-B87DFAD29876.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "322 landscape sidebar closed_0_8B5876E8-A514-40C2-A91B-C22D45B75A09.png",
+        "timestamp" : 1797072203.549
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "CE064920-834F-44BC-9570-173158D1824C.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_F9B04D1C-CD26-4318-AA99-FC0FF34B4393.txt",
+        "timestamp" : 1797072202.137
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "167E4833-3140-4DEB-964D-F5D6751DA838.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "322 landscape sidebar open_0_8DAE4B59-C7CD-46BB-B377-D087B8DE67B8.png",
+        "timestamp" : 1797072198.485
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "683BB671-5627-42DD-BFA6-E9F4D213C09C.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_6422FC6B-5669-4DB6-A0A4-42C86FB19304.txt",
+        "timestamp" : 1797072197.087
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "1D37725D-1382-4DCB-93F1-B5EB6290A139.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "R2 retained MapLibre camera_0_A3808995-F70B-44E7-9A17-4B1D99DCB7C3.txt",
+        "timestamp" : 1797072192.371
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "88ECE07D-FC54-441C-8FDB-2BC4C364AA6C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "322 Active portrait_0_9819E3A7-0671-4FAE-ABEB-65F2CCD645EB.png",
+        "timestamp" : 1797072190.106
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "DCE30366-2C3F-4EC6-BB14-ACACAA4137C7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "322 Ready portrait_0_CEEAEED8-E3A5-472F-AC19-DF37E17095C6.png",
+        "timestamp" : 1797072179.241
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testIPadMapUnderlapRetainsCameraAcrossNativeNavigation()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testIPadMapUnderlapRetainsCameraAcrossNativeNavigation"
+  }
+]

@@ -693,7 +693,10 @@ struct CockpitView: View {
     private var cockpitContent: some View {
         GeometryReader { geometry in
             ZStack {
-                restingCockpitLayout(in: geometry.size)
+                restingCockpitLayout(
+                    in: geometry.size,
+                    topUnderlap: UIDevice.current.userInterfaceIdiom == .pad ? geometry.safeAreaInsets.top : 0
+                )
                     .onChange(of: geometry.size, initial: true) { _, size in
                         if !isEditingAmendmentField { restingLayoutSize = size }
                     }
@@ -744,7 +747,7 @@ struct CockpitView: View {
     }
 
     @ViewBuilder
-    private func restingCockpitLayout(in size: CGSize) -> some View {
+    private func restingCockpitLayout(in size: CGSize, topUnderlap: CGFloat) -> some View {
         let layoutSize = isEditingAmendmentField ? restingLayoutSize ?? size : size
         let layout = CockpitRestingLayoutPolicy.layout(
             for: .init(
@@ -759,7 +762,7 @@ struct CockpitView: View {
 
         if dynamicTypeSize.isAccessibilitySize {
             VStack(spacing: 0) {
-                mapSurface(isLandscape: false, mapWidth: size.width)
+                mapSurface(isLandscape: false, mapWidth: size.width, topUnderlap: topUnderlap)
                     .frame(width: size.width, height: layoutSize.height * 0.47)
                 if let amendmentMapPresentation {
                     amendmentConsole(amendmentMapPresentation, compact: true)
@@ -773,49 +776,43 @@ struct CockpitView: View {
                     .accessibilityIdentifier("compact-cockpit-console")
                 }
             }
-        } else if layout.composition == .sideRail {
-            HStack(spacing: 0) {
-                mapSurface(isLandscape: true, mapWidth: layout.mapExtent)
-                    .frame(width: layout.mapExtent)
+        } else {
+            // AnyLayout changes the arrangement without replacing the MapLibre view.
+            // Rotation/sidebar adaptation must not reset a manually owned camera.
+            let isSideRail = layout.composition == .sideRail
+            let arrangement = isSideRail
+                ? AnyLayout(HStackLayout(spacing: 0))
+                : AnyLayout(VStackLayout(spacing: 0))
+            let continuationExtent: CGFloat = !isPhoneConsoleCollapsed && offersFlightSummary && offersContinuation
+                ? (horizontalSizeClass == .compact ? 64 : 32) : 0
+            let retainedReportExtent = min(retainedCompactReportExtent + continuationExtent, layout.mapExtent)
+            let mapHeight = isSideRail ? size.height : layout.mapExtent - retainedReportExtent
+            let mapWidth = isSideRail ? layout.mapExtent : size.width
+            arrangement {
+                mapSurface(isLandscape: isSideRail, mapWidth: mapWidth, topUnderlap: topUnderlap)
+                    .frame(width: mapWidth, height: mapHeight)
                 Group {
                     if let amendmentMapPresentation {
-                        amendmentConsole(amendmentMapPresentation, compact: true)
-                    } else {
+                        amendmentConsole(amendmentMapPresentation, compact: isSideRail || horizontalSizeClass == .compact)
+                    } else if isSideRail {
                         landscapeControlPanel
-                    }
-                }
-                .frame(width: layout.consoleExtent)
-                .frame(maxHeight: .infinity)
-            }
-        } else {
-            VStack(spacing: 0) {
-                let continuationExtent: CGFloat = !isPhoneConsoleCollapsed && offersFlightSummary && offersContinuation
-                    ? (horizontalSizeClass == .compact ? 64 : 32) : 0
-                let retainedReportExtent = min(retainedCompactReportExtent + continuationExtent, layout.mapExtent)
-                let mapHeight = layout.mapExtent - retainedReportExtent
-                mapSurface(isLandscape: false, mapWidth: size.width)
-                    .frame(width: size.width, height: mapHeight)
-                if let amendmentMapPresentation {
-                    amendmentConsole(amendmentMapPresentation, compact: horizontalSizeClass == .compact)
-                        .frame(height: size.height - mapHeight)
-                } else if horizontalSizeClass == .compact {
-                    Group {
+                    } else if horizontalSizeClass == .compact {
                         if isPhoneConsoleCollapsed {
                             collapsedPhoneControlPanel
                         } else {
                             compactControlPanel
                         }
+                    } else {
+                        portraitControlPanel
                     }
-                        .frame(height: layout.consoleExtent + retainedReportExtent, alignment: .top)
-                        .frame(maxWidth: .infinity)
-                } else {
-                    portraitControlPanel
-                        .frame(height: layout.consoleExtent + continuationExtent, alignment: .top)
-                        .frame(maxWidth: .infinity)
-                        // Intrinsic content can exceed the resting extent slightly. Keep its
-                        // background inside the console instead of painting over the map.
-                        .clipped()
                 }
+                .frame(
+                    width: isSideRail ? layout.consoleExtent : size.width,
+                    height: isSideRail ? size.height : size.height - mapHeight,
+                    alignment: .top
+                )
+                // Keep intrinsic content/background inside the console extent.
+                .clipped()
             }
         }
     }
@@ -916,7 +913,7 @@ struct CockpitView: View {
         .background(Color(.systemBackground))
     }
 
-    private func mapSurface(isLandscape: Bool, mapWidth: CGFloat) -> some View {
+    private func mapSurface(isLandscape: Bool, mapWidth: CGFloat, topUnderlap: CGFloat) -> some View {
         ZStack(alignment: .bottomLeading) {
             TimelineView(.periodic(from: .now, by: 1)) { timeline in
                 OfflineAviationMapView(
@@ -952,7 +949,9 @@ struct CockpitView: View {
                 showsCompass: !hasPilotPresentation,
                 styleReloadStatusForUITests: $mapStyleReloadStatusForUITests,
                 positionCheckCameraSession: positionCheckCameraSession,
-                positionCheckMapExclusions: positionCheckMapExclusions,
+                positionCheckMapExclusions: positionCheckMapExclusions.map { $0.offsetBy(dx: 0, dy: topUnderlap) }
+                    + (topUnderlap > 0 ? [CGRect(x: 0, y: 0, width: mapWidth, height: topUnderlap)] : []),
+                topUnderlap: topUnderlap,
                 positionCheckRestorationCommand: preparedPositionCheckRestoration,
                 onPositionCheckRestored: { id in
                     guard preparedPositionCheckRestoration?.id == id else { return }
@@ -972,6 +971,8 @@ struct CockpitView: View {
                                             rendererObservation: mapRendererObservationForUITests)
                 .accessibilitySortPriority(90)
             }
+            // Only the real renderer grows; overlays keep their safe-content origin.
+            .padding(.top, -topUnderlap)
 #if DEBUG
             if ProcessInfo.processInfo.environment["NAVIGATION_FLIGHT_UI_TEST_STYLE_RELOAD"] == "1" {
                 Button {
@@ -1056,7 +1057,10 @@ struct CockpitView: View {
         }
         .coordinateSpace(.named("position-check-map"))
         .onPreferenceChange(PositionCheckMapOcclusion.self) { positionCheckMapExclusions = $0 }
+        // Clip at the expanded map edge, retaining the exact console boundary.
+        .padding(.top, topUnderlap)
         .clipped()
+        .padding(.top, -topUnderlap)
 #if DEBUG
         .overlay(alignment: .bottomTrailing) {
             if let rasterProof {

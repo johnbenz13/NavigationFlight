@@ -45,7 +45,8 @@ struct CockpitRestingLayoutPolicy: Equatable, Sendable {
             )
         }
 
-        let consoleExtent: CGFloat = 288
+        // Keep amendment workspace capacity; reclaim unused normal-console bottom space.
+        let consoleExtent: CGFloat = context.isPhone || context.isAmending ? 288 : 264
         return CockpitRestingLayoutPolicy(
             composition: .lowerConsole,
             mapExtent: max(0, context.height - consoleExtent),

@@ -374,3 +374,12 @@ not issue camera commands on resize. `AnyLayout` switches between the lower
 console and side rail while keeping the map at one structural location, retaining
 its renderer and manual camera ownership. Existing map identity/Flight transitions
 remain the owners of intentional resets. Human visual acceptance remains pending.
+
+### Owner revision: portrait console extent · 2026-12-12
+
+John requested reducing unused bottom console space after inspecting #322.
+CockpitRestingLayoutPolicy now allocates264pt for the normal regular-width lower
+console, preserving288pt for amendment. Map height uses the released24pt through
+the existing measured layout; instrument/action builders, row spacing, bottom
+padding, phone policy and landscape side rail are unchanged. The policy test
+checks both normal and amendment extents. See the [revision ledger](../evidence/issue-322/bottom-space/README.md).

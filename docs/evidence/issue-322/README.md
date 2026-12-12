@@ -213,3 +213,12 @@ Active leg1/19 with timer advancing, portrait/sidebar closed.
 [Owner preview screenshot](live/ipad-preview.png) and matching hierarchy are
 retained. Tool run-state metadata reports NotRun for this externally launched
 process; the live hierarchy and successful interaction confirm the running app.
+
+## Latest owner revision · portrait bottom space
+
+John's 13:50:12 screenshot/follow-up requested a modest trim below the last console
+row. The [bottom-space revision ledger](bottom-space/README.md) supersedes this
+index's earlier288pt normal-portrait measurements and screenshot target for that
+region only. New normal extent264pt, map905pt high on the reference iPad; other
+approved regions remain unchanged. Revised candidate awaits final owner visual
+acceptance, with Figma variation/current-app closeout recorded above.

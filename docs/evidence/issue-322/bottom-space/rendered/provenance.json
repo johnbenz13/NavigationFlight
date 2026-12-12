@@ -1,0 +1,98 @@
+{
+  "exportedAt": "2026-12-12T11:55:22.560413+00:00",
+  "originalResultBundle": "/private/tmp/issue-322-bottom-space.xcresult",
+  "resultInfoSHA256": "16f64f6a5c5b23ce6640900a009b4c53afad6926a2efb47977af73d1e1c649e8",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 5,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1797076507.595,
+    "passedTests": 5,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1797076435.935,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 5
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "cdb2e2b7601912474de8b5063e3efa6fd30186d3",
+    "status": " M NavigationFlight/Features/Cockpit/CockpitRestingLayoutPolicy.swift\n M NavigationFlightTests/CockpitRestingLayoutPolicyTests.swift\n M docs/evidence/issue-322/scope.txt\n M docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md\n M docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md\n?? docs/evidence/issue-322/bottom-space/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testIPadMapUnderlapRetainsCameraAcrossNativeNavigation()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "BF46D4B4-1BFF-4728-96C9-9FE050CFA65D.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "322 Ready portrait_0_C17E7256-9974-4654-B053-150E8623D4BD.png",
+        "timestamp": 1797076457.221
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "d0268fb66aa2b33fbaa11f72d8a1919c15f33a3e3f3aec69793c50c5cf543d01"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testIPadMapUnderlapRetainsCameraAcrossNativeNavigation()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "ADFDA4A3-2878-471F-8A22-E7F8F8F589C6.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "322 explicit focus after roundtrip_0_1CD6C438-484D-4B31-AE2A-A56F4A1D28BE.png",
+        "timestamp": 1797076506.835
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "c76c7cec0788ce7cac78439f3c688033efaf4de0b06d7f5dcc3c186d345e060b"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testIPadMapUnderlapRetainsCameraAcrossNativeNavigation()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "24A3C17F-DDA9-40DE-ADC7-28B1E092111D.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "322 landscape sidebar closed_0_ACE897A9-3B49-488A-B3F6-E165F94C0A78.png",
+        "timestamp": 1797076481.548
+      },
+      "orientation": "landscape",
+      "pixelWidth": 2388,
+      "pixelHeight": 1668,
+      "sha256": "32dd176021b9fb82661af9cd302367d4383b196e4e524cf1310dda422d2534c9"
+    }
+  ]
+}

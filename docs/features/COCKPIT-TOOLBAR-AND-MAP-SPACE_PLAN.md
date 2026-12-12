@@ -741,3 +741,17 @@ layout arrangement retains the map renderer across portrait/landscape changes.
 See [candidate evidence and acceptance status](../evidence/issue-322/README.md).
 Human visual acceptance, merge and closure remain pending. Chart selection/default
 work in #323 is outside this slice.
+
+### Owner revision: trim portrait console bottom space · 2026-12-12
+
+John reviewed the #322 running candidate (“Looks great”) and requested a small
+reduction in the space below the last console row in his 13:50:12 screenshot.
+This authorizes a scoped change to CT-14's previously preserved normal iPad
+portrait footprint: the candidate uses 264pt instead of 288pt, reclaiming24pt for
+the map while preserving existing row gaps, control sizes and bottom padding.
+The amendment console remains288pt, landscape side rail370pt and phone unchanged.
+The 288pt normal-portrait footprint in Figma309:135 is superseded only by this
+requested trim; other approved regions and historical approval remain intact.
+[Revision evidence](../evidence/issue-322/bottom-space/README.md) records the
+candidate and pending final owner visual acceptance. Reconcile this accepted
+variation in the named Figma iteration during the recorded closeout.

@@ -18,6 +18,8 @@ final class SettingsController {
     private(set) var failedAttempt: FailedAttempt?
     private(set) var completedRequestID: UUID?
 
+    var hasPendingChanges: Bool { tail != nil }
+
     init(store: any SettingsStore) {
         self.store = store
     }

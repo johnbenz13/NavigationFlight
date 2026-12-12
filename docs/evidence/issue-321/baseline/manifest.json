@@ -1,0 +1,39 @@
+{
+  "baseline": "0766701",
+  "device": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+  "deviceName": "iPhone 16 Pro",
+  "orientation": "portrait",
+  "contentSize": "UICTContentSizeCategoryL",
+  "libraryID": "issue-321-phone-baseline-corrected",
+  "plan": "fixtures/FlightRecords/llhz-llib-via-jerusalem/flight-plan.fplnav (JSON minified, base64 encoded)",
+  "environment": {
+    "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1"
+  },
+  "arguments": [
+    "-UIPreferredContentSizeCategoryName",
+    "UICTContentSizeCategoryL"
+  ],
+  "interaction": "Start leg, Done on checklist; no waypoint report",
+  "artifacts": [
+    {
+      "file": "docs/evidence/issue-321/baseline/ready.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Baseline-09_29_45_822-screenshot.png",
+      "sha256": "938d7497bf728cc0fba16b62f1dce4d72892d90e2371ba6fb8194ab93c1096ed"
+    },
+    {
+      "file": "docs/evidence/issue-321/baseline/ready-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Baseline-09_29_45_822-hierarchy.txt",
+      "sha256": "6de697f959af64a0c5d5f12a59daa83ee1028cec09d88e1b6d392b4d31d429de"
+    },
+    {
+      "file": "docs/evidence/issue-321/baseline/active.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Baseline-09_30_02_785-screenshot.png",
+      "sha256": "cf85fa9b7bb4f3762768d1b511987ce3c1ee1b9cc02323457f6e95fe48a4cf82"
+    },
+    {
+      "file": "docs/evidence/issue-321/baseline/active-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Baseline-09_30_02_785-hierarchy.txt",
+      "sha256": "c23f54d71950e743ca6cb1fbcbef3703f41c12467494ac4849fdbaf11faab61b"
+    }
+  ]
+}

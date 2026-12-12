@@ -1,0 +1,27 @@
+Device orientation: Portrait
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Portrait
+Application, pid: 68035, label: 'Navigation Flight'
+ Window, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+  Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+   Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+    Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+     Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+      ScrollView, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+       Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+        Other, {{0.0, 0.0}, {402.0, 102.0}}, hitPoint: {201.0, 51.0}
+       Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+       Other, {{0.0, 62.0}, {402.0, 630.0}}, hitPoint: {201.0, 377.0}
+        StaticText, {{30.0, 104.0}, {103.3, 15.7}}, label: 'NavigationFlight', hitPoint: {81.7, 111.8}
+        StaticText, {{30.0, 153.7}, {214.7, 26.3}}, label: 'Continue your flight?', hitPoint: {137.3, 166.8}
+        StaticText, {{30.0, 192.0}, {318.3, 38.0}}, label: 'A recording from LLHZ - LLIB via Jerusalem is still active.', hitPoint: {189.2, 211.0}
+        StaticText, {{50.0, 352.0}, {149.0, 13.3}}, label: 'CONTINUE AVAILABLE FOR', hitPoint: {124.5, 358.7}
+        StaticText, {{50.0, 385.3}, {76.0, 40.7}}, label: 'Continue available for 4:33', hitPoint: {88.0, 405.7}
+        StaticText, {{50.0, 426.0}, {210.7, 15.7}}, label: 'Last saved activity 21 seconds ago', hitPoint: {155.3, 433.8}
+        Button, {{30.0, 516.0}, {342.0, 50.0}}, label: 'Continue Flight', hitPoint: {201.0, 541.0}
+        Button, {{30.0, 582.0}, {342.0, 50.0}}, label: 'End as Incomplete', hitPoint: {201.0, 607.0}
+       Other, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {384.0, 437.0}
+        Other, {{396.0, 213.0}, {3.0, 596.0}}, hitPoint: {397.5, 511.0}
+       Other, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {384.0, 437.0}
+        Other, {{396.0, 213.0}, {3.0, 596.0}}, hitPoint: {397.5, 511.0}

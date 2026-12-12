@@ -1,0 +1,193 @@
+{
+  "revision": "0766701 + uncommitted issue321 implementation",
+  "device": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+  "deviceName": "AP01-iPhone-16-Pro",
+  "contentSize": "UICTContentSizeCategoryL",
+  "libraryIDs": [
+    "issue-321-final-phone",
+    "issue-321-owner-preview"
+  ],
+  "plan": "fixtures/FlightRecords/llhz-llib-via-jerusalem/flight-plan.fplnav (only names renamed \u05e9\u05e4\u05d9\u05d9\u05dd\u2192\u05e6\u05d5\u05de\u05ea \u05d1\u05d9\u05ea \u05e7\u05de\u05d4 and \u05e8\u05d9\u05d3\u05d9\u05e0\u05d2\u2192\u05e6\u05d5\u05de\u05ea \u05e2\u05e8\u05d3; minified JSON base64)",
+  "environment": {
+    "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1",
+    "NAVIGATION_FLIGHT_UI_TEST_POSITION_CHECK_STATE": "ready"
+  },
+  "arguments": [
+    "-UIPreferredContentSizeCategoryName",
+    "UICTContentSizeCategoryL"
+  ],
+  "motion": "Actual Settings Reduce Motion prior0\u21921 during checks\u2192restored0",
+  "notes": "Ready and Active expanded/collapsed, Start checklist, PositionCheck hold/restart/end, recording EndFlight confirmation Cancel then Identify succeeded. Recovery same identity without PLAN env prompted Continue/EndIncomplete; Continue restored collapsed Reached primary. recording-confirmation PNG lagged behind alert hierarchy: only hierarchy verifies that prompt; do not claim that PNG visually shows alert. Initial PositionCheck10s expired during inspection; repeated hold then immediate tap verified manual end. Owner preview fresh disposable expanded Ready.",
+  "artifacts": [
+    {
+      "file": "docs/evidence/issue-321/final-phone/ready-expanded.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_04_745-screenshot.png",
+      "sha256": "557ca33d8c72824e7da21391b89fa58512c795afb67cea709c8ddeda7c4a05ac"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/ready-expanded-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_04_745-hierarchy.txt",
+      "sha256": "3bb6e5df2aeb3d607d1ccc5f0af9695dea7bc12728c1de4d1519db28396a23cb"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/ready-collapsed.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_11_276-screenshot.png",
+      "sha256": "bc7f7af660327aac095ffbb997d0d084f21350c01de944a066fb8b308e1508e8"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/ready-collapsed-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_11_276-hierarchy.txt",
+      "sha256": "e6b281ee34da61565f851ea4ac4427b630516b03bd2a9244981fdf85cf0fbdf4"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/active-expanded.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_25_473-screenshot.png",
+      "sha256": "bb8a8a98e4ffd3ecfc8bec9f7d78082c958bd49486fdf8bb3b1a4df96c72da71"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/active-expanded-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_25_473-hierarchy.txt",
+      "sha256": "b91c877cfbc45a6c95060d945783928af05c8644d6af3ab77c9c160031882994"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/active-collapsed.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_24_591-screenshot.png",
+      "sha256": "857d706697849cf7520cfe0089a425256ff4d90a065ba81ff2578d3fdcb1179a"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/active-collapsed-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_24_591-hierarchy.txt",
+      "sha256": "d8a5d594254301e03762476362baf6d1840c042436e3c5189bb54c24bb251d77"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/checklist.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_11_787-screenshot.png",
+      "sha256": "20bb4c703a6d838957519f2b1b5aebecf6dc49d8b9acd2cfd6db3a8d6037f85d"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/checklist-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_11_787-hierarchy.txt",
+      "sha256": "88dafb2144dc20a9e7f646fbf5ce408e5650a42918edd308192b4362dbef6991"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/position-active.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_26_610-screenshot.png",
+      "sha256": "281e96c861d5696d7663f13b4f5467f9b06ca6d23d394ce53a220772aabfc90b"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/position-active-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_26_610-hierarchy.txt",
+      "sha256": "8fb91cb58e40b45e3704ef578ee9c5956267715f3948ab4ea10b3864aa046054"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/position-active-collapsed.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_36_006-screenshot.png",
+      "sha256": "dd8317971e5f76da7e20e19ef20efec235153fe26a562dc6820560ca15ac00a4"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/position-active-collapsed-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_36_006-hierarchy.txt",
+      "sha256": "2b7667524c1405098e796bf046c519dcfb40b7c0dc900e20890b178a6119f4f0"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/position-ended.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_58_370-screenshot.png",
+      "sha256": "3cec54e1aec86da7cc11881f6e6e6a18e0341c1d209acf55be4b254e923e546f"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/position-ended-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_58_370-hierarchy.txt",
+      "sha256": "c3949bedecc83d60a61fe43485c050a6503e917be3494b5996dbb8a030595ab8"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/recording-confirmation.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_46_285-screenshot.png",
+      "sha256": "aad1246107c580dd4d65f63aeb15ff6f718a0e6db82d619dc9e33cad957b4aff"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/recording-confirmation-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_46_285-hierarchy.txt",
+      "sha256": "2d801674c2fd487a754cd1d83b3c4f8ee23d025117e33b3fa4a185334d4c3c08"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/confirmation-cancelled.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_56_438-screenshot.png",
+      "sha256": "ae53c67d48084156ddce3fd6ee46b2c0739636a0014eb2593600d03841b8b87d"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/confirmation-cancelled-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_56_438-hierarchy.txt",
+      "sha256": "5b19b526340352f6c65b1d45761362cb3b588f82d687571da3dc21de3c7f1a12"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/next-primary.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_58_939-screenshot.png",
+      "sha256": "031f6232b1b0196632a05f0e2d11aafb10a225621e681b2adb86a039fd53f9cd"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/next-primary-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_52_58_939-hierarchy.txt",
+      "sha256": "11633b960757f950affbc4269857a1bf03d2f49832678f39ea90800711beaa1e"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/recovery-choice.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_53_26_050-screenshot.png",
+      "sha256": "c8cf966dca423242fd936ab064e7180aed28aff7016bc57c8061d0d97512edb3"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/recovery-choice-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_53_26_050-hierarchy.txt",
+      "sha256": "51ae00765149f393ca70763bfb3b74753f02d60ac93910378bfe4ceb3e247fc7"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/recovered-collapsed.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_53_37_137-screenshot.png",
+      "sha256": "ad6c90ea620c1b907b30fa3697434c95d6e6c0fb639dde32a4d329c4c8a8acee"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/recovered-collapsed-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_53_37_137-hierarchy.txt",
+      "sha256": "6a0994d692c00dc556f0f8af88f29d325c5a10f1f8f3939cc5be8351d6082d15"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/reduce-motion-on.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Final Phone-09_51_42_352-screenshot.png",
+      "sha256": "3fa97db7116005286ff0e5f8cfcf3bc1d21d68e4793432fa64bb09f404573914"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/reduce-motion-on-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Final Phone-09_51_42_352-hierarchy.txt",
+      "sha256": "342e831a78f27a8e3a484030b02c48acb7f82f3d3366a9675df16deeb4d32488"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/reduce-motion-restored.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_53_38_918-screenshot.png",
+      "sha256": "5f5f504467221e7bd7c14b3065fffe0ba14b10b537d53bae721f179694997ac0"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/reduce-motion-restored-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_53_38_918-hierarchy.txt",
+      "sha256": "e3e5bf7827e7c709be6381d193176f7d7f424e79a399c1f84bc334e8f1a4147e"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/owner-ready.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_53_47_722-screenshot.png",
+      "sha256": "e11cad0d2b3396bc267a93a0187598406279b89cf06f1d6bc2b6db1ad1779a05"
+    },
+    {
+      "file": "docs/evidence/issue-321/final-phone/owner-ready-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Phone Final Checks-09_53_47_722-hierarchy.txt",
+      "sha256": "317a5a9640cde2924c4e481e1a5a5f9bf2c7f674ba8f7b7f74398a2d71ba990f"
+    }
+  ],
+  "detachedOwnerPreview": {
+    "file": "docs/evidence/issue-321/final-phone/owner-detached.png",
+    "sha256": "e69d3d7b893ef07cec46d084fe3394e3ceb14dd388962a20bb9064129f37225a",
+    "process": 68939,
+    "bundle": "com.bensaidj.NavigationFlight",
+    "installedAppPath": "/Users/john/Library/Developer/CoreSimulator/Devices/9F90CD21-A508-4DE1-9A64-E719176F17D7/data/Containers/Bundle/Application/8F6CC2EA-68D3-471D-BEE8-A7A94BDCC675/NavigationFlight.app",
+    "deviceHub": "/Applications/Xcode.app/Contents/Applications/DeviceHub.app opened successfully with simulator host access",
+    "identity": "issue-321-owner-preview",
+    "notes": "Resource session ended; independent simctl process launched. Original sandbox launch failed CoreSimulator connection/access and DeviceHub kLSNoExecutableErr; host-access launch/open succeeded."
+  }
+}

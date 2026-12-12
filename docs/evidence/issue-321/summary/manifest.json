@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "C7071616-80CB-4E2C-BC7D-3EE37230198B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "321 summary opened from collapsed_0_39406AFB-976F-4BF4-B7E7-4CA17DC3A8CD.png",
+        "timestamp" : 1797061843.22
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "79CAB3CB-296C-46BB-9BC0-42E3E919523A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "321 summary continuation expanded_0_0508AD2B-8428-478A-8806-112887B5FC25.png",
+        "timestamp" : 1797061839.185
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName" : "AP01-iPhone-16-Pro",
+        "exportedFileName" : "C42D82B7-DF49-4661-9CAA-A0117DC07FB0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "321 summary primary collapsed_0_EA0AB665-E4B0-4E02-86AA-3A047A0A29A9.png",
+        "timestamp" : 1797061836.464
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCollapsedPhoneConsoleRetainsCompletedSummaryAndContinuation()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCollapsedPhoneConsoleRetainsCompletedSummaryAndContinuation"
+  }
+]

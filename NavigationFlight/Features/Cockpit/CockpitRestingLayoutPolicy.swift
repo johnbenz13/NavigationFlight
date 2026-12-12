@@ -15,6 +15,9 @@ struct CockpitRestingLayoutPolicy: Equatable, Sendable {
         let width: CGFloat
         let height: CGFloat
         let horizontalSizeClass: HorizontalSizeClass
+        var isPhone = false
+        var phoneConsoleCollapsed = false
+        var isAmending = false
     }
 
     let composition: Composition
@@ -32,7 +35,9 @@ struct CockpitRestingLayoutPolicy: Equatable, Sendable {
         }
 
         if context.horizontalSizeClass == .compact {
-            let consoleExtent: CGFloat = min(278, context.height)
+            let requestedExtent: CGFloat = context.isPhone && !context.isAmending
+                ? (context.phoneConsoleCollapsed ? 72 : 268) : 278
+            let consoleExtent = min(requestedExtent, context.height)
             return CockpitRestingLayoutPolicy(
                 composition: .lowerConsole,
                 mapExtent: max(0, context.height - consoleExtent),

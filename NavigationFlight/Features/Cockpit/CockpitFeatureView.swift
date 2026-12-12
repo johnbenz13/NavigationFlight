@@ -42,6 +42,7 @@ struct CockpitFeatureView: View {
     private let amendmentMode: () -> RouteAmendmentMode
     private let undoDuration: () -> UndoDuration
     private let destinationReporting: () -> DestinationReportingMode
+    private let settingsController: SettingsController?
     private let toolbarVisibility: () -> CockpitToolbarVisibility
     private let checklistSelection: () -> StartChecklistSelection
     private let adapter = CockpitPresentationAdapter()
@@ -65,6 +66,7 @@ struct CockpitFeatureView: View {
         recordingCoordinator: FlightRecordingCoordinator,
         recordingLibrary: FlightRecordingLibrary,
         draftPersistence: AmendmentDraftPersistence? = nil,
+        settingsController: SettingsController? = nil,
         toolbarVisibility: @escaping () -> CockpitToolbarVisibility = { .alwaysVisible },
         checklistSelection: @escaping () -> StartChecklistSelection = { .tzeKivun },
         amendmentMode: @escaping () -> RouteAmendmentMode,
@@ -77,6 +79,7 @@ struct CockpitFeatureView: View {
         shouldSimulateRecordingDegradation: Bool = false,
         onIntent: @escaping (CockpitFeatureIntent) -> Void
     ) {
+        self.settingsController = settingsController
         self.toolbarVisibility = toolbarVisibility
         self.checklistSelection = checklistSelection
         self.amendmentMode = amendmentMode
@@ -109,6 +112,11 @@ struct CockpitFeatureView: View {
                 completionNotice(.reminder)
             } else if recordingCoordinator.isNavigationCompletionCommitted && recordingCoordinator.completionClosedAt == nil {
                 completionNotice(.awaitingPhysical)
+            }
+            if let settingsController,
+               let failure = settingsController.failedAttempt,
+               case .phoneConsoleCollapsed = failure.change {
+                PhoneConsoleSaveFailureView(controller: settingsController)
             }
             content
         }
@@ -396,6 +404,12 @@ struct CockpitFeatureView: View {
                         areDriftLinesVisible: state.areDriftLinesVisible,
                         destinationReporting: destinationReporting(),
                         toolbarVisibility: toolbarVisibility(),
+                        phoneConsoleCollapsed: settingsController?.preferences.phoneConsoleCollapsed ?? false,
+                        isConsolePreferenceSaving: settingsController?.hasPendingChanges ?? false,
+                        onTogglePhoneConsole: {
+                            guard let settingsController, !settingsController.hasPendingChanges else { return }
+                            settingsController.change(.phoneConsoleCollapsed(!settingsController.preferences.phoneConsoleCollapsed))
+                        },
                         isSectionSelected: isSectionSelected,
                         chartCatalog: chartCatalog,
                         chartResources: chartResources,

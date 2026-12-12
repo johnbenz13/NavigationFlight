@@ -542,6 +542,7 @@ struct RootView: View {
                     recordingCoordinator: flightRecordingCoordinator,
                     recordingLibrary: flightRecordingLibrary,
                     draftPersistence: amendmentDraftPersistence,
+                    toolbarVisibility: { settingsController.preferences.toolbarVisibility },
                     checklistSelection: { settingsController.preferences.startChecklist },
                     amendmentMode: { settingsController.preferences.routeAmendmentMode },
                     destinationReporting: { settingsController.preferences.destinationReporting },

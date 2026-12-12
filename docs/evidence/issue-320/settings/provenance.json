@@ -1,0 +1,130 @@
+{
+  "exportedAt": "2026-12-11T23:59:31.739708+00:00",
+  "originalResultBundle": "/private/tmp/issue-320-phone-final.xcresult",
+  "resultInfoSHA256": "32473dfe5866c22d8a4d1f2e51ae7be8cb8bdca9cb780ccde10350573fccc6b4",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+          "deviceName": "AP01-iPhone-16-Pro",
+          "modelName": "iPhone 16 Pro",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 2,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1797033560.241,
+    "passedTests": 2,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1797033480.756,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 2
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "441c4135a2181f0b29e38e903c9e8afd214782ef",
+    "status": " M NavigationFlight/App/RootView.swift\n M NavigationFlight/Data/Settings/DiskSettingsStore.swift\n M NavigationFlight/Domain/Settings/AppPreferences.swift\n M NavigationFlight/Domain/Settings/PreferenceChange.swift\n M NavigationFlight/Features/Cockpit/CockpitFeatureView.swift\n M NavigationFlight/Features/Cockpit/CockpitMapControls.swift\n M NavigationFlight/Features/Cockpit/CockpitNavigationMapChooser.swift\n M NavigationFlight/Features/Cockpit/CockpitPresentationState.swift\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlight/Features/Cockpit/ReachUndoHeaderStatus.swift\n M NavigationFlight/Features/Cockpit/RouteAmendmentConsole.swift\n M NavigationFlight/Features/Settings/SettingsFeatureView.swift\n M NavigationFlight/Map/OfflineAviationMapView.swift\n M NavigationFlightTests/CockpitPresentationStateTests.swift\n M NavigationFlightTests/SettingsTests.swift\n M NavigationFlightUITests/CockpitChartsUITests.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M NavigationFlightUITests/UITestInventory.swift\nM  Routine.xctestplan\nAM docs/evidence/issue-320/README.md\n M docs/features/COCKPIT-TOOLBAR-AND-MAP-SPACE_PLAN.md\n M docs/technical/COCKPIT-TOOLBAR-AND-MAP-SPACE_TECHNICAL.md\n M scripts/ui-test-inventory.json\n?? NavigationFlight/Domain/Settings/CockpitToolbarVisibility.swift\n?? NavigationFlight/Features/Charts/CockpitChartViewerInput.swift\n?? NavigationFlight/Features/Settings/ToolbarVisibilitySelectionView.swift\n?? docs/evidence/issue-320/settings/\n?? docs/evidence/issue-320/test-results.json\n?? scripts/__pycache__/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testCockpitToolbarPreferenceLifecycleAndRetry()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "C16A9770-131F-44C8-8122-B591FA5E5C79.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "320 toolbar Settings default_0_34E47FCF-C689-4AA1-9729-AF4579B86CAA.png",
+        "timestamp": 1797033502.216
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "625b6008e662c1b80dbf7e748eaf76ca5eb4eade8c2e286e92930cea2d5ab6f3"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCockpitToolbarPreferenceLifecycleAndRetry()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "B52D1331-6386-4862-8252-5AD908B166FC.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "320 toolbar Settings failed save_0_E49EE503-FBDE-46CA-96A0-E8ED20C5B36A.png",
+        "timestamp": 1797033504.863
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "a7023494bc2f3963c3b2e6c7167d510b1fbb1934322558858f10f2d8469fbd3d"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCockpitToolbarPreferenceLifecycleAndRetry()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "4F031596-4401-46DA-ADD0-BD1987EF62AC.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "320 toolbar Settings map tap_0_3ECFBFFF-9257-4F9E-8B5C-855AFB95D95F.png",
+        "timestamp": 1797033507.549
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "860fd3ac452c88ca21f22c5a0700737ea1184f6f1d0171f0381df078bac5220b"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCockpitToolbarPreferenceLifecycleAndRetry()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "6D0A5C74-5FBB-44FD-BAEB-E396D14F8C94.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "320 toolbar hidden_0_1E6342CF-0A06-487F-A186-F68D88F06A87.png",
+        "timestamp": 1797033511.922
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "edd510c94bf8179d00f0ac484cdee29287c6fb9fa043285e8b80606172619487"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCockpitToolbarPreferenceLifecycleAndRetry()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+        "deviceName": "AP01-iPhone-16-Pro",
+        "exportedFileName": "E9E8EDD6-7448-429F-A6A9-02401A2BFD11.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "320 toolbar panel held_0_E12905CF-BE6D-4723-9A59-B269DA438B73.png",
+        "timestamp": 1797033518.193
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1206,
+      "pixelHeight": 2622,
+      "sha256": "5756ba6eb4f376a4361b2e59f4ab32e286b391f56eccb7e580b4232e64f14864"
+    }
+  ]
+}

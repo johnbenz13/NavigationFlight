@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "66A85F12-B3E4-45C6-9C7A-CFB9E03B297F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "320 Route input order_0_3AA8C54E-5F91-439A-98C0-C24A47516144.png",
+        "timestamp" : 1797051154.622
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "609CDAC4-A9F0-4D0C-9E49-CA7C42E96B77.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "320 toolbar later Ready_0_E1B837A3-1BEE-402C-BB86-45D6C3105A51.png",
+        "timestamp" : 1797051151.75
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "6147DA0A-4E83-450C-AE42-ABDD2C97F0FE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "320 toolbar Active_0_C5DF50D3-4D67-48FF-ADFF-F44A5FF0E4AE.png",
+        "timestamp" : 1797051147.648
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "F5D65D81-F86E-413C-BA1E-9E3763EB82A4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "320 pencil first Ready_0_78EC9BE4-07F5-4AC7-A38D-C02959BB349A.png",
+        "timestamp" : 1797051138.936
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCockpitToolbarControlsAndLaterReadyAmendment()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCockpitToolbarControlsAndLaterReadyAmendment"
+  }
+]

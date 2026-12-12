@@ -1,0 +1,33 @@
+[
+  {
+    "file": "docs/evidence/issue-320/pencil-first-live/ready.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Pencil First-06_54_52_070-screenshot.png",
+    "sha256": "6d38990a47994e514558a2e09ad065a159ce22abc66966fe205f4b7df27b9fc9"
+  },
+  {
+    "file": "docs/evidence/issue-320/pencil-first-live/active.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Pencil First-06_55_07_104-screenshot.png",
+    "sha256": "7b802de86fa6115162e7ec1aefb666237cba12218ec97ac0df20d664d080cf4e"
+  },
+  {
+    "file": "docs/evidence/issue-320/pencil-first-live/amendment.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Pencil First-06_55_14_094-screenshot.png",
+    "sha256": "81959750d4296f7db510c6ccdc207ac6303fc1191fc513aa459744305dced31c"
+  },
+  {
+    "file": "docs/evidence/issue-320/pencil-first-live/amendment-landscape.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Pencil First-06_55_25_441-screenshot.png",
+    "sha256": "e1de12102bf493525a4bf43e2cf66803c4e55a58f81a8b77beee37cc07efbbb5"
+  },
+  {
+    "file": "docs/evidence/issue-320/pencil-first-live/landscape.png",
+    "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/B643730C-9F4F-40E8-81AF-3A76A35703BB/DeviceInteractionSynthesize/Issue 320 Pencil First-06_55_39_471-screenshot.png",
+    "sha256": "6de1c46256b2f688b58140569c9d5c73525658d2bc1ad9746d87b07e3fe315ce"
+  },
+  {
+    "file": "docs/evidence/issue-320/pencil-first-live/owner-ready.png",
+    "original": "/private/tmp/issue-320-pencil-owner-ready.png",
+    "sha256": "e78f8d47a1fa81fa7aaf353529018f49a5f4c4318ae210fce2a1ad748c98de74",
+    "capture": "Final detached process7218; initial Ready"
+  }
+]

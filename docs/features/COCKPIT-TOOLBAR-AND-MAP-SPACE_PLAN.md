@@ -686,3 +686,34 @@ remains unimplemented. John subsequently authorized committing/pushing remaining
 planning changes, creating and merging the planning PR, and updating local main.
 This delivery authorization does not authorize implementing the four stories or
 closing them as completed.
+
+## Story 1 implementation candidate · 2026-12-12
+
+John's implementation request for [#320](https://github.com/johnbenz13/NavigationFlight/issues/320)
+authorizes its scoped implementation, verification, commit, push and PR. This
+supersedes the planning-only restriction for Story 1; historical approvals above
+remain intact. Human rendered acceptance, merge and issue closure are separate.
+
+The candidate removes the map header, moves identity into the existing console
+header, provides direct focus/Map display/Flight charts/pencil controls, and adds
+Route input between Discard and Arm. Settings owns the durable Always visible /
+Show on map tap preference; CockpitPresentationState owns the cancellable
+four-second presentation lifecycle. Charts retain their current endpoint contents
+and PDF failures, with viewer input pinned until dismissal. Flight Plans tab
+navigation and Continue to cockpit retain their existing semantics.
+
+[Implementation evidence and validation scope](../evidence/issue-320/README.md)
+record the candidate's actual checks and pending human acceptance. Console
+collapse (#321), native iPad tab underlap (#322), and phase defaults/saved chart
+selection (#323) remain future work. Existing instrument, frequency-card and action builders are retained; the
+approved iPad Frequency Plan link is aligned with its heading. Operational
+commands, imported Flight Plans and recording data formats remain unchanged.
+
+### Owner revision: fixed top pencil · 2026-12-12
+
+John requested the pencil first in both normal and amendment toolbars, with its
+slot already present but grey/disabled on the initial Ready leg. Starting enables
+the same slot under existing amendment eligibility without moving the other
+tools. This supersedes the original bottom-pencil order and initial-Ready omission
+only; completed-flight guards and toolbar visibility preference remain unchanged.
+Runtime comparisons and verification are in the [#320 evidence](../evidence/issue-320/README.md#owner-revision-pencil-first--2026-12-12).

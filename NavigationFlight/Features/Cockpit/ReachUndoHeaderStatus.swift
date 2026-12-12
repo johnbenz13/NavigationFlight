@@ -5,6 +5,7 @@ import SwiftUI
 struct ReachUndoHeaderStatus: View {
     let window: ReachUndoWindow?
     let status: String
+    var statusAccessibilityLabel: String? = nil
     let onUndo: () -> Void
     @Environment(\.scenePhase) private var scenePhase
     @State private var now = Date.now
@@ -18,6 +19,7 @@ struct ReachUndoHeaderStatus: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .accessibilityAddTraits(.isHeader)
+                    .accessibilityLabel(statusAccessibilityLabel ?? status)
             }
         }
         .task(id: window) { await refreshCountdown() }

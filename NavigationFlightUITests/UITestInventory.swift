@@ -87,6 +87,8 @@ enum UITestInventory {
         "NavigationFlightUITests/testClosedFlightDeletionCancellationPreservesTheNamedFlight()",
         "NavigationFlightUITests/testClosedFlightExportsAndShareCancellationReturnsToRetryableResult()",
         "NavigationFlightUITests/testCockpitOperationalCuesExposeSemanticFrequencyAndAltitudeValues()",
+        "NavigationFlightUITests/testCockpitToolbarControlsAndLaterReadyAmendment()",
+        "NavigationFlightUITests/testCockpitToolbarPreferenceLifecycleAndRetry()",
         "NavigationFlightUITests/testCompactChecklistPresentsAsDismissibleSheet()",
         "NavigationFlightUITests/testCompactRestingCockpitKeepsMapAndOperationalScanVisibleWithoutScrolling()",
         "NavigationFlightUITests/testCompactUndoLandscape()",

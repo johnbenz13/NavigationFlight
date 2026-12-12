@@ -84,6 +84,9 @@ struct OfflineAviationMapView: UIViewRepresentable {
     let onAmendmentPlot: (RouteAmendmentDraft.MapInput) -> Void
     let onAmendmentCorrection: (RouteAmendmentDraft.Intent) -> Void
     let onMapInteraction: () -> Void
+    let onEmptyMapTap: () -> Void
+    let hasTrailingToolbar: Bool
+    let showsCompass: Bool
     let styleReloadStatusForUITests: Binding<String>?
     let positionCheckCameraSession: PositionCheckMapCameraSession?
     let positionCheckMapExclusions: [CGRect]
@@ -122,6 +125,9 @@ struct OfflineAviationMapView: UIViewRepresentable {
         onAmendmentPlot: @escaping (RouteAmendmentDraft.MapInput) -> Void = { _ in },
         onAmendmentCorrection: @escaping (RouteAmendmentDraft.Intent) -> Void = { _ in },
         onMapInteraction: @escaping () -> Void = {},
+        onEmptyMapTap: @escaping () -> Void = {},
+        hasTrailingToolbar: Bool = false,
+        showsCompass: Bool = true,
         styleReloadStatusForUITests: Binding<String>? = nil,
         positionCheckCameraSession: PositionCheckMapCameraSession? = nil,
         positionCheckMapExclusions: [CGRect] = [],
@@ -159,6 +165,9 @@ struct OfflineAviationMapView: UIViewRepresentable {
         self.onAmendmentCorrection = onAmendmentCorrection
         self.onAmendmentPlot = onAmendmentPlot
         self.onMapInteraction = onMapInteraction
+        self.onEmptyMapTap = onEmptyMapTap
+        self.hasTrailingToolbar = hasTrailingToolbar
+        self.showsCompass = showsCompass
         self.styleReloadStatusForUITests = styleReloadStatusForUITests
         self.positionCheckCameraSession = positionCheckCameraSession
         self.positionCheckMapExclusions = positionCheckMapExclusions
@@ -194,6 +203,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
             onEditPilotETA: onEditPilotETA,
             onShowPilotETACheck: onShowPilotETACheck,
             onHidePilotETACheck: onHidePilotETACheck,
+            onEmptyMapTap: onEmptyMapTap,
             onMapInteraction: onMapInteraction
         )
 #if DEBUG
@@ -214,6 +224,8 @@ struct OfflineAviationMapView: UIViewRepresentable {
         mapView.showsUserLocation = false
         mapView.minimumZoomLevel = 8
         mapView.maximumZoomLevel = 13
+        mapView.compassViewPosition = hasTrailingToolbar ? .topLeft : .topRight
+        mapView.showsCompassView = showsCompass
         mapView.logoView.isHidden = true
         mapView.attributionButton.isHidden = true
         let backgroundTap = UITapGestureRecognizer(
@@ -241,6 +253,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
     }
 
     func updateUIView(_ mapView: MLNMapView, context: Context) {
+        mapView.showsCompassView = showsCompass
         context.coordinator.positionCheckMapExclusions = positionCheckMapExclusions
         context.coordinator.positionCheckRestorationCommand = positionCheckRestorationCommand
         context.coordinator.onPositionCheckRestored = onPositionCheckRestored
@@ -257,6 +270,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
             onEditPilotETA: onEditPilotETA,
             onShowPilotETACheck: onShowPilotETACheck,
             onHidePilotETACheck: onHidePilotETACheck,
+            onEmptyMapTap: onEmptyMapTap,
             onMapInteraction: onMapInteraction
         )
         context.coordinator.onAmendmentCorrection = onAmendmentCorrection
@@ -626,6 +640,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
         private var onEditPilotETA: (NavigationTimingTargetKey) -> Void
         private var onShowPilotETACheck: (NavigationTimingTargetKey) -> Void
         private var onHidePilotETACheck: (NavigationTimingTargetKey) -> Void
+        private var onEmptyMapTap: () -> Void
         private var onMapInteraction: () -> Void
 
         init(
@@ -654,6 +669,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
             onEditPilotETA: @escaping (NavigationTimingTargetKey) -> Void,
             onShowPilotETACheck: @escaping (NavigationTimingTargetKey) -> Void,
             onHidePilotETACheck: @escaping (NavigationTimingTargetKey) -> Void,
+            onEmptyMapTap: @escaping () -> Void,
             onMapInteraction: @escaping () -> Void
         ) {
             self.presentation = presentation
@@ -683,6 +699,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
             self.onShowPilotETACheck = onShowPilotETACheck
             self.onHidePilotETACheck = onHidePilotETACheck
             self.onMapInteraction = onMapInteraction
+            self.onEmptyMapTap = onEmptyMapTap
         }
 
         func updateHandlers(
@@ -695,6 +712,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
             onEditPilotETA: @escaping (NavigationTimingTargetKey) -> Void,
             onShowPilotETACheck: @escaping (NavigationTimingTargetKey) -> Void,
             onHidePilotETACheck: @escaping (NavigationTimingTargetKey) -> Void,
+            onEmptyMapTap: @escaping () -> Void,
             onMapInteraction: @escaping () -> Void
         ) {
             self.onSelectIdentificationPoint = onSelectIdentificationPoint
@@ -707,6 +725,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
             self.onShowPilotETACheck = onShowPilotETACheck
             self.onHidePilotETACheck = onHidePilotETACheck
             self.onMapInteraction = onMapInteraction
+            self.onEmptyMapTap = onEmptyMapTap
         }
 
         func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
@@ -905,6 +924,7 @@ struct OfflineAviationMapView: UIViewRepresentable {
                     onAmendmentPlot(input)
                 }
             } else {
+                onEmptyMapTap()
                 onDismissCallout()
             }
         }

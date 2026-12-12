@@ -314,13 +314,21 @@ struct RouteAmendmentConsole: View {
 
     @ViewBuilder
     private var workspaceEditingActions: some View {
-        Button("Undo") { onIntent(.undo) }
-            .frame(minWidth: 44, minHeight: 44)
+        Button { onIntent(.undo) } label: {
+            Text("Undo").frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+        }
             .disabled(!draft.canUndo || draft.legPanel != nil)
             .accessibilityIdentifier("undo-amendment-plot")
-        Button("Discard", role: .destructive, action: onDiscard)
-            .frame(minWidth: 44, minHeight: 44)
+        Button(role: .destructive, action: onDiscard) {
+            Text("Discard").frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+        }
             .accessibilityIdentifier("discard-amendment-draft")
+        if !draft.isAcceptedInspection && draft.legPanel == nil {
+            Button { isPointPickerPresented = true } label: {
+                Text("Route input").frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+            }
+                .accessibilityIdentifier("amendment-map-input")
+        }
     }
 
     private func readiness(_ status: AmendmentLifecycleStatus) -> some View {

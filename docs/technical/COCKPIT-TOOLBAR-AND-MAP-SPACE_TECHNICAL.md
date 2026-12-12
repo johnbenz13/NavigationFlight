@@ -324,3 +324,22 @@ Human visual acceptance remains separate from objective automated checks.
 - [Apple: tabBarPlacement](https://developer.apple.com/documentation/swiftui/environmentvalues/tabbarplacement)
 - [Apple: ignoresSafeArea](https://developer.apple.com/documentation/swiftui/view/ignoressafearea(_:edges:alignment:))
 - [Apple: background extension effect](https://developer.apple.com/documentation/swiftui/view/backgroundextensioneffect(isenabled:))
+
+## Story 1 implementation boundary · 2026-12-12
+
+The [#320 candidate evidence](../evidence/issue-320/README.md) covers T-01's toolbar
+preference only, T-02's toolbar lifecycle, T-03's direct entry and pinned viewer
+input, and T-09's Route input and ordinary Flight Plans navigation. No console
+collapse preference, chart chooser, phase resolver, per-plan chart persistence,
+or native tab-underlap implementation is delivered by this ticket. Those remain
+owned by #321–#323. The visibility preference uses the existing version-1 atomic
+per-key Settings store; it adds no Flight or recording event.
+
+### Owner revision: fixed top pencil · 2026-12-12
+
+John requested the pencil first in both normal and amendment toolbars, with its
+slot already present but grey/disabled on the initial Ready leg. Starting enables
+the same slot under existing amendment eligibility without moving the other
+tools. This supersedes the original bottom-pencil order and initial-Ready omission
+only; completed-flight guards and toolbar visibility preference remain unchanged.
+Runtime comparisons and verification are in the [#320 evidence](../evidence/issue-320/README.md#owner-revision-pencil-first--2026-12-12).

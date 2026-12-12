@@ -172,6 +172,7 @@ extension CockpitRestoration {
 }
 
 struct CockpitView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
@@ -185,6 +186,7 @@ struct CockpitView: View {
     let flight: Flight
     let areDriftLinesVisible: Bool
     var destinationReporting: DestinationReportingMode = .identifyThenReached
+    var toolbarVisibility: CockpitToolbarVisibility = .alwaysVisible
     var isSectionSelected = true
     var chartCatalog: ChartCatalog?
     var chartResources: ChartResources = .bundled
@@ -277,10 +279,9 @@ struct CockpitView: View {
     @State private var isRestoringReach = false
     @State private var mapIdentity = UUID()
     @State private var showsCompactFrequencies = false
+    @State private var pinnedChart: CockpitChartViewerInput?
     @State private var isRecordingStatusPresented = false
-    @State private var isCompactMapChromeVisible = true
     @State private var isCompactChecklistPresented = false
-    @State private var compactMapChromeVisibilityID = 0
     @State private var positionCheckRestoration: CockpitRestoration?
     @State private var positionCheckCameraSession = PositionCheckMapCameraSession()
     @State private var preparedPositionCheckRestoration: PositionCheckMapRestorationCommand?
@@ -522,12 +523,12 @@ struct CockpitView: View {
         .sheet(isPresented: compactNavigationMapBinding) {
             if let navigationMaps {
                 navigationMapChooser(navigationMaps, compact: true)
-                    .presentationDetents([.height(navigationMapSheetHeight(navigationMaps)), .large])
+                    .presentationDetents([.large])
                     .presentationDragIndicator(.visible)
                     .presentationBackground(Color(.systemBackground))
             }
         }
-        .sheet(isPresented: compactMapToolsBinding, onDismiss: {
+        .sheet(isPresented: compactChartsBinding, onDismiss: {
             cockpitPresentationState.mapSheetDidDismiss()
         }) {
             mapDisclosurePanel
@@ -540,18 +541,17 @@ struct CockpitView: View {
             }
         }
         .fullScreenCover(item: chartViewerBinding, onDismiss: {
+            pinnedChart = nil
             cockpitPresentationState.chartViewerDidDismiss()
         }) { row in
-            if let chartCatalog {
-                ChartViewer(
-                    selection: row.selection,
-                    catalog: chartCatalog,
-                    resources: chartResources,
-                    cockpitContext: row.context,
-                    onClose: { cockpitPresentationState.dismissChartViewer(returnToCharts: false) },
-                    onBack: { cockpitPresentationState.dismissChartViewer(returnToCharts: true) }
-                )
-            }
+            ChartViewer(
+                selection: row.row.selection,
+                catalog: row.catalog,
+                resources: row.resources,
+                cockpitContext: row.row.context,
+                onClose: { cockpitPresentationState.dismissChartViewer(returnToCharts: false) },
+                onBack: { cockpitPresentationState.dismissChartViewer(returnToCharts: true) }
+            )
         }
         .onChange(of: flight.id) { _, _ in
             cockpitPresentationState.closeCharts()
@@ -615,33 +615,32 @@ struct CockpitView: View {
                 selectedMapCallout = nil
             }
         }
-        .onChange(of: flight.legState) { _, newValue in
-            guard horizontalSizeClass == .compact else { return }
-            isCompactMapChromeVisible = newValue != .active
-            compactMapChromeVisibilityID += 1
-        }
         .onChange(of: checklistState, initial: true) { _, newValue in
             syncCompactChecklistPresentation(with: newValue)
             if horizontalSizeClass != .compact, newValue?.presentationState != .expanded {
                 onChecklistDismissed()
             }
         }
-        .task(id: compactMapChromeVisibilityID) {
-            guard horizontalSizeClass == .compact,
-                  flight.legState == .active,
-                  isCompactMapChromeVisible else { return }
-            try? await Task.sleep(for: .seconds(5))
-            guard !Task.isCancelled else { return }
-            isCompactMapChromeVisible = false
+        .onChange(of: toolbarVisibility, initial: true) { _, value in
+            cockpitPresentationState.setToolbarVisibility(value, at: .now)
         }
-        .task(id: cockpitPresentationState.quickFocusHideDeadline) {
+        .onChange(of: cockpitPresentationState.isToolbarPanelPresented) { _, _ in
+            cockpitPresentationState.toolbarPresentationChanged(at: .now)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            cockpitPresentationState.setToolbarLifecycleActive(isSectionSelected && phase == .active, at: .now)
+        }
+        .onChange(of: isSectionSelected, initial: true) { _, selected in
+            cockpitPresentationState.setToolbarLifecycleActive(selected && scenePhase == .active, at: .now)
+        }
+        .task(id: cockpitPresentationState.toolbarGeneration) {
             guard let deadline = cockpitPresentationState.quickFocusHideDeadline else { return }
-            let remaining = deadline.timeIntervalSinceNow
-            if remaining > 0 {
-                try? await Task.sleep(for: .seconds(remaining))
-            }
-            guard !Task.isCancelled else { return }
-            cockpitPresentationState.hideQuickFocusControlsIfExpired(at: .now)
+            let generation = cockpitPresentationState.toolbarGeneration
+            do {
+                try await Task.sleep(for: .seconds(max(0, deadline.timeIntervalSinceNow)))
+                try Task.checkCancellation()
+                cockpitPresentationState.hideQuickFocusControlsIfExpired(at: .now, generation: generation)
+            } catch { /* A new deadline, panel or lifecycle transition cancels expiry. */ }
         }
         .task(id: showsHeadingCommitConfirmation) {
             guard showsHeadingCommitConfirmation else { return }
@@ -734,7 +733,6 @@ struct CockpitView: View {
         isCompactChecklistPresented = false
         identificationPointReportError = nil
         positionCheckRestoration = nil
-        cockpitPresentationState.setMapToolsPresented(false)
         cockpitPresentationState.setNavigationMapPresented(false)
         cockpitPresentationState.setFrequencyPlanPresented(false)
         cockpitPresentationState.setChecklistPresented(false)
@@ -937,6 +935,9 @@ struct CockpitView: View {
                 onAmendmentPlot: { onRouteAmendment(.plot($0)) },
                 onAmendmentCorrection: onRouteAmendment,
                 onMapInteraction: mapInteractionOccurred,
+                onEmptyMapTap: { cockpitPresentationState.emptyMapTapped(at: .now) },
+                hasTrailingToolbar: true,
+                showsCompass: !hasPilotPresentation,
                 styleReloadStatusForUITests: $mapStyleReloadStatusForUITests,
                 positionCheckCameraSession: positionCheckCameraSession,
                 positionCheckMapExclusions: positionCheckMapExclusions,
@@ -975,16 +976,6 @@ struct CockpitView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
 #endif
-            if shouldShowMapChrome, !isPilotETAEditing {
-                legHeader
-                    .accessibilitySortPriority(100)
-            }
-            if !shouldShowMapChrome, routeForAmendment != nil, !isPilotETAEditing {
-                amendmentToolbar
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
-                    .padding(12)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-            }
             if amendmentMapPresentation != nil {
                 RouteAmendmentLegend()
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
@@ -1066,7 +1057,7 @@ struct CockpitView: View {
 
     @ViewBuilder
     private func navigationMapOverlays(mapWidth: CGFloat) -> some View {
-        if !isEditingRouteAmendment {
+        Group {
             cockpitMapNotices
             if horizontalSizeClass != .compact, cockpitPresentationState.isNavigationMapPresented,
                let navigationMaps {
@@ -1076,7 +1067,7 @@ struct CockpitView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close navigation map chooser")
                 navigationMapChooser(navigationMaps, compact: false)
-                    .frame(width: min(348, max(0, mapWidth - 84)))
+                    .frame(width: min(400, max(0, mapWidth - 84)))
                     .background {
                         RoundedRectangle(cornerRadius: 20)
                             .fill(Color(.systemBackground))
@@ -1084,20 +1075,32 @@ struct CockpitView: View {
                     }
                     .positionCheckMapOcclusion()
                     .padding(.bottom, 12)
-                    .padding(.top, 195)
-                    .padding(.trailing, 72)
+                    .padding(.top, 12)
+                    .padding(.trailing, 90)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             }
-            if cockpitPresentationState.areQuickFocusControlsVisible || cockpitPresentationState.isNavigationMapPresented {
-                MapQuickFocusControls(
-                    onShowWholeActiveLeg: { focusMap(.leg) },
-                    onShowDestinationWaypoint: { focusMap(.waypoint) },
-                    isMapChooserPresented: cockpitPresentationState.isNavigationMapPresented,
-                    showsNavigationMapLayers: navigationMaps != nil,
-                    onShowMapChooser: { toggleNavigationMapChooser() }
-                )
+            if cockpitPresentationState.areQuickFocusControlsVisible || isEditingRouteAmendment,
+               !hasPilotPresentation || isEditingRouteAmendment || cockpitPresentationState.isToolbarPanelPresented {
+                VStack(alignment: .trailing, spacing: horizontalSizeClass == .compact ? 7 : 8) {
+                    if showsAmendmentPencil {
+                        amendmentToolbar
+                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: isEditingRouteAmendment ? 12 : 24))
+                            .padding(.bottom, horizontalSizeClass == .compact ? 14 : 16)
+                            .simultaneousGesture(TapGesture().onEnded { toolbarInteraction() })
+                    }
+                    if cockpitPresentationState.areQuickFocusControlsVisible {
+                        MapQuickFocusControls(
+                            compact: horizontalSizeClass == .compact,
+                            onShowWholeActiveLeg: { toolbarInteraction(); focusMap(.leg) },
+                            onShowDestinationWaypoint: { toolbarInteraction(); focusMap(.waypoint) },
+                            isMapChooserPresented: cockpitPresentationState.isNavigationMapPresented,
+                            onShowMapChooser: { toolbarInteraction(); toggleNavigationMapChooser() },
+                            onShowCharts: { toolbarInteraction(); cockpitPresentationState.showCharts() }
+                        )
+                    }
+                }
                 .positionCheckMapOcclusion()
-                .padding(.top, horizontalSizeClass == .compact ? 72 : 100)
+                .padding(.top, horizontalSizeClass == .compact ? 12 : 8)
                 .padding(.trailing, horizontalSizeClass == .compact ? 12 : 20)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                 .accessibilitySortPriority(80)
@@ -1142,12 +1145,6 @@ struct CockpitView: View {
         )
     }
 
-    private func navigationMapSheetHeight(_ library: NavigationMapLibrary) -> CGFloat {
-        let installedCount = library.selectableMaps.count
-        // The grabber, heading and close stay above the scrollable rows.
-        return installedCount == 0 ? 244 : 104 + 48 * CGFloat(installedCount + 1)
-    }
-
     private func navigationMapChooser(_ library: NavigationMapLibrary, compact: Bool) -> some View {
         CockpitNavigationMapChooser(
             library: library,
@@ -1157,7 +1154,9 @@ struct CockpitView: View {
             onOpenDownloads: {
                 closeNavigationMapChooser()
                 onOpenDownloads?()
-            }
+            },
+            areDriftLinesVisible: areDriftLinesVisible,
+            onToggleDriftLines: onToggleDriftLines
         )
     }
 
@@ -1187,12 +1186,6 @@ struct CockpitView: View {
             nativeFocus: $nativeAmendmentField
         )
         .accessibilitySortPriority(110)
-    }
-
-    private var shouldShowMapChrome: Bool {
-        horizontalSizeClass != .compact || flight.legState != .active
-            || isCompactMapChromeVisible || isMapDisclosurePresented || routeAmendmentDraft != nil
-            || flight.activePartwayDeparture != nil || flight.amendmentLeg != nil || flight.isFirstRetainedLeg
     }
 
     private var isPilotETAEditing: Bool {
@@ -1238,14 +1231,11 @@ struct CockpitView: View {
         isCompactChecklistPresented = true
     }
 
-    private func revealCompactMapChrome() {
-        guard horizontalSizeClass == .compact, flight.legState == .active else { return }
-        isCompactMapChromeVisible = true
-        compactMapChromeVisibilityID += 1
+    private func toolbarInteraction() {
+        cockpitPresentationState.toolbarInteractionOccurred(at: .now)
     }
 
     private func mapInteractionOccurred() {
-        revealCompactMapChrome()
         cockpitPresentationState.mapInteractionOccurred(at: .now)
     }
 
@@ -1255,27 +1245,19 @@ struct CockpitView: View {
         mapFocusRequest = AviationMapFocusRequest(mode: mode)
     }
 
-    private func showMapTools() {
-        cockpitPresentationState.setMapToolsPresented(true)
-        if cockpitPresentationState.isMapToolsPresented {
-            compactMapDetent = .large
-        }
-    }
-
     private var isMapDisclosurePresented: Bool {
-        cockpitPresentationState.isMapToolsPresented || cockpitPresentationState.isChartsPresented
+        cockpitPresentationState.isChartsPresented
     }
 
     private var isCompactChartsPresented: Bool {
         horizontalSizeClass == .compact && cockpitPresentationState.isChartsPresented
     }
 
-    private var compactMapToolsBinding: Binding<Bool> {
+    private var compactChartsBinding: Binding<Bool> {
         Binding(
             get: { horizontalSizeClass == .compact && isMapDisclosurePresented },
             set: { presented in
                 guard !presented, horizontalSizeClass == .compact else { return }
-                cockpitPresentationState.setMapToolsPresented(false)
                 if cockpitPresentationState.isChartsPresented {
                     cockpitPresentationState.closeCharts()
                 }
@@ -1283,11 +1265,11 @@ struct CockpitView: View {
         )
     }
 
-    private var chartViewerBinding: Binding<CockpitChartList.Row?> {
+    private var chartViewerBinding: Binding<CockpitChartViewerInput?> {
         Binding(
             get: {
                 guard let id = cockpitPresentationState.viewerChartID else { return nil }
-                return chartList?.row(for: id)
+                return pinnedChart?.id == id ? pinnedChart : nil
             },
             set: { row in
                 if row == nil { cockpitPresentationState.dismissChartViewer(returnToCharts: false) }
@@ -1354,31 +1336,16 @@ struct CockpitView: View {
                 list: chartList,
                 returnFocus: cockpitPresentationState.chartReturnFocus,
                 onOpen: { id in
+                    guard cockpitPresentationState.chartTransition == nil,
+                          let row = chartList?.row(for: id), let chartCatalog else { return }
+                    pinnedChart = CockpitChartViewerInput(row: row, catalog: chartCatalog, resources: chartResources)
                     cockpitPresentationState.openChart(id, fromCompactSheet: horizontalSizeClass == .compact)
                 },
                 onClose: { cockpitPresentationState.closeCharts() }
             )
         } else {
-            mapToolsPanel
+            EmptyView()
         }
-    }
-
-    private var mapToolsPanel: some View {
-        CockpitMapToolsPanel(
-            areDriftLinesVisible: areDriftLinesVisible,
-            onToggleDriftLines: onToggleDriftLines,
-            onShowCharts: { cockpitPresentationState.showCharts() },
-            onInspectFlightPlan: {
-                cockpitPresentationState.setMapToolsPresented(false)
-                onShowPlanInspection()
-            },
-            onClose: { cockpitPresentationState.setMapToolsPresented(false) },
-            onAmendmentPointInput: isEditingRouteAmendment && routeAmendmentDraft?.isAcceptedInspection != true
-                && routeAmendmentDraft?.legPanel == nil ? {
-                cockpitPresentationState.setMapToolsPresented(false)
-                isAmendmentPointPickerPresented = true
-            } : nil
-        )
     }
 
     private var frequencyPlanPanel: some View {
@@ -1390,169 +1357,6 @@ struct CockpitView: View {
             showsAmendmentAdvisories: flight.amendmentLeg != nil,
             onClose: { cockpitPresentationState.setFrequencyPlanPresented(false) }
         )
-    }
-
-    @ViewBuilder
-    private var legHeader: some View {
-        if horizontalSizeClass == .compact,
-           !dynamicTypeSize.isAccessibilitySize || showsCompactRouteDetails {
-            Group {
-                if showsCompactRouteDetails {
-                    compactRouteDetailsHeader
-                } else {
-                    compactLegHeader
-                }
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 5)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
-            .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(.primary.opacity(0.08)) }
-            .positionCheckMapOcclusion()
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-                mapHeaderHeight = height + 12
-            }
-            .frame(maxHeight: .infinity, alignment: .top)
-            .padding(12)
-        } else {
-            Group {
-                if dynamicTypeSize.isAccessibilitySize {
-                    accessibilityLegHeader
-                } else {
-                    ViewThatFits(in: .horizontal) {
-                        regularLegHeader
-                        accessibilityLegHeader
-                    }
-                }
-            }
-            .padding(.horizontal, 16).padding(.vertical, 6)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
-            .overlay {
-                RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(.primary.opacity(0.08))
-                    .allowsHitTesting(false)
-            }
-            .positionCheckMapOcclusion()
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { mapHeaderHeight = $0 + 20 }
-            .frame(maxHeight: .infinity, alignment: .top).padding(20)
-        }
-    }
-
-    private var showsCompactRouteDetails: Bool {
-        flight.amendmentLeg != nil || flight.isFirstRetainedLeg
-            || (flight.legState == .active && flight.activePartwayDeparture != nil)
-    }
-
-    private var compactRouteAccessibilityPrefix: String {
-        if flight.amendmentLeg != nil { return "amendment-leg" }
-        if flight.isFirstRetainedLeg { return "retained-leg" }
-        return "pending-departure-leg"
-    }
-
-    private var compactRouteDetailsHeader: some View {
-        HStack(spacing: 6) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(legStatusText)
-                        .font(.caption.weight(.bold))
-                        .accessibilityIdentifier("leg-status")
-                    Text("·").foregroundStyle(.secondary).accessibilityHidden(true)
-                    Text(data.legPosition.uppercased())
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .accessibilityIdentifier("\(compactRouteAccessibilityPrefix)-position")
-                }
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(data.origin)
-                    Image(systemName: "arrow.right").font(.caption)
-                    Text(data.destination)
-                }
-                .font(.subheadline.weight(.semibold))
-                .environment(\.layoutDirection, .leftToRight)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("From \(data.origin) to \(data.destination)")
-                .accessibilityIdentifier("\(compactRouteAccessibilityPrefix)-route")
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 4)
-            amendmentToolbar
-            compactMapToolsButton
-        }
-    }
-
-    private var compactLegHeader: some View {
-        HStack(spacing: 6) {
-            Text(legStatusText)
-                .font(.caption.weight(.bold))
-                .lineLimit(1)
-                .accessibilityIdentifier("leg-status")
-            Text("·").foregroundStyle(.secondary)
-            Text(data.legPosition.uppercased())
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-            Text("·").foregroundStyle(.secondary)
-            ViewThatFits(in: .horizontal) {
-                Text("\(data.origin) → \(data.destination)")
-                    .fixedSize(horizontal: true, vertical: false)
-                Text(data.destination)
-                    .fixedSize(horizontal: true, vertical: false)
-            }
-            .font(.subheadline.weight(.semibold))
-            .lineLimit(1)
-            .environment(\.layoutDirection, .leftToRight)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("From \(data.origin) to \(data.destination)")
-            Spacer(minLength: 4)
-            amendmentToolbar
-            compactMapToolsButton
-        }
-    }
-
-    private var compactMapToolsButton: some View {
-        Button(action: showMapTools) {
-            Image(systemName: "map")
-                .font(.headline)
-        }
-        .frame(width: 44, height: 44)
-        .contentShape(Rectangle())
-        .buttonStyle(.plain)
-        .foregroundStyle(.primary)
-        .accessibilityLabel("Map tools")
-    }
-
-    private var regularLegHeader: some View {
-        HStack(spacing: 16) {
-            HStack(spacing: 12) {
-                Text(legStatusText)
-                    .font(.subheadline.weight(.bold))
-                    .lineLimit(1)
-                    .accessibilityIdentifier("leg-status")
-                Text("·").foregroundStyle(.secondary)
-                Text(data.legPosition.uppercased()).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-                if showsLegRouteInHeader {
-                    Text("·").foregroundStyle(.secondary)
-                    HStack(spacing: 8) {
-                        Text(data.origin).lineLimit(1)
-                        Image(systemName: "arrow.right").font(.caption)
-                        Text(data.destination).lineLimit(1)
-                    }
-                    .font(.headline)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("From \(data.origin) to \(data.destination)")
-                }
-            }
-            Spacer(minLength: 8)
-            amendmentToolbar
-            Button(action: showMapTools) {
-                Label("Map tools", systemImage: "map")
-                    .font(.headline)
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 44)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain).foregroundStyle(.primary)
-        }
     }
 
     private var amendmentLifecycle: AmendmentLifecycleStatus {
@@ -1572,10 +1376,24 @@ struct CockpitView: View {
         return status + (hasUnsavedAmendmentChanges ? ", changes not saved" : "")
     }
 
+    private var showsAmendmentPencil: Bool {
+        (routeForAmendment != nil || flight.legState == .ready)
+            && !isFlightEnded && !isNavigationCompletionCommitted
+    }
+
     @ViewBuilder
     private var amendmentToolbar: some View {
-        if routeForAmendment != nil && !isFlightEnded && !isNavigationCompletionCommitted {
-            if let management = pendingAmendmentManagement {
+        if showsAmendmentPencil {
+            if routeForAmendment == nil {
+                Button { } label: {
+                    amendmentPencilLabel(highlighted: false)
+                }
+                .buttonStyle(.plain)
+                .disabled(true)
+                .opacity(0.45)
+                .accessibilityLabel("Amend route")
+                .accessibilityIdentifier("amend-route")
+            } else if let management = pendingAmendmentManagement {
                 pendingAmendmentPencil(management)
             } else if flight.activatedRouteAmendment != nil {
                 Button { onRouteAmendment(.toggleWorkspace) } label: {
@@ -1647,42 +1465,58 @@ struct CockpitView: View {
         if pendingManagementSave != nil { onManagePendingAmendment(.dismissFailedSave) }
     }
 
-    private var accessibilityLegHeader: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(legStatusText)
-                    .font(.subheadline.weight(.bold))
-                    .accessibilityIdentifier("leg-status")
-                Spacer()
-                amendmentToolbar
-                Button(action: showMapTools) {
-                    Label("Map tools", systemImage: "map")
-                        .frame(minHeight: 44)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-            }
-            Text(data.legPosition.uppercased())
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Text("\(data.origin) → \(data.destination)")
-                .font(.headline)
-                .environment(\.layoutDirection, .leftToRight)
-                .accessibilityLabel("From \(data.origin) to \(data.destination)")
-        }
-    }
-
     private var activeLegInstrumentsHeader: some View {
         HStack(spacing: 8) {
-            reachUndoOrStatus
+            Group {
+                if pendingReachUndo != nil {
+                    HStack(spacing: 8) {
+                        reachUndoOrStatus.fixedSize(horizontal: true, vertical: false)
+                        consoleRouteIdentity
+                    }
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        if horizontalSizeClass != .compact {
+                            HStack(spacing: 8) {
+                                reachUndoOrStatus
+                                Text("·").font(.caption).foregroundStyle(.secondary)
+                                consoleRouteIdentity.fixedSize(horizontal: true, vertical: false)
+                            }
+                            .fixedSize(horizontal: true, vertical: false)
+                        }
+                        VStack(alignment: .leading, spacing: 0) {
+                            reachUndoOrStatus
+                            consoleRouteIdentity
+                        }
+                    }
+                }
+            }
+            .accessibilityIdentifier("cockpit-leg-identity")
             Spacer(minLength: 8)
             recordingStatusControl
+                .fixedSize(horizontal: true, vertical: false)
         }
         .frame(height: 44)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("\(legStatusText) · \(data.legPosition)")
+        .accessibilityIdentifier("leg-status")
+    }
+
+    private var consoleRouteIdentity: some View {
+        HStack(spacing: 4) {
+            Text(data.origin).lineLimit(1).minimumScaleFactor(0.8)
+            Text("→")
+            Text(data.destination).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .font(.caption).foregroundStyle(.secondary)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("From \(data.origin) to \(data.destination)")
+        .accessibilityIdentifier("cockpit-leg-route")
     }
 
     private var reachUndoOrStatus: some View {
-        ReachUndoHeaderStatus(window: pendingReachUndo?.window, status: portraitConsoleTitle) {
+        ReachUndoHeaderStatus(window: pendingReachUndo?.window, status: portraitConsoleTitle,
+                              statusAccessibilityLabel: "\(legStatusText), \(portraitConsoleTitle)") {
             restoreReach(at: .now)
         }
     }
@@ -1829,7 +1663,7 @@ struct CockpitView: View {
         case .ready:
             "Ready · \(data.legPosition)"
         case .active:
-            "Active leg"
+            "Active · \(data.legPosition)"
         case .completed:
             "Complete · \(data.legPosition)"
         }
@@ -2615,9 +2449,16 @@ struct CockpitView: View {
 
     private var fixedImmediateFrequencyColumn: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Planned frequencies")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            HStack {
+                Text("Planned frequencies").foregroundStyle(.secondary)
+                Spacer(minLength: 8)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Button("Frequency plan ›") { cockpitPresentationState.setFrequencyPlanPresented(true) }
+                        .buttonStyle(.plain).foregroundStyle(.tint)
+                        .accessibilityIdentifier("open-frequency-plan")
+                }
+            }
+            .font(.caption)
             ForEach(0..<2, id: \.self) { index in
                 immediateFrequencyCard(immediateFrequencyCue(at: index), index: index)
             }
@@ -2963,13 +2804,7 @@ struct CockpitView: View {
             }
             Divider()
             fixedImmediateFrequencyColumn
-            Button("Frequency plan ›") {
-                cockpitPresentationState.setFrequencyPlanPresented(true)
-            }
-            .font(.caption)
-            .buttonStyle(.plain)
-            .foregroundStyle(.tint)
-            .accessibilityIdentifier("open-frequency-plan")
+
         }
     }
 

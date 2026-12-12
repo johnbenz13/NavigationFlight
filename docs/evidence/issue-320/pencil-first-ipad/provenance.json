@@ -1,0 +1,98 @@
+{
+  "exportedAt": "2026-12-12T04:55:00.725671+00:00",
+  "originalResultBundle": "/private/tmp/issue-320-pencil-ipad.xcresult",
+  "resultInfoSHA256": "b0ae0fd42825ce4f788109ca08c2cef4fb6da3285612dcb26ad289028d61f45a",
+  "testSummary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+          "deviceName": "AP01-iPad-11-Reference",
+          "modelName": "iPad Pro (11-inch) (4th generation)",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 2,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Routine"
+        }
+      }
+    ],
+    "environmentDescription": "Routine \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1797051216.68,
+    "passedTests": 2,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 0,
+    "startTime": 1797051119.771,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - NavigationFlight",
+    "topInsights": [],
+    "totalTestCount": 2
+  },
+  "source": {
+    "path": "/Users/john/Code/Aviation/NavigationFlight",
+    "head": "fe04e1aa1b69217b6f370fc1a02ebda6a92ec533",
+    "status": " M FlightEvidenceCore/.swiftpm/xcode/xcuserdata/john.xcuserdatad/xcschemes/xcschememanagement.plist\n M NavigationFlight.xcodeproj/xcuserdata/john.xcuserdatad/xcschemes/xcschememanagement.plist\n M NavigationFlight/Features/Cockpit/CockpitView.swift\n M NavigationFlightUITests/NavigationFlightUITests.swift\n M docs/evidence/issue-320/README.md\n M scripts/ui-test-inventory.json\n?? scripts/__pycache__/\n",
+    "note": "Source state recorded at export; verify this matches the test invocation. Untracked files are listed, not archived."
+  },
+  "screenshots": [
+    {
+      "testIdentifier": "NavigationFlightUITests/testCockpitToolbarControlsAndLaterReadyAmendment()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "F5D65D81-F86E-413C-BA1E-9E3763EB82A4.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "320 pencil first Ready_0_78EC9BE4-07F5-4AC7-A38D-C02959BB349A.png",
+        "timestamp": 1797051138.936
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "46b6d350ac312ba7cebbf65ead358c544b862693ee7b8a508769e80ec29a59e2"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCockpitToolbarControlsAndLaterReadyAmendment()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "6147DA0A-4E83-450C-AE42-ABDD2C97F0FE.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "320 toolbar Active_0_C5DF50D3-4D67-48FF-ADFF-F44A5FF0E4AE.png",
+        "timestamp": 1797051147.648
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "530f19a5feff6982f49262381fc99f3ea6b68933ed4f80baf8abc9d16fa6788e"
+    },
+    {
+      "testIdentifier": "NavigationFlightUITests/testCockpitToolbarControlsAndLaterReadyAmendment()",
+      "attachment": {
+        "configurationName": "Routine",
+        "deviceId": "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName": "AP01-iPad-11-Reference",
+        "exportedFileName": "66A85F12-B3E4-45C6-9C7A-CFB9E03B297F.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "320 Route input order_0_3AA8C54E-5F91-439A-98C0-C24A47516144.png",
+        "timestamp": 1797051154.622
+      },
+      "orientation": "portrait",
+      "pixelWidth": 1668,
+      "pixelHeight": 2388,
+      "sha256": "d1f591c3710a74b0d68ed0b26e5a973006e858fef2ff8ec879f2ee4e8ac8a7f7"
+    }
+  ]
+}

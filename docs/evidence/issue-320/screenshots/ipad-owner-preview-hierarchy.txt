@@ -1,0 +1,96 @@
+Device orientation: Portrait
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Portrait
+Application, pid: 53811, label: 'Navigation Flight'
+ Window, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+   Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+    Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+     Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+      Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+       Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+        Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+         Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+          Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+           Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+            Other, {{0.0, 96.0}, {834.0, 785.0}}, identifier: 'aviation-map', label: 'Map', value: Zoom 12x 4 annotat..., hitPoint: {417.0, 488.5}
+             Button, {{2.2, 98.2}, {51.6, 51.6}}, label: 'Compass', value: south-southwest, hitPoint: {28.0, 124.0}
+             Button, {{415.5, 434.5}, {39.0, 20.0}}, hitPoint: {435.0, 444.5}
+             Button, {{415.0, 244.5}, {52.0, 25.0}}, hitPoint: {441.0, 257.0}
+             Button, {{401.0, 202.5}, {81.5, 38.0}}, identifier: 'destination-eta-target', label: 'רידינג, arrival ETA target', hitPoint: {441.8, 221.5}
+             Button, {{407.5, 623.0}, {76.0, 34.0}}, hitPoint: {445.5, 640.0}
+             Button, {{800.0, 847.0}, {26.0, 26.0}}, label: 'About this map', hitPoint: {813.0, 860.0}
+            Button, {{764.0, 104.0}, {50.0, 50.0}}, identifier: 'show-whole-active-leg', label: 'Show Whole Active Leg', hitPoint: {789.0, 129.0}
+            Button, {{764.0, 162.0}, {50.0, 50.0}}, identifier: 'show-destination-waypoint', label: 'Show Destination Waypoint', hitPoint: {789.0, 187.0}
+            Button, {{764.0, 220.0}, {50.0, 50.0}}, identifier: 'navigation-map-layers', label: 'Map display', hitPoint: {789.0, 245.0}
+            Button, {{764.0, 278.0}, {50.0, 50.0}}, identifier: 'map-tools-charts', label: 'Flight charts', hitPoint: {789.0, 303.0}
+            Button, {{766.0, 352.0}, {48.0, 48.0}}, identifier: 'amend-route', label: 'Amend route', hitPoint: {790.0, 376.0}
+            ScrollView, {{0.0, 821.0}, {834.0, 48.0}}, identifier: 'cockpit-disclosure-strip', hitPoint: {417.0, 845.0}
+             Other, {{0.0, 821.0}, {322.5, 48.0}}, hitPoint: {161.2, 845.0}
+              Button, {{11.5, 824.5}, {109.5, 41.0}}, identifier: 'leg-start-checklist-chip', label: 'Checklist', hitPoint: {66.2, 845.0}
+               StaticText, {{24.0, 836.0}, {67.0, 18.0}}, label: 'Checklist', hitPoint: {57.5, 845.0}
+               Image, {{101.5, 839.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {104.8, 845.0}
+              Button, {{128.0, 824.5}, {183.0, 41.0}}, identifier: 'next-leg-preview', label: 'Next · רידינג–תל יונה', hitPoint: {219.5, 845.0}
+               StaticText, {{140.5, 836.0}, {140.5, 18.0}}, label: 'Next · רידינג–תל יונה', hitPoint: {210.8, 845.0}
+               Image, {{291.5, 839.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {294.8, 845.0}
+            Other, {{20.0, 895.8}, {788.5, 14.5}}, identifier: 'leg-status', label: 'ACTIVE · Leg 1 of 25', hitPoint: {414.2, 903.0}
+             StaticText, {{20.0, 895.8}, {108.0, 14.5}}, identifier: 'cockpit-leg-identity', label: 'ACTIVE, Active · Leg 1 of 25', hitPoint: {74.0, 903.0}
+             StaticText, {{136.0, 895.8}, {4.0, 14.5}}, identifier: 'cockpit-leg-identity', label: '·', hitPoint: {138.0, 903.0}
+             Other, {{148.0, 895.8}, {80.5, 14.5}}, identifier: 'cockpit-leg-identity', label: 'From ⁨שפיים⁩ to ⁨רידינג⁩', hitPoint: {188.2, 903.0}
+              StaticText, {{148.0, 895.8}, {31.0, 14.5}}, label: 'שפיים', hitPoint: {163.5, 903.0}
+              StaticText, {{183.0, 895.8}, {11.0, 14.5}}, label: '→', hitPoint: {188.5, 903.0}
+              StaticText, {{198.0, 895.8}, {30.5, 14.5}}, label: 'רידינג', hitPoint: {213.2, 903.0}
+             Button, {{658.5, 895.8}, {150.0, 14.5}}, identifier: 'recording-status', label: 'Recording · No GPS', hitPoint: {733.5, 903.0}
+              Image, {{658.5, 896.5}, {13.0, 13.0}}, identifier: 'location.slash.fill', label: 'Location Services Off', hitPoint: {665.0, 903.0}
+              StaticText, {{677.5, 895.8}, {115.0, 14.5}}, label: 'Recording · No GPS', hitPoint: {735.0, 903.0}
+              Image, {{799.0, 900.5}, {9.5, 5.5}}, identifier: 'chevron.down', label: 'Go Down', hitPoint: {803.8, 903.2}
+            Button, {{28.0, 927.0}, {114.5, 63.5}}, identifier: 'cockpit-heading', label: 'Operational heading, 196°, Planned · magnetic', hitPoint: {85.2, 958.8}
+             StaticText, {{28.0, 927.0}, {114.5, 14.5}}, label: 'Operational heading', hitPoint: {85.2, 934.2}
+             StaticText, {{28.0, 945.5}, {53.0, 26.5}}, label: '196°', hitPoint: {54.5, 958.8}
+             StaticText, {{28.0, 976.0}, {108.5, 14.5}}, label: 'Planned · magnetic', hitPoint: {82.2, 983.2}
+            StaticText, {{226.8, 927.0}, {124.5, 63.5}}, identifier: 'cockpit-time', label: 'Leg timer, 00:34, Elapsed from leg start', hitPoint: {289.0, 958.8}
+             StaticText, {{226.8, 927.0}, {53.5, 14.5}}, label: 'Leg timer', hitPoint: {253.5, 934.2}
+             StaticText, {{226.8, 945.5}, {63.5, 26.5}}, label: '00:34', hitPoint: {258.5, 958.8}
+             StaticText, {{226.8, 976.0}, {124.5, 14.5}}, label: 'Elapsed from leg start', hitPoint: {289.0, 983.2}
+            Button, {{425.5, 927.0}, {100.5, 63.5}}, identifier: 'cockpit-eta', label: 'Next ETA · רידינג, 04:17, Planned · elapsed', hitPoint: {475.8, 958.8}
+             StaticText, {{425.5, 927.0}, {92.0, 14.5}}, label: 'Next ETA · רידינג', hitPoint: {471.5, 934.2}
+             StaticText, {{425.5, 945.5}, {63.5, 26.5}}, label: '04:17', hitPoint: {457.2, 958.8}
+             StaticText, {{425.5, 976.0}, {100.5, 14.5}}, label: 'Planned · elapsed', hitPoint: {475.8, 983.2}
+            StaticText, {{624.2, 927.0}, {91.5, 63.5}}, identifier: 'cockpit-altitude', label: 'Planned altitude, 800 ft, MSL', value: Target altitude 80..., hitPoint: {670.0, 958.8}
+             StaticText, {{624.2, 927.0}, {91.5, 14.5}}, label: 'Planned altitude', hitPoint: {670.0, 934.2}
+             StaticText, {{624.2, 945.5}, {64.0, 26.5}}, label: '800 ft', hitPoint: {656.2, 958.8}
+             StaticText, {{624.2, 976.0}, {25.0, 14.5}}, label: 'MSL', hitPoint: {636.8, 983.2}
+            StaticText, {{17.0, 1035.5}, {115.5, 14.5}}, identifier: 'planned-frequencies', label: 'Planned frequencies', hitPoint: {74.8, 1042.8}
+            Button, {{303.0, 1035.5}, {96.0, 14.5}}, identifier: 'open-frequency-plan', label: 'Frequency plan ›', hitPoint: {351.0, 1042.8}
+            StaticText, {{606.0, 1036.2}, {105.0, 14.5}}, label: 'Destination · ⁨רידינג⁩', hitPoint: {658.5, 1043.5}
+            StaticText, {{17.0, 1056.5}, {190.0, 65.0}}, identifier: 'planned-now', label: 'Planned now, PLUTO WEST, 118.40 megahertz, שפיים → רידינג · at start', hitPoint: {112.0, 1089.0}
+             StaticText, {{29.0, 1064.5}, {72.5, 14.5}}, label: 'Planned now', hitPoint: {65.2, 1071.8}
+             StaticText, {{29.0, 1082.0}, {164.0, 15.0}}, label: 'PLUTO WEST · 118.40 MHz', hitPoint: {111.0, 1089.5}
+             StaticText, {{29.0, 1100.0}, {120.5, 13.5}}, label: 'שפיים → רידינג · at start', hitPoint: {89.2, 1106.8}
+            StaticText, {{215.0, 1056.0}, {190.0, 66.0}}, identifier: 'planned-next', label: 'Planned next, PALMACHIM, 135.55 megahertz, תל יונה → סופרלנד · at start', hitPoint: {310.0, 1089.0}
+             StaticText, {{227.0, 1064.0}, {73.5, 14.5}}, label: 'Planned next', hitPoint: {263.8, 1071.2}
+             StaticText, {{227.0, 1081.5}, {166.0, 16.0}}, label: 'PALMACHIM · 135.55 MHz', hitPoint: {310.0, 1089.5}
+             StaticText, {{227.0, 1100.5}, {139.5, 13.5}}, label: 'תל יונה → סופרלנד · at start', hitPoint: {296.8, 1107.2}
+            Button, {{420.0, 1059.5}, {174.0, 58.0}}, identifier: 'position-check-control', label: 'Position Check, Unavailable', value: GPS unavailable, hitPoint: {507.0, 1088.5}
+             Button, {{420.0, 1059.5}, {174.0, 58.0}}, label: 'Position Check, GPS unavailable · Try again', hitPoint: {507.0, 1088.5}
+              StaticText, {{434.0, 1072.2}, {103.0, 17.0}}, label: 'Position Check', hitPoint: {485.5, 1080.8}
+              StaticText, {{434.0, 1091.2}, {145.5, 13.5}}, label: 'GPS unavailable · Try again', hitPoint: {506.8, 1098.0}
+            Button, {{606.0, 1059.5}, {208.0, 58.0}}, identifier: 'waypoint-identified', label: 'Report destination identified', hitPoint: {710.0, 1088.5}
+             StaticText, {{651.2, 1067.2}, {151.5, 42.5}}, label: 'Report destination identified', hitPoint: {727.0, 1088.5}
+             Image, {{619.0, 1081.5}, {23.0, 14.5}}, identifier: 'eye', label: 'Show', hitPoint: {630.5, 1088.8}
+            Other, {{606.0, 1125.5}, {208.0, 44.0}}, hitPoint: {710.0, 1147.5}
+       Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+        Other, {{0.0, 32.0}, {834.0, 44.0}}, hitPoint: {417.0, 54.0}
+         Button, {{160.8, 36.0}, {56.0, 36.0}}, identifier: 'ToggleSideBar', label: 'Toggle sidebar', hitPoint: {188.8, 54.0}
+         Button, {{216.8, 36.0}, {92.5, 36.0}}, identifier: 'cockpit-tab', label: 'Cockpit, recording warning', Selected, hitPoint: {263.0, 54.0}
+          Button, {{216.8, 36.0}, {92.5, 36.0}}, identifier: 'cockpit-tab', label: 'Cockpit, recording warning', Selected, hitPoint: {263.0, 54.0}
+         Button, {{309.2, 36.0}, {122.5, 36.0}}, identifier: 'folder', label: 'Flight Plans', hitPoint: {370.5, 54.0}
+          Button, {{309.2, 36.0}, {122.5, 36.0}}, identifier: 'folder', label: 'Flight Plans', hitPoint: {370.5, 54.0}
+         Button, {{431.8, 36.0}, {84.5, 36.0}}, identifier: 'clock.arrow.circlepath', label: 'Flights', hitPoint: {474.0, 54.0}
+          Button, {{431.8, 36.0}, {84.5, 36.0}}, identifier: 'clock.arrow.circlepath', label: 'Flights', hitPoint: {474.0, 54.0}
+         Button, {{516.2, 36.0}, {84.5, 36.0}}, identifier: 'document', label: 'Charts', hitPoint: {558.5, 54.0}
+          Button, {{516.2, 36.0}, {84.5, 36.0}}, identifier: 'document', label: 'Charts', hitPoint: {558.5, 54.0}
+         Button, {{600.8, 36.0}, {72.5, 36.0}}, identifier: 'ellipsis', label: 'More', hitPoint: {637.0, 54.0}
+          Button, {{600.8, 36.0}, {72.5, 36.0}}, identifier: 'ellipsis', label: 'More', hitPoint: {637.0, 54.0}

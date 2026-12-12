@@ -1,0 +1,35 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "7C494BFF-0191-4BBD-8A0B-7FB5BF6152A9.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "320 Route input order_0_BDB6EAAD-A7F0-47CC-82D6-E1DD8768DD4C.png",
+        "timestamp" : 1797032524.556
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "C96137F8-5ADC-489C-B576-CB1FB8EF19AA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "320 toolbar later Ready_0_24F230D7-A19A-4138-B519-9727EDC134AD.png",
+        "timestamp" : 1797032521.751
+      },
+      {
+        "configurationName" : "Routine",
+        "deviceId" : "07C2B017-8241-45BD-B859-E82C930C634F",
+        "deviceName" : "AP01-iPad-11-Reference",
+        "exportedFileName" : "24871294-8853-4BE9-A71F-4176194CF3CA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "320 toolbar Active_0_BDC42F81-BD52-4465-B3A4-43947E2AAD45.png",
+        "timestamp" : 1797032517.547
+      }
+    ],
+    "testIdentifier" : "NavigationFlightUITests/testCockpitToolbarControlsAndLaterReadyAmendment()",
+    "testIdentifierURL" : "test://com.apple.xcode/NavigationFlight/NavigationFlightUITests/NavigationFlightUITests/testCockpitToolbarControlsAndLaterReadyAmendment"
+  }
+]

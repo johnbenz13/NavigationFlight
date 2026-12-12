@@ -1,0 +1,74 @@
+Device orientation: Portrait
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Portrait
+Application, pid: 53811, label: 'Navigation Flight'
+ Window, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+   Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+    Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+     Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+      Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+       Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+        Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+         Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+          Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+           Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+            Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+             NavigationBar, {{0.0, 32.0}, {834.0, 106.0}}, identifier: 'Settings', hitPoint: {417.0, 85.0}
+              Button, {{14.0, 36.0}, {36.0, 36.0}}, label: 'More', hitPoint: {32.0, 54.0}
+              StaticText, {{20.0, 89.5}, {133.0, 41.0}}, label: 'Settings', hitPoint: {86.5, 110.0}
+             Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+              Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+               Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+                Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+                 ScrollView, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+                  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+                   Other, {{0.0, 0.0}, {834.0, 126.0}}, hitPoint: {417.0, 63.0}
+                  Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+                  Other, {{0.0, 138.0}, {834.0, 665.0}}, hitPoint: {417.0, 470.5}
+                   StaticText, {{72.0, 162.0}, {255.0, 20.5}}, label: 'Preferences saved on this device.', hitPoint: {199.5, 172.2}
+                   StaticText, {{72.0, 212.5}, {57.0, 16.0}}, label: 'Cockpit', hitPoint: {100.5, 220.5}
+                   Button, {{72.0, 238.5}, {690.0, 82.0}}, identifier: 'settings-start-checklist', label: 'Start checklist', value: צא כיוון, hitPoint: {417.0, 279.5}
+                    StaticText, {{88.0, 258.8}, {109.0, 20.5}}, label: 'Start checklist', hitPoint: {142.5, 269.0}
+                    StaticText, {{668.0, 269.2}, {49.5, 20.5}}, label: 'צא כיוון', hitPoint: {692.8, 279.5}
+                    StaticText, {{88.0, 282.2}, {188.5, 18.0}}, label: 'Applies to the next leg start', hitPoint: {182.2, 291.2}
+                    Image, {{732.5, 272.5}, {8.5, 14.5}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {736.8, 279.8}
+                   Button, {{72.0, 330.5}, {690.0, 76.0}}, identifier: 'settings-map-toolbar', label: 'Map toolbar, Always visible · Applies immediately', hitPoint: {417.0, 368.5}
+                    StaticText, {{88.0, 347.8}, {91.5, 20.5}}, label: 'Map toolbar', hitPoint: {133.8, 358.0}
+                    StaticText, {{88.0, 371.2}, {245.0, 18.0}}, label: 'Always visible · Applies immediately', hitPoint: {210.5, 380.2}
+                    Image, {{736.5, 361.5}, {8.5, 14.5}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {740.8, 368.8}
+                   Button, {{72.0, 416.5}, {690.0, 82.0}}, identifier: 'settings-amend-route', label: 'Amend Route, Manual', hitPoint: {417.0, 457.5}
+                    StaticText, {{88.0, 436.8}, {103.0, 20.5}}, label: 'Amend Route', hitPoint: {139.5, 447.0}
+                    StaticText, {{88.0, 460.2}, {50.0, 18.0}}, label: 'Manual', hitPoint: {113.0, 469.2}
+                    Image, {{736.5, 450.5}, {8.5, 14.5}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {740.8, 457.8}
+                   Button, {{72.0, 508.5}, {690.0, 82.0}}, identifier: 'settings-destination-reporting', label: 'Destination reporting', value: Identify, then rea..., hitPoint: {417.0, 549.5}
+                    StaticText, {{88.0, 528.8}, {160.5, 20.5}}, label: 'Destination reporting', hitPoint: {168.2, 539.0}
+                    StaticText, {{88.0, 552.2}, {299.0, 18.0}}, label: 'Identify, then reached · Applies immediately', hitPoint: {237.5, 561.2}
+                    Image, {{736.5, 542.5}, {8.5, 14.5}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {740.8, 549.8}
+                   Button, {{72.0, 600.5}, {690.0, 82.0}}, identifier: 'settings-undo-duration', label: 'Undo duration', value: 5 seconds, hitPoint: {417.0, 641.5}
+                    StaticText, {{88.0, 620.8}, {109.0, 20.5}}, label: 'Undo duration', hitPoint: {142.5, 631.0}
+                    StaticText, {{88.0, 644.2}, {214.0, 18.0}}, label: '5 seconds · Next eligible action', hitPoint: {195.0, 653.2}
+                    Image, {{736.5, 634.5}, {8.5, 14.5}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {740.8, 641.8}
+                   Button, {{72.0, 712.5}, {142.0, 20.5}}, identifier: 'settings-arrival-diagnostics', label: 'Arrival Diagnostics', hitPoint: {143.0, 722.8}
+                   StaticText, {{72.0, 763.0}, {448.0, 16.0}}, label: 'Changes save automatically. An available Undo keeps its original deadline.', hitPoint: {296.0, 771.0}
+                  Other, {{801.0, 86.0}, {30.0, 1090.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {816.0, 631.0}
+                   Other, {{828.0, 455.0}, {3.0, 718.0}}, hitPoint: {829.5, 814.0}
+                  Other, {{801.0, 86.0}, {30.0, 1090.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {816.0, 631.0}
+                   Other, {{828.0, 455.0}, {3.0, 718.0}}, hitPoint: {829.5, 814.0}
+             Toolbar, {{0.0, 0.0}, {834.0, 1194.0}}, identifier: 'Toolbar', label: 'Toolbar', hitPoint: {417.0, 597.0}
+              Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+       Other, {{0.0, 0.0}, {834.0, 1194.0}}, hitPoint: {417.0, 597.0}
+        Other, {{0.0, 32.0}, {834.0, 44.0}}, hitPoint: {417.0, 54.0}
+         Button, {{160.8, 36.0}, {56.0, 36.0}}, identifier: 'ToggleSideBar', label: 'Toggle sidebar', hitPoint: {188.8, 54.0}
+         Button, {{216.8, 36.0}, {92.5, 36.0}}, identifier: 'cockpit-tab', label: 'Cockpit, recording warning', hitPoint: {263.0, 54.0}
+          Button, {{216.8, 36.0}, {92.5, 36.0}}, identifier: 'cockpit-tab', label: 'Cockpit, recording warning', hitPoint: {263.0, 54.0}
+         Button, {{309.2, 36.0}, {122.5, 36.0}}, identifier: 'folder', label: 'Flight Plans', hitPoint: {370.5, 54.0}
+          Button, {{309.2, 36.0}, {122.5, 36.0}}, identifier: 'folder', label: 'Flight Plans', hitPoint: {370.5, 54.0}
+         Button, {{431.8, 36.0}, {84.5, 36.0}}, identifier: 'clock.arrow.circlepath', label: 'Flights', hitPoint: {474.0, 54.0}
+          Button, {{431.8, 36.0}, {84.5, 36.0}}, identifier: 'clock.arrow.circlepath', label: 'Flights', hitPoint: {474.0, 54.0}
+         Button, {{516.2, 36.0}, {84.5, 36.0}}, identifier: 'document', label: 'Charts', hitPoint: {558.5, 54.0}
+          Button, {{516.2, 36.0}, {84.5, 36.0}}, identifier: 'document', label: 'Charts', hitPoint: {558.5, 54.0}
+         Button, {{600.8, 36.0}, {72.5, 36.0}}, identifier: 'ellipsis', label: 'More', Selected, hitPoint: {637.0, 54.0}
+          Button, {{600.8, 36.0}, {72.5, 36.0}}, identifier: 'ellipsis', label: 'More', Selected, hitPoint: {637.0, 54.0}

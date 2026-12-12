@@ -271,3 +271,19 @@ Exported `source.patch` attachments are losslessly stored as `source.patch.gz`,
 following the existing evidence convention. This preserves original unified-diff
 context bytes without treating patch context spaces as repository whitespace errors.
 Decompression was verified byte-for-byte before commit.
+
+## Retained expected previews
+
+Exact Figma screenshot exports were downloaded and inspected again for owner
+comparison: [expanded322:859](expected/322-859.png) and
+[collapsed331:886](expected/331-886.png), with [node/hash provenance](expected/manifest.json).
+These are design references, not app screenshots or runtime assets. Compare only
+the ticket-owned console regions; owner-revised toolbar order is already #320.
+
+## Retained expected previews
+
+Exact Figma screenshot exports were downloaded and inspected again for owner
+comparison: [expanded322:859](expected/322-859.png) and
+[collapsed331:886](expected/331-886.png), with [node/hash provenance](expected/manifest.json).
+These are design references, not app screenshots or runtime assets. Compare only
+the ticket-owned console regions; owner-revised toolbar order is already #320.

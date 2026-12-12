@@ -1,0 +1,21 @@
+{
+  "source": "Figma get_screenshot; inspected directly after download; no modifications",
+  "date": "2026-12-12",
+  "fileKey": "yvLXb8bUFBiZHqsag4hq6I",
+  "frames": [
+    {
+      "node": "322:859",
+      "path": "322-859.png",
+      "width": 402,
+      "height": 874,
+      "sha256": "694932deac41f5b47a4b9d50fbc666f05242624a89c7493dc4e140dcb242264f"
+    },
+    {
+      "node": "331:886",
+      "path": "331-886.png",
+      "width": 402,
+      "height": 874,
+      "sha256": "9cef8733ecafc26ed039ef5da000d41ed9cb36a10f17d55f7f8d7713aa0bcc10"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "baseline": "0766701ef6bba16f7bcd1536ef2faba49aba319f",
+  "scope": "Routine; default text size; phone portrait, iPad portrait/landscape/narrow; no Deferred execution",
+  "final": {
+    "unitCasesPassed": 58,
+    "distinctUITestsPassed": 7,
+    "scopeToolFixturesPassed": 14
+  },
+  "runs": [
+    {
+      "tests": [
+        "SettingsTests",
+        "CockpitRestingLayoutPolicyTests"
+      ],
+      "result": "58 passed",
+      "bundle": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/RunSomeTests/Test-NavigationFlight-2026.12.12_09-32-12-+0200.xcresult"
+    },
+    {
+      "tests": [
+        "testCompactRestingCockpitKeepsMapAndOperationalScanVisibleWithoutScrolling"
+      ],
+      "result": "1 passed; new tests not run due Xcode stale plan",
+      "bundle": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/RunSomeTests/Test-NavigationFlight-2026.12.12_09-34-30-+0200.xcresult"
+    },
+    {
+      "tests": [
+        "testPhoneConsoleChoiceFailureRetryAndRelaunch",
+        "testCollapsedPhoneConsolePreservesProgressionCameraAndAmendment"
+      ],
+      "result": "2 passed",
+      "bundle": "/private/tmp/issue-321-phone-focused.xcresult"
+    },
+    {
+      "tests": [
+        "testCollapsedPhoneConsoleRetainsCompletedSummaryAndContinuation"
+      ],
+      "result": "initial failure: historical closure outside recovery window; corrected existing fixture clock switch",
+      "bundle": "/private/tmp/issue-321-phone-summary.xcresult"
+    },
+    {
+      "tests": [
+        "testCollapsedPhoneConsoleRetainsCompletedSummaryAndContinuation"
+      ],
+      "result": "1 passed",
+      "bundle": "/private/tmp/issue-321-phone-summary-corrected.xcresult"
+    },
+    {
+      "counts": {
+        "expectedFailures": 0,
+        "failed": 1,
+        "notRun": 0,
+        "passed": 2,
+        "skipped": 0,
+        "total": 3
+      },
+      "results": [
+        {
+          "displayName": "testManualCompletionCancellationAndRetry()",
+          "errorMessages": [
+            "NavigationFlight/NavigationFlightUITests/NavigationFlightUITests.swift:10591 NavigationFlightUITests/testManualCompletionCancellationAndRetry(): XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\")"
+          ],
+          "identifier": "NavigationFlightUITests/testManualCompletionCancellationAndRetry()",
+          "state": "Failed",
+          "targetName": "NavigationFlightUITests"
+        },
+        {
+          "displayName": "testAdaptiveCockpitKeepsOperationalActionsAvailableAcrossOrientations()",
+          "errorMessages": [],
+          "identifier": "NavigationFlightUITests/testAdaptiveCockpitKeepsOperationalActionsAvailableAcrossOrientations()",
+          "state": "Passed",
+          "targetName": "NavigationFlightUITests"
+        },
+        {
+          "displayName": "testSingleRecoveryRequiresChoiceAndContinueOpensRestoredCockpit()",
+          "errorMessages": [],
+          "identifier": "NavigationFlightUITests/testSingleRecoveryRequiresChoiceAndContinueOpensRestoredCockpit()",
+          "state": "Passed",
+          "targetName": "NavigationFlightUITests"
+        }
+      ],
+      "fullSummaryPath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/RunSomeTests/3FC2C2C9-3A12-4C1B-9452-BDD60FA79AAD.txt",
+      "xcresultBundlePath": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/RunSomeTests/Test-NavigationFlight-2026.12.12_09-51-28-+0200.xcresult"
+    },
+    {
+      "tests": [
+        "testManualCompletionCancellationAndRetry"
+      ],
+      "result": "isolated baseline first build failed: missing generated chart file list",
+      "bundle": "/private/tmp/issue-321-ipad-completion-baseline.xcresult"
+    },
+    {
+      "tests": [
+        "testManualCompletionCancellationAndRetry"
+      ],
+      "result": "unmodified main baseline 1 passed after pinned cache preparation",
+      "bundle": "/private/tmp/issue-321-ipad-completion-baseline-prepared.xcresult"
+    },
+    {
+      "tests": [
+        "testManualCompletionCancellationAndRetry"
+      ],
+      "result": "unchanged candidate rerun 1 passed; initial transient readiness timeout cause unresolved",
+      "bundle": "/private/tmp/issue-321-ipad-completion-rerun.xcresult"
+    }
+  ]
+}

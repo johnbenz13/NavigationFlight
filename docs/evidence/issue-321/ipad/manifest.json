@@ -1,0 +1,102 @@
+{
+  "revision": "0766701 + uncommitted issue321 implementation",
+  "device": "07C2B017-8241-45BD-B859-E82C930C634F",
+  "deviceName": "AP01-iPad-11-Reference (iPad Pro 11-inch 4th generation)",
+  "contentSize": "UICTContentSizeCategoryL",
+  "libraryIDs": [
+    "issue-321-ipad-verification",
+    "issue-321-ipad-narrow"
+  ],
+  "plan": "fixtures/FlightRecords/llhz-llib-via-jerusalem/flight-plan.fplnav (JSON minified, base64 encoded)",
+  "environment": {
+    "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1"
+  },
+  "arguments": [
+    "-UIPreferredContentSizeCategoryName",
+    "UICTContentSizeCategoryL"
+  ],
+  "windowMode": "Full Screen Apps verified selected; temporarily Windowed Apps for375pt-wide actual window; restored Full Screen Apps selected at end",
+  "notes": "Portrait834x1194 map785h+288console. Landscape1194x834 map824w+370side rail. Actual narrow375x834; Ready map447h+278console; Active map399h+326console (existing retained report space). Start showed checklist in portrait and narrow. No phone collapse/expand controls. All screenshots directly inspected. Session lost once; reopened without source edits.",
+  "artifacts": [
+    {
+      "file": "docs/evidence/issue-321/ipad/portrait-ready.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 iPad Verification-09_36_50_479-screenshot.png",
+      "sha256": "89858d5509a3aa7de34d26ebbcda472a938e6d1cfe8eb314f5b15ec8074bb044"
+    },
+    {
+      "file": "docs/evidence/issue-321/ipad/portrait-ready-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 iPad Verification-09_36_50_479-hierarchy.txt",
+      "sha256": "54e6d09376e68f938c22253e6fd3d380b43941b058708ea31511b6e62af750f3"
+    },
+    {
+      "file": "docs/evidence/issue-321/ipad/portrait-active.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 iPad Verification-09_37_05_092-screenshot.png",
+      "sha256": "eea7193a3c066d28c756fd86b878b2fc3839802ed20c7ff82dd3a8adb00d2c67"
+    },
+    {
+      "file": "docs/evidence/issue-321/ipad/portrait-active-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 iPad Verification-09_37_05_092-hierarchy.txt",
+      "sha256": "14905787ba23cab1b7d92251757739bad7a2987da4945066b86d5fbfbd49a88e"
+    },
+    {
+      "file": "docs/evidence/issue-321/ipad/landscape-active.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 iPad Verification-09_37_05_562-screenshot.png",
+      "sha256": "a3f83347c83fa86f76c0485ff2c70baab31177d13aefce308d6de478d898b0b2"
+    },
+    {
+      "file": "docs/evidence/issue-321/ipad/landscape-active-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 iPad Verification-09_37_05_562-hierarchy.txt",
+      "sha256": "24acd777ef3f56b3c1f463b9f0a777907a3b1e0d1bc64bf7247592e205f525f4"
+    },
+    {
+      "file": "docs/evidence/issue-321/ipad/full-screen-settings.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 iPad Window Check-09_48_31_456-screenshot.png",
+      "sha256": "e1fd54e4351d336e782dae7168e158f17ccf89210a8238512183ec31b4c46ac5"
+    },
+    {
+      "file": "docs/evidence/issue-321/ipad/full-screen-settings-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 iPad Window Check-09_48_31_456-hierarchy.txt",
+      "sha256": "09d30c475a3f391fd89347e200668bf04f417a835a62b610644a913aa7ee0ff3"
+    },
+    {
+      "file": "docs/evidence/issue-321/ipad/narrow-ready.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 iPad Window Check-09_49_10_939-screenshot.png",
+      "sha256": "d201db40789d0efd63f949f692f546313b8112cb2e06a93fceb340f28bed54bf"
+    },
+    {
+      "file": "docs/evidence/issue-321/ipad/narrow-ready-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 iPad Window Check-09_49_10_939-hierarchy.txt",
+      "sha256": "d44ab7e229e9afbbec64f07b5560425e6a7a968fa18bcc13b67f98aa0d327bf5"
+    },
+    {
+      "file": "docs/evidence/issue-321/ipad/narrow-active.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 iPad Window Check-09_49_31_774-screenshot.png",
+      "sha256": "5921b317f5d1a90e50fcc1aae4df1b9cd4a10b73041e9b6d30b17741a37e3172"
+    },
+    {
+      "file": "docs/evidence/issue-321/ipad/narrow-active-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 iPad Window Check-09_49_31_774-hierarchy.txt",
+      "sha256": "2134cbe3df92205c05b021d630e79ddbada3ae6e42f9569c9c6ce7d2af9c35d0"
+    },
+    {
+      "file": "docs/evidence/issue-321/ipad/narrow-checklist.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 iPad Window Check-09_49_22_599-screenshot.png",
+      "sha256": "98eb99258208bd6e3accefc7b877cb2c46bc19e0f94866e5a680aaab92971293"
+    },
+    {
+      "file": "docs/evidence/issue-321/ipad/narrow-checklist-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 iPad Window Check-09_49_22_599-hierarchy.txt",
+      "sha256": "75118eaad586c6d3e6eb81dad2a71c4b1e5909dd50d475b85832f24e7310715a"
+    },
+    {
+      "file": "docs/evidence/issue-321/ipad/restored-full-screen-settings.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 iPad Window Check-09_49_54_774-screenshot.png",
+      "sha256": "1d6026b6e2370771a7e6980946df8341e68083fb27636a0adb163bef041a7ece"
+    },
+    {
+      "file": "docs/evidence/issue-321/ipad/restored-full-screen-settings-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 iPad Window Check-09_49_54_774-hierarchy.txt",
+      "sha256": "73347909c4c37e5d96286a366babe28a66b2c7b38968f63e72c66e41df77801c"
+    }
+  ]
+}

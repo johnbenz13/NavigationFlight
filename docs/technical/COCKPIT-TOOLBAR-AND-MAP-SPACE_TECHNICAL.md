@@ -343,3 +343,17 @@ the same slot under existing amendment eligibility without moving the other
 tools. This supersedes the original bottom-pencil order and initial-Ready omission
 only; completed-flight guards and toolbar visibility preference remain unchanged.
 Runtime comparisons and verification are in the [#320 evidence](../evidence/issue-320/README.md#owner-revision-pencil-first--2026-12-12).
+
+## Story 2 implementation boundary · 2026-12-12
+
+The [#321 candidate evidence](../evidence/issue-321/README.md) covers T-01's
+`cockpit.phoneConsoleCollapsed` version-1 Boolean preference and T-07's phone-only
+normal console composition. The existing SettingsController serial save path
+publishes only durable choices; pending writes disable the toggle. The feature
+owns the nonmodal save-failure banner outside the console branch, leaving all
+operational alert owners intact. The resting policy receives phone identity,
+choice and amendment state explicitly; narrow iPad remains an iPad. Map rendering
+stays outside the expanded/collapsed branch. Existing timer and primary-action
+builders provide Ready, Active, completed and summary behavior; secondary
+continuation remains available after expansion. No Flight/recording contract or
+map camera command is added. Human acceptance and merge remain pending.

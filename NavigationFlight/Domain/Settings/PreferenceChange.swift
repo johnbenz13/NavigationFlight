@@ -8,6 +8,7 @@ nonisolated enum PreferenceChange: Equatable, Sendable {
     case routeAmendmentMode(RouteAmendmentMode)
     case destinationReporting(DestinationReportingMode)
 
+    case phoneConsoleCollapsed(Bool)
     case toolbarVisibility(CockpitToolbarVisibility)
     case undoDuration(UndoDuration)
 
@@ -19,6 +20,7 @@ nonisolated enum PreferenceChange: Equatable, Sendable {
         case .recoveryWindow: "recording.recoveryWindowSeconds"
         case .routeAmendmentMode: "cockpit.routeAmendmentMode"
         case .destinationReporting: "cockpit.destinationReporting"
+        case .phoneConsoleCollapsed: "cockpit.phoneConsoleCollapsed"
         case .toolbarVisibility: "cockpit.toolbarVisibility"
         case .undoDuration: "cockpit.undoDurationSeconds"
         }

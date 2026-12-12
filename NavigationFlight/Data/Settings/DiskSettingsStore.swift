@@ -27,6 +27,7 @@ actor DiskSettingsStore: SettingsStore {
         preferences.destinationReporting = read(PreferenceChange.destinationReporting(.identifyThenReached).key)
             ?? preferences.destinationReporting
         preferences.undoDuration = read(PreferenceChange.undoDuration(.fiveSeconds).key) ?? preferences.undoDuration
+        preferences.phoneConsoleCollapsed = read("cockpit.phoneConsoleCollapsed") ?? preferences.phoneConsoleCollapsed
         preferences.toolbarVisibility = read("cockpit.toolbarVisibility") ?? preferences.toolbarVisibility
         return SettingsLoadResult(preferences: preferences)
     }
@@ -47,6 +48,7 @@ actor DiskSettingsStore: SettingsStore {
         case .recoveryWindow(let value): data = try encode(value)
         case .routeAmendmentMode(let value): data = try encode(value)
         case .destinationReporting(let value): data = try encode(value)
+        case .phoneConsoleCollapsed(let value): data = try encode(value)
         case .toolbarVisibility(let value): data = try encode(value)
         case .undoDuration(let value): data = try encode(value)
         }

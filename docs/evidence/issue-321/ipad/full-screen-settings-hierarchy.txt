@@ -1,0 +1,265 @@
+Device orientation: Landscape Left
+------------------------
+Application bundle identifier: com.apple.Preferences
+Application UI orientation: Landscape Right
+Application, pid: 35806, label: 'Settings'
+ Window, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+  Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+   Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+    Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+     Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+      Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+       Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+        Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+         Other, {{0.0, 0.0}, {320.0, 834.0}}, hitPoint: {160.0, 417.0}
+          Other, {{0.0, 0.0}, {320.0, 834.0}}, hitPoint: {160.0, 417.0}
+           Other, {{0.0, 0.0}, {320.0, 834.0}}, hitPoint: {160.0, 417.0}
+            Other, {{0.0, 0.0}, {320.0, 834.0}}, hitPoint: {160.0, 417.0}
+             Other, {{0.0, 0.0}, {320.0, 834.0}}, hitPoint: {160.0, 417.0}
+              Other, {{0.0, 0.0}, {320.0, 834.0}}, hitPoint: {160.0, 417.0}
+               CollectionView, {{0.0, 0.0}, {320.0, 834.0}}, identifier: 'com.apple.settings.sidebar.collectionView', label: 'Sidebar', hitPoint: {160.0, 417.0}
+                Other, {{-16.0, -1528.0}, {352.0, 1778.5}}, hitPoint: {168.0, 125.2}
+                Other, {{0.0, 0.0}, {320.0, 834.0}}, hitPoint: {160.0, 417.0}
+                 Other, {{0.0, 0.0}, {320.0, 180.0}}, hitPoint: {160.0, 90.0}
+                Other, {{0.0, 0.0}, {320.0, 834.0}}, hitPoint: {160.0, 417.0}
+                Cell, {{16.0, 140.0}, {288.0, 100.5}}, hitPoint: {160.0, 190.2}
+                 Other, {{16.0, 140.0}, {288.0, 100.5}}, hitPoint: {160.0, 190.2}
+                 Other, {{16.0, 140.0}, {288.0, 100.5}}, hitPoint: {160.0, 190.2}
+                  Other, {{16.0, 140.0}, {288.0, 100.5}}, hitPoint: {160.0, 190.2}
+                   Other, {{16.0, 140.0}, {288.0, 100.5}}, hitPoint: {160.0, 190.2}
+                    Button, {{16.0, 140.0}, {288.0, 100.5}}, identifier: 'com.apple.settings.primaryAppleAccount', label: 'Apple Account, Sign in to access your iCloud data, the App Store, Apple services, and more.', hitPoint: {160.0, 190.2}
+                     Image, {{32.0, 160.5}, {60.0, 60.0}}, identifier: 'apple.id', label: 'apple.id', hitPoint: {62.0, 190.5}
+                     StaticText, {{100.0, 151.0}, {138.5, 24.0}}, label: 'Apple Account', hitPoint: {169.2, 163.0}
+                     StaticText, {{100.0, 177.5}, {178.5, 52.0}}, label: 'Sign in to access your iCloud data, the App Store, Apple services, and more.', hitPoint: {189.2, 203.5}
+                Other, {{-16.0, 250.5}, {352.0, 426.0}}, hitPoint: {168.0, 463.5}
+                Cell, {{16.0, 250.5}, {288.0, 52.0}}, hitPoint: {160.0, 276.5}
+                 Other, {{16.0, 250.5}, {288.0, 52.0}}, hitPoint: {160.0, 276.5}
+                 Other, {{16.0, 250.5}, {288.0, 52.0}}, hitPoint: {160.0, 276.5}
+                  Other, {{16.0, 250.5}, {288.0, 52.0}}, hitPoint: {160.0, 276.5}
+                   Other, {{16.0, 250.5}, {288.0, 52.0}}, hitPoint: {160.0, 276.5}
+                    Button, {{16.0, 250.5}, {288.0, 52.0}}, identifier: 'com.apple.settings.general', label: 'General', hitPoint: {160.0, 276.5}
+                     Image, {{30.0, 262.5}, {28.0, 28.0}}, hitPoint: {44.0, 276.5}
+                     StaticText, {{30.0, 262.5}, {95.5, 28.0}}, label: 'General', hitPoint: {77.8, 276.5}
+                Cell, {{16.0, 302.5}, {288.0, 52.0}}, hitPoint: {160.0, 328.5}
+                 Other, {{16.0, 302.5}, {288.0, 52.0}}, hitPoint: {160.0, 328.5}
+                 Other, {{16.0, 302.5}, {288.0, 52.0}}, hitPoint: {160.0, 328.5}
+                  Other, {{16.0, 302.5}, {288.0, 52.0}}, hitPoint: {160.0, 328.5}
+                   Other, {{16.0, 302.5}, {288.0, 52.0}}, hitPoint: {160.0, 328.5}
+                    Button, {{16.0, 302.5}, {288.0, 52.0}}, identifier: 'com.apple.settings.accessibility', label: 'Accessibility', hitPoint: {160.0, 328.5}
+                     Image, {{30.0, 314.5}, {28.0, 28.0}}, hitPoint: {44.0, 328.5}
+                     StaticText, {{30.0, 314.5}, {130.5, 28.0}}, label: 'Accessibility', hitPoint: {95.2, 328.5}
+                Cell, {{16.0, 354.5}, {288.0, 52.0}}, hitPoint: {160.0, 380.5}
+                 Other, {{16.0, 354.5}, {288.0, 52.0}}, hitPoint: {160.0, 380.5}
+                 Other, {{16.0, 354.5}, {288.0, 52.0}}, hitPoint: {160.0, 380.5}
+                  Other, {{16.0, 354.5}, {288.0, 52.0}}, hitPoint: {160.0, 380.5}
+                   Other, {{16.0, 354.5}, {288.0, 52.0}}, hitPoint: {160.0, 380.5}
+                    Button, {{16.0, 354.5}, {288.0, 52.0}}, identifier: 'com.apple.settings.appearance', label: 'Appearance', hitPoint: {160.0, 380.5}
+                     Image, {{30.0, 366.5}, {28.0, 28.0}}, hitPoint: {44.0, 380.5}
+                     StaticText, {{30.0, 366.5}, {128.0, 28.0}}, label: 'Appearance', hitPoint: {94.0, 380.5}
+                Cell, {{16.0, 406.5}, {288.0, 52.0}}, hitPoint: {160.0, 432.5}
+                 Other, {{16.0, 406.5}, {288.0, 52.0}}, hitPoint: {160.0, 432.5}
+                 Other, {{16.0, 406.5}, {288.0, 52.0}}, hitPoint: {160.0, 432.5}
+                  Other, {{16.0, 406.5}, {288.0, 52.0}}, hitPoint: {160.0, 432.5}
+                   Other, {{16.0, 406.5}, {288.0, 52.0}}, hitPoint: {160.0, 432.5}
+                    Button, {{16.0, 406.5}, {288.0, 52.0}}, identifier: 'com.apple.settings.camera', label: 'Camera', hitPoint: {160.0, 432.5}
+                     Image, {{30.0, 418.5}, {28.0, 28.0}}, hitPoint: {44.0, 432.5}
+                     StaticText, {{30.0, 418.5}, {95.5, 28.0}}, label: 'Camera', hitPoint: {77.8, 432.5}
+                Cell, {{16.0, 458.5}, {288.0, 52.0}}, hitPoint: {160.0, 484.5}
+                 Other, {{16.0, 458.5}, {288.0, 52.0}}, hitPoint: {160.0, 484.5}
+                 Other, {{16.0, 458.5}, {288.0, 52.0}}, hitPoint: {160.0, 484.5}
+                  Other, {{16.0, 458.5}, {288.0, 52.0}}, hitPoint: {160.0, 484.5}
+                   Other, {{16.0, 458.5}, {288.0, 52.0}}, hitPoint: {160.0, 484.5}
+                    Button, {{16.0, 458.5}, {288.0, 52.0}}, identifier: 'com.apple.settings.homeScreen', label: 'Home Screen & App Library', hitPoint: {160.0, 484.5}
+                     Image, {{30.0, 470.5}, {28.0, 28.0}}, hitPoint: {44.0, 484.5}
+                     StaticText, {{30.0, 470.5}, {248.0, 28.0}}, label: 'Home Screen & App Library', hitPoint: {154.0, 484.5}
+                Cell, {{16.0, 510.5}, {288.0, 52.0}}, Focused, Selected, hitPoint: {160.0, 536.5}
+                 Other, {{16.0, 510.5}, {288.0, 52.0}}, hitPoint: {160.0, 536.5}
+                  Other, {{16.0, 510.5}, {288.0, 52.0}}, hitPoint: {160.0, 536.5}
+                   Other, {{16.0, 510.5}, {288.0, 52.0}}, hitPoint: {160.0, 536.5}
+                 Other, {{16.0, 510.5}, {288.0, 52.0}}, hitPoint: {160.0, 536.5}
+                  Other, {{16.0, 510.5}, {288.0, 52.0}}, hitPoint: {160.0, 536.5}
+                   Other, {{16.0, 510.5}, {288.0, 52.0}}, hitPoint: {160.0, 536.5}
+                    Button, {{16.0, 510.5}, {288.0, 52.0}}, identifier: 'com.apple.settings.multitaskingAndGestures', label: 'Multitasking & Gestures', Selected, hitPoint: {160.0, 536.5}
+                     Image, {{30.0, 522.5}, {28.0, 28.0}}, hitPoint: {44.0, 536.5}
+                     StaticText, {{30.0, 522.5}, {223.0, 28.0}}, label: 'Multitasking & Gestures', hitPoint: {141.5, 536.5}
+                Cell, {{16.0, 562.5}, {288.0, 52.0}}, hitPoint: {160.0, 588.5}
+                 Other, {{16.0, 562.5}, {288.0, 52.0}}, hitPoint: {160.0, 588.5}
+                 Other, {{16.0, 562.5}, {288.0, 52.0}}, hitPoint: {160.0, 588.5}
+                  Other, {{16.0, 562.5}, {288.0, 52.0}}, hitPoint: {160.0, 588.5}
+                   Other, {{16.0, 562.5}, {288.0, 52.0}}, hitPoint: {160.0, 588.5}
+                    Button, {{16.0, 562.5}, {288.0, 52.0}}, identifier: 'com.apple.settings.search', label: 'Search', hitPoint: {160.0, 588.5}
+                     Image, {{30.0, 574.5}, {28.0, 28.0}}, hitPoint: {44.0, 588.5}
+                     StaticText, {{30.0, 574.5}, {89.5, 28.0}}, label: 'Search', hitPoint: {74.8, 588.5}
+                Cell, {{16.0, 614.5}, {288.0, 52.0}}, hitPoint: {160.0, 640.5}
+                 Other, {{16.0, 614.5}, {288.0, 52.0}}, hitPoint: {160.0, 640.5}
+                 Other, {{16.0, 614.5}, {288.0, 52.0}}, hitPoint: {160.0, 640.5}
+                  Other, {{16.0, 614.5}, {288.0, 52.0}}, hitPoint: {160.0, 640.5}
+                   Other, {{16.0, 614.5}, {288.0, 52.0}}, hitPoint: {160.0, 640.5}
+                    Button, {{16.0, 614.5}, {288.0, 52.0}}, identifier: 'com.apple.settings.siri', label: 'Siri', hitPoint: {160.0, 640.5}
+                     Image, {{30.0, 626.5}, {28.0, 28.0}}, hitPoint: {44.0, 640.5}
+                     StaticText, {{30.0, 626.5}, {60.0, 28.0}}, label: 'Siri', hitPoint: {60.0, 640.5}
+                Other, {{-16.0, 676.5}, {352.0, 62.0}}, hitPoint: {168.0, 707.5}
+                Cell, {{16.0, 676.5}, {288.0, 52.0}}, hitPoint: {160.0, 702.5}
+                 Other, {{16.0, 676.5}, {288.0, 52.0}}, hitPoint: {160.0, 702.5}
+                 Other, {{16.0, 676.5}, {288.0, 52.0}}, hitPoint: {160.0, 702.5}
+                  Other, {{16.0, 676.5}, {288.0, 52.0}}, hitPoint: {160.0, 702.5}
+                   Other, {{16.0, 676.5}, {288.0, 52.0}}, hitPoint: {160.0, 702.5}
+                    Button, {{16.0, 676.5}, {288.0, 52.0}}, identifier: 'com.apple.settings.screenTime', label: 'Screen Time', hitPoint: {160.0, 702.5}
+                     Image, {{30.0, 688.5}, {28.0, 28.0}}, hitPoint: {44.0, 702.5}
+                     StaticText, {{30.0, 688.5}, {131.5, 28.0}}, label: 'Screen Time', hitPoint: {95.8, 702.5}
+                Other, {{-16.0, 738.5}, {352.0, 114.0}}, hitPoint: {168.0, 786.2}
+                Cell, {{16.0, 738.5}, {288.0, 52.0}}, hitPoint: {160.0, 764.5}
+                 Other, {{16.0, 738.5}, {288.0, 52.0}}, hitPoint: {160.0, 764.5}
+                 Other, {{16.0, 738.5}, {288.0, 52.0}}, hitPoint: {160.0, 764.5}
+                  Other, {{16.0, 738.5}, {288.0, 52.0}}, hitPoint: {160.0, 764.5}
+                   Other, {{16.0, 738.5}, {288.0, 52.0}}, hitPoint: {160.0, 764.5}
+                    Button, {{16.0, 738.5}, {288.0, 52.0}}, identifier: 'com.apple.settings.passcodeAndBiometrics', label: 'Passcode', hitPoint: {160.0, 764.5}
+                     Image, {{30.0, 750.5}, {28.0, 28.0}}, hitPoint: {44.0, 764.5}
+                     StaticText, {{30.0, 750.5}, {110.0, 28.0}}, label: 'Passcode', hitPoint: {85.0, 764.5}
+                Cell, {{16.0, 790.5}, {288.0, 52.0}}, hitPoint: {160.0, 812.2}
+                 Other, {{16.0, 790.5}, {288.0, 52.0}}, hitPoint: {160.0, 812.2}
+                 Other, {{16.0, 790.5}, {288.0, 52.0}}, hitPoint: {160.0, 812.2}
+                  Other, {{16.0, 790.5}, {288.0, 52.0}}, hitPoint: {160.0, 812.2}
+                   Other, {{16.0, 790.5}, {288.0, 52.0}}, hitPoint: {160.0, 812.2}
+                    Button, {{16.0, 790.5}, {288.0, 52.0}}, identifier: 'com.apple.settings.privacyAndSecurity', label: 'Privacy & Security', hitPoint: {160.0, 812.2}
+                     Image, {{30.0, 802.5}, {28.0, 28.0}}, hitPoint: {44.0, 816.5}
+                     StaticText, {{30.0, 802.5}, {174.5, 28.0}}, label: 'Privacy & Security', hitPoint: {117.2, 816.5}
+                Other, {{287.0, 140.0}, {30.0, 694.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%, hitPoint: {302.0, 487.0}
+                 Other, {{314.0, 143.0}, {3.0, 495.5}}, hitPoint: {315.5, 390.8}
+                Other, {{287.0, 140.0}, {30.0, 694.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%, hitPoint: {302.0, 487.0}
+                 Other, {{314.0, 143.0}, {3.0, 495.5}}, hitPoint: {315.5, 390.8}
+           NavigationBar, {{0.0, 32.0}, {320.0, 108.0}}, identifier: 'Settings', hitPoint: {160.0, 86.0}
+            SearchField, {{16.0, 86.0}, {288.0, 44.0}}, label: 'Search', placeholderValue: 'Search', hitPoint: {160.0, 108.0}
+             Button, {{270.0, 97.0}, {18.0, 22.5}}, identifier: 'Dictate', label: 'Dictate', hitPoint: {279.0, 108.2}
+             Image, {{28.0, 97.5}, {20.5, 20.0}}, identifier: 'magnifyingglass', label: 'Search', hitPoint: {38.2, 107.5}
+             Button, {{270.0, 97.0}, {18.0, 22.5}}, identifier: 'Dictate', label: 'Dictate', hitPoint: {279.0, 108.2}
+           Toolbar, {{0.0, 0.0}, {320.0, 834.0}}, identifier: 'Toolbar', label: 'Toolbar', hitPoint: {160.0, 417.0}
+            Other, {{0.0, 0.0}, {320.0, 834.0}}, hitPoint: {160.0, 417.0}
+          Other, {{0.0, 0.0}, {320.0, 834.0}}, hitPoint: {160.0, 417.0}
+           Other, {{0.0, 0.0}, {320.0, 834.0}}, hitPoint: {160.0, 417.0}
+            Other, {{0.0, 0.0}, {320.0, 834.0}}, hitPoint: {160.0, 417.0}
+             Other, {{0.0, 0.0}, {320.0, 834.0}}, hitPoint: {160.0, 417.0}
+              Other, {{0.0, 0.0}, {320.0, 834.0}}, hitPoint: {160.0, 417.0}
+               Other, {{0.0, 0.0}, {320.0, 834.0}}, hitPoint: {160.0, 417.0}
+             Other, {{0.0, 0.0}, {320.0, 834.0}}, hitPoint: {160.0, 417.0}
+              Other, {{0.0, 0.0}, {320.0, 834.0}}, hitPoint: {160.0, 417.0}
+         Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+          Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+           NavigationBar, {{0.0, 32.0}, {1194.0, 54.0}}, identifier: 'Multitasking & Gestures', hitPoint: {597.0, 59.0}
+            Button, {{329.9, 31.9}, {44.2, 44.2}}, identifier: 'BackButton', hitPoint: {352.0, 54.0}
+            StaticText, {{661.5, 43.5}, {190.5, 21.0}}, label: 'Multitasking & Gestures', hitPoint: {756.8, 54.0}
+           Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+            Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+             Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+              Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+               Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+                Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+                 CollectionView, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+                  Other, {{-12.0, -1582.0}, {1218.0, 2031.0}}, hitPoint: {597.0, 224.5}
+                  Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+                   Other, {{0.0, 0.0}, {1194.0, 126.0}}, hitPoint: {597.0, 63.0}
+                  Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+                  Cell, {{340.0, 121.0}, {834.0, 310.5}}, hitPoint: {757.0, 276.2}
+                   Other, {{340.0, 121.0}, {834.0, 310.5}}, hitPoint: {757.0, 276.2}
+                    Other, {{340.0, 121.0}, {834.0, 310.5}}, hitPoint: {757.0, 276.2}
+                     Other, {{340.0, 121.0}, {834.0, 310.5}}, hitPoint: {757.0, 276.2}
+                      Other, {{340.0, 121.0}, {834.0, 310.5}}, hitPoint: {757.0, 276.2}
+                   Other, {{340.0, 121.0}, {834.0, 310.5}}, hitPoint: {757.0, 276.2}
+                    Other, {{340.0, 121.0}, {834.0, 310.5}}, hitPoint: {757.0, 276.2}
+                     Other, {{340.0, 121.0}, {834.0, 310.5}}, hitPoint: {757.0, 276.2}
+                      Button, {{385.5, 150.5}, {188.5, 233.0}}, identifier: 'com.apple.settings.multitaskingAndGestures.fullScreenApps', label: 'Full Screen Apps, Always use apps full screen and swipe Home to switch between them.', Selected, hitPoint: {479.8, 267.0}
+                       Other, {{386.0, 151.0}, {187.5, 140.0}}, hitPoint: {479.8, 221.0}
+                       Image, {{387.5, 302.5}, {17.5, 17.5}}, identifier: 'checkmark.circle.fill', label: 'Selected', Selected, hitPoint: {396.2, 311.2}
+                       StaticText, {{414.6, 301.0}, {128.0, 20.5}}, label: 'Full Screen Apps', hitPoint: {478.6, 311.2}
+                       StaticText, {{386.1, 331.5}, {170.5, 52.0}}, label: 'Always use apps full screen and swipe Home to switch between them.', hitPoint: {471.4, 357.5}
+                      Button, {{663.0, 150.5}, {188.0, 233.0}}, identifier: 'com.apple.settings.multitaskingAndGestures.windowedApps', label: 'Windowed Apps, Resize and arrange multiple windows in a single space to multitask with ease.', hitPoint: {757.0, 267.0}
+                       Other, {{663.5, 151.0}, {187.0, 140.0}}, hitPoint: {757.0, 221.0}
+                       Image, {{665.0, 302.5}, {17.5, 17.5}}, identifier: 'circle', label: 'Circle', hitPoint: {673.8, 311.2}
+                       StaticText, {{691.9, 301.0}, {124.0, 20.5}}, label: 'Windowed Apps', hitPoint: {753.9, 311.2}
+                       StaticText, {{663.4, 331.5}, {176.0, 52.0}}, label: 'Resize and arrange multiple windows in a single space to multitask with ease.', hitPoint: {751.4, 357.5}
+                      Button, {{940.0, 150.5}, {188.5, 251.0}}, identifier: 'com.apple.settings.multitaskingAndGestures.stageManager', label: 'Stage Manager, Arrange windows across multiple groups for a focused multitasking experience. Learn more…', hitPoint: {1034.2, 276.0}
+                       Other, {{940.5, 151.0}, {187.5, 140.0}}, hitPoint: {1034.2, 221.0}
+                       Image, {{942.0, 302.5}, {17.5, 17.5}}, identifier: 'circle', label: 'Circle', hitPoint: {950.8, 311.2}
+                       StaticText, {{969.1, 301.0}, {116.0, 20.5}}, label: 'Stage Manager', hitPoint: {1027.1, 311.2}
+                       StaticText, {{940.6, 331.5}, {187.5, 70.0}}, label: 'Arrange windows across multiple groups for a focused multitasking experience. Learn more…', hitPoint: {1034.4, 366.5}
+                        Link, {{940.6, 367.5}, {187.5, 33.5}}, identifier: 'https://support.apple.com/guide/ipad/move-resize-and-organize-windows-ipad1240f36f/ipados', label: 'Learn more…', hitPoint: {1034.4, 384.3}
+                  Other, {{-12.0, 449.0}, {1218.0, 152.0}}, hitPoint: {597.0, 525.0}
+                  Cell, {{340.0, 449.0}, {834.0, 38.0}}, hitPoint: {757.0, 468.0}
+                   Other, {{340.0, 449.0}, {834.0, 38.0}}, hitPoint: {757.0, 468.0}
+                   Other, {{340.0, 449.0}, {834.0, 38.0}}, hitPoint: {757.0, 468.0}
+                    Other, {{340.0, 449.0}, {834.0, 38.0}}, hitPoint: {757.0, 468.0}
+                     Other, {{340.0, 449.0}, {834.0, 38.0}}, hitPoint: {757.0, 468.0}
+                      StaticText, {{340.0, 449.0}, {834.0, 38.0}}, label: 'Gestures', hitPoint: {757.0, 468.0}
+                  Cell, {{340.0, 487.0}, {834.0, 52.0}}, hitPoint: {757.0, 513.0}
+                   Other, {{340.0, 487.0}, {834.0, 52.0}}, hitPoint: {757.0, 513.0}
+                    Other, {{340.0, 487.0}, {834.0, 52.0}}, hitPoint: {757.0, 513.0}
+                     Other, {{340.0, 487.0}, {834.0, 52.0}}, hitPoint: {757.0, 513.0}
+                      Other, {{340.0, 487.0}, {834.0, 52.0}}, hitPoint: {757.0, 513.0}
+                   Other, {{340.0, 487.0}, {834.0, 52.0}}, hitPoint: {757.0, 513.0}
+                    Other, {{340.0, 487.0}, {834.0, 52.0}}, hitPoint: {757.0, 513.0}
+                     Other, {{340.0, 487.0}, {834.0, 52.0}}, hitPoint: {757.0, 513.0}
+                      Switch, {{340.0, 487.0}, {834.0, 52.0}}, identifier: 'com.apple.settings.multitaskingAndGestures.fourAndFiveFingers', label: 'Four & Five Finger App Switching', value: 1, hitPoint: {757.0, 513.0}
+                       StaticText, {{360.0, 502.8}, {252.0, 20.5}}, label: 'Four & Five Finger App Switching', hitPoint: {486.0, 513.0}
+                       Switch, {{1093.0, 499.0}, {63.0, 28.0}}, value: 1, hitPoint: {1124.5, 513.0}
+                  Cell, {{340.0, 539.0}, {834.0, 62.0}}, hitPoint: {757.0, 570.0}
+                   Other, {{340.0, 539.0}, {834.0, 62.0}}, hitPoint: {757.0, 570.0}
+                   Other, {{340.0, 539.0}, {834.0, 62.0}}, hitPoint: {757.0, 570.0}
+                    Other, {{340.0, 539.0}, {834.0, 62.0}}, hitPoint: {757.0, 570.0}
+                     Other, {{340.0, 539.0}, {834.0, 62.0}}, hitPoint: {757.0, 570.0}
+                      StaticText, {{340.0, 539.0}, {834.0, 62.0}}, label: '- Go home by pinching with four or five fingers.
+- Switch apps by swiping left and right with four or five fingers.
+- Open the App Switcher by pinching and pausing with four or five fingers.', hitPoint: {757.0, 570.0}
+                  Other, {{-12.0, 601.0}, {1218.0, 131.5}}, hitPoint: {597.0, 666.8}
+                  Cell, {{340.0, 618.5}, {834.0, 52.0}}, hitPoint: {757.0, 644.5}
+                   Other, {{340.0, 618.5}, {834.0, 52.0}}, hitPoint: {757.0, 644.5}
+                    Other, {{340.0, 618.5}, {834.0, 52.0}}, hitPoint: {757.0, 644.5}
+                     Other, {{340.0, 618.5}, {834.0, 52.0}}, hitPoint: {757.0, 644.5}
+                      Other, {{340.0, 618.5}, {834.0, 52.0}}, hitPoint: {757.0, 644.5}
+                   Other, {{340.0, 618.5}, {834.0, 52.0}}, hitPoint: {757.0, 644.5}
+                    Other, {{340.0, 618.5}, {834.0, 52.0}}, hitPoint: {757.0, 644.5}
+                     Other, {{340.0, 618.5}, {834.0, 52.0}}, hitPoint: {757.0, 644.5}
+                      Switch, {{340.0, 618.5}, {834.0, 52.0}}, identifier: 'com.apple.settings.multitaskingAndGestures.productivityGestures', label: 'Productivity Gestures', value: 1, hitPoint: {757.0, 644.5}
+                       StaticText, {{360.0, 634.2}, {164.5, 20.5}}, label: 'Productivity Gestures', hitPoint: {442.2, 644.5}
+                       Switch, {{1093.0, 630.5}, {63.0, 28.0}}, value: 1, hitPoint: {1124.5, 644.5}
+                  Cell, {{340.0, 670.5}, {834.0, 62.0}}, hitPoint: {757.0, 701.5}
+                   Other, {{340.0, 670.5}, {834.0, 62.0}}, hitPoint: {757.0, 701.5}
+                   Other, {{340.0, 670.5}, {834.0, 62.0}}, hitPoint: {757.0, 701.5}
+                    Other, {{340.0, 670.5}, {834.0, 62.0}}, hitPoint: {757.0, 701.5}
+                     Other, {{340.0, 670.5}, {834.0, 62.0}}, hitPoint: {757.0, 701.5}
+                      StaticText, {{340.0, 670.5}, {834.0, 62.0}}, label: '- Double-tap with three fingers to undo.
+- Pinch and spread with three fingers to copy and paste.
+- Swipe left with three fingers to undo and swipe right to redo.', hitPoint: {757.0, 701.5}
+                  Other, {{-12.0, 732.5}, {1218.0, 99.5}}, hitPoint: {597.0, 782.2}
+                  Cell, {{340.0, 750.0}, {834.0, 52.0}}, hitPoint: {757.0, 776.0}
+                   Other, {{340.0, 750.0}, {834.0, 52.0}}, hitPoint: {757.0, 776.0}
+                    Other, {{340.0, 750.0}, {834.0, 52.0}}, hitPoint: {757.0, 776.0}
+                     Other, {{340.0, 750.0}, {834.0, 52.0}}, hitPoint: {757.0, 776.0}
+                      Other, {{340.0, 750.0}, {834.0, 52.0}}, hitPoint: {757.0, 776.0}
+                   Other, {{340.0, 750.0}, {834.0, 52.0}}, hitPoint: {757.0, 776.0}
+                    Other, {{340.0, 750.0}, {834.0, 52.0}}, hitPoint: {757.0, 776.0}
+                     Other, {{340.0, 750.0}, {834.0, 52.0}}, hitPoint: {757.0, 776.0}
+                      Switch, {{340.0, 750.0}, {834.0, 52.0}}, identifier: 'com.apple.settings.multitaskingAndGestures.shakeToUndo', label: 'Shake to Undo', value: 1, hitPoint: {757.0, 776.0}
+                       StaticText, {{360.0, 765.8}, {112.0, 20.5}}, label: 'Shake to Undo', hitPoint: {416.0, 776.0}
+                       Switch, {{1093.0, 762.0}, {63.0, 28.0}}, value: 1, hitPoint: {1124.5, 776.0}
+                  Cell, {{340.0, 802.0}, {834.0, 30.0}}, hitPoint: {757.0, 817.0}
+                   Other, {{340.0, 802.0}, {834.0, 30.0}}, hitPoint: {757.0, 817.0}
+                   Other, {{340.0, 802.0}, {834.0, 30.0}}, hitPoint: {757.0, 817.0}
+                    Other, {{340.0, 802.0}, {834.0, 30.0}}, hitPoint: {757.0, 817.0}
+                     Other, {{340.0, 802.0}, {834.0, 30.0}}, hitPoint: {757.0, 817.0}
+                      StaticText, {{340.0, 802.0}, {834.0, 30.0}}, label: 'Shake iPad to undo an action.', hitPoint: {757.0, 817.0}
+                  Other, {{-12.0, 832.0}, {1218.0, 99.5}}, hitPoint: {597.0, 833.0}
+                  Other, {{1161.0, 86.0}, {30.0, 730.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%, hitPoint: {1176.0, 451.0}
+                   Other, {{1188.0, 799.0}, {3.0, 7.0}}, hitPoint: {1189.5, 802.5}
+                  Other, {{1161.0, 86.0}, {30.0, 730.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%, hitPoint: {1176.0, 451.0}
+                   Other, {{1188.0, 799.0}, {3.0, 7.0}}, hitPoint: {1189.5, 802.5}
+               Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+             Other, {{100.0, 0.0}, {1.0, 1.0}}, hitPoint: {100.5, 0.5}
+           Toolbar, {{0.0, 0.0}, {1194.0, 834.0}}, identifier: 'Toolbar', label: 'Toolbar', hitPoint: {597.0, 417.0}
+            Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+         Toolbar, {{0.0, 0.0}, {1194.0, 834.0}}, identifier: 'Toolbar', label: 'Toolbar', hitPoint: {597.0, 417.0}
+          Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+       Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+        Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+ Window, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+  Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}
+   Other, {{0.0, 0.0}, {1194.0, 834.0}}, hitPoint: {597.0, 417.0}

@@ -9956,6 +9956,152 @@ final class NavigationFlightUITests: ScopedUITestCase {
         XCTAssertTrue(identified.isHittable)
         let mapFrame = app.descendants(matching: .any)["aviation-map"].frame
         XCTAssertGreaterThan(mapFrame.height, identified.frame.maxY - mapFrame.maxY)
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            app.buttons["collapse-phone-console"].tap()
+            XCTAssertTrue(app.buttons["expand-phone-console"].waitForExistence(timeout: 4))
+            XCTAssertTrue(identified.isHittable)
+            XCTAssertTrue(app.descendants(matching: .any)["cockpit-time"].exists)
+            app.buttons["expand-phone-console"].tap()
+            for (name, element) in requiredElements {
+                XCTAssertTrue(element.exists, "Expansion restores \(name)")
+            }
+        }
+    }
+
+    @MainActor
+    func testPhoneConsoleChoiceFailureRetryAndRelaunch() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone)
+        let app = launchCockpit(planData: try oneLegPlanData(), fixtureEnvironment: [
+            "NAVIGATION_FLIGHT_UI_TEST_SETTINGS_FAILURE_ONCE": "1"
+        ])
+        let collapse = app.buttons["collapse-phone-console"]
+        XCTAssertTrue(collapse.waitForExistence(timeout: 4))
+        assertPendingTapTarget(collapse)
+        captureEvidence("321 Ready expanded")
+        collapse.tap()
+        XCTAssertTrue(app.staticTexts["console-save-error"].waitForExistence(timeout: 4))
+        XCTAssertTrue(collapse.exists, "A failed save keeps the effective expanded choice")
+        XCTAssertTrue(app.buttons["start-leg"].isHittable)
+        captureEvidence("321 preference failure")
+        assertPendingTapTarget(app.buttons["console-save-retry"])
+        app.buttons["console-save-retry"].tap()
+        let expand = app.buttons["expand-phone-console"]
+        XCTAssertTrue(expand.waitForExistence(timeout: 4))
+        XCTAssertFalse(app.staticTexts["console-save-error"].exists)
+        assertPendingTapTarget(expand)
+        XCTAssertTrue(app.buttons["start-leg"].isHittable)
+        captureEvidence("321 Ready collapsed")
+        tab(named: "Flight Plans", in: app).tap()
+        tab(named: "Cockpit", in: app).tap()
+        XCTAssertTrue(expand.waitForExistence(timeout: 4))
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "NAVIGATION_FLIGHT_UI_TEST_SETTINGS_FAILURE_ONCE")
+        app.launchForTesting()
+        XCTAssertTrue(expand.waitForExistence(timeout: 5), "Reuse the same disposable preferences identity")
+        expand.tap()
+        XCTAssertTrue(collapse.waitForExistence(timeout: 4))
+        app.terminate()
+        app.launchForTesting()
+        XCTAssertTrue(collapse.waitForExistence(timeout: 5), "Expanded choice also survives relaunch")
+    }
+
+    @MainActor
+    func testCollapsedPhoneConsolePreservesProgressionCameraAndAmendment() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone)
+        let app = launchCockpit(planData: try oneLegPlanData(), fixtureEnvironment: [
+            "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1"
+        ])
+        let map = app.descendants(matching: .any)["aviation-map"].firstMatch
+        let collapse = app.buttons["collapse-phone-console"]
+        let expand = app.buttons["expand-phone-console"]
+        let expandedHeight = map.frame.height
+        let readyCamera = try settledCameraValues(of: map)
+        let renderer = try rendererObservation(of: map)["renderer"] as? String
+        XCTAssertNotNil(renderer)
+        collapse.tap()
+        XCTAssertTrue(expand.waitForExistence(timeout: 4))
+        XCTAssertEqual(map.frame.height - expandedHeight, 196, accuracy: 1)
+        assertCamera(readyCamera, remainsOn: map)
+        XCTAssertEqual(try rendererObservation(of: map)["renderer"] as? String, renderer)
+        XCTAssertFalse(app.buttons["cockpit-heading"].exists)
+        XCTAssertFalse(app.buttons["position-check-control"].exists)
+        app.buttons["start-leg"].tap()
+        XCTAssertTrue(app.buttons["leg-start-checklist-close"].waitForExistence(timeout: 4), "Collapse does not suppress the start checklist")
+        captureEvidence("321 collapsed start checklist")
+        closeStartChecklist(in: app)
+        let identify = app.buttons["waypoint-identified"]
+        XCTAssertTrue(identify.waitForExistence(timeout: 4))
+        assertPendingTapTarget(identify)
+        let activeCamera = try settledCameraValues(of: map)
+        captureEvidence("321 Active collapsed identify")
+        expand.tap()
+        XCTAssertTrue(collapse.waitForExistence(timeout: 4))
+        assertCamera(activeCamera, remainsOn: map)
+        XCTAssertEqual(try rendererObservation(of: map)["renderer"] as? String, renderer)
+        XCTAssertTrue(app.buttons["position-check-control"].isHittable)
+        captureEvidence("321 Active expanded")
+        collapse.tap()
+        XCTAssertTrue(expand.waitForExistence(timeout: 4))
+        identify.tap()
+        let reached = app.buttons["waypoint-reached"]
+        XCTAssertTrue(reached.waitForExistence(timeout: 4))
+        captureEvidence("321 Active collapsed reached")
+        app.buttons["amend-route"].tap()
+        XCTAssertTrue(app.buttons["amendment-map-input"].waitForExistence(timeout: 4))
+        XCTAssertFalse(expand.exists, "Amendment retains its established console")
+        app.buttons["discard-amendment-draft"].tap()
+        XCTAssertTrue(expand.waitForExistence(timeout: 4), "Amendment exit restores the saved collapsed choice")
+        reached.tap()
+        XCTAssertTrue(app.buttons["navigation-complete"].waitForExistence(timeout: 4))
+        captureEvidence("321 completed collapsed")
+        XCTAssertTrue(expand.exists)
+        app.buttons["navigation-complete"].tap()
+        XCTAssertTrue(app.staticTexts["navigation-complete-committed"].waitForExistence(timeout: 5))
+        expand.tap()
+        app.buttons["recording-status"].tap()
+        app.buttons["end-recording"].tap()
+        let confirmation = app.alerts["End this Flight?"]
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 4))
+        captureEvidence("321 recording confirmation retained")
+        confirmation.buttons["Cancel"].tap()
+        XCTAssertTrue(confirmation.waitForNonExistence(timeout: 4))
+        collapse.tap()
+        XCTAssertTrue(expand.waitForExistence(timeout: 4))
+        XCTAssertTrue(app.staticTexts["navigation-complete-committed"].exists)
+    }
+
+    @MainActor
+    func testCollapsedPhoneConsoleRetainsCompletedSummaryAndContinuation() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone)
+        let app = launchCockpit(planData: try completedSummaryPlanData(), positionCheckState: "ready",
+            fixtureEnvironment: ["NAVIGATION_FLIGHT_UI_TEST_COMPLETION_ACTIONS": "stopped",
+                "NAVIGATION_FLIGHT_UI_TEST_COMPLETED_SUMMARY": "normal",
+                "NAVIGATION_FLIGHT_UI_TEST_CONTINUATION": "available"])
+        app.buttons["collapse-phone-console"].tap()
+        let expand = app.buttons["expand-phone-console"]
+        XCTAssertTrue(expand.waitForExistence(timeout: 4))
+        startAmendmentFixture(in: app)
+        let back = app.buttons["completion-return-to-flight"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        let summary = app.buttons["view-flight-summary"]
+        XCTAssertTrue(summary.waitForExistence(timeout: 5))
+        XCTAssertTrue(expand.exists)
+        assertPendingTapTarget(summary)
+        XCTAssertTrue(summary.isHittable)
+        XCTAssertFalse(app.buttons["continue-this-flight"].exists, "Secondary actions require expansion")
+        captureEvidence("321 summary primary collapsed")
+        expand.tap()
+        XCTAssertTrue(app.buttons["continue-this-flight"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.buttons["continue-this-flight"].isHittable)
+        captureEvidence("321 summary continuation expanded")
+        app.buttons["collapse-phone-console"].tap()
+        XCTAssertTrue(expand.waitForExistence(timeout: 4))
+        summary.tap()
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        captureEvidence("321 summary opened from collapsed")
+        back.tap()
+        XCTAssertTrue(expand.waitForExistence(timeout: 5))
     }
 
     @MainActor

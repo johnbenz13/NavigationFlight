@@ -717,3 +717,15 @@ the same slot under existing amendment eligibility without moving the other
 tools. This supersedes the original bottom-pencil order and initial-Ready omission
 only; completed-flight guards and toolbar visibility preference remain unchanged.
 Runtime comparisons and verification are in the [#320 evidence](../evidence/issue-320/README.md#owner-revision-pencil-first--2026-12-12).
+
+## Story 2 implementation candidate · 2026-12-12
+
+[#321](https://github.com/johnbenz13/NavigationFlight/issues/321) adds the remembered
+normal iPhone console choice through Settings. Expanded keeps the existing body;
+collapsed retains its timer, current primary action and 44pt expand control. iPad
+and amendment composition ignore the phone preference. Save failures retain the
+previous effective choice with nonmodal Retry/Dismiss, separate from operational
+prompts. [Implementation evidence](../evidence/issue-321/README.md) records the
+reviewed scope, runtime checks and exact design references. Human visual acceptance,
+merge and issue closure remain pending. Chart selection/phase defaults (#323) and
+iPad tab underlap (#322) remain future work; this candidate does not deliver them.

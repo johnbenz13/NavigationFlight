@@ -1,0 +1,106 @@
+Device orientation: Portrait
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Portrait
+Application, pid: 67439, label: 'Navigation Flight'
+ Window, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+  Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+  Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+   Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+    Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+     Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+      Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+       Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+        Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+         Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+          Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+           Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+            Other, {{0.0, 62.0}, {402.0, 461.0}}, identifier: 'aviation-map', label: 'Map', value: 32.16043523113549|..., hitPoint: {201.0, 292.5}
+             Button, {{8.0, 70.0}, {40.0, 40.0}}, label: 'Compass', value: north, hitPoint: {28.0, 90.0}
+             Button, {{171.7, 179.0}, {123.3, 34.0}}, hitPoint: {233.3, 196.0}
+             Button, {{155.3, 251.0}, {39.0, 20.0}}, hitPoint: {174.8, 261.0}
+             Button, {{130.7, 320.7}, {52.0, 25.0}}, hitPoint: {156.7, 333.2}
+             Button, {{113.3, 316.0}, {105.7, 38.0}}, identifier: 'destination-eta-target', label: 'צומת ערד, arrival ETA target', hitPoint: {166.2, 335.0}
+             Button, {{368.3, 489.3}, {25.7, 25.7}}, label: 'About this map', hitPoint: {381.2, 502.2}
+            Button, {{342.0, 74.0}, {48.0, 48.0}}, identifier: 'amend-route', label: 'Amend route', Disabled, hitPoint: {366.0, 98.0}
+            Button, {{346.0, 143.0}, {44.0, 44.0}}, identifier: 'show-whole-active-leg', label: 'Show Whole Active Leg', hitPoint: {368.0, 165.0}
+            Button, {{346.0, 194.0}, {44.0, 44.0}}, identifier: 'show-destination-waypoint', label: 'Show Destination Waypoint', hitPoint: {368.0, 216.0}
+            Button, {{346.0, 245.0}, {44.0, 44.0}}, identifier: 'navigation-map-layers', label: 'Map display', hitPoint: {368.0, 267.0}
+            Button, {{346.0, 296.0}, {44.0, 44.0}}, identifier: 'map-tools-charts', label: 'Flight charts', hitPoint: {368.0, 318.0}
+            ScrollView, {{0.0, 463.0}, {402.0, 48.0}}, identifier: 'cockpit-disclosure-strip', hitPoint: {201.0, 487.0}
+             Other, {{0.0, 463.0}, {233.3, 48.0}}, hitPoint: {116.7, 487.0}
+              Button, {{11.5, 466.5}, {210.3, 41.0}}, identifier: 'next-leg-preview', label: 'Next · צומת ערד–תל יונה', hitPoint: {116.7, 487.0}
+               StaticText, {{24.0, 478.0}, {167.7, 18.0}}, label: 'Next · צומת ערד–תל יונה', hitPoint: {107.8, 487.0}
+               Image, {{202.0, 481.7}, {6.7, 11.0}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {205.3, 487.2}
+            Other, {{12.0, 523.0}, {378.0, 44.0}}, identifier: 'leg-status', label: 'READY · Leg 1 of 25', hitPoint: {201.0, 545.0}
+             StaticText, {{12.0, 530.7}, {108.0, 14.3}}, identifier: 'cockpit-leg-identity', label: 'READY, Ready · Leg 1 of 25', hitPoint: {66.0, 537.8}
+             Button, {{346.0, 523.0}, {44.0, 44.0}}, identifier: 'collapse-phone-console', label: 'Collapse console', hitPoint: {368.0, 545.0}
+             Other, {{12.0, 545.0}, {145.0, 14.3}}, identifier: 'cockpit-leg-identity', label: 'From ⁨צומת בית קמה⁩ to ⁨צומת ערד⁩', hitPoint: {84.5, 552.2}
+              StaticText, {{12.0, 545.2}, {73.7, 14.0}}, label: 'צומת בית קמה', hitPoint: {48.8, 552.2}
+              StaticText, {{89.7, 545.0}, {11.0, 14.3}}, label: '→', hitPoint: {95.2, 552.2}
+              StaticText, {{104.7, 545.0}, {52.3, 14.3}}, label: 'צומת ערד', hitPoint: {130.8, 552.2}
+             Button, {{187.0, 537.8}, {145.7, 14.3}}, identifier: 'recording-status', label: 'Prepared · Sensing', hitPoint: {259.8, 545.0}
+              Image, {{187.0, 539.0}, {12.3, 12.3}}, identifier: 'location.circle', label: 'Orient To Phone', hitPoint: {193.2, 545.2}
+              StaticText, {{205.3, 537.8}, {111.7, 14.3}}, label: 'Prepared · Sensing', hitPoint: {261.2, 545.0}
+              Image, {{323.3, 542.3}, {9.3, 5.3}}, identifier: 'chevron.down', label: 'Go Down', hitPoint: {328.0, 545.0}
+            Button, {{12.0, 571.0}, {106.0, 47.0}}, identifier: 'cockpit-heading', label: 'Operational heading, 196°, Planned · magnetic', Disabled, hitPoint: {65.0, 594.5}
+             StaticText, {{12.0, 571.0}, {106.0, 13.3}}, label: 'Operational heading', Disabled, hitPoint: {65.0, 577.7}
+             StaticText, {{12.0, 584.3}, {40.0, 20.3}}, label: '196°', Disabled, hitPoint: {32.0, 594.5}
+             StaticText, {{12.0, 604.7}, {100.3, 13.3}}, label: 'Planned · magnetic', Disabled, hitPoint: {62.2, 611.3}
+            StaticText, {{205.0, 571.0}, {170.7, 47.0}}, identifier: 'cockpit-time', label: 'Leg timer, 00:00, Starts when Start Leg is pressed', hitPoint: {290.3, 594.5}
+             StaticText, {{205.0, 571.0}, {49.7, 13.3}}, label: 'Leg timer', hitPoint: {229.8, 577.7}
+             StaticText, {{205.0, 584.3}, {48.3, 20.3}}, label: '00:00', hitPoint: {229.2, 594.5}
+             StaticText, {{205.0, 604.7}, {170.7, 13.3}}, label: 'Starts when Start Leg is pressed', hitPoint: {290.3, 611.3}
+            Button, {{12.0, 626.0}, {105.7, 47.0}}, identifier: 'cockpit-eta', label: 'Next ETA · צומת ערד, 04:17, Planned · elapsed', hitPoint: {64.8, 649.5}
+             StaticText, {{12.0, 626.0}, {105.7, 13.3}}, label: 'Next ETA · צומת ערד', hitPoint: {64.8, 632.7}
+             StaticText, {{12.0, 639.3}, {48.3, 20.3}}, label: '04:17', hitPoint: {36.2, 649.5}
+             StaticText, {{12.0, 659.7}, {93.0, 13.3}}, label: 'Planned · elapsed', hitPoint: {58.5, 666.3}
+            StaticText, {{205.0, 626.0}, {85.0, 47.0}}, identifier: 'cockpit-altitude', label: 'Planned altitude, 800 ft, MSL', value: Target altitude 80..., hitPoint: {247.5, 649.5}
+             StaticText, {{205.0, 626.0}, {85.0, 13.3}}, label: 'Planned altitude', hitPoint: {247.5, 632.7}
+             StaticText, {{205.0, 639.3}, {49.0, 20.3}}, label: '800 ft', hitPoint: {229.5, 649.5}
+             StaticText, {{205.0, 659.7}, {23.3, 13.3}}, label: 'MSL', hitPoint: {216.7, 666.3}
+            Button, {{12.0, 681.0}, {185.0, 40.0}}, identifier: 'planned-now', label: 'Departure plan, HERZLIA, 122.20 megahertz, Before navigation', hitPoint: {104.5, 701.0}
+             StaticText, {{20.0, 687.2}, {67.0, 13.3}}, label: 'Planned now', hitPoint: {53.5, 693.8}
+             StaticText, {{20.0, 700.5}, {132.3, 14.3}}, label: 'HERZLIA · 122.20 MHz', hitPoint: {86.2, 707.7}
+            Button, {{205.0, 681.0}, {185.0, 40.0}}, identifier: 'planned-next', label: 'Planned at start, PLUTO WEST, 118.40 megahertz, צומת בית קמה → צומת ערד · at start', hitPoint: {297.5, 701.0}
+             StaticText, {{213.0, 687.2}, {68.0, 13.3}}, label: 'Planned next', hitPoint: {247.0, 693.8}
+             StaticText, {{213.0, 700.5}, {158.3, 14.3}}, label: 'PLUTO WEST · 118.40 MHz', hitPoint: {292.2, 707.7}
+            Button, {{12.0, 729.0}, {185.0, 52.0}}, identifier: 'position-check-control', label: 'Position Check, Ready', value: GPS Ready, hitPoint: {104.5, 755.0}
+             StaticText, {{22.0, 738.8}, {103.0, 17.0}}, label: 'Position Check', hitPoint: {73.5, 747.3}
+             StaticText, {{22.0, 757.8}, {120.0, 13.3}}, label: 'GPS Ready · Hold 0.5s', hitPoint: {82.0, 764.5}
+            Button, {{205.0, 729.0}, {185.0, 52.0}}, identifier: 'start-leg', label: 'Start leg', hitPoint: {297.5, 755.0}
+       Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+        Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+         Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+          TabBar, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar', hitPoint: {201.0, 832.5}
+           Other, {{21.0, 791.0}, {360.0, 62.0}}, hitPoint: {201.0, 822.0}
+            Other, {{21.0, 791.0}, {82.8, 54.0}}, hitPoint: {62.4, 818.0}
+            Other, {{21.0, 791.0}, {360.0, 62.0}}, hitPoint: {201.0, 822.0}
+             Button, {{25.0, 795.0}, {82.8, 54.0}}, label: 'Cockpit', Selected, hitPoint: {66.4, 822.0}
+              Image, {{52.0, 801.3}, {29.0, 27.0}}, identifier: 'airplane', label: 'airplane mode', hitPoint: {66.5, 814.8}
+             Button, {{87.8, 795.0}, {101.0, 54.0}}, label: 'Flight Plans', hitPoint: {138.2, 822.0}
+              Image, {{122.1, 802.3}, {32.0, 25.0}}, identifier: 'folder.fill', label: 'move', hitPoint: {138.1, 814.8}
+             Button, {{168.7, 795.0}, {82.8, 54.0}}, label: 'Flights', hitPoint: {210.1, 822.0}
+              Image, {{196.1, 801.3}, {27.7, 27.3}}, identifier: 'clock.arrow.trianglehead.counterclockwise.rotate.90', label: 'Clock with a counterclockwise triangle-headed arrow rotated 90 degrees', hitPoint: {209.9, 815.0}
+             Button, {{231.5, 795.0}, {82.8, 54.0}}, label: 'Charts', hitPoint: {272.9, 822.0}
+              Image, {{260.1, 800.7}, {25.3, 28.7}}, identifier: 'document.fill', label: 'Document page, filled', hitPoint: {272.8, 815.0}
+             Button, {{294.2, 795.0}, {82.8, 54.0}}, label: 'More', hitPoint: {335.6, 822.0}
+              Image, {{323.2, 810.7}, {25.0, 8.7}}, identifier: 'ellipsis', label: 'More', hitPoint: {335.7, 815.0}
+            Other, {{21.0, 791.0}, {360.0, 62.0}}, hitPoint: {201.0, 822.0}
+            Other, {{25.0, 795.0}, {82.8, 54.0}}, hitPoint: {66.4, 822.0}
+             Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+              Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+              Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+               Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+                Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+                 Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+                Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+               Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+         Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+          Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+           Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+            Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+             Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+              Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+            Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+             Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}

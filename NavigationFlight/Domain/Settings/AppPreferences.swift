@@ -8,6 +8,7 @@ nonisolated struct AppPreferences: Equatable, Sendable {
     var routeAmendmentMode: RouteAmendmentMode = .manual
     var destinationReporting: DestinationReportingMode = .identifyThenReached
 
+    var phoneConsoleCollapsed = false
     var toolbarVisibility: CockpitToolbarVisibility = .alwaysVisible
 
     var undoDuration: UndoDuration = .fiveSeconds
@@ -32,6 +33,7 @@ nonisolated struct AppPreferences: Equatable, Sendable {
         case .recoveryWindow(let value): recoveryWindow = value
         case .routeAmendmentMode(let value): routeAmendmentMode = value
         case .destinationReporting(let value): destinationReporting = value
+        case .phoneConsoleCollapsed(let value): phoneConsoleCollapsed = value
         case .toolbarVisibility(let value): toolbarVisibility = value
         case .undoDuration(let value): undoDuration = value
         }

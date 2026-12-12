@@ -6,7 +6,8 @@ import Testing
 @Suite("Device Settings")
 struct SettingsTests {
     @Test("Foundation preferences round-trip without resetting the checklist", arguments: [
-        PreferenceChange.toolbarVisibility(.alwaysVisible), .toolbarVisibility(.onMapTap),
+        PreferenceChange.phoneConsoleCollapsed(false), .phoneConsoleCollapsed(true),
+        .toolbarVisibility(.alwaysVisible), .toolbarVisibility(.onMapTap),
         .showDriftLines(false), .progression(.manual),
         .destinationReporting(.identifyThenReached), .destinationReporting(.reachedOnly),
         .undoDuration(.none), .undoDuration(.fiveSeconds), .undoDuration(.tenSeconds), .undoDuration(.twentySeconds),
@@ -55,6 +56,46 @@ struct SettingsTests {
         #expect(controller.preferences.toolbarVisibility == .onMapTap)
         #expect(await DiskSettingsStore(directory: directory).load().preferences.toolbarVisibility == .onMapTap)
         #expect(controller.failedAttempt == nil)
+    }
+
+    @Test("Phone console defaults expanded and invalid values fall back independently", arguments: [
+        "{}", "invalid", "{\"version\":1,\"value\":\"collapsed\"}", "{\"version\":99,\"value\":true}"
+    ])
+    func phoneConsoleFallback(_ invalid: String) async throws {
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = DiskSettingsStore(directory: directory)
+        #expect(await store.load().preferences.phoneConsoleCollapsed == false)
+        try await store.save(.showDriftLines(false))
+        try Data(invalid.utf8).write(to: directory.appending(path: "cockpit.phoneConsoleCollapsed.json"))
+        let result = await store.load().preferences
+        #expect(!result.phoneConsoleCollapsed)
+        #expect(!result.showDriftLines)
+    }
+
+    @Test("Phone console failed writes preserve effective/durable choice until Retry", arguments: [false, true])
+    func phoneConsoleSaveFailure(_ prior: Bool) async throws {
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try await DiskSettingsStore(directory: directory).save(.phoneConsoleCollapsed(prior))
+        let controller = SettingsController(store: DiskSettingsStore(directory: directory, failNextSaves: 1))
+        await controller.bootstrap()
+        controller.change(.phoneConsoleCollapsed(!prior))
+        #expect(controller.hasPendingChanges)
+        #expect(controller.preferences.phoneConsoleCollapsed == prior)
+        await controller.waitForPendingChanges()
+        #expect(!controller.hasPendingChanges)
+        #expect(controller.preferences.phoneConsoleCollapsed == prior)
+        #expect(await DiskSettingsStore(directory: directory).load().preferences.phoneConsoleCollapsed == prior)
+        #expect(controller.failedAttempt?.change == .phoneConsoleCollapsed(!prior))
+        controller.retry()
+        await controller.waitForPendingChanges()
+        #expect(controller.preferences.phoneConsoleCollapsed == !prior)
+        #expect(await DiskSettingsStore(directory: directory).load().preferences.phoneConsoleCollapsed == !prior)
+        #expect(controller.failedAttempt == nil)
+        let reloaded = SettingsController(store: DiskSettingsStore(directory: directory))
+        await reloaded.bootstrap()
+        #expect(reloaded.preferences.phoneConsoleCollapsed == !prior)
     }
 
     @Test("Undo missing and invalid values default independently to five seconds", arguments: [

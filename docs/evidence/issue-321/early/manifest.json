@@ -1,0 +1,92 @@
+{
+  "baseline": "0766701 + uncommitted issue321 implementation",
+  "device": "9F90CD21-A508-4DE1-9A64-E719176F17D7",
+  "orientation": "portrait",
+  "contentSize": "UICTContentSizeCategoryL",
+  "libraryIDs": [
+    "issue-321-phone-early",
+    "issue-321-phone-early-failure"
+  ],
+  "plan": "fixtures/FlightRecords/llhz-llib-via-jerusalem/flight-plan.fplnav (JSON minified, base64 encoded)",
+  "environment": {
+    "NAVIGATION_FLIGHT_UI_TEST_CAMERA": "1",
+    "NAVIGATION_FLIGHT_UI_TEST_SETTINGS_FAILURE_ONCE": "1 on failure identity only"
+  },
+  "arguments": [
+    "-UIPreferredContentSizeCategoryName",
+    "UICTContentSizeCategoryL"
+  ],
+  "notes": "Initial normal captures precede collapsed-container identifier fix. Failure and retry install includes identifier fix. All manually inspected.",
+  "artifacts": [
+    {
+      "file": "docs/evidence/issue-321/early/ready-expanded.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Early Phone-09_32_31_272-screenshot.png",
+      "sha256": "8f72ac947a12de0757c0e865cf82e9e3d73f28585934e4e5f169fb243604d399"
+    },
+    {
+      "file": "docs/evidence/issue-321/early/ready-expanded-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Early Phone-09_32_31_272-hierarchy.txt",
+      "sha256": "329742075e006779693cf9d99eb2841f0d50254d645456de53f693d5e5540147"
+    },
+    {
+      "file": "docs/evidence/issue-321/early/ready-collapsed.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Early Phone-09_32_38_260-screenshot.png",
+      "sha256": "0192a4b1c948364456f45d04c8d56f409f3660d38fe092cee204d14a7d95cfff"
+    },
+    {
+      "file": "docs/evidence/issue-321/early/ready-collapsed-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Early Phone-09_32_38_260-hierarchy.txt",
+      "sha256": "6c3e2cf910f1bee5a46bceda26aee8f1b9e26c11df57e68f81c3dc8b4625ab53"
+    },
+    {
+      "file": "docs/evidence/issue-321/early/checklist-from-collapsed.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Early Phone-09_32_47_927-screenshot.png",
+      "sha256": "2b97240fbe64a4841d551278193ee98084dfbde00a7bd26dbd23a7e13d10f9e2"
+    },
+    {
+      "file": "docs/evidence/issue-321/early/checklist-from-collapsed-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Early Phone-09_32_47_927-hierarchy.txt",
+      "sha256": "a01adb0fc44eaee49acfff0425f802a3fbba786d4fbc849cdfdd171fab391394"
+    },
+    {
+      "file": "docs/evidence/issue-321/early/active-collapsed.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Early Phone-09_32_56_853-screenshot.png",
+      "sha256": "a6641a185e9c021842fc38443f46ef2b47671b751152671ad31062b729bb4ed4"
+    },
+    {
+      "file": "docs/evidence/issue-321/early/active-collapsed-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Early Phone-09_32_56_853-hierarchy.txt",
+      "sha256": "e23feca46ff5406e81c2375f186033aa99b1e96ac54b07a94555dd5e3bf8af48"
+    },
+    {
+      "file": "docs/evidence/issue-321/early/active-expanded.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Early Phone-09_32_57_829-screenshot.png",
+      "sha256": "291fd91d47eab4c6654fdbcfbf0e0e33f39b43732356d3b14b4ec62cf852d382"
+    },
+    {
+      "file": "docs/evidence/issue-321/early/active-expanded-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Early Phone-09_32_57_829-hierarchy.txt",
+      "sha256": "c75367f16d98255e21f313fde1ce09f1533ed7be27b5b4069b5d45ca003915bd"
+    },
+    {
+      "file": "docs/evidence/issue-321/early/save-failure.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Early Phone-09_33_41_431-screenshot.png",
+      "sha256": "2261a196629dd24f82e21de8e4d444cd325ac1272f80e0b0f2e0da190d37d537"
+    },
+    {
+      "file": "docs/evidence/issue-321/early/save-failure-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Early Phone-09_33_41_431-hierarchy.txt",
+      "sha256": "d645d323aed87c6ab9f43951dc432de7107689f0287bb9b6b5332d2319fdbedf"
+    },
+    {
+      "file": "docs/evidence/issue-321/early/retry-collapsed.png",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Early Phone-09_33_48_051-screenshot.png",
+      "sha256": "2ac87c8fcc680653bcbe2822c049b28e23abbb24d433a8b680b8746fe6b4ea80"
+    },
+    {
+      "file": "docs/evidence/issue-321/early/retry-collapsed-hierarchy.txt",
+      "original": "/var/folders/37/w2lgd8v96_348s1hxcxgwlcr0000gn/T/ActionArtifacts/05471027-75D4-4617-B5FE-554BE3733EFB/DeviceInteractionSynthesize/Issue 321 Early Phone-09_33_48_051-hierarchy.txt",
+      "sha256": "900083834c1c62a82edcebb515bed42bdf90615caefe80a499196016ac909fc4"
+    }
+  ]
+}

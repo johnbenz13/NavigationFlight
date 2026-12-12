@@ -187,6 +187,9 @@ struct CockpitView: View {
     let areDriftLinesVisible: Bool
     var destinationReporting: DestinationReportingMode = .identifyThenReached
     var toolbarVisibility: CockpitToolbarVisibility = .alwaysVisible
+    var phoneConsoleCollapsed = false
+    var isConsolePreferenceSaving = false
+    var onTogglePhoneConsole: () -> Void = {}
     var isSectionSelected = true
     var chartCatalog: ChartCatalog?
     var chartResources: ChartResources = .bundled
@@ -747,7 +750,10 @@ struct CockpitView: View {
             for: .init(
                 width: layoutSize.width,
                 height: layoutSize.height,
-                horizontalSizeClass: horizontalSizeClass == .compact ? .compact : .regular
+                horizontalSizeClass: horizontalSizeClass == .compact ? .compact : .regular,
+                isPhone: UIDevice.current.userInterfaceIdiom == .phone,
+                phoneConsoleCollapsed: phoneConsoleCollapsed,
+                isAmending: amendmentMapPresentation != nil
             )
         )
 
@@ -783,7 +789,7 @@ struct CockpitView: View {
             }
         } else {
             VStack(spacing: 0) {
-                let continuationExtent: CGFloat = offersFlightSummary && offersContinuation
+                let continuationExtent: CGFloat = !isPhoneConsoleCollapsed && offersFlightSummary && offersContinuation
                     ? (horizontalSizeClass == .compact ? 64 : 32) : 0
                 let retainedReportExtent = min(retainedCompactReportExtent + continuationExtent, layout.mapExtent)
                 let mapHeight = layout.mapExtent - retainedReportExtent
@@ -793,7 +799,13 @@ struct CockpitView: View {
                     amendmentConsole(amendmentMapPresentation, compact: horizontalSizeClass == .compact)
                         .frame(height: size.height - mapHeight)
                 } else if horizontalSizeClass == .compact {
-                    compactControlPanel
+                    Group {
+                        if isPhoneConsoleCollapsed {
+                            collapsedPhoneControlPanel
+                        } else {
+                            compactControlPanel
+                        }
+                    }
                         .frame(height: layout.consoleExtent + retainedReportExtent, alignment: .top)
                         .frame(maxWidth: .infinity)
                 } else {
@@ -1199,7 +1211,10 @@ struct CockpitView: View {
             for: .init(
                 width: size.width,
                 height: size.height,
-                horizontalSizeClass: horizontalSizeClass == .compact ? .compact : .regular
+                horizontalSizeClass: horizontalSizeClass == .compact ? .compact : .regular,
+                isPhone: UIDevice.current.userInterfaceIdiom == .phone,
+                phoneConsoleCollapsed: phoneConsoleCollapsed,
+                isAmending: amendmentMapPresentation != nil
             )
         )
         if dynamicTypeSize.isAccessibilitySize {
@@ -1494,6 +1509,9 @@ struct CockpitView: View {
             Spacer(minLength: 8)
             recordingStatusControl
                 .fixedSize(horizontal: true, vertical: false)
+            if UIDevice.current.userInterfaceIdiom == .phone, horizontalSizeClass == .compact {
+                phoneConsoleToggle(collapsed: false)
+            }
         }
         .frame(height: 44)
         .accessibilityElement(children: .contain)
@@ -1751,6 +1769,41 @@ struct CockpitView: View {
             .frame(width: 1, height: 70)
     }
 
+    private var isPhoneConsoleCollapsed: Bool {
+        UIDevice.current.userInterfaceIdiom == .phone && phoneConsoleCollapsed && amendmentMapPresentation == nil
+    }
+
+    private func phoneConsoleToggle(collapsed: Bool) -> some View {
+        Button(action: onTogglePhoneConsole) {
+            Image(systemName: collapsed ? "chevron.up" : "chevron.down")
+                .font(.body.weight(.semibold))
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.tint)
+        .disabled(isConsolePreferenceSaving)
+        .accessibilityLabel(collapsed ? "Expand console" : "Collapse console")
+        .accessibilityIdentifier(collapsed ? "expand-phone-console" : "collapse-phone-console")
+    }
+
+    private var collapsedPhoneControlPanel: some View {
+        HStack(spacing: 8) {
+            compactTimerInstrument
+                .frame(width: 90, height: 52)
+            VStack(spacing: 0) {
+                compactDestinationAction
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 52)
+            phoneConsoleToggle(collapsed: true)
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
+        .background(Color(.systemBackground))
+    }
+
     private var compactControlPanel: some View {
         VStack(alignment: .leading, spacing: 4) {
             activeLegInstrumentsHeader
@@ -1890,7 +1943,7 @@ struct CockpitView: View {
             .accessibilityHint("Records identifying the current destination without changing the active leg")
             .accessibilityIdentifier("waypoint-identified")
         case .active:
-            if flight.activePartwayDeparture != nil && flight.destinationIdentifiedAt != nil {
+            if !isPhoneConsoleCollapsed && flight.activePartwayDeparture != nil && flight.destinationIdentifiedAt != nil {
                 if usesAlignedPhoneActions {
                     departureIdentifiedLabel
                         .frame(minHeight: 18, alignment: .leading)
@@ -1908,7 +1961,7 @@ struct CockpitView: View {
             if offersFlightSummary {
                 compactPrimaryAction("View Flight Summary", action: onViewFlightSummary)
                     .accessibilityIdentifier("view-flight-summary")
-                if offersContinuation {
+                if offersContinuation && !isPhoneConsoleCollapsed {
                     Button(action: onContinueFlight) {
                         Text("Continue This Flight").frame(minHeight: 50)
                     }
@@ -1976,7 +2029,7 @@ struct CockpitView: View {
                 compactInstrument(
                     label: "Leg timer",
                     value: elapsed,
-                    detail: activeTimerDetail,
+                    detail: isPhoneConsoleCollapsed ? nil : activeTimerDetail,
                     identifier: "cockpit-time"
                 )
                 .accessibilityLabel("Leg timer, \(elapsed), \(activeTimerDetail)")
@@ -1984,14 +2037,14 @@ struct CockpitView: View {
         } else {
             let value = showsStoppedAmendedTimer ? completedLegDurationText : flight.legState == .ready ? "00:00" : "–:––"
             compactInstrument(label: "Leg timer", value: value,
-                              detail: readyTimerDetail, identifier: "cockpit-time")
+                              detail: isPhoneConsoleCollapsed ? nil : readyTimerDetail, identifier: "cockpit-time")
         }
     }
 
     private func compactInstrument(
         label: String,
         value: String,
-        detail: String,
+        detail: String?,
         identifier: String,
         cue: String? = nil,
         accessibilityValue: String? = nil,
@@ -2013,15 +2066,17 @@ struct CockpitView: View {
                     scale: 1.06
                 )
                 .lineLimit(1)
-            HStack(spacing: 4) {
-                Text(detail).foregroundStyle(.secondary)
-                if let cue {
-                    Text(cue).fontWeight(.semibold).foregroundStyle(Self.cueAmber)
+            if let detail {
+                HStack(spacing: 4) {
+                    Text(detail).foregroundStyle(.secondary)
+                    if let cue {
+                        Text(cue).fontWeight(.semibold).foregroundStyle(Self.cueAmber)
+                    }
                 }
+                .font(.caption2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
             }
-            .font(.caption2)
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
         }
         .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
         .accessibilityElement(children: .combine)

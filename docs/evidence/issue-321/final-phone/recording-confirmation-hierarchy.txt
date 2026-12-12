@@ -1,0 +1,51 @@
+Device orientation: Portrait
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Portrait
+Application, pid: 67439, label: 'Navigation Flight'
+ Window, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+  Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+   Alert, {{41.0, 297.0}, {320.0, 308.0}}, label: 'End this Flight?', hitPoint: {201.0, 451.0}
+    Other, {{41.0, 297.0}, {320.0, 308.0}}, hitPoint: {201.0, 451.0}
+     Other, {{41.0, 297.0}, {320.0, 308.0}}, hitPoint: {201.0, 451.0}
+      Other, {{41.0, 297.0}, {320.0, 308.0}}, hitPoint: {201.0, 451.0}
+      Other, {{41.0, 297.0}, {320.0, 308.0}}, hitPoint: {201.0, 451.0}
+       ScrollView, {{41.0, 297.0}, {320.0, 172.0}}, hitPoint: {201.0, 383.0}
+        Other, {{41.0, 297.0}, {320.0, 172.0}}, hitPoint: {201.0, 383.0}
+         StaticText, {{71.0, 319.0}, {260.0, 20.3}}, label: 'End this Flight?', hitPoint: {201.0, 329.2}
+         StaticText, {{71.0, 346.7}, {260.0, 118.0}}, label: 'I have landed and stopped, and navigation is finished.
+
+Unreported waypoints stay unreported. This ending will be marked as pilot-confirmed.', hitPoint: {201.0, 405.7}
+        Other, {{41.0, 467.0}, {320.0, 2.0}}, hitPoint: {201.0, 468.0}
+        Other, {{328.0, 297.0}, {30.0, 172.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {343.0, 383.0}
+         Other, {{355.0, 258.0}, {3.0, 36.0}}, hitPoint: {356.5, 276.0}
+        Other, {{41.0, 436.0}, {320.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%, hitPoint: {201.0, 451.0}
+         Other, {{2.0, 463.0}, {36.0, 3.0}}, hitPoint: {20.0, 464.5}
+        Other, {{328.0, 297.0}, {30.0, 172.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {343.0, 383.0}
+         Other, {{355.0, 258.0}, {3.0, 36.0}}, hitPoint: {356.5, 276.0}
+        Other, {{41.0, 436.0}, {320.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%, hitPoint: {201.0, 451.0}
+         Other, {{2.0, 463.0}, {36.0, 3.0}}, hitPoint: {20.0, 464.5}
+       ScrollView, {{41.0, 469.0}, {320.0, 136.0}}, hitPoint: {201.0, 537.0}
+        Other, {{41.0, 469.0}, {320.0, 136.0}}, hitPoint: {201.0, 537.0}
+         Other, {{57.0, 485.0}, {288.0, 104.0}}, hitPoint: {201.0, 537.0}
+          Button, {{57.0, 485.0}, {288.0, 48.0}}, label: 'Confirm & End Flight', hitPoint: {201.0, 509.0}
+          Button, {{57.0, 541.0}, {288.0, 48.0}}, label: 'Cancel', hitPoint: {201.0, 565.0}
+        Other, {{328.0, 469.0}, {30.0, 136.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {343.0, 537.0}
+         Other, {{355.0, 559.0}, {3.0, 7.0}}, hitPoint: {356.5, 562.5}
+        Other, {{41.0, 572.0}, {320.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%, hitPoint: {201.0, 587.0}
+         Other, {{131.0, 599.0}, {7.0, 3.0}}, hitPoint: {134.5, 600.5}
+        Other, {{328.0, 469.0}, {30.0, 136.0}}, label: 'Vertical scroll bar, 1 page', value: 0%, hitPoint: {343.0, 537.0}
+         Other, {{355.0, 559.0}, {3.0, 7.0}}, hitPoint: {356.5, 562.5}
+        Other, {{41.0, 572.0}, {320.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%, hitPoint: {201.0, 587.0}
+         Other, {{131.0, 599.0}, {7.0, 3.0}}, hitPoint: {134.5, 600.5}
+    Other, {{41.0, 297.0}, {320.0, 308.0}}, hitPoint: {201.0, 451.0}
+     Other, {{41.0, 297.0}, {320.0, 308.0}}, hitPoint: {201.0, 451.0}
+      Other, {{41.0, 297.0}, {320.0, 308.0}}, hitPoint: {201.0, 451.0}
+       Other, {{41.0, 297.0}, {320.0, 308.0}}, hitPoint: {201.0, 451.0}
+        Other, {{41.0, 297.0}, {320.0, 308.0}}, hitPoint: {201.0, 451.0}
+         Other, {{41.0, 297.0}, {402.0, 874.0}}, hitPoint: {221.5, 585.5}
+       Other, {{41.0, 297.0}, {320.0, 308.0}}, hitPoint: {201.0, 451.0}
+        Other, {{41.0, 297.0}, {402.0, 874.0}}, hitPoint: {221.5, 585.5}
+ Window, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+  Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+   Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}

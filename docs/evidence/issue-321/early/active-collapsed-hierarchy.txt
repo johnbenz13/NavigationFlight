@@ -1,0 +1,79 @@
+Device orientation: Portrait
+------------------------
+Application bundle identifier: com.bensaidj.NavigationFlight
+Application UI orientation: Portrait
+Application, pid: 61384, label: 'Navigation Flight'
+ Window, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+  Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+  Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+   Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+    Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+     Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+      Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+       Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+        Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+         Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+          Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+           Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+            Other, {{0.0, 62.0}, {402.0, 657.0}}, identifier: 'aviation-map', label: 'Map', value: 32.15093617875068|..., hitPoint: {201.0, 390.5}
+             Button, {{2.2, 64.2}, {51.6, 51.6}}, label: 'Compass', value: south-southwest, hitPoint: {28.0, 90.0}
+             Button, {{198.3, 357.0}, {39.0, 20.0}}, hitPoint: {217.8, 367.0}
+             Button, {{198.3, 217.3}, {52.0, 25.0}}, hitPoint: {224.3, 229.8}
+             Button, {{184.3, 183.0}, {81.3, 38.0}}, identifier: 'destination-eta-target', label: 'רידינג, arrival ETA target', hitPoint: {225.0, 202.0}
+             Button, {{190.3, 495.0}, {76.0, 34.0}}, hitPoint: {228.3, 512.0}
+             Button, {{368.3, 685.3}, {25.7, 25.7}}, label: 'About this map', hitPoint: {381.2, 698.2}
+            Button, {{342.0, 74.0}, {48.0, 48.0}}, identifier: 'amend-route', label: 'Amend route', hitPoint: {366.0, 98.0}
+            Button, {{346.0, 143.0}, {44.0, 44.0}}, identifier: 'show-whole-active-leg', label: 'Show Whole Active Leg', hitPoint: {368.0, 165.0}
+            Button, {{346.0, 194.0}, {44.0, 44.0}}, identifier: 'show-destination-waypoint', label: 'Show Destination Waypoint', hitPoint: {368.0, 216.0}
+            Button, {{346.0, 245.0}, {44.0, 44.0}}, identifier: 'navigation-map-layers', label: 'Map display', hitPoint: {368.0, 267.0}
+            Button, {{346.0, 296.0}, {44.0, 44.0}}, identifier: 'map-tools-charts', label: 'Flight charts', hitPoint: {368.0, 318.0}
+            ScrollView, {{0.0, 659.0}, {402.0, 48.0}}, identifier: 'cockpit-disclosure-strip', hitPoint: {201.0, 683.0}
+             Other, {{0.0, 659.0}, {322.7, 48.0}}, hitPoint: {161.3, 683.0}
+              Button, {{11.5, 662.5}, {109.7, 41.0}}, identifier: 'leg-start-checklist-chip', label: 'Checklist', hitPoint: {66.3, 683.0}
+               StaticText, {{24.0, 674.0}, {67.0, 18.0}}, label: 'Checklist', hitPoint: {57.5, 683.0}
+               Image, {{101.3, 677.7}, {6.7, 11.0}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {104.7, 683.2}
+              Button, {{128.2, 662.5}, {183.0, 41.0}}, identifier: 'next-leg-preview', label: 'Next · רידינג–תל יונה', hitPoint: {219.7, 683.0}
+               StaticText, {{140.7, 674.0}, {140.3, 18.0}}, label: 'Next · רידינג–תל יונה', hitPoint: {210.8, 683.0}
+               Image, {{291.3, 677.7}, {6.7, 11.0}}, identifier: 'chevron.right', label: 'Forward', hitPoint: {294.7, 683.2}
+            Button, {{110.0, 731.0}, {228.0, 52.0}}, identifier: 'collapsed-phone-console', label: 'Report destination identified', hitPoint: {224.0, 757.0}
+             StaticText, {{171.3, 738.0}, {136.3, 38.0}}, label: 'Report destination identified', hitPoint: {239.5, 757.0}
+             Image, {{141.7, 750.7}, {20.3, 13.0}}, identifier: 'eye', label: 'Show', hitPoint: {151.8, 757.2}
+            StaticText, {{12.0, 740.2}, {49.7, 33.7}}, identifier: 'collapsed-phone-console', label: 'Leg timer, 00:09, Elapsed from leg start', hitPoint: {36.8, 757.0}
+             StaticText, {{12.0, 740.2}, {49.7, 13.3}}, label: 'Leg timer', hitPoint: {36.8, 746.8}
+             StaticText, {{12.0, 753.5}, {48.3, 20.3}}, label: '00:09', hitPoint: {36.2, 763.7}
+            Button, {{346.0, 735.0}, {44.0, 44.0}}, identifier: 'collapsed-phone-console', label: 'Expand console', hitPoint: {368.0, 757.0}
+       Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+        Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+         Other, {{0.0, 0.0}, {402.0, 874.0}}, hitPoint: {201.0, 437.0}
+          TabBar, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar', hitPoint: {201.0, 832.5}
+           Other, {{21.0, 791.0}, {360.0, 62.0}}, hitPoint: {201.0, 822.0}
+            Other, {{21.0, 791.0}, {82.8, 54.0}}, hitPoint: {62.4, 818.0}
+            Other, {{21.0, 791.0}, {360.0, 62.0}}, hitPoint: {201.0, 822.0}
+             Button, {{25.0, 795.0}, {82.8, 54.0}}, label: 'Cockpit, active flight continues', Selected, hitPoint: {66.4, 822.0}
+              Image, {{52.0, 801.3}, {29.0, 27.0}}, identifier: 'airplane', label: 'airplane mode', hitPoint: {66.5, 814.8}
+             Button, {{87.8, 795.0}, {101.0, 54.0}}, label: 'Flight Plans', hitPoint: {138.2, 822.0}
+              Image, {{122.1, 802.3}, {32.0, 25.0}}, identifier: 'folder.fill', label: 'move', hitPoint: {138.1, 814.8}
+             Button, {{168.7, 795.0}, {82.8, 54.0}}, label: 'Flights', hitPoint: {210.1, 822.0}
+              Image, {{196.1, 801.3}, {27.7, 27.3}}, identifier: 'clock.arrow.trianglehead.counterclockwise.rotate.90', label: 'Clock with a counterclockwise triangle-headed arrow rotated 90 degrees', hitPoint: {209.9, 815.0}
+             Button, {{231.5, 795.0}, {82.8, 54.0}}, label: 'Charts', hitPoint: {272.9, 822.0}
+              Image, {{260.1, 800.7}, {25.3, 28.7}}, identifier: 'document.fill', label: 'Document page, filled', hitPoint: {272.8, 815.0}
+             Button, {{294.2, 795.0}, {82.8, 54.0}}, label: 'More', hitPoint: {335.6, 822.0}
+              Image, {{323.2, 810.7}, {25.0, 8.7}}, identifier: 'ellipsis', label: 'More', hitPoint: {335.7, 815.0}
+            Other, {{21.0, 791.0}, {360.0, 62.0}}, hitPoint: {201.0, 822.0}
+            Other, {{25.0, 795.0}, {82.8, 54.0}}, hitPoint: {66.4, 822.0}
+             Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+              Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+              Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+               Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+                Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+                 Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+                Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+               Other, {{25.0, 795.0}, {82.7, 54.0}}, hitPoint: {66.3, 822.0}
+         Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+          Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+           Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+            Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+             Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+              Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+            Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
+             Other, {{0.0, 791.0}, {402.0, 83.0}}, hitPoint: {201.0, 832.5}
